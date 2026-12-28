@@ -42,6 +42,7 @@ final readonly class DeposerFichierHandler
 
         $emplacement = $this->stockage->conserver($commande->cheminTemporaire);
         $import = Import::recevoir($this->imports->prochaineIdentite(), $source, $type, $this->horloge->maintenant());
+        $import->conserverFichier($emplacement);
         $this->imports->enregistrer($import);
         $this->planificateur->planifier(new ImporterLot($import->id, $emplacement));
 

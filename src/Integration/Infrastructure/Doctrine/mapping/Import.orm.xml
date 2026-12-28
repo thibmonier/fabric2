@@ -11,6 +11,7 @@
         <field name="statut" type="string" length="10" enum-type="App\Integration\Domain\StatutImport"/>
         <field name="lignes" type="integer"/>
         <field name="recuLe" column="recu_le" type="datetimetz_immutable"/>
+        <field name="emplacement" type="string" length="255" nullable="true"/>
         <field name="appliqueLe" column="applique_le" type="datetimetz_immutable" nullable="true"/>
         <indexes>
             <index name="import_recu_le_idx" columns="recu_le"/>

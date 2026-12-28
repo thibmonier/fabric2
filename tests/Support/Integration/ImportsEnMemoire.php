@@ -63,10 +63,11 @@ final class ImportsEnMemoire implements ImportRepository
                 $ouvertes[$anomalie->ligne . $anomalie->type->value] = true;
             }
         }
-        $this->anomalies[$import->id] = array_values(array_filter(
+        $restantes = array_values(array_filter(
             $this->anomalies[$import->id] ?? [],
             static fn(Anomalie $a): bool => !$a->resolue || !isset($ouvertes[$a->ligne . $a->type->value]),
         ));
+        [] === $restantes ? $this->anomalies = array_diff_key($this->anomalies, [$import->id => true]) : $this->anomalies[$import->id] = $restantes;
     }
 
     public function nombresAnomalies(array $imports): array

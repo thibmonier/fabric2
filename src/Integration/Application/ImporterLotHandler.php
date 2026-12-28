@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-004
 
 namespace App\Integration\Application;
 
@@ -14,12 +14,14 @@ use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\LigneImport;
 use App\Integration\Domain\ProblemeLigne;
 use App\Integration\Domain\SourceAdapter;
+use App\Integration\Domain\StatutImport;
 use App\Integration\Domain\StockageFichiers;
 use App\Integration\Domain\ValidateurLigne;
 use App\Shared\Domain\Horloge;
 
 /**
- * Validation, anomalies puis écriture par paquets de 500 (transaction par paquet). Le fichier est supprimé une fois traité.
+ * Validation, anomalies puis écriture par paquets de 500 (transaction par paquet). Le fichier est supprimé une fois traité,
+ * sauf tant qu'une anomalie reste ouverte : il sert alors au rejeu après correction (US-004).
  * Même traitement quelle que soit la source : seul l'adaptateur change (ADR-004).
  */
 final readonly class ImporterLotHandler
@@ -43,7 +45,20 @@ final readonly class ImporterLotHandler
         }
 
         // Pas de suppression si une erreur inattendue remonte : Messenger rejoue le message avec le même fichier.
-        $this->stockage->supprimer($message->emplacement);
+        $this->libererLeFichier($import, $message->emplacement);
+    }
+
+    private function libererLeFichier(Import $import, string $emplacement): void
+    {
+        if (StatutImport::Applique === $import->statut && $this->imports->nombresAnomalies([$import])[$import->id] > 0) {
+            return;
+        }
+
+        $this->stockage->supprimer($emplacement);
+        if (null !== $import->emplacement) {
+            $import->oublierFichier();
+            $this->imports->enregistrer($import);
+        }
     }
 
     private function traiterOuRejeter(Import $import, string $emplacement): void
@@ -62,7 +77,7 @@ final readonly class ImporterLotHandler
         $lot = $this->adaptateur->lire($emplacement, $import->source->code, $import->typeObjet);
         $import->valider();
         $this->imports->enregistrer($import);
-        $this->imports->purgerAnomalies($import);
+        $this->imports->marquerAnomaliesResolues($import);
 
         $total = 0;
         foreach ($lot->paquets(self::TAILLE_PAQUET) as $paquet) {
@@ -70,6 +85,7 @@ final readonly class ImporterLotHandler
             $this->appliquerPaquet($import, $paquet);
         }
 
+        $this->imports->fusionnerAnomaliesRepetees($import);
         $import->appliquer($total, $this->horloge->maintenant());
         $this->imports->enregistrer($import);
     }

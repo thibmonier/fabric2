@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-004
 
 namespace App\Integration\Infrastructure\Doctrine;
 
@@ -64,9 +64,20 @@ final readonly class DoctrineImportRepository implements ImportRepository
         return $this->entityManager->getRepository(Anomalie::class)->findBy(['import' => $import], ['ligne' => 'ASC'], $limite);
     }
 
-    public function purgerAnomalies(Import $import): void
+    public function marquerAnomaliesResolues(Import $import): void
     {
-        $this->entityManager->getConnection()->executeStatement('DELETE FROM anomalie WHERE import_id = :import', ['import' => $import->id]);
+        $this->entityManager->getConnection()->executeStatement('UPDATE anomalie SET resolue = TRUE WHERE import_id = :import', ['import' => $import->id]);
+    }
+
+    public function fusionnerAnomaliesRepetees(Import $import): void
+    {
+        $this->entityManager->getConnection()->executeStatement(
+            'DELETE FROM anomalie ancienne USING anomalie ouverte
+             WHERE ancienne.import_id = :import AND ancienne.resolue
+               AND ouverte.import_id = ancienne.import_id AND NOT ouverte.resolue
+               AND ouverte.ligne = ancienne.ligne AND ouverte.type = ancienne.type',
+            ['import' => $import->id],
+        );
     }
 
     public function nombresAnomalies(array $imports): array
@@ -77,7 +88,7 @@ final readonly class DoctrineImportRepository implements ImportRepository
         }
 
         $lignes = $this->entityManager->getConnection()->fetchAllKeyValue(
-            'SELECT import_id, COUNT(*) FROM anomalie WHERE import_id IN (:ids) GROUP BY import_id',
+            'SELECT import_id, COUNT(*) FROM anomalie WHERE import_id IN (:ids) AND NOT resolue GROUP BY import_id',
             ['ids' => array_keys($nombres)],
             ['ids' => ArrayParameterType::STRING],
         );

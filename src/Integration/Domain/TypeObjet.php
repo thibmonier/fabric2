@@ -45,6 +45,12 @@ enum TypeObjet: string
         return [self::CLE, ...array_keys($this->champs())];
     }
 
+    /** Un objet que d'autres lignes désignent par sa clé : seuls ceux-là reçoivent une correspondance. */
+    public function estReference(): bool
+    {
+        return self::Temps !== $this;
+    }
+
     public function libelle(): string
     {
         return match ($this) {

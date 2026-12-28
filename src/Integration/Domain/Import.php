@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-004
 
 namespace App\Integration\Domain;
 
@@ -12,6 +12,8 @@ final class Import
     public private(set) StatutImport $statut = StatutImport::Recu;
     public private(set) int $lignes = 0;
     public private(set) ?\DateTimeImmutable $appliqueLe = null;
+    /** Le fichier déposé, gardé pour le rejeu tant qu'il reste des anomalies à corriger ; `null` sinon. */
+    public private(set) ?string $emplacement = null;
 
     private function __construct(
         public readonly string $id,
@@ -44,6 +46,26 @@ final class Import
     {
         $this->exigerEnCours();
         $this->statut = StatutImport::Rejete;
+    }
+
+    /** Repart du statut « reçu » pour être traité de nouveau avec le fichier conservé. */
+    public function rejouer(): void
+    {
+        if (!$this->statut->estTermine()) {
+            throw new \LogicException(\sprintf('L\'import est encore en cours (%s) : il ne se rejoue pas.', $this->statut->value));
+        }
+        $this->statut = StatutImport::Recu;
+        $this->appliqueLe = null;
+    }
+
+    public function conserverFichier(string $emplacement): void
+    {
+        $this->emplacement = $emplacement;
+    }
+
+    public function oublierFichier(): void
+    {
+        $this->emplacement = null;
     }
 
     private function exigerEnCours(): void
