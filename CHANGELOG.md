@@ -10,7 +10,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Added
 
-- Déploiement de l'environnement demo sur Railway : `railway.json` (build Dockerfile, migrations avant chaque déploiement, sonde `/sante`) et `docker/demarrer-demo.sh` (web et consommateur Messenger dans le même conteneur).
+- Déploiement de l'environnement demo sur Railway : `.railway/railway.ts` (IaC : build Dockerfile depuis `main`, migrations avant chaque déploiement, sonde `/sante`) et `docker/demarrer-demo.sh` (web et consommateur Messenger dans le même conteneur).
 - Squelette Symfony 8.2 sur PHP 8.6 et FrankenPHP, image Docker multi-étapes non-root, `compose.yaml` (web, worker Messenger, PostgreSQL 17).
 - Outillage qualité : PHPStan niveau max, PHP-CS-Fixer (PER-CS 3.0), Deptrac, PHPUnit, Behat, Infection.
 - Pipeline CI GitHub Actions (qualité, tests, audit des dépendances, hadolint, image, scan Trivy).

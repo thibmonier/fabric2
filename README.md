@@ -110,7 +110,8 @@ renseigner pour que le cookie `Secure` soit émis). Au démarrage de la démonst
 Le worker utilise la même image avec la commande `php bin/console messenger:consume async`.
 
 **Demo sur Railway** (données fictives, voir [ADR-005](docs/adr/ADR-005-hebergement.md)) : projet `fabric2`, service
-`web` construit depuis le `Dockerfile` (`railway.json`) avec PostgreSQL. Les migrations s'exécutent avant chaque
+`web` construit depuis le `Dockerfile` à chaque merge sur `main`, avec PostgreSQL. La configuration du service est
+décrite dans `.railway/railway.ts` (IaC Railway : `railway config plan` puis `railway config apply`). Les migrations s'exécutent avant chaque
 déploiement ; `docker/demarrer-demo.sh` lance FrankenPHP et le consommateur Messenger dans le même conteneur, car le
 dépôt CSV (`var/imports`) doit être lisible par les deux (un worker séparé exigera un stockage objet). Variables :
 `APP_ENV=demo`, `APP_SECRET`, `DATABASE_URL` (référence au service PostgreSQL), `TRUSTED_PROXIES`, `DEFAULT_URI`.
