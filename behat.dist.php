@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Kernel;
 use App\Tests\Behat\ConnexionContext;
+use App\Tests\Behat\ImportContext;
 use App\Tests\Behat\NavigateurContext;
 use Behat\Config\Config;
 use Behat\Config\Extension;
@@ -21,7 +22,7 @@ return (new Config())
             ->withSuite(
                 (new Suite('default'))
                     ->withPaths('%paths.base%/features')
-                    ->withContexts(NavigateurContext::class, ConnexionContext::class),
+                    ->withContexts(NavigateurContext::class, ConnexionContext::class, ImportContext::class),
             ),
     )
 ;

@@ -28,7 +28,10 @@ final class ConnexionContext implements Context
     public function lesProfilsDeDemonstration(): void
     {
         // Données propres au scénario, sans passer par Foundry (son état statique ne survit pas au redémarrage du noyau).
-        (new ORMPurger($this->entityManager))->purge();
+        // TRUNCATE ... CASCADE : les clés étrangères entre modules (import, projets, temps) ne sont pas dans le mapping ORM.
+        $purger = new ORMPurger($this->entityManager);
+        $purger->setPurgeMode(ORMPurger::PURGE_MODE_TRUNCATE);
+        $purger->purge();
         foreach ([
             new Utilisateur('camille-cp', 'Camille', Role::ChefDeProjet),
             new Utilisateur('dominique-dp', 'Dominique', Role::Directeur),

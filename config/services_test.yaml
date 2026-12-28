@@ -10,6 +10,7 @@ services:
         tags: ['fob.context']
         bind:
             Symfony\Bundle\FrameworkBundle\KernelBrowser $client: '@test.client'
+            string $dossierDepots: '%kernel.project_dir%/var/imports/%kernel.environment%'
 
     # Accès direct au port depuis les tests d'intégration.
     test.App\Acces\Domain\UtilisateurRepository:
