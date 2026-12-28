@@ -22,8 +22,8 @@ Scénarios CA-1 à CA-5 ; test d'intégration CA-2 : même lot par CsvSourceAdap
 
 ## Critères de validation
 
-- [ ] 5 critères verts
-- [ ] parité des adaptateurs verte
+- [x] 5 critères verts
+- [x] parité des adaptateurs verte
 
 ## Bloqueur
 

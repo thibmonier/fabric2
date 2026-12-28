@@ -45,7 +45,7 @@ test de parité échoue sinon.
 | GET | `/alertes/{id}` | FR-014 | périmètre du profil | règle, valeur, seuil, lien d'action |
 | GET | `/bu/chiffres?mois=` | FR-018 | DP | TACE, intercontrat, CA, marge, TJM, carnet, facturation, cibles |
 | GET | `/bu/activite?semaines=4` | FR-017 | DP | ferme, provisoire, congés, sans mission, intercontrat |
-| POST | `/imports` (multipart : `source`, `fichier`) | FR-020, FR-021, FR-022 | `IMPORTER` | `202` + lien de suivi ; `409` si import en cours |
+| POST | `/imports` (multipart : `source`, `type`, `fichier`) | FR-020, FR-021, FR-022 | `IMPORTER` | `202` + lien de suivi ; `409` si import en cours |
 | GET | `/imports/{id}` | FR-021 | `IMPORTER` | statut, lignes, anomalies |
 | GET | `/imports/{id}/anomalies` | FR-020 | `IMPORTER` | collection |
 | GET | `/correspondances?resolue=false` | FR-020 | `IMPORTER` | collection |

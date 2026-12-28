@@ -70,8 +70,18 @@ docker stop chrome && docker rm chrome
 ## Organisation du code
 
 `src/{Acces,Integration,Projet,Staffing,Shared}/{Domain,Application,Infrastructure,Presentation}` (architecture
-hexagonale, [ADR-001](docs/adr/ADR-001-monolithe-modulaire.md)). Seuls `Acces` et `Shared` existent au sprint 1.
+hexagonale, [ADR-001](docs/adr/ADR-001-monolithe-modulaire.md)). Au sprint 1 : `Acces`, `Integration` (import), `Shared`, et les
+entités `Projet` et `Staffing` (mapping seul, sans couche applicative encore).
 Le domaine est du PHP pur : Deptrac l'impose (`deptrac.yaml`).
+
+## Import de données (US-002)
+
+Un administrateur dépose un CSV au format commun ([docs/format-commun.md](docs/format-commun.md)) sur `/imports` ou par
+`POST /api/v1/imports`. Le fichier est conservé hors webroot (`var/imports/<env>/`, nom généré) et traité par le service
+`worker` (`messenger:consume async`), puis supprimé. Le jeu fictif `fixtures/csv/` s'importe dans l'ordre des préfixes
+(clients, collaborateurs, projets, lots, temps) avec la source `csv_everwin` (créée par `doctrine:fixtures:load`).
+Le worker doit voir le même dossier `var/` que le web : en production, un volume partagé ou un stockage objet sera nécessaire
+(voir ADR-005, déploiement à faire par un humain).
 
 ## Configuration
 

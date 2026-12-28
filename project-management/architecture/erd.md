@@ -261,3 +261,10 @@ erDiagram
 - **Données sensibles** : le coût n'existe qu'au niveau du profil (`cout_profil`), jamais par personne ; aucun motif
   d'absence n'est stocké (FR-017) ; `nom_affiche` est remplacé par `code` avant tout envoi à l'IA.
 - **Reportées au lot 1** : avenant, contrat, affaire, risque structuré, mois clos, compétences et données RH.
+
+## Écarts de mise en œuvre (US-002)
+
+- `projet.chef_projet_code` (code du profil Utilisateur) remplace `chef_projet_id` : pas de clé étrangère, un import peut citer un chef de projet sans profil.
+- `import.type_objet` ajouté (un fichier = un type) ; `import.empreinte` et `UNIQUE (source_id, empreinte)` arrivent avec US-005 ; `anomalie.type` ne porte pas encore `identifiant_inconnu` (US-004).
+- `lot` porte `source_id` et `cle_source` (unique) pour que `temps` puisse le référencer ; `projet` et `collaborateur` ne gardent que les colonnes importées par le format commun.
+- Les clés étrangères entre modules (`*.source_id`, `temps.projet_id`, `temps.lot_id`) sont créées par la migration, pas par le mapping ORM (Deptrac interdit Domain → Domain).

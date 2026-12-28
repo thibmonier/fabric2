@@ -23,8 +23,8 @@ Objets du domaine Integration et VO `Jours` (Shared). Une ligne invalide (jours 
 
 ## Critères de validation
 
-- [ ] CA-5 couvert en unitaire
-- [ ] MSI ≥ 80 % sur le domaine
+- [x] CA-5 couvert en unitaire
+- [x] MSI ≥ 80 % sur le domaine
 
 ## Bloqueur
 

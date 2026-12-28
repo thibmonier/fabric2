@@ -12,6 +12,154 @@
         }
     ],
     "paths": {
+        "/api/v1/imports": {
+            "post": {
+                "operationId": "api_imports_post",
+                "tags": [
+                    "Import"
+                ],
+                "responses": {
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "422": {
+                        "description": "Fichier invalide (en-t\u00eates manquants, plus de 10 Mo, pas un CSV) ou source inconnue : probl\u00e8me RFC 9457, rien n'est \u00e9crit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "202": {
+                        "description": "Import resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Import"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Import.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "D\u00e9pose un fichier CSV au format commun",
+                "description": "Trait\u00e9 en t\u00e2che de fond : suivre l'avancement avec GET /api/v1/imports/{id}.",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new Import resource",
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "source",
+                                    "type",
+                                    "fichier"
+                                ],
+                                "properties": {
+                                    "source": {
+                                        "type": "string",
+                                        "example": "csv_everwin"
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "clients",
+                                            "collaborateurs",
+                                            "projets",
+                                            "lots",
+                                            "temps"
+                                        ]
+                                    },
+                                    "fichier": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "description": "CSV UTF-8, s\u00e9parateur \u00ab ; \u00bb, 10 Mo au plus"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
+        },
+        "/api/v1/imports/{id}": {
+            "get": {
+                "operationId": "api_imports_id_get",
+                "tags": [
+                    "Import"
+                ],
+                "responses": {
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Import inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Import resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Import"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Import.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Suivi d'un import : statut, nombre de lignes et anomalies",
+                "description": "Suivi d'un import : statut, nombre de lignes et anomalies",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Import identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
         "/api/v1/moi": {
             "get": {
                 "operationId": "api_moi_get",
@@ -329,6 +477,109 @@
                     "@type"
                 ]
             },
+            "Import": {
+                "type": "object",
+                "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "statut": {
+                        "type": "string"
+                    },
+                    "libelleStatut": {
+                        "type": "string"
+                    },
+                    "termine": {
+                        "type": "boolean"
+                    },
+                    "lignes": {
+                        "type": "integer"
+                    },
+                    "nombreAnomalies": {
+                        "type": "integer"
+                    },
+                    "anomalies": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "recuLe": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "appliqueLe": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "suivi": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Import.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "source": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "type": "string"
+                            },
+                            "statut": {
+                                "type": "string"
+                            },
+                            "libelleStatut": {
+                                "type": "string"
+                            },
+                            "termine": {
+                                "type": "boolean"
+                            },
+                            "lignes": {
+                                "type": "integer"
+                            },
+                            "nombreAnomalies": {
+                                "type": "integer"
+                            },
+                            "anomalies": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "recuLe": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "appliqueLe": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "suivi": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER."
+            },
             "Moi": {
                 "type": "object",
                 "description": "Profil de la personne connect\u00e9e (GET /api/v1/moi).",
@@ -445,6 +696,10 @@
         {
             "name": "Session",
             "description": "Session de la personne connect\u00e9e. L'ouverture par profil simul\u00e9 est r\u00e9serv\u00e9e aux environnements dev, demo et test :\nl'authenticator ne la traite pas en production, et le processeur r\u00e9pond alors 404 (CA-4)."
+        },
+        {
+            "name": "Import",
+            "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER."
         }
     ],
     "webhooks": {}

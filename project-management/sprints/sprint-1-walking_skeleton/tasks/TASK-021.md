@@ -22,7 +22,7 @@ Relecture avec la checklist DoD, export OpenAPI, CHANGELOG.
 
 ## Critères de validation
 
-- [ ] checklist DoD cochée
+- [x] checklist DoD cochée
 
 ## Bloqueur
 

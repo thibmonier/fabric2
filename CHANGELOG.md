@@ -16,3 +16,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 - US-001 : API `POST` et `DELETE /api/v1/session`, `GET /api/v1/moi` ; erreurs au format RFC 9457 ; contrat dans `docs/openapi.json`.
 - US-001 : sessions en PostgreSQL, cookie `HttpOnly`, `Secure`, `SameSite=Lax`, expiration après 30 minutes d'inactivité.
 - Migrations réversibles : utilisateurs, sessions, file Messenger.
+- US-002 : import CSV au format commun (clients, collaborateurs, projets, lots, temps) : écran Imports (dépôt, suivi avec statut en toutes lettres, lignes et anomalies) et API `POST /api/v1/imports` (202) et `GET /api/v1/imports/{id}`, réservés à l'administrateur.
+- US-002 : traitement en tâche de fond (Messenger, transport Doctrine) par paquets de 500, upsert sur (source, `cle_source`), lignes invalides écartées en anomalies « format » ou « valeur », fichier supprimé après traitement.
+- US-002 : `docs/format-commun.md` (un exemple par type) et jeu fictif `fixtures/csv/` (12 projets dont 3 pour `camille-cp`).
+- US-002 : migration réversible des tables source, import, anomalie, client, projet, lot, collaborateur et temps.

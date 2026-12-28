@@ -32,6 +32,16 @@ for (const profil of ['(connexion)', ...profils]) {
     const [bouton] = await page.$$(`xpath/.//button[normalize-space()="${profil}"]`);
     await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), bouton.click()]);
     await auditer(page, `Accueil de « ${profil} »`);
+    if (profil === 'Administrateur démo') {
+      // US-002 : écran Imports et suivi d'un import (au moins un import doit exister : voir README).
+      await page.goto(`${urlApp}/imports`, { waitUntil: 'networkidle0' });
+      await auditer(page, 'Écran Imports');
+      const [suivi] = await page.$$('xpath/.//a[starts-with(normalize-space(), "Suivre")]');
+      if (suivi) {
+        await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), suivi.click()]);
+        await auditer(page, "Suivi d'un import");
+      }
+    }
   }
   await contexte.close();
 }
