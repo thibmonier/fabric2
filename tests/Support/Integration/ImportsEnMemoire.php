@@ -48,16 +48,32 @@ final class ImportsEnMemoire implements ImportRepository
         return \array_slice($this->anomalies[$import->id] ?? [], 0, $limite);
     }
 
-    public function purgerAnomalies(Import $import): void
+    public function marquerAnomaliesResolues(Import $import): void
     {
-        unset($this->anomalies[$import->id]);
+        foreach ($this->anomalies[$import->id] ?? [] as $anomalie) {
+            $anomalie->resolue = true;
+        }
+    }
+
+    public function fusionnerAnomaliesRepetees(Import $import): void
+    {
+        $ouvertes = [];
+        foreach ($this->anomalies[$import->id] ?? [] as $anomalie) {
+            if (!$anomalie->resolue) {
+                $ouvertes[$anomalie->ligne . $anomalie->type->value] = true;
+            }
+        }
+        $this->anomalies[$import->id] = array_values(array_filter(
+            $this->anomalies[$import->id] ?? [],
+            static fn(Anomalie $a): bool => !$a->resolue || !isset($ouvertes[$a->ligne . $a->type->value]),
+        ));
     }
 
     public function nombresAnomalies(array $imports): array
     {
         $nombres = [];
         foreach ($imports as $import) {
-            $nombres[$import->id] = \count($this->anomalies[$import->id] ?? []);
+            $nombres[$import->id] = \count(array_filter($this->anomalies[$import->id] ?? [], static fn(Anomalie $a): bool => !$a->resolue));
         }
 
         return $nombres;

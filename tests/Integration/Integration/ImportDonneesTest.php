@@ -146,6 +146,46 @@ final class ImportDonneesTest extends KernelTestCase
         self::assertSame($collaborateur, $this->connexion()->fetchOne('SELECT collaborateur_id FROM temps'));
     }
 
+    // US-004 CA-2 : relier la clé puis rejouer applique la ligne et fait passer l'anomalie à « résolue ».
+    public function testRelierLaCleEtRejouerAppliqueLaLigneEtResoutLAnomalie(): void
+    {
+        $source = $this->source('csv_everwin');
+        $this->univers($source);
+        $lignes = JeuDeDonnees::temps(2);
+        $lignes[1] = new LigneImport(3, array_replace($lignes[1]->valeurs, ['collaborateur' => 'C999']));
+        $lignes = array_values($lignes);
+        $import = $this->charger($source, TypeObjet::Temps, $lignes);
+        self::assertSame(1, $this->compter('temps'));
+        $collaborateur = $this->connexion()->fetchOne('SELECT id FROM collaborateur');
+        self::assertIsString($collaborateur);
+        $this->entityManager()->persist(new Correspondance(Uuid::v7()->toRfc4122(), $source, TypeObjet::Collaborateurs, 'C999', $collaborateur, 'admin', new \DateTimeImmutable()));
+        $this->entityManager()->flush();
+
+        $import->rejouer();
+        $this->entityManager()->flush();
+        $this->traiter($import, new AdaptateurFictif($lignes), 'inutile');
+
+        self::assertSame(2, $this->compter('temps'), 'La ligne reliée est ajoutée, l\'autre n\'est pas dupliquée.');
+        self::assertSame([['resolue' => true, 'type' => 'identifiant_inconnu']], $this->connexion()->fetchAllAssociative('SELECT resolue, type FROM anomalie'));
+        self::assertSame(StatutImport::Applique, $import->statut);
+    }
+
+    public function testUneAnomalieSansCorrespondanceResteOuverteAuRejeuSansEtreDupliquee(): void
+    {
+        $source = $this->source('csv_everwin');
+        $this->univers($source);
+        $lignes = JeuDeDonnees::temps(2);
+        $lignes[1] = new LigneImport(3, array_replace($lignes[1]->valeurs, ['collaborateur' => 'C999']));
+        $lignes = array_values($lignes);
+        $import = $this->charger($source, TypeObjet::Temps, $lignes);
+
+        $import->rejouer();
+        $this->entityManager()->flush();
+        $this->traiter($import, new AdaptateurFictif($lignes), 'inutile');
+
+        self::assertSame([['resolue' => false, 'ligne' => 3]], $this->connexion()->fetchAllAssociative('SELECT resolue, ligne FROM anomalie'));
+    }
+
     public function testUneCorrespondanceDUneAutreSourceNeRelieRien(): void
     {
         $source = $this->source('csv_everwin');
@@ -271,7 +311,14 @@ final class ImportDonneesTest extends KernelTestCase
         $imports = self::getContainer()->get(ImportRepository::class);
         $import = Import::recevoir($imports->prochaineIdentite(), $source, $type, new \DateTimeImmutable());
         $imports->enregistrer($import);
+        $this->traiter($import, $adaptateur, $emplacement);
 
+        return $import;
+    }
+
+    private function traiter(Import $import, SourceAdapter $adaptateur, string $emplacement): void
+    {
+        $imports = self::getContainer()->get(ImportRepository::class);
         $handler = new ImporterLotHandler(
             $imports,
             $adaptateur,
@@ -281,8 +328,6 @@ final class ImportDonneesTest extends KernelTestCase
             new HorlogeFixe(),
         );
         $handler(new ImporterLot($import->id, $emplacement));
-
-        return $import;
     }
 
     private function ecrireCsv(string $contenu): string

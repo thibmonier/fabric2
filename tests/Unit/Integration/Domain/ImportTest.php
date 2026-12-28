@@ -51,6 +51,38 @@ final class ImportTest extends TestCase
         self::assertSame(StatutImport::Rejete, $import->statut);
     }
 
+    public function testUnImportTermineEstRejouableEtRepartDuStatutRecu(): void
+    {
+        $import = $this->recevoir();
+        $import->appliquer(10, $this->maintenant);
+
+        $import->rejouer();
+
+        self::assertSame(StatutImport::Recu, $import->statut);
+        self::assertNull($import->appliqueLe);
+    }
+
+    public function testUnImportEnCoursNePeutPasEtreRejoue(): void
+    {
+        $import = $this->recevoir();
+
+        $this->expectException(\LogicException::class);
+
+        $import->rejouer();
+    }
+
+    public function testLeFichierConserveSeRetrouveJusqu_AuRejeu(): void
+    {
+        $import = $this->recevoir();
+        self::assertNull($import->emplacement);
+
+        $import->conserverFichier('/stock/1.csv');
+        self::assertSame('/stock/1.csv', $import->emplacement);
+
+        $import->oublierFichier();
+        self::assertNull($import->emplacement);
+    }
+
     public function testUnImportTermineNePeutPlusChanger(): void
     {
         $import = $this->recevoir();

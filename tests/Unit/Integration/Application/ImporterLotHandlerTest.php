@@ -122,14 +122,53 @@ final class ImporterLotHandlerTest extends TestCase
         $this->handler()(new ImporterLot('absent', '/stock/x.csv'));
     }
 
-    public function testLesAnomaliesDUneTentativePrecedenteSontEffaceesAvantUnRejeu(): void
+    // US-004 CA-2 : au rejeu, une anomalie qui ne se reproduit plus passe « résolue » (elle reste dans l'historique).
+    public function testUneAnomalieQuiNeSeReproduitPlusPasseResolueAuRejeu(): void
     {
-        $this->imports->ajouterAnomalies($this->import, [new ProblemeLigne(9, TypeAnomalie::Format, 'ancienne')]);
+        $this->imports->ajouterAnomalies($this->import, [new ProblemeLigne(9, TypeAnomalie::IdentifiantInconnu, 'ancienne')]);
         $this->adaptateur->lignes = $this->clients(1);
 
         $this->traiter();
 
-        self::assertSame([], $this->imports->anomalies);
+        self::assertCount(1, $this->imports->anomalies['imp-9']);
+        self::assertTrue($this->imports->anomalies['imp-9'][0]->resolue);
+        self::assertSame(0, $this->imports->nombresAnomalies([$this->import])['imp-9']);
+    }
+
+    public function testUneAnomalieQuiSeReproduitResteOuverteSansEtreDupliquee(): void
+    {
+        $this->imports->ajouterAnomalies($this->import, [new ProblemeLigne(2, TypeAnomalie::Valeur, 'client inconnu')]);
+        $this->adaptateur->lignes = $this->clients(1);
+        $this->ecriture->problemes = [new ProblemeLigne(2, TypeAnomalie::Valeur, 'client inconnu')];
+
+        $this->traiter();
+
+        self::assertCount(1, $this->imports->anomalies['imp-9']);
+        self::assertFalse($this->imports->anomalies['imp-9'][0]->resolue);
+    }
+
+    // Le fichier reste disponible pour le rejeu tant qu'il y a des anomalies à corriger.
+    public function testLeFichierEstConserveTantQuUneAnomalieResteOuverte(): void
+    {
+        $this->import->conserverFichier('/stock/x.csv');
+        $this->adaptateur->lignes = $this->clients(1);
+        $this->ecriture->problemes = [new ProblemeLigne(2, TypeAnomalie::IdentifiantInconnu, 'inconnu')];
+
+        $this->traiter();
+
+        self::assertSame([], $this->stockage->supprimes);
+        self::assertSame('/stock/x.csv', $this->import->emplacement);
+    }
+
+    public function testLeFichierEstOublieQuandPlusAucuneAnomalieNeResteOuverte(): void
+    {
+        $this->import->conserverFichier('/stock/x.csv');
+        $this->adaptateur->lignes = $this->clients(1);
+
+        $this->traiter();
+
+        self::assertSame(['/stock/x.csv'], $this->stockage->supprimes);
+        self::assertNull($this->import->emplacement);
     }
 
     private function traiter(): void
