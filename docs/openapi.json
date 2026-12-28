@@ -12,6 +12,257 @@
         }
     ],
     "paths": {
+        "/api/v1/imports/{importId}/anomalies": {
+            "get": {
+                "operationId": "api_imports_importIdanomalies_get_collection",
+                "tags": [
+                    "Anomalie"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Import inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Anomalie collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Anomalie"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Anomalie.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Anomalie.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Les anomalies d'un import, par ligne (1 000 au plus)",
+                "description": "Les anomalies d'un import, par ligne (1 000 au plus)",
+                "parameters": [
+                    {
+                        "name": "importId",
+                        "in": "path",
+                        "description": "ImportApi identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
+        "/api/v1/correspondances": {
+            "get": {
+                "operationId": "api_correspondances_get_collection",
+                "tags": [
+                    "Correspondance"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Correspondance collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Correspondance"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Correspondance.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Correspondance.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Les correspondances enregistr\u00e9es, par type puis cl\u00e9 source",
+                "description": "Les correspondances enregistr\u00e9es, par type puis cl\u00e9 source",
+                "parameters": []
+            },
+            "put": {
+                "operationId": "api_correspondances_put",
+                "tags": [
+                    "Correspondance"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Source, type ou cl\u00e9 invalides, ou identifiant interne inexistant : probl\u00e8me RFC 9457, rien n'est \u00e9crit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "200": {
+                        "description": "Correspondance resource updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Correspondance"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Correspondance.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Relie une cl\u00e9 source \u00e0 un objet interne (cr\u00e9e ou corrige la correspondance)",
+                "description": "Rejouer ensuite l'import : les lignes reli\u00e9es sont appliqu\u00e9es et leur anomalie passe \u00ab r\u00e9solue \u00bb.",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The updated Correspondance resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "source",
+                                    "type",
+                                    "cleSource",
+                                    "idInterne"
+                                ],
+                                "properties": {
+                                    "source": {
+                                        "type": "string",
+                                        "example": "csv_everwin"
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "clients",
+                                            "collaborateurs",
+                                            "projets",
+                                            "lots"
+                                        ]
+                                    },
+                                    "cleSource": {
+                                        "type": "string",
+                                        "example": "C999"
+                                    },
+                                    "idInterne": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
+        },
         "/api/v1/imports": {
             "post": {
                 "operationId": "api_imports_post",
@@ -433,6 +684,79 @@
     },
     "components": {
         "schemas": {
+            "Anomalie": {
+                "type": "object",
+                "description": "Les anomalies d'un import (r\u00e9solues comprises) : ce qu'il faut relier pour les corriger. Droit IMPORTER.",
+                "properties": {
+                    "ligne": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "libelleType": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "resolue": {
+                        "type": "boolean"
+                    },
+                    "typeObjetReference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cleReference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "Anomalie.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "ligne": {
+                                "type": "integer"
+                            },
+                            "type": {
+                                "type": "string"
+                            },
+                            "libelleType": {
+                                "type": "string"
+                            },
+                            "message": {
+                                "type": "string"
+                            },
+                            "resolue": {
+                                "type": "boolean"
+                            },
+                            "typeObjetReference": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "cleReference": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "Les anomalies d'un import (r\u00e9solues comprises) : ce qu'il faut relier pour les corriger. Droit IMPORTER."
+            },
             "ConstraintViolation": {
                 "type": "object",
                 "description": "Unprocessable entity",
@@ -497,6 +821,69 @@
                         ]
                     }
                 }
+            },
+            "Correspondance": {
+                "type": "object",
+                "description": "Correspondances saisies \u00e0 la main entre la cl\u00e9 d'un outil source et l'identifiant interne. Droit IMPORTER (administrateur).",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "cleSource": {
+                        "type": "string"
+                    },
+                    "idInterne": {
+                        "type": "string"
+                    },
+                    "creePar": {
+                        "type": "string"
+                    },
+                    "creeLe": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "Correspondance.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "source": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "type": "string"
+                            },
+                            "cleSource": {
+                                "type": "string"
+                            },
+                            "idInterne": {
+                                "type": "string"
+                            },
+                            "creePar": {
+                                "type": "string"
+                            },
+                            "creeLe": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                ],
+                "description": "Correspondances saisies \u00e0 la main entre la cl\u00e9 d'un outil source et l'identifiant interne. Droit IMPORTER (administrateur)."
             },
             "Error": {
                 "type": "object",
@@ -970,6 +1357,14 @@
         {
             "name": "Session",
             "description": "Session de la personne connect\u00e9e. L'ouverture par profil simul\u00e9 est r\u00e9serv\u00e9e aux environnements dev, demo et test :\nl'authenticator ne la traite pas en production, et le processeur r\u00e9pond alors 404 (CA-4)."
+        },
+        {
+            "name": "Anomalie",
+            "description": "Les anomalies d'un import (r\u00e9solues comprises) : ce qu'il faut relier pour les corriger. Droit IMPORTER."
+        },
+        {
+            "name": "Correspondance",
+            "description": "Correspondances saisies \u00e0 la main entre la cl\u00e9 d'un outil source et l'identifiant interne. Droit IMPORTER (administrateur)."
         },
         {
             "name": "Import",

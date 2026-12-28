@@ -78,7 +78,7 @@ final class CorrespondancesHttpTest extends WebTestCase
         self::assertResponseStatusCodeSame(200);
         $this->client->request('GET', '/api/v1/correspondances', server: ['HTTP_ACCEPT' => 'application/json']);
         self::assertResponseIsSuccessful();
-        $liste = $this->json();
+        $liste = $this->liste();
         self::assertCount(1, $liste);
         self::assertSame('csv_everwin', $liste[0]['source']);
         self::assertSame('collaborateurs', $liste[0]['type']);
@@ -96,7 +96,7 @@ final class CorrespondancesHttpTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(422);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
-        self::assertStringContainsString('Aucun objet', (string) $this->json()['detail']);
+        self::assertStringContainsString('Aucun objet', \json_encode($this->objet()['detail'], JSON_THROW_ON_ERROR));
         self::assertSame(0, $this->compter('correspondance'));
     }
 
@@ -144,7 +144,7 @@ final class CorrespondancesHttpTest extends WebTestCase
         $this->client->request('GET', '/api/v1/imports/' . $import . '/anomalies', server: ['HTTP_ACCEPT' => 'application/json']);
 
         self::assertResponseIsSuccessful();
-        $anomalies = $this->json();
+        $anomalies = $this->liste();
         self::assertCount(1, $anomalies);
         self::assertSame(3, $anomalies[0]['ligne']);
         self::assertSame('identifiant_inconnu', $anomalies[0]['type']);
@@ -189,12 +189,24 @@ final class CorrespondancesHttpTest extends WebTestCase
         self::assertResponseStatusCodeSame(201);
     }
 
-    /** @return array<mixed> */
-    private function json(): array
+    /** @return list<array<string, mixed>> */
+    private function liste(): array
+    {
+        $donnees = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($donnees);
+        self::assertTrue(array_is_list($donnees));
+
+        /** @var list<array<string, mixed>> $donnees */
+        return $donnees;
+    }
+
+    /** @return array<string, mixed> */
+    private function objet(): array
     {
         $donnees = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($donnees);
 
+        /** @var array<string, mixed> $donnees */
         return $donnees;
     }
 

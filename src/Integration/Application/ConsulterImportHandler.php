@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-004
 
 namespace App\Integration\Application;
 
@@ -30,7 +30,7 @@ final readonly class ConsulterImportHandler
     {
         $vues = [];
         foreach ($this->imports->anomaliesDe($import, self::ANOMALIES_AFFICHEES) as $anomalie) {
-            $vues[] = new AnomalieVue($anomalie->ligne, $anomalie->type->libelle(), $anomalie->message);
+            $vues[] = AnomalieVue::depuis($anomalie);
         }
 
         return $vues;
