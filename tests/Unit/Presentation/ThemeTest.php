@@ -15,11 +15,14 @@ final class ThemeTest extends TestCase
         self::assertFileEquals(__DIR__ . '/../../../design/theme.css', __DIR__ . '/../../../assets/styles/theme.css');
     }
 
-    public function testLaFeuilleDeStyleDeLaCoqueNUtiliseAucuneCouleurEnDur(): void
+    public function testLesFeuillesDeStyleDeLApplicationNUtilisentAucuneCouleurEnDur(): void
     {
-        $css = (string) file_get_contents(__DIR__ . '/../../../assets/styles/app.css');
+        // Un fichier par composant (US-027) : seuls les jetons de theme.css portent des couleurs.
+        $feuilles = array_filter(glob(__DIR__ . '/../../../assets/styles/*.css') ?: [], static fn(string $f): bool => 'theme.css' !== basename($f));
 
-        // #fff est toléré : texte de la marque sur le fond sombre de la navigation, sans jeton dédié dans le thème.
-        self::assertSame(1, preg_match_all('/#[0-9a-fA-F]{3,8}\b/', $css));
+        self::assertNotEmpty($feuilles);
+        foreach ($feuilles as $feuille) {
+            self::assertSame(0, preg_match_all('/#[0-9a-fA-F]{3,8}\b/', (string) file_get_contents($feuille)), basename($feuille));
+        }
     }
 }

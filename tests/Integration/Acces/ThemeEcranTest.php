@@ -77,7 +77,8 @@ final class ThemeEcranTest extends WebTestCase
         self::assertSelectorCount(2, 'form[action="/preferences/theme"] button[name=theme]');
         self::assertSelectorExists('form[action="/preferences/theme"] button[value=sombre][aria-pressed=true]');
         self::assertSelectorExists('form[action="/preferences/theme"] button[value=clair][aria-pressed=false]');
-        self::assertSelectorTextContains('form[action="/preferences/theme"] button[value=clair]', 'Thème clair');
+        self::assertSelectorTextContains('form[action="/preferences/theme"] button[value=clair]', 'Clair');
+        self::assertSelectorExists('form[action="/preferences/theme"] button[value=clair][title="Thème clair"]');
     }
 
     public function testChoisirUnThemeRevientSurLaPageCourante(): void

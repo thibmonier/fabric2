@@ -1,0 +1,92 @@
+/* Tableau : en-têtes triables et nombres. Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.tableau {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+}
+
+.tableau th,
+.tableau td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+/* Tableau des projets : en-têtes triables (liens) et nombres alignés à droite. */
+.tableau th[aria-sort] a::after {
+  content: " ↑";
+}
+
+.tableau th[aria-sort="descending"] a::after {
+  content: " ↓";
+}
+
+.tableau .nombre {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Composants Tableau et ColonneTri (US-030) : tableau de la maquette (en-têtes 12/600, cellules 13,5 tabulaires). */
+.table-donnees__zone {
+  overflow-x: auto;
+}
+
+.table-donnees {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-donnees th,
+.table-donnees td {
+  padding: 10px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 13.5px;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-donnees tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table-donnees thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  vertical-align: bottom;
+}
+
+.table-donnees tbody th[scope='row'] a {
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.table-donnees__entete--droite,
+.table-donnees td.nombre {
+  text-align: right;
+}
+
+.table-donnees__tri {
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.table-donnees__tri:hover {
+  color: var(--color-accent-text);
+}
+
+.table-donnees__tri--actif {
+  font-weight: 700;
+}
+
+.table-donnees__fleche {
+  margin-left: 4px;
+  font-size: 9px;
+}

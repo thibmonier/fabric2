@@ -64,6 +64,7 @@ final class MargesPariteTest extends WebTestCase
         /** @var array{marges: Marges} $api */
         $api = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
 
+        $ecranMasque = 'masque' === $api['marges']['aTerminaison']['statut'];
         foreach (['vendue' => 'marge-vendue', 'aTerminaison' => 'marge-a-terminaison'] as $cle => $nom) {
             $marge = $api['marges'][$cle];
             $indicateur = $page->filter('[data-indicateur=' . $nom . ']');
@@ -72,7 +73,8 @@ final class MargesPariteTest extends WebTestCase
             $detail = $page->filter('details[data-detail=' . $nom . ']');
             self::assertSame($marge['formule'], $detail->filter('[data-formule]')->text(), $nom . ' : formule');
             foreach ($marge['termes'] as $terme => $valeur) {
-                $attendu = null === $valeur ? ('masque' === $marge['statut'] ? 'masqué' : 'non renseigné') : number_format((float) $valeur, 2, ',', ' ') . ' €';
+                // Fiche masquée (US-032 CA-3) : aucun euro à l'écran, y compris dans le détail de la marge vendue (l'API, elle, les garde).
+                $attendu = null === $valeur ? ('masque' === $marge['statut'] ? 'masqué' : 'non renseigné') : ($ecranMasque ? 'masqué' : number_format((float) $valeur, 2, ',', ' ') . ' €');
                 self::assertSame($attendu, preg_replace('/\s+/u', ' ', trim($detail->filter('[data-terme=' . $terme . ']')->text())), $nom . ' : terme ' . $terme);
             }
         }

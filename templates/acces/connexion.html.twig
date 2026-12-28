@@ -1,30 +1,37 @@
-{# Story: US-001 #}
+{# Story: US-001, US-036 — maquette connexion : marque, carte « Connexion », profils simulés en boutons. #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Choix du profil · Pilotage de La Fabrique{% endblock %}
+{% block title %}Connexion · Pilotage de La Fabrique{% endblock %}
 {% block body_attr %} class="connexion"{% endblock %}
 
 {% block contenu %}
-    <h1>Choisissez votre profil</h1>
-    <p class="sous-titre">Démonstration : aucun mot de passe, données fictives.</p>
-
-    {% if erreur %}
-        <p class="alerte" role="alert">Ce profil n'est pas disponible. Choisissez-en un dans la liste.</p>
-    {% endif %}
-
-    <section class="carte" aria-labelledby="titre-profils">
-        <h2 id="titre-profils">Profils de démonstration</h2>
-        <ul class="profils">
-            {% for profil in profils %}
-                <li>
-                    <form method="post" action="{{ path('connexion') }}">
-                        <input type="hidden" name="profil" value="{{ profil.code }}">
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('connexion') }}">
-                        <button class="bouton bouton--principal" type="submit">{{ profil.nom }}</button>
-                        <span>{{ profil.role.libelle }}</span>
-                    </form>
-                </li>
-            {% endfor %}
-        </ul>
-    </section>
+    <div class="connexion__marque"><strong>Pilotage</strong><span>Projets et activité</span></div>
+    <div class="connexion__colonne">
+        {% if erreur %}
+            <twig:Bandeau etat="erreur" role="alert">Ce profil n'est pas disponible. Choisissez-en un dans la liste.</twig:Bandeau>
+        {% endif %}
+        <section class="panneau connexion__carte" aria-labelledby="titre-connexion">
+            <h1 id="titre-connexion" class="titre-page__titre">Connexion</h1>
+            <p class="connexion__intro">Cet environnement est une démonstration : choisissez un profil simulé pour entrer. Aucun mot de passe n’est demandé.</p>
+            <fieldset class="connexion__profils">
+                <legend>Profil simulé</legend>
+                <ul class="profils">
+                    {% for profil in profils %}
+                        <li>
+                            <form method="post" action="{{ path('connexion') }}" data-turbo="false">
+                                <input type="hidden" name="profil" value="{{ profil.code }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('connexion') }}">
+                                <button class="profil-choix" type="submit">
+                                    <twig:Avatar :nom="profil.nom" :taille="40" />
+                                    <span class="profil-choix__texte"><strong>{{ profil.nom }}</strong> <span>{{ profil.role.libelle }}</span></span>
+                                    <span class="profil-choix__action">Continuer<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+                                </button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </fieldset>
+        </section>
+        <p class="connexion__fraicheur">Données fictives</p>
+    </div>
 {% endblock %}

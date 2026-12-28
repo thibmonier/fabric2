@@ -25,7 +25,7 @@ final readonly class ThemeContext implements Context
     public function jAiChoisiLeThemeSombreALEcran(): void
     {
         $this->navigateur->appeler('GET', '/accueil');
-        $formulaire = $this->navigateur->client()->getCrawler()->filter('form[action="/preferences/theme"]')->selectButton('Thème sombre')->form();
+        $formulaire = $this->navigateur->client()->getCrawler()->filter('form[action="/preferences/theme"] button[value=sombre]')->form();
         $this->navigateur->client()->submit($formulaire);
         Verifier::vrai($this->navigateur->reponse()->isRedirect(), 'Le choix du thème redirige vers la page courante.');
     }

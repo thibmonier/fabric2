@@ -1,0 +1,24 @@
+/* Accueils chef de projet et directeur (US-035) : mise en page des maquettes. Seuls les jetons de theme.css. */
+.accueil {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.accueil__colonnes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--gap-cards);
+}
+
+.accueil__kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-cards);
+}
+
+/* État vide justifié : une phrase qui dit pourquoi il n'y a rien, jamais un chiffre à la place. */
+.etat-vide {
+  margin: 0;
+  color: var(--color-text-muted);
+}

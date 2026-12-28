@@ -3,10 +3,18 @@
 declare(strict_types=1);
 
 use App\Kernel;
+use App\Tests\Behat\AccueilContext;
 use App\Tests\Behat\ConnexionContext;
+use App\Tests\Behat\CoqueContext;
 use App\Tests\Behat\CorrespondanceContext;
+use App\Tests\Behat\EcransAnnexesContext;
+use App\Tests\Behat\EnteteContext;
+use App\Tests\Behat\FicheProjetContext;
+use App\Tests\Behat\FrontContext;
 use App\Tests\Behat\ImportContext;
 use App\Tests\Behat\IndicateursContext;
+use App\Tests\Behat\ListeProjetsContext;
+use App\Tests\Behat\MonCompteContext;
 use App\Tests\Behat\NavigateurContext;
 use App\Tests\Behat\ProjetContext;
 use App\Tests\Behat\ResteAFaireContext;
@@ -27,7 +35,7 @@ return (new Config())
             ->withSuite(
                 (new Suite('default'))
                     ->withPaths('%paths.base%/features')
-                    ->withContexts(NavigateurContext::class, ConnexionContext::class, ImportContext::class, CorrespondanceContext::class, ProjetContext::class, ThemeContext::class, IndicateursContext::class, ResteAFaireContext::class),
+                    ->withContexts(NavigateurContext::class, ConnexionContext::class, ImportContext::class, CorrespondanceContext::class, ProjetContext::class, ThemeContext::class, FrontContext::class, CoqueContext::class, IndicateursContext::class, EnteteContext::class, EcransAnnexesContext::class, MonCompteContext::class, ResteAFaireContext::class, ListeProjetsContext::class, AccueilContext::class, FicheProjetContext::class),
             ),
     )
 ;

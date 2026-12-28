@@ -65,6 +65,10 @@ jobs:
       - name: Deptrac (frontières des modules)
         run: docker compose run --rm --no-deps web composer deptrac
 
+      # La CSP (style-src 'self', sans nonce) bloque tout style= : les styles passent par des classes CSS.
+      - name: Aucun style= dans les gabarits
+        run: docker compose run --rm --no-deps web composer styles-inline
+
       - name: Préparer la base de test
         run: |
           docker compose run --rm web php bin/console doctrine:database:create --env=test --if-not-exists

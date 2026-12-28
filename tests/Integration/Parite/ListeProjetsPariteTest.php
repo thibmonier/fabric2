@@ -17,7 +17,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
-// API-01, premier test de parité : l'écran et l'API renvoient la même liste (mêmes projets, même ordre, même consommé).
+// API-01, premier test de parité : l'écran et l'API renvoient la même liste (mêmes projets, même ordre, même consommé, même dérive : US-031).
 final class ListeProjetsPariteTest extends WebTestCase
 {
     use Factories;
@@ -49,16 +49,27 @@ final class ListeProjetsPariteTest extends WebTestCase
             'id' => $ligne->attr('data-projet'),
             'nom' => $ligne->filter('th a')->text(),
             'consomme' => $ligne->filter('[data-consomme]')->text(),
+            'derive' => $ligne->filter('[data-derive]')->attr('data-statut'),
         ]);
         $this->client->request('GET', '/api/v1/projets', server: ['HTTP_ACCEPT' => 'application/json']);
         $api = array_map(static fn(array $projet): array => [
             'id' => $projet['id'],
             'nom' => $projet['nom'],
-            'consomme' => number_format((float) $projet['consomme'], 2, ',', ' ') . ' j',
+            'consomme' => number_format(is_numeric($projet['consomme']) ? (float) $projet['consomme'] : 0.0, 2, ',', ' ') . ' j',
+            'derive' => self::statutDerive($projet),
         ], $this->projetsApi());
 
         self::assertCount($attendus, $ecran);
         self::assertSame($ecran, $api);
+    }
+
+    /** @param array<string, mixed> $projet */
+    private static function statutDerive(array $projet): string
+    {
+        self::assertIsArray($projet['indicateurs']);
+        self::assertIsArray($projet['indicateurs']['derive']);
+
+        return null === $projet['indicateurs']['derive']['pourcentage'] ? 'non_calculable' : 'calcule';
     }
 
     /** @return iterable<string, array{string, int}> */
@@ -68,13 +79,13 @@ final class ListeProjetsPariteTest extends WebTestCase
         yield 'directeur' => ['dominique-dp', 12];
     }
 
-    /** @return list<array<string, string>> */
+    /** @return list<array<string, mixed>> */
     private function projetsApi(): array
     {
         $donnees = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($donnees);
 
-        /** @var list<array<string, string>> $donnees */
+        /** @var list<array<string, mixed>> $donnees */
         return $donnees;
     }
 }

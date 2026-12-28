@@ -89,13 +89,15 @@ deptrac:
         AccesDomain: [SharedDomain]
         AccesApplication: [AccesDomain, SharedDomain, SharedApplication]
         AccesInfrastructure: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine, Foundry]
-        AccesPresentation: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
+        # L'accueil est le point de composition des écrans : il lit la synthèse des projets (cas d'usage de Projet).
+        AccesPresentation: [AccesDomain, AccesApplication, ProjetApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
         IntegrationDomain: [SharedDomain]
         IntegrationApplication: [IntegrationDomain, SharedDomain, SharedApplication]
         IntegrationInfrastructure: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine]
         IntegrationPresentation: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
         ProjetDomain: [SharedDomain]
-        ProjetApplication: [ProjetDomain, SharedDomain, SharedApplication]
+        # La liste des projets porte les indicateurs de la fiche : ProjetApplication appelle le cas d'usage de Statistiques.
+        ProjetApplication: [ProjetDomain, SharedDomain, SharedApplication, StatistiquesApplication]
         ProjetInfrastructure: [ProjetDomain, SharedDomain, Symfony, Doctrine]
         ProjetPresentation: [ProjetDomain, ProjetApplication, StatistiquesDomain, StatistiquesApplication, SharedDomain, Symfony, ApiPlatform, Twig]
         StaffingDomain: [SharedDomain]

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003
+// Story: US-003, US-031
 
 namespace App\Projet\Presentation\Api;
 
@@ -26,7 +26,7 @@ final readonly class ProjetProvider implements ProviderInterface
         if ($operation instanceof CollectionOperationInterface) {
             $this->droit->exigerListe();
 
-            return array_map(ProjetApi::depuis(...), ($this->lister)());
+            return array_map(ProjetApi::depuisListe(...), ($this->lister)());
         }
 
         $id = $uriVariables['id'] ?? null;

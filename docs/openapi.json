@@ -666,8 +666,8 @@
                         }
                     }
                 },
-                "summary": "Mes projets avec leur consomm\u00e9, tri\u00e9s par nom (projets termin\u00e9s compris)",
-                "description": "Mes projets avec leur consomm\u00e9, tri\u00e9s par nom (projets termin\u00e9s compris)",
+                "summary": "Mes projets avec leur consomm\u00e9, avec leurs indicateurs, tri\u00e9s par d\u00e9rive d\u00e9croissante (non calculable en dernier ; projets termin\u00e9s compris)",
+                "description": "Mes projets avec leur consomm\u00e9, avec leurs indicateurs, tri\u00e9s par d\u00e9rive d\u00e9croissante (non calculable en dernier ; projets termin\u00e9s compris)",
                 "parameters": []
             }
         },
@@ -1702,6 +1702,13 @@
                     },
                     "consomme": {
                         "type": "string"
+                    },
+                    "indicateurs": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
                     }
                 }
             },
@@ -1733,6 +1740,13 @@
                             },
                             "consomme": {
                                 "type": "string"
+                            },
+                            "indicateurs": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
                             }
                         }
                     }

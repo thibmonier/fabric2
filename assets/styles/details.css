@@ -1,0 +1,28 @@
+/* Listes de détails et blocs repliables. Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 18px;
+  margin: 10px 0 0;
+}
+
+.details dt {
+  color: var(--color-text-muted);
+}
+
+.details dd {
+  margin: 0;
+}
+
+details {
+  margin-top: 14px;
+}
+
+summary {
+  min-height: var(--target-min);
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}

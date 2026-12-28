@@ -1,0 +1,36 @@
+{# Story: US-029 — en-tête des maquettes ; icônes SVG inline (attributs de présentation, aucun attribut de style). #}
+{% set icones = {
+    recherche: '<circle cx="9" cy="9" r="5"/><path d="m13 13 4 4"/>',
+    chevron: '<path d="m6 8 4 4 4-4"/>',
+    compte: '<circle cx="10" cy="7" r="3.2"/><path d="M4 16.5c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5"/>',
+    sortie: '<path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M12 7l3 3-3 3M15 10H8"/>',
+} %}
+{% macro icone(trace, taille = 18) %}<svg class="coque__icone" aria-hidden="true" width="{{ taille }}" height="{{ taille }}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{{ trace|raw }}</svg>{% endmacro %}
+<header class="coque__entete">
+    <form class="coque__recherche" role="search" method="get" action="{{ path('projets') }}">
+        <label class="coque__champ-recherche">
+            {{ _self.icone(icones.recherche) }}
+            <span class="sr-only">Rechercher un projet ou un client</span>
+            <input type="search" name="q" value="{{ this.recherche }}" placeholder="Projet ou client" autocomplete="off">
+        </label>
+    </form>
+    <div class="coque__droite">
+        <span class="coque__donnees-fictives">Données fictives</span>
+        <twig:Coque:SelecteurTheme :theme="this.theme" :retour="this.retour" />
+        <details class="coque__menu-utilisateur" data-controller="menu-utilisateur" data-action="keydown->menu-utilisateur#toucheEnfoncee click@window->menu-utilisateur#cliqueAilleurs turbo:before-cache@document->menu-utilisateur#replier">
+            <summary class="coque__utilisateur-bouton">
+                <twig:Avatar :nom="this.nom" :taille="36" data-avatar />
+                <span class="sr-only">Menu utilisateur : </span>
+                <span class="coque__identite"><span class="coque__utilisateur" data-utilisateur>{{ this.nom }}</span><span class="coque__role" data-role>{{ this.role }}</span></span>
+                {{ _self.icone(icones.chevron, 16) }}
+            </summary>
+            <div class="coque__menu">
+                <p class="coque__menu-mode">Connecté·e en profil simulé</p>
+                <a class="coque__menu-item" href="{{ path('mon_compte') }}">{{ _self.icone(icones.compte) }}Mon compte</a>
+                <form method="post" action="{{ logout_path() }}" data-turbo="false">
+                    <button class="coque__menu-item" type="submit">{{ _self.icone(icones.sortie) }}Se déconnecter</button>
+                </form>
+            </div>
+        </details>
+    </div>
+</header>

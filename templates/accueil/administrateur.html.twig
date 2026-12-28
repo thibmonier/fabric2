@@ -1,15 +1,19 @@
-{# Story: US-001 #}
+{# Story: US-001, US-036 — maquette accueil-administrateur : indicateurs d'import et accès Imports / Correspondances. #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Accueil de l'administration · Pilotage de La Fabrique{% endblock %}
 
 {% block contenu %}
-    <div data-accueil="ADMIN">
-        <h1>Accueil de l'administration</h1>
-        <p class="sous-titre">Bonjour {{ app.user.utilisateur.nom }}.</p>
-        <section class="carte" aria-labelledby="titre-imports">
-            <h2 id="titre-imports">Imports</h2>
-            <p><a href="{{ path('imports') }}">Déposer et suivre les imports</a>. Les correspondances d'identifiants arriveront dans un prochain sprint.</p>
-        </section>
+    <div class="page" data-accueil="ADMIN">
+        <twig:TitrePage titre="Administration" :sousTitre="'Bonjour ' ~ app.user.utilisateur.nom ~ '.'" />
+        <twig:ResumeImports />
+        <div class="page__rangee">
+            <twig:Carte titre="Imports" sousTitre="Déposer un fichier CSV et suivre l’état de chaque import : appliqué, déjà appliqué, rejeté ou en cours." idTitre="titre-imports">
+                <a class="bouton bouton--principal bouton--lien" href="{{ path('imports') }}">Ouvrir les imports</a>
+            </twig:Carte>
+            <twig:Carte titre="Correspondances" sousTitre="Rattacher à un objet interne les identifiants inconnus relevés pendant les imports." idTitre="titre-correspondances">
+                <a class="bouton bouton--lien" href="{{ path('correspondances') }}">Ouvrir les correspondances</a>
+            </twig:Carte>
+        </div>
     </div>
 {% endblock %}

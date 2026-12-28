@@ -36,13 +36,32 @@ final class IndicateursEcranTest extends WebTestCase
         $this->ouvrir('camille-cp', $projet);
 
         self::assertSame('135,00 j', $this->indicateur('vendu-jours'));
-        self::assertSame('94 500,00 €', $this->indicateur('vendu-euros'));
+        // Moins de 3 personnes dans le consommé : la marge est masquée, donc aucun euro à l'écran (US-032 CA-3).
+        self::assertCount(0, $this->client->getCrawler()->filter('[data-indicateur=vendu-euros]'));
         self::assertSame('98,00 j', $this->indicateur('consomme'));
         self::assertSame('44,50 j', $this->indicateur('reste-a-faire'));
         self::assertSame('142,50 j', $this->indicateur('atterrissage'));
         self::assertSame('7,50 j', $this->indicateur('derive'));
         self::assertSame('5,56 %', $this->indicateur('derive-pourcentage'));
         self::assertSame('68,77 %', $this->indicateur('avancement'));
+    }
+
+    public function testLaSanteNonCalculeeEstUneSmallePastilleNeutreDeLEnTete(): void
+    {
+        $this->ouvrir('camille-cp', $this->projetDe98JoursEt44Virgule5());
+
+        $pastille = $this->client->getCrawler()->filter('.titre-page__badge .badge--neutre');
+        self::assertCount(1, $pastille);
+        self::assertStringContainsString('Santé non calculée', $pastille->text());
+    }
+
+    public function testLaMetaDeLaFicheDonneLeNomDuChefDeProjetEtPasSonCode(): void
+    {
+        $this->ouvrir('camille-cp', $this->projetDe98JoursEt44Virgule5());
+
+        $meta = $this->client->getCrawler()->filter('.titre-page__sous-titre')->text();
+        self::assertStringContainsString('Camille', $meta);
+        self::assertStringNotContainsString('camille-cp', $meta);
     }
 
     public function testLeDetailDeLAtterrissageAfficheLaFormuleEtSesTermes(): void
@@ -81,7 +100,7 @@ final class IndicateursEcranTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame('0,00 j', $this->indicateur('consomme'));
-        self::assertSame('non renseigné', $this->indicateur('vendu-euros'));
+        self::assertCount(0, $this->client->getCrawler()->filter('[data-indicateur=vendu-euros]'));
     }
 
     public function testLeChefDeProjetEstRefuseSurLeProjetDUnAutre(): void

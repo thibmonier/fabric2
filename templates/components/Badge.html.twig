@@ -1,0 +1,11 @@
+{# Story: US-030 — l'état n'est jamais porté par la seule couleur : forme (icône) + texte + fond *-soft. #}
+{% props etat, libelle = null %}
+{% set etats = {
+    critique: {classe: 'badge--critique', texte: 'Critique', icone: '<path d="M6 .4 11.6 6 6 11.6.4 6z"/>'},
+    a_surveiller: {classe: 'badge--a-surveiller', texte: 'À surveiller', icone: '<path d="M6 1 11.2 10.4H.8z"/>'},
+    neutre: {classe: 'badge--neutre', texte: 'Non calculé', icone: '<circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/>'},
+    sous_controle: {classe: 'badge--sous-controle', texte: 'Sous contrôle', icone: '<circle cx="6" cy="6" r="4.5"/>'},
+} %}
+{# Un état inconnu lève une erreur Twig (clé absente) en développement et en test. #}
+{% set definition = etats[etat] %}
+<span {{ attributes.defaults({class: 'badge ' ~ definition.classe}) }}><svg class="badge__icone" aria-hidden="true" width="9" height="9" viewBox="0 0 12 12" fill="currentColor">{{ definition.icone|raw }}</svg>{{ libelle ?? definition.texte }}</span>

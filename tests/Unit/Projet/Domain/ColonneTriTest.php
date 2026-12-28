@@ -20,9 +20,11 @@ final class ColonneTriTest extends TestCase
     /** @return iterable<string, array{?string, ColonneTri}> */
     public static function valeurs(): iterable
     {
-        yield 'absente' => [null, ColonneTri::Nom];
-        yield 'vide' => ['', ColonneTri::Nom];
-        yield 'inconnue' => ['n\'importe quoi', ColonneTri::Nom];
+        yield 'absente' => [null, ColonneTri::Derive];
+        yield 'vide' => ['', ColonneTri::Derive];
+        yield 'inconnue' => ['n\'importe quoi', ColonneTri::Derive];
+        yield 'dérive' => ['derive', ColonneTri::Derive];
+        yield 'nom' => ['nom', ColonneTri::Nom];
         yield 'client' => ['client', ColonneTri::Client];
         yield 'consommé' => ['consomme', ColonneTri::Consomme];
     }

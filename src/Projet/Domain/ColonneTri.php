@@ -6,9 +6,10 @@ declare(strict_types=1);
 
 namespace App\Projet\Domain;
 
-/** Colonnes triables de la liste des projets ; le nom est le tri par défaut tant que la dérive n'existe pas (sprint 2). */
+/** Colonnes triables de la liste des projets ; la dérive (décroissante) est le tri par défaut : les projets qui dérivent d'abord. */
 enum ColonneTri: string
 {
+    case Derive = 'derive';
     case Nom = 'nom';
     case Client = 'client';
     case Consomme = 'consomme';
@@ -16,6 +17,6 @@ enum ColonneTri: string
     /** Valeur inconnue ou absente : tri par défaut, jamais d'erreur (le paramètre vient de l'URL). */
     public static function depuis(?string $valeur): self
     {
-        return null === $valeur ? self::Nom : (self::tryFrom($valeur) ?? self::Nom);
+        return null === $valeur ? self::Derive : (self::tryFrom($valeur) ?? self::Derive);
     }
 }

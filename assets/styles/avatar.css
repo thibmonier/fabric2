@@ -1,0 +1,28 @@
+/* Avatar d'initiales (US-029). Aucune couleur en dur : tout vient des jetons de theme.css. */
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-weight: 700;
+}
+
+.avatar--36 {
+  width: 36px;
+  height: 36px;
+  font-size: 12.5px;
+}
+
+.avatar--40 {
+  width: 40px;
+  height: 40px;
+  font-size: 13.5px;
+}
+
+.avatar--56 {
+  width: 56px;
+  height: 56px;
+  font-size: 17px;
+}

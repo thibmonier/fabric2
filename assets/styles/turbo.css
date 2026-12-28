@@ -1,0 +1,15 @@
+/* Barre de progression de Turbo Drive. Turbo y injecterait sa propre balise <style>, bloquée par la CSP : voir assets/app.js.
+   Aucune couleur en dur : tout vient des jetons de theme.css. */
+.turbo-progress-bar {
+  position: fixed;
+  display: block;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: var(--color-accent);
+  z-index: 2147483647;
+  transition:
+    width 300ms ease-out,
+    opacity 150ms 150ms ease-in;
+  transform: translate3d(0, 0, 0);
+}

@@ -1,0 +1,9 @@
+{# Story: US-030 — titre de page h1 26/700, sous-titre, pastille à côté du titre (bloc badge) et actions (bloc actions). #}
+{% props titre, sousTitre = null %}
+<div {{ attributes.defaults({class: 'titre-page'}) }}>
+    <div class="titre-page__textes">
+        <h1 class="titre-page__titre">{{ titre }}{% if block('badge') is not empty %} <span class="titre-page__badge">{% block badge %}{% endblock %}</span>{% endif %}</h1>
+        {% if sousTitre %}<p class="titre-page__sous-titre">{{ sousTitre }}</p>{% endif %}
+    </div>
+    {% if block('actions') is not empty %}<div class="titre-page__actions">{% block actions %}{% endblock %}</div>{% endif %}
+</div>

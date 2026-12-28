@@ -26,7 +26,8 @@
 
 ## Écarts admis avec la maquette
 
-- Google Fonts remplacé par des woff2 auto-hébergés (CSP `default-src 'self'`).
+- Google Fonts remplacé par un woff2 auto-hébergé (CSP `default-src 'self'`) : une seule police **variable** (sous-ensemble latin, graisses 400 à 700) au lieu de quatre fichiers, même rendu.
+- Barre de progression de Turbo : sa balise `<style>` injectée est bloquée par la CSP ; `assets/app.js` empêche son insertion et `assets/styles/turbo.css` la remplace (couleur `--color-accent`, jeton du thème), sans nonce.
 - Aucun `style=` : les styles inline des maquettes deviennent des classes (CSP `style-src 'self'`).
 
 ## Critères d'Acceptation

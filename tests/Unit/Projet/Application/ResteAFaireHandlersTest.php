@@ -126,7 +126,7 @@ final class ResteAFaireHandlersTest extends TestCase
         $lecture = new class ($projet) implements ProjetLecture {
             public function __construct(private readonly ProjetConsomme $projet) {}
 
-            public function lister(PerimetreProjets $perimetre, ColonneTri $tri, bool $descendant): array
+            public function lister(PerimetreProjets $perimetre, ColonneTri $tri, bool $descendant, ?string $recherche = null): array
             {
                 return [];
             }
@@ -143,7 +143,7 @@ final class ResteAFaireHandlersTest extends TestCase
     public function testLeProjetDUnLotInconnuEstUneErreurMetier(): void
     {
         $lecture = new class implements ProjetLecture {
-            public function lister(PerimetreProjets $perimetre, ColonneTri $tri, bool $descendant): array
+            public function lister(PerimetreProjets $perimetre, ColonneTri $tri, bool $descendant, ?string $recherche = null): array
             {
                 return [];
             }

@@ -28,6 +28,10 @@
 
 - Alertes, « À faire cette semaine », temps saisis, facturé, décisions, intercontrat, staffing : états vides explicites (US-009 à US-020).
 - Marges masquées exclues des agrégats ; « Marge perdue » absente sans droit coûts.
+- Titre éditorial : « Vos 3 projets » / « 3 projets dans le portefeuille » (la maquette compte des alertes, qui n'existent pas encore) ; le sous-titre est « Bonjour {nom}. » au lieu de la date et de la semaine.
+- Accueil CP : KPI « Dérive de mes projets » et « Marge à terminaison » calculés, « Facturé sur contrat » et « Temps saisis » en état vide ; pas de barre de progression dans « Consommé / vendu » (texte seul) ; colonne Santé, 8 semaines et Prochain jalon en état vide.
+- Accueil DP : les 4 KPI de la maquette (décisions, marge perdue, intercontrat, facturation en retard) sont en état vide, auxquels s'ajoutent les deux KPI calculables (dérive du portefeuille, marge à terminaison) ; « Marge perdue » n'apparaît que pour qui voit les coûts (le DP). Le tableau liste tous les projets (la maquette ne montre que les critiques, la santé n'existant pas) avec dérive et marge à terminaison à la place de la marge perdue ; « Cette semaine », 8 semaines et « Ce qui est attendu de vous » en état vide ; staffing et finance : une carte d'état vide chacune (pas de graphique).
+- Agrégat de marge : les marges des projets visibles sont pondérées par les montants des contrats ; un projet sans marge calculable est exclu comme un projet masqué, et compté dans la note.
 
 ## Critères d'Acceptation
 

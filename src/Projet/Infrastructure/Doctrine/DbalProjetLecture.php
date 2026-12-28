@@ -19,10 +19,11 @@ final readonly class DbalProjetLecture implements ProjetLecture
 {
     public function __construct(private Connection $connexion, private PerimetreExtension $perimetre) {}
 
-    public function lister(PerimetreProjets $perimetre, ColonneTri $tri, bool $descendant): array
+    public function lister(PerimetreProjets $perimetre, ColonneTri $tri, bool $descendant, ?string $recherche = null): array
     {
         $requete = $this->base();
         $this->perimetre->appliquer($requete, $perimetre, 'p');
+        $this->rechercher($requete, $recherche);
         $sens = $descendant ? 'DESC' : 'ASC';
         $requete->orderBy($this->colonne($tri), $sens)->addOrderBy('p.nom', 'ASC')->addOrderBy('p.id', 'ASC');
 
@@ -49,10 +50,22 @@ final readonly class DbalProjetLecture implements ProjetLecture
             ->groupBy('p.id', 'c.nom');
     }
 
+    /** Sous-chaîne du nom ou du client, sans casse ; % _ et \ de la saisie sont littéraux (jamais des jokers). */
+    private function rechercher(QueryBuilder $requete, ?string $recherche): void
+    {
+        $texte = trim($recherche ?? '');
+        if ('' === $texte) {
+            return;
+        }
+        $requete->andWhere('(p.nom ILIKE :recherche OR c.nom ILIKE :recherche)')
+            ->setParameter('recherche', '%' . addcslashes($texte, '%_\\') . '%');
+    }
+
     private function colonne(ColonneTri $tri): string
     {
         return match ($tri) {
-            ColonneTri::Nom => 'p.nom',
+            // La dérive est calculée par l'application (indicateurs) : la base ne fournit que l'ordre stable des ex æquo.
+            ColonneTri::Derive, ColonneTri::Nom => 'p.nom',
             ColonneTri::Client => 'c.nom',
             ColonneTri::Consomme => 'consomme',
         };

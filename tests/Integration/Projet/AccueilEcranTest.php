@@ -1,0 +1,166 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Integration\Projet;
+
+use App\Acces\Domain\Role;
+use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\Projet\BaseProjets;
+use App\Tests\Support\Projet\CasMarges;
+use Doctrine\DBAL\Connection;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Zenstruck\Foundry\Test\Factories;
+use Zenstruck\Foundry\Test\ResetDatabase;
+
+// US-035 : accueils du chef de projet et du directeur (CA-1 à CA-3) : KPI agrégés depuis les indicateurs, « Mes projets », états vides sans chiffre inventé.
+final class AccueilEcranTest extends WebTestCase
+{
+    use Factories;
+    use ResetDatabase;
+
+    private KernelBrowser $client;
+    private BaseProjets $base;
+
+    protected function setUp(): void
+    {
+        $this->client = self::createClient([], ['HTTPS' => 'on']);
+        UtilisateurFactory::createOne(['code' => 'camille-cp', 'nom' => 'Camille', 'role' => Role::ChefDeProjet]);
+        UtilisateurFactory::createOne(['code' => 'dominique-dp', 'nom' => 'Dominique', 'role' => Role::Directeur]);
+        $this->base = new BaseProjets(self::getContainer()->get(Connection::class));
+    }
+
+    public function testLAccueilDuChefDeProjetMontreSonTitreSesKpiEtSesProjets(): void
+    {
+        $this->troisProjets();
+        $this->ouvrir('camille-cp');
+
+        self::assertSelectorTextContains('[data-accueil=CP] h1', 'Vos 3 projets');
+        // Atterrissages 110 + 105 + 95 = 310 j pour 300 j vendus.
+        self::assertStringContainsString('+3,33 %', $this->texte('[data-kpi=derive]'));
+        self::assertStringContainsString('310,00 j à terminaison pour 300,00 j vendus', $this->texte('[data-kpi=derive]'));
+        self::assertCount(3, $this->client->getCrawler()->filter('[data-mes-projets] tbody tr'));
+        self::assertSame('+10,00 %', $this->client->getCrawler()->filter('[data-mes-projets] tbody tr')->first()->filter('[data-derive]')->text());
+    }
+
+    public function testLaDeriveAgregeeNeCompteQueLesProjetsCalculables(): void
+    {
+        $this->troisProjets();
+        $this->projet('100', '10', null);
+        $this->ouvrir('camille-cp');
+
+        self::assertStringContainsString('+3,33 %', $this->texte('[data-kpi=derive]'));
+        self::assertStringContainsString('1 projet sans dérive calculable exclu', $this->texte('[data-kpi=derive]'));
+        self::assertSame('non calculable', $this->client->getCrawler()->filter('[data-mes-projets] [data-derive]')->last()->text());
+    }
+
+    public function testLaMargeAgregeeExclutLesProjetsMasquesEtLeDit(): void
+    {
+        (new CasMarges($this->base))->avecPersonnes(6);
+        // Deux personnes seulement : le coût d'une personne se déduirait, la marge est masquée pour le CP (profil « dev » déjà valorisé).
+        [, $lot] = $this->base->creerProjetValorise('camille-cp', ['dev', 'dev'], '100000', '70000', '10000');
+        $this->base->ajouterResteAFaire($lot, '20');
+        $this->ouvrir('camille-cp');
+
+        $marge = $this->texte('[data-kpi=marge]');
+        self::assertStringContainsString('58,00 %', $marge);
+        self::assertStringContainsString('Vendue à 30,00 % · écart de +28,00 points', $marge);
+        self::assertStringContainsString('1 projet à marge masquée exclu', $marge);
+    }
+
+    public function testToutesMargesMasqueesLaCarteNAucunChiffre(): void
+    {
+        (new CasMarges($this->base))->avecPersonnes(2);
+        $this->ouvrir('camille-cp');
+
+        $marge = $this->texte('[data-kpi=marge]');
+        self::assertStringNotContainsString('%', $marge);
+        self::assertStringContainsString('Non calculée', $marge);
+        self::assertStringContainsString('1 projet à marge masquée exclu', $marge);
+    }
+
+    public function testSansAlerteLaSectionLeDitSansChiffre(): void
+    {
+        $this->troisProjets();
+        $this->ouvrir('camille-cp');
+
+        self::assertSelectorTextContains('[data-alertes]', 'Aucune alerte');
+        self::assertSelectorNotExists('[data-alertes] li');
+        self::assertSelectorTextContains('[data-a-faire]', 'Rien à faire pour le moment');
+    }
+
+    public function testLesKpiSansDonneesDisentLeurAbsence(): void
+    {
+        $this->troisProjets();
+        $this->ouvrir('camille-cp');
+
+        foreach (['facture', 'temps-saisis'] as $kpi) {
+            self::assertStringContainsString('Pas encore de données', $this->texte('[data-kpi=' . $kpi . ']'));
+        }
+        foreach (['sante', 'huit-semaines', 'jalon'] as $colonne) {
+            self::assertStringContainsString('Non disponible', $this->texte('[data-mes-projets] tbody tr [data-' . $colonne . ']'));
+        }
+    }
+
+    public function testSansProjetLAccueilLeDitEtNeCalculeRien(): void
+    {
+        $this->ouvrir('camille-cp');
+
+        self::assertSelectorTextContains('[data-accueil=CP] h1', 'Aucun projet');
+        self::assertSelectorTextContains('[data-mes-projets-vide]', 'Aucun projet');
+        self::assertStringContainsString('Non calculée', $this->texte('[data-kpi=derive]'));
+    }
+
+    public function testLAccueilDuDirecteurAgregeTousLesProjetsEtMontreSesEtatsVides(): void
+    {
+        $this->troisProjets('alex-cp');
+        $this->ouvrir('dominique-dp');
+
+        self::assertSelectorTextContains('[data-accueil=DP] h1', '3 projets');
+        self::assertStringContainsString('+3,33 %', $this->texte('[data-kpi=derive]'));
+        foreach (['decisions', 'marge-perdue', 'intercontrat', 'facturation-retard'] as $kpi) {
+            self::assertStringContainsString('Pas encore de données', $this->texte('[data-kpi=' . $kpi . ']'));
+        }
+        self::assertCount(3, $this->client->getCrawler()->filter('[data-projets-directeur] tbody tr'));
+        self::assertSelectorTextContains('[data-section=staffing]', 'Aucune donnée de staffing');
+        self::assertSelectorTextContains('[data-section=finance]', 'Aucune donnée de finance');
+    }
+
+    public function testLeChefDeProjetNAPasLaMargePerdue(): void
+    {
+        $this->ouvrir('camille-cp');
+
+        self::assertSelectorNotExists('[data-kpi=marge-perdue]');
+    }
+
+    /** Dérives +10 % (110/100), +5 % (105/100), −5 % (95/100). */
+    private function troisProjets(string $chef = 'camille-cp'): void
+    {
+        $this->projet('100', '60', '50', $chef);
+        $this->projet('100', '50', '55', $chef);
+        $this->projet('100', '40', '55', $chef);
+    }
+
+    private function projet(string $vendu, string $consomme, ?string $resteAFaire, string $chef = 'camille-cp'): void
+    {
+        $projet = $this->base->creerProjet($chef, '100000', $vendu, '70000');
+        $lot = $this->base->creerLot($projet, $vendu);
+        $this->base->ajouterTemps($projet, $lot, '2026-01-05', $consomme);
+        if (null !== $resteAFaire) {
+            $this->base->ajouterResteAFaire($lot, $resteAFaire);
+        }
+    }
+
+    private function ouvrir(string $profil): void
+    {
+        $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => $profil]);
+        $this->client->request('GET', '/accueil');
+        self::assertResponseIsSuccessful();
+    }
+
+    private function texte(string $selecteur): string
+    {
+        return (string) preg_replace('/\s+/u', ' ', $this->client->getCrawler()->filter($selecteur)->first()->text());
+    }
+}
