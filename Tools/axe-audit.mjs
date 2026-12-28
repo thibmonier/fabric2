@@ -10,16 +10,22 @@ const navigateur = await puppeteer.connect({ browserURL: urlNavigateur });
 const profils = ['Camille', 'Dominique', 'Administrateur démo'];
 let erreurs = 0;
 
+// US-021 CA-5 : chaque écran est audité dans les deux thèmes (contraste texte/fond ≥ 4,5:1, règle color-contrast).
+// Le thème est celui que le serveur pose sur <html> (data-theme) ; on le bascule ici sans repasser par la base.
 async function auditer(page, nom) {
   await page.evaluate(axeSource);
-  const { violations } = await page.evaluate(() =>
-    axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }),
-  );
-  console.log(`${nom} : ${violations.length} violation(s)`);
-  for (const v of violations) {
-    console.log(`  - ${v.id} (${v.impact}) : ${v.help}\n    ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+    const { violations } = await page.evaluate(() =>
+      axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }),
+    );
+    console.log(`${nom} [${theme}] : ${violations.length} violation(s)`);
+    for (const v of violations) {
+      console.log(`  - ${v.id} (${v.impact}) : ${v.help}\n    ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+    }
+    erreurs += violations.length;
   }
-  erreurs += violations.length;
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
 }
 
 for (const profil of ['(connexion)', ...profils]) {

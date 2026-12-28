@@ -67,7 +67,7 @@ RFC 9457 (`application/problem+json`).
 
 ## Accessibilité (axe-core)
 
-Audit WCAG 2.2 AA de la connexion et des trois accueils, avec Chrome headless partagé avec le conteneur web
+Audit WCAG 2.2 AA (contrastes compris) des écrans, chacun dans le thème clair puis le thème sombre (US-021), avec Chrome headless partagé avec le conteneur web
 (l'application doit tourner : `docker compose up -d web`) :
 
 ```bash

@@ -10,11 +10,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Changed
 
+- `GET /api/v1/moi` et `POST /api/v1/session` renvoient aussi le `theme` de la personne (`clair` par défaut).
 - Le nombre d'anomalies d'un import (suivi, liste, API) compte les anomalies **ouvertes** : une anomalie résolue au rejeu n'y figure plus mais reste listée.
 - `phpunit.dist.xml` : `memory_limit` à 512 Mo (la suite approchait les 128 Mo par défaut).
 
 ### Added
 
+- US-021 : thème clair par défaut et thème sombre conservé. Le choix est enregistré par personne (`preference_utilisateur`), posé côté serveur sur `<html data-theme>` dès le premier rendu (sans flash, sans lien avec le mode du système), et se change par le sélecteur de la navigation (accessible au clavier, état actif marqué par une coche) ou par `PUT /api/v1/moi/preferences` (422 pour un thème inconnu).
+- US-021 : `Tools/axe-audit.mjs` audite chaque écran dans les deux thèmes (contraste texte/fond ≥ 4,5:1) ; migration réversible.
 - US-004 : correspondance des identifiants. Une référence introuvable (collaborateur, client, projet, lot) devient une anomalie `identifiant_inconnu` ; l'écran **Correspondances** (et le suivi d'import) relie la clé source à un objet de l'application ; une correspondance enregistrée relie les lignes des imports suivants.
 - US-004 : API `GET` et `PUT /api/v1/correspondances` (422 si l'objet n'existe pas) et `GET /api/v1/imports/{id}/anomalies`, réservées à l'administrateur (403 pour le CP) ; contrat dans `docs/openapi.json`.
 - US-004 : l'import garde son fichier tant qu'une anomalie reste ouverte ; au rejeu (`RejouerImportHandler`), une anomalie corrigée passe « résolue » et reste dans l'historique ; le nombre d'anomalies affiché est celui des anomalies ouvertes.
