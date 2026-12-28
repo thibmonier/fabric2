@@ -40,6 +40,22 @@ final class SchemaImportTest extends KernelTestCase
         }
     }
 
+    // US-005 : un même fichier (empreinte SHA-256) n'est enregistré qu'une fois par source ; un seul import en cours par source.
+    public function testUnImportEstUniqueParSourceEtEmpreinte(): void
+    {
+        self::assertContains('source_id,empreinte', $this->colonnesDesIndexUniques('import'));
+    }
+
+    public function testUnSeulImportEstEnCoursParSource(): void
+    {
+        $definition = $this->connexion()->fetchOne("SELECT indexdef FROM pg_indexes WHERE tablename = 'import' AND indexname = 'import_un_seul_en_cours_idx'");
+
+        self::assertIsString($definition);
+        self::assertStringContainsString('UNIQUE', $definition);
+        self::assertStringContainsString('recu', $definition);
+        self::assertStringContainsString('valide', $definition);
+    }
+
     public function testLesIndexDeRecalculDuTempsExistent(): void
     {
         $index = $this->connexion()->fetchFirstColumn("SELECT indexname FROM pg_indexes WHERE tablename = 'temps'");

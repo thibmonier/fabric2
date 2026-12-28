@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-004, US-005
 
 namespace App\Integration\Domain;
 
@@ -14,6 +14,12 @@ interface ImportRepository
 
     public function parId(string $id): ?Import;
 
+    /** Le lot déjà reçu pour cette source (même empreinte), quel que soit son statut. */
+    public function parEmpreinte(Source $source, string $empreinte): ?Import;
+
+    /** Un import « reçu » ou « validé » existe pour cette source : un second est refusé (409). */
+    public function enCoursPour(Source $source): bool;
+
     /** @return list<Import> les plus récents d'abord */
     public function derniers(int $nombre): array;
 
@@ -23,13 +29,16 @@ interface ImportRepository
     /** @return list<Anomalie> par numéro de ligne */
     public function anomaliesDe(Import $import, int $limite): array;
 
-    /** Repart de zéro quand un message est rejoué après une erreur : pas d'anomalies en double. */
-    public function purgerAnomalies(Import $import): void;
+    /** Au (re)traitement : les anomalies ouvertes sont mises « résolues » ; celles qui se reproduisent sont rouvertes par {@see ajouterAnomalies}. */
+    public function marquerAnomaliesResolues(Import $import): void;
+
+    /** Retire les anomalies « résolues » que le traitement vient de reproduire (même ligne, même type) : pas de doublon. */
+    public function fusionnerAnomaliesRepetees(Import $import): void;
 
     /**
      * @param list<Import> $imports
      *
-     * @return array<string, int> nombre d'anomalies par identifiant d'import (0 compris)
+     * @return array<string, int> nombre d'anomalies ouvertes (non résolues) par identifiant d'import (0 compris)
      */
     public function nombresAnomalies(array $imports): array;
 }

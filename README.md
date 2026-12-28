@@ -13,6 +13,7 @@ Données fictives uniquement.
 ```bash
 docker compose build web
 docker compose run --rm --no-deps web composer install
+docker compose run --rm --no-deps web php bin/console importmap:install
 docker compose up -d db
 docker compose run --rm web php bin/console doctrine:migrations:migrate --no-interaction
 docker compose run --rm web php bin/console doctrine:fixtures:load --no-interaction
@@ -46,6 +47,16 @@ docker compose run --rm web php bin/console doctrine:database:create --env=test 
 docker compose run --rm web php bin/console doctrine:migrations:migrate --env=test --no-interaction
 ```
 
+### Avant de pousser
+
+```bash
+Tools/verifier-avant-push.sh
+```
+
+Reproduit la CI : `KERNEL_CLASS` déclaré dans `phpunit.dist.xml`, fichiers requis par les tests versionnés et non ignorés,
+puis `composer test` **sans `.env.test`** (déplacé le temps du test, toujours restauré). Le script s'exécute sur l'hôte
+(il lance Docker) ; ses propres tests : `Tools/tests/verifier-avant-push.test.sh`.
+
 ## Contrat OpenAPI
 
 ```bash
@@ -57,7 +68,7 @@ RFC 9457 (`application/problem+json`).
 
 ## Accessibilité (axe-core)
 
-Audit WCAG 2.2 AA de la connexion et des trois accueils, avec Chrome headless partagé avec le conteneur web
+Audit WCAG 2.2 AA (contrastes compris) des écrans, chacun dans le thème clair puis le thème sombre (US-021), avec Chrome headless partagé avec le conteneur web
 (l'application doit tourner : `docker compose up -d web`) :
 
 ```bash
@@ -78,8 +89,12 @@ Le domaine est du PHP pur : Deptrac l'impose (`deptrac.yaml`).
 
 Un administrateur dépose un CSV au format commun ([docs/format-commun.md](docs/format-commun.md)) sur `/imports` ou par
 `POST /api/v1/imports`. Le fichier est conservé hors webroot (`var/imports/<env>/`, nom généré) et traité par le service
-`worker` (`messenger:consume async`), puis supprimé. Le jeu fictif `fixtures/csv/` s'importe dans l'ordre des préfixes
-(clients, collaborateurs, projets, lots, temps) avec la source `csv_everwin` (créée par `doctrine:fixtures:load`).
+`worker` (`messenger:consume async`), puis supprimé (sauf tant qu'une anomalie reste ouverte ou que l'écriture a échoué : il sert au rejeu).
+Un import s'applique en une transaction (tout ou rien), un seul import est en cours par source (409 sinon) et redéposer le même
+fichier (empreinte SHA-256) rejoue l'import sans doublon (US-004, US-005). Le jeu fictif `fixtures/csv/` s'importe dans l'ordre des préfixes
+(clients, collaborateurs, projets, lots, temps, coûts par profil) avec la source `csv_everwin` (créée par `doctrine:fixtures:load`).
+`doctrine:fixtures:load` importe aussi ce jeu (fixture `JeuFictifFixtures`) et saisit quelques restes à faire : sur la demo, PRJ-002 a un consommé de 2 personnes
+(marge à terminaison masquée pour un CP), PRJ-003 de 6 personnes, et les projets en régie (PRJ-001, 004, 007, 010) n'ont pas de montant de contrat (marges « non calculables »).
 Le worker doit voir le même dossier `var/` que le web : en production, un volume partagé ou un stockage objet sera nécessaire
 (voir ADR-005, déploiement à faire par un humain).
 
@@ -89,6 +104,39 @@ Le worker doit voir le même dossier `var/` que le web : en production, un volum
 un CP voit ses projets (`projet.chef_projet_code` = code de son profil), un DP tous, l'administrateur aucun (séparation des
 rôles). `GET /api/v1/projets` et `/api/v1/projets/{id}` appliquent les mêmes droits (`ProjetVoter`) et la même requête.
 Hors périmètre : 403 (écran) ou 403 problem+json (API).
+
+## Indicateurs d'un projet (US-006)
+
+La fiche `/projets/{id}` et `GET /api/v1/projets/{id}/indicateurs` (mêmes droits, même `IndicateursProjetHandler`) donnent le vendu
+(somme des budgets des lots, montant du contrat), le consommé (somme des temps), le reste à faire (dernière saisie de chaque lot),
+l'atterrissage (consommé + reste à faire), la dérive (atterrissage − budget révisé, à défaut le vendu) et l'avancement, chacun avec sa
+formule et ses termes. Les formules vivent dans `src/Statistiques/Domain` (une classe par indicateur, testées à 100 %). Un lot sans
+reste à faire saisi laisse l'atterrissage, la dérive et l'avancement « non calculés ».
+
+## Saisir le reste à faire (US-007)
+
+Sur la fiche projet, chaque lot a son composant **SaisieResteAFaire** (Live Component, `symfony/ux-live-component`) : champ « Reste à faire
+(jours) » (la virgule ou le point conviennent), commentaire facultatif et historique du lot, la saisie la plus récente en premier.
+`POST` et `GET /api/v1/lots/{id}/restes-a-faire` font la même chose par l'API (même `SaisirResteAFaireHandler`, même droit
+`PROJET_SAISIR_RESTE_A_FAIRE` : le CP sur ses projets ; le DP lit l'historique mais ne saisit pas). Une valeur négative ou non
+numérique répond `422` (problème RFC 9457 qui nomme le champ `jours`), un lot d'un autre projet `403`, un lot inconnu `404`.
+L'historique est en ajout seul (déclencheur PostgreSQL) avec auteur et date. Le recalcul de l'atterrissage est celui de la lecture :
+pas d'événement `ResteAFaireSaisi` tant que le fait du jour est recalculé à chaque lecture (voir le `shortcut` de `IndicateursProjetHandler`).
+Le JavaScript du composant (Stimulus, importmap) n'est chargé que sur la fiche, sous un nonce de CSP (jamais `unsafe-inline`).
+
+## Marges et masquage des coûts (US-008)
+
+La fiche projet et `GET /api/v1/projets/{id}/indicateurs` ajoutent la **marge vendue** `(montant_contrat - cout_prevu) / montant_contrat`, la
+**marge à terminaison** `(montant_contrat - cout_consomme - cout_reste_a_faire - achats) / montant_contrat` et l'**écart** entre les deux
+(rouge, avec son libellé, au-delà de `app.marge.seuil_ecart_rouge` points, 5 par défaut), chacune avec sa formule et ses termes en euros. Le coût du
+consommé vient des temps valorisés au tarif du **profil** (`cout_profil`, jamais par personne) ; le reste à faire est valorisé au coût journalier moyen du consommé.
+Sans montant de contrat (nul ou absent), les marges sont « non calculables », sans division par zéro.
+
+**Masquage** : si le consommé porte sur moins de `app.masquage.seuil_personnes` personnes (3 par défaut), un coût ou une marge à terminaison permettrait de déduire
+le coût d'une personne. Pour le CP (et tout rôle autre que le directeur), `IndicateursProjetHandler` renvoie alors la marge à terminaison, ses termes en euros et l'écart
+**vides, avec la raison**, avant toute sérialisation : écran et API ne reçoivent jamais la valeur. Le DP voit les valeurs. La marge vendue ne dépend d'aucun coût
+individuel : elle reste visible. Limite assumée : à un seuil de 3, la différence entre deux lectures de 3 et de 4 personnes révèle un coût individuel
+(`DeductionCoutIndividuelTest`) ; relever le seuil la ferme.
 
 ## Configuration
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-008
 
 namespace App\Integration\Infrastructure\Ecriture;
 
@@ -24,7 +24,7 @@ final class EcrivainCollaborateurs extends EcrivainDbal
 
     protected function colonnes(): array
     {
-        return ['code', 'nom_affiche', 'facturable', 'capacite_hebdo_jours'];
+        return ['code', 'nom_affiche', 'facturable', 'capacite_hebdo_jours', 'profil_code'];
     }
 
     protected function valeurs(LigneImport $ligne, array $ids): array
@@ -34,6 +34,8 @@ final class EcrivainCollaborateurs extends EcrivainDbal
             'nom_affiche' => $ligne->valeur('nom_affiche'),
             'facturable' => 'oui' === $ligne->valeur('facturable'),
             'capacite_hebdo_jours' => Jours::depuis($ligne->valeur('capacite_hebdo_jours'))->valeur,
+            // Rattache la personne au tarif de son profil (US-008) ; vide : ses temps ne sont pas valorisés.
+            'profil_code' => '' === $ligne->valeur('profil') ? null : $ligne->valeur('profil'),
         ];
     }
 }

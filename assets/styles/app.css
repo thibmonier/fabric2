@@ -125,6 +125,21 @@ a {
   color: var(--color-text-muted);
 }
 
+.coque__theme {
+  display: flex;
+  gap: 6px;
+}
+
+/* L'option active se reconnaît à sa coche et à sa bordure, pas à la couleur seule. */
+.coque__theme .bouton[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  border-width: 2px;
+}
+
+.coque__theme .bouton[aria-pressed='true']::before {
+  content: '✓ ';
+}
+
 .coque__utilisateur {
   font-weight: 600;
 }
@@ -292,7 +307,8 @@ h2 {
   background: var(--color-warning-soft);
 }
 
-.statut--applique {
+.statut--applique,
+.statut--deja_applique {
   background: var(--color-good-soft);
 }
 
@@ -312,4 +328,28 @@ h2 {
 .tableau .nombre {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* Correction d'une anomalie depuis le suivi (US-004) : formulaire compact dans le tableau. */
+.formulaire--en-ligne {
+  max-width: none;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.formulaire--en-ligne select {
+  min-height: var(--target-min);
+  max-width: 100%;
+}
+
+details {
+  margin-top: 14px;
+}
+
+summary {
+  min-height: var(--target-min);
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
 }

@@ -1,4 +1,4 @@
-{# Story: US-002 #}
+{# Story: US-002, US-004 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Suivi d'import · Pilotage de La Fabrique{% endblock %}
@@ -6,6 +6,10 @@
 {% block contenu %}
     <p><a href="{{ path('imports') }}">← Retour aux imports</a></p>
     <h1>Suivi de l'import</h1>
+
+    {% if erreur %}
+        <p class="alerte" role="alert">{{ erreur }}</p>
+    {% endif %}
 
     <section class="carte carte--large" aria-labelledby="titre-etat" data-import="{{ suivi.id }}">
         <h2 id="titre-etat">État</h2>
@@ -25,6 +29,13 @@
                 <dd>{{ suivi.appliqueLe|date('d/m/Y H:i', 'Europe/Paris') }}</dd>
             {% endif %}
         </dl>
+        {% if suivi.rejouable %}
+            <form method="post" action="{{ path('imports_rejouer', {id: suivi.id}) }}" class="formulaire">
+                <input type="hidden" name="_csrf_token" value="{{ jetonRejeu }}">
+                <button class="bouton" type="submit">Rejouer</button>
+                <span class="aide">Retraite le fichier conservé : après une correspondance, les lignes reliées sont ajoutées sans dupliquer les autres.</span>
+            </form>
+        {% endif %}
         {% if not suivi.termine %}
             <p>Le traitement est en cours. <a href="{{ path('imports_suivi', {id: suivi.id}) }}">Actualiser</a></p>
         {% endif %}
@@ -42,6 +53,8 @@
                         <th scope="col">Ligne</th>
                         <th scope="col">Type</th>
                         <th scope="col">Message</th>
+                        <th scope="col">État</th>
+                        <th scope="col">Correction</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -50,6 +63,25 @@
                             <td>{{ anomalie.ligne }}</td>
                             <td>{{ anomalie.type }}</td>
                             <td>{{ anomalie.message }}</td>
+                            <td>{{ anomalie.resolue ? 'Résolue' : 'Ouverte' }}</td>
+                            <td>
+                                {% if not anomalie.resolue and anomalie.typeObjetReference %}
+                                    <form method="post" action="{{ path('correspondances_enregistrer') }}" class="formulaire formulaire--en-ligne" data-relier>
+                                        <input type="hidden" name="_csrf_token" value="{{ jeton }}">
+                                        <input type="hidden" name="source" value="{{ suivi.codeSource }}">
+                                        <input type="hidden" name="type" value="{{ anomalie.typeObjetReference }}">
+                                        <input type="hidden" name="cle_source" value="{{ anomalie.cleReference }}">
+                                        <input type="hidden" name="retour" value="{{ suivi.id }}">
+                                        <label for="relier-{{ anomalie.ligne }}">Relier « {{ anomalie.cleReference }} » à</label>
+                                        <select id="relier-{{ anomalie.ligne }}" name="id_interne" required>
+                                            {% for objet in objets[anomalie.typeObjetReference] ?? [] %}
+                                                <option value="{{ objet.id }}">{{ objet.libelle }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button class="bouton" type="submit">Relier<span class="sr-only"> la clé « {{ anomalie.cleReference }} » (ligne {{ anomalie.ligne }})</span></button>
+                                    </form>
+                                {% endif %}
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>

@@ -1,6 +1,10 @@
 parameters:
     # Connexion par profil simulé (CA-4) : active hors prod uniquement.
     app.profil_simule_actif: true
+    # US-008 : en dessous de ce nombre de personnes dans le consommé, un coût (ou une marge) révélerait le coût d'une personne : masqué pour le CP.
+    app.masquage.seuil_personnes: 3
+    # US-008 : écart (en points) entre marge vendue et marge à terminaison au-delà duquel l'écart est rouge.
+    app.marge.seuil_ecart_rouge: '5.00'
 
 services:
     _defaults:
@@ -13,18 +17,34 @@ services:
     # Ports du Domain (exclu de l'autowiring) : une seule implémentation chacun.
     App\Acces\Domain\UtilisateurRepository: '@App\Acces\Infrastructure\Doctrine\DoctrineUtilisateurRepository'
     App\Acces\Domain\IdentityProvider: '@App\Acces\Infrastructure\ProfilSimuleIdentityProvider'
+    App\Acces\Domain\PreferenceRepository: '@App\Acces\Infrastructure\Doctrine\DoctrinePreferenceRepository'
 
     App\Integration\Domain\SourceRepository: '@App\Integration\Infrastructure\Doctrine\DoctrineSourceRepository'
     App\Integration\Domain\ImportRepository: '@App\Integration\Infrastructure\Doctrine\DoctrineImportRepository'
+    App\Integration\Domain\Transaction: '@App\Integration\Infrastructure\Doctrine\DoctrineTransaction'
+    App\Integration\Domain\CorrespondanceRepository: '@App\Integration\Infrastructure\Doctrine\DoctrineCorrespondanceRepository'
+    App\Integration\Domain\ReferentielInterne: '@App\Integration\Infrastructure\Doctrine\DbalReferentielInterne'
     App\Integration\Domain\SourceAdapter: '@App\Integration\Infrastructure\Csv\CsvSourceAdapter'
     App\Integration\Domain\EcritureDonnees: '@App\Integration\Infrastructure\Ecriture\DbalEcritureDonnees'
     App\Integration\Domain\StockageFichiers: '@App\Integration\Infrastructure\Storage\StockageFichiersLocal'
     App\Integration\Application\PlanificateurImport: '@App\Integration\Infrastructure\Messenger\MessengerPlanificateurImport'
     App\Projet\Domain\ProjetLecture: '@App\Projet\Infrastructure\Doctrine\DbalProjetLecture'
+    App\Projet\Domain\LotRepository: '@App\Projet\Infrastructure\Doctrine\DbalLotRepository'
+    App\Projet\Domain\LotsDuProjet: '@App\Projet\Infrastructure\Doctrine\DbalLotRepository'
+    App\Projet\Domain\ResteAFaireRepository: '@App\Projet\Infrastructure\Doctrine\DoctrineResteAFaireRepository'
+    App\Statistiques\Domain\SourceFaits: '@App\Statistiques\Infrastructure\Doctrine\DbalSourceFaits'
+    App\Statistiques\Domain\ContratProjets: '@App\Statistiques\Infrastructure\Doctrine\DbalContratProjets'
+    App\Statistiques\Domain\FaitsProjetRepository: '@App\Statistiques\Infrastructure\Doctrine\DbalFaitsProjetRepository'
+    App\Statistiques\Domain\CoutsConsommes: '@App\Statistiques\Infrastructure\Doctrine\DbalCoutsConsommes'
+    App\Shared\Application\MasquageCouts: '@App\Acces\Infrastructure\Security\SecurityMasquageCouts'
     App\Shared\Application\PerimetreCourant: '@App\Acces\Infrastructure\Security\SecurityPerimetreCourant'
     App\Shared\Domain\Horloge: '@App\Shared\Infrastructure\HorlogeSysteme'
 
     App\Acces\Application\UtilisateurCourant: '@App\Acces\Infrastructure\Security\SecurityUtilisateurCourant'
+
+    # Un nonce de CSP par requête : réinitialisé entre deux requêtes d'un même processus (worker, tests).
+    App\Shared\Application\CspNonce:
+        tags: [{ name: kernel.reset, method: reset }]
 
     # Le Domain est du PHP pur (entités, valeurs) : il n'est jamais un service.
     App\:
@@ -35,10 +55,20 @@ services:
 
     # Le Domain n'est pas autowiré : ses services sans dépendance se déclarent à la main.
     App\Integration\Domain\ValidateurLigne: ~
+    App\Acces\Domain\PolitiqueMasquage:
+        arguments: ['%app.masquage.seuil_personnes%']
+
+    App\Statistiques\Application\IndicateursProjetHandler:
+        arguments:
+            $seuilEcartMarge: '%app.marge.seuil_ecart_rouge%'
 
     # Fichiers déposés : hors webroot, un dossier par environnement ; supprimés après traitement.
     App\Integration\Infrastructure\Storage\StockageFichiersLocal:
         arguments: ['%kernel.project_dir%/var/imports/%kernel.environment%']
+
+    App\Integration\Infrastructure\Fixtures\JeuFictifFixtures:
+        arguments:
+            $dossier: '%kernel.project_dir%/fixtures/csv'
 
     # Handler Messenger déclaré ici pour garder l'Application sans dépendance à Symfony.
     App\Integration\Application\ImporterLotHandler:

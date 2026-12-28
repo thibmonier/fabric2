@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-004, US-005
 
 namespace App\Integration\Domain;
 
@@ -12,6 +12,10 @@ final class Import
     public private(set) StatutImport $statut = StatutImport::Recu;
     public private(set) int $lignes = 0;
     public private(set) ?\DateTimeImmutable $appliqueLe = null;
+    /** Le fichier déposé, gardé pour le rejeu tant qu'il reste des anomalies à corriger ; `null` sinon. */
+    public private(set) ?string $emplacement = null;
+    /** SHA-256 du fichier : un même lot redéposé retrouve son import au lieu d'en créer un autre. */
+    public private(set) ?string $empreinte = null;
 
     private function __construct(
         public readonly string $id,
@@ -44,6 +48,43 @@ final class Import
     {
         $this->exigerEnCours();
         $this->statut = StatutImport::Rejete;
+    }
+
+    /** Repart du statut « reçu » pour être traité de nouveau avec le fichier conservé. */
+    public function rejouer(): void
+    {
+        if (!$this->statut->estTermine()) {
+            throw new \LogicException(\sprintf('L\'import est encore en cours (%s) : il ne se rejoue pas.', $this->statut->value));
+        }
+        $this->statut = StatutImport::Recu;
+        $this->appliqueLe = null;
+    }
+
+    public function identifier(string $empreinte): void
+    {
+        if (1 !== preg_match('/^[0-9a-f]{64}$/', $empreinte)) {
+            throw new \InvalidArgumentException('L\'empreinte attendue est un SHA-256 en hexadécimal.');
+        }
+        $this->empreinte = $empreinte;
+    }
+
+    /** Le lot redéposé à l'identique n'a rien changé : le résultat appliqué reste celui de l'import. */
+    public function constaterDejaApplique(): void
+    {
+        if (StatutImport::Applique !== $this->statut && StatutImport::DejaApplique !== $this->statut) {
+            throw new \LogicException(\sprintf('Seul un import appliqué peut être « déjà appliqué » (statut : %s).', $this->statut->value));
+        }
+        $this->statut = StatutImport::DejaApplique;
+    }
+
+    public function conserverFichier(string $emplacement): void
+    {
+        $this->emplacement = $emplacement;
+    }
+
+    public function oublierFichier(): void
+    {
+        $this->emplacement = null;
     }
 
     private function exigerEnCours(): void

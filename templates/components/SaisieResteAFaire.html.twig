@@ -1,0 +1,52 @@
+{# Story: US-007 #}
+{% set historique = this.historique %}
+<section {{ attributes.defaults({class: 'saisie-raf', 'aria-labelledby': 'titre-raf-' ~ lotId, 'data-lot': lotId}) }}>
+    <h3 id="titre-raf-{{ lotId }}">Reste à faire du lot « {{ libelle }} »</h3>
+
+    {% if this.peutSaisir %}
+        <form class="formulaire" method="post" data-action="live#action:prevent" data-live-action-param="saisir" novalidate>
+            <div class="champ">
+                <label for="reste-a-faire-jours-{{ lotId }}">Reste à faire (jours)</label>
+                <input id="reste-a-faire-jours-{{ lotId }}" name="jours" type="text" inputmode="decimal" autocomplete="off" required
+                       data-model="jours" value="{{ jours }}"
+                       {% if erreurs.jours is defined %}aria-invalid="true" aria-describedby="erreur-jours-{{ lotId }}"{% else %}aria-describedby="aide-jours-{{ lotId }}"{% endif %}>
+                <p class="aide" id="aide-jours-{{ lotId }}">Nombre de jours restants, par exemple 12,5.</p>
+                {% if erreurs.jours is defined %}
+                    <p class="alerte" id="erreur-jours-{{ lotId }}" role="alert">Reste à faire (jours) : {{ erreurs.jours }}</p>
+                {% endif %}
+            </div>
+            <div class="champ">
+                <label for="reste-a-faire-commentaire-{{ lotId }}">Commentaire (facultatif)</label>
+                <input id="reste-a-faire-commentaire-{{ lotId }}" name="commentaire" type="text" maxlength="500" autocomplete="off"
+                       data-model="commentaire" value="{{ commentaire }}"
+                       {% if erreurs.commentaire is defined %}aria-invalid="true" aria-describedby="erreur-commentaire-{{ lotId }}"{% endif %}>
+                {% if erreurs.commentaire is defined %}
+                    <p class="alerte" id="erreur-commentaire-{{ lotId }}" role="alert">Commentaire : {{ erreurs.commentaire }}</p>
+                {% endif %}
+            </div>
+            <button class="bouton" type="submit">Enregistrer le reste à faire</button>
+            {% if enregistre %}
+                <p class="statut statut--ok" role="status">Reste à faire enregistré.</p>
+            {% endif %}
+        </form>
+    {% endif %}
+
+    <table class="tableau" data-historique>
+        <caption>Historique des saisies du lot, la plus récente en premier</caption>
+        <thead>
+        <tr><th scope="col">Reste à faire</th><th scope="col">Saisi par</th><th scope="col">Saisi le</th><th scope="col">Commentaire</th></tr>
+        </thead>
+        <tbody>
+        {% for saisie in historique %}
+            <tr>
+                <td data-saisie-jours>{{ saisie.jours|number_format(2, ',', ' ') }} j</td>
+                <td data-saisie-auteur>{{ saisie.saisiPar }}</td>
+                <td>{{ saisie.saisiLe|date('d/m/Y H:i', 'Europe/Paris') }}</td>
+                <td>{{ saisie.commentaire ?? '—' }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">Aucune saisie pour ce lot.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>

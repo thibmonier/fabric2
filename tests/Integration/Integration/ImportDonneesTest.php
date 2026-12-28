@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Integration;
 
 use App\Integration\Application\ImporterLot;
 use App\Integration\Application\ImporterLotHandler;
+use App\Integration\Domain\Correspondance;
 use App\Integration\Domain\EcritureDonnees;
 use App\Integration\Domain\Import;
 use App\Integration\Domain\ImportRepository;
@@ -13,6 +14,7 @@ use App\Integration\Domain\LigneImport;
 use App\Integration\Domain\Source;
 use App\Integration\Domain\SourceAdapter;
 use App\Integration\Domain\StatutImport;
+use App\Integration\Domain\Transaction;
 use App\Integration\Domain\TypeObjet;
 use App\Integration\Domain\ValidateurLigne;
 use App\Integration\Infrastructure\Storage\StockageFichiersLocal;
@@ -108,7 +110,99 @@ final class ImportDonneesTest extends KernelTestCase
         $anomalie = $this->connexion()->fetchAssociative('SELECT ligne, type, message FROM anomalie');
         self::assertIsArray($anomalie);
         self::assertSame(3, $anomalie['ligne']);
+        self::assertSame('identifiant_inconnu', $anomalie['type']);
         self::assertStringContainsString('« INCONNU »', \is_string($anomalie['message']) ? $anomalie['message'] : '');
+    }
+
+    // US-004 CA-1 : une clé introuvable devient une anomalie « identifiant_inconnu » qui retient quoi relier ; la ligne n'est pas appliquée.
+    public function testUnCodeCollaborateurInconnuEstSignaleSansEtreApplique(): void
+    {
+        $source = $this->source('csv_everwin');
+        $this->univers($source);
+        $lignes = JeuDeDonnees::temps(2);
+        $lignes[1] = new LigneImport(3, array_replace($lignes[1]->valeurs, ['collaborateur' => 'C999']));
+
+        $this->charger($source, TypeObjet::Temps, array_values($lignes));
+
+        self::assertSame(1, $this->compter('temps'));
+        $anomalie = $this->connexion()->fetchAssociative('SELECT ligne, type, type_objet_reference, cle_reference FROM anomalie');
+        self::assertSame(['ligne' => 3, 'type' => 'identifiant_inconnu', 'type_objet_reference' => 'collaborateurs', 'cle_reference' => 'C999'], $anomalie);
+    }
+
+    // US-004 CA-3 : une correspondance déjà enregistrée relie la ligne sans anomalie.
+    public function testUneCorrespondanceEnregistreeRelieLaLigneSansAnomalie(): void
+    {
+        $source = $this->source('csv_everwin');
+        $this->univers($source);
+        $collaborateur = $this->connexion()->fetchOne('SELECT id FROM collaborateur');
+        self::assertIsString($collaborateur);
+        $this->entityManager()->persist(new Correspondance(Uuid::v7()->toRfc4122(), $source, TypeObjet::Collaborateurs, 'C999', $collaborateur, 'admin', new \DateTimeImmutable()));
+        $this->entityManager()->flush();
+        $lignes = JeuDeDonnees::temps(1);
+        $lignes[0] = new LigneImport(2, array_replace($lignes[0]->valeurs, ['collaborateur' => 'C999']));
+
+        $this->charger($source, TypeObjet::Temps, $lignes);
+
+        self::assertSame(0, $this->compter('anomalie'));
+        self::assertSame($collaborateur, $this->connexion()->fetchOne('SELECT collaborateur_id FROM temps'));
+    }
+
+    // US-004 CA-2 : relier la clé puis rejouer applique la ligne et fait passer l'anomalie à « résolue ».
+    public function testRelierLaCleEtRejouerAppliqueLaLigneEtResoutLAnomalie(): void
+    {
+        $source = $this->source('csv_everwin');
+        $this->univers($source);
+        $lignes = JeuDeDonnees::temps(2);
+        $lignes[1] = new LigneImport(3, array_replace($lignes[1]->valeurs, ['collaborateur' => 'C999']));
+        $lignes = array_values($lignes);
+        $import = $this->charger($source, TypeObjet::Temps, $lignes);
+        self::assertSame(1, $this->compter('temps'));
+        $collaborateur = $this->connexion()->fetchOne('SELECT id FROM collaborateur');
+        self::assertIsString($collaborateur);
+        $this->entityManager()->persist(new Correspondance(Uuid::v7()->toRfc4122(), $source, TypeObjet::Collaborateurs, 'C999', $collaborateur, 'admin', new \DateTimeImmutable()));
+        $this->entityManager()->flush();
+
+        $import->rejouer();
+        $this->entityManager()->flush();
+        $this->traiter($import, new AdaptateurFictif($lignes), 'inutile');
+
+        self::assertSame(2, $this->compter('temps'), 'La ligne reliée est ajoutée, l\'autre n\'est pas dupliquée.');
+        self::assertSame([['resolue' => true, 'type' => 'identifiant_inconnu']], $this->connexion()->fetchAllAssociative('SELECT resolue, type FROM anomalie'));
+        self::assertSame(StatutImport::Applique, $import->statut);
+    }
+
+    public function testUneAnomalieSansCorrespondanceResteOuverteAuRejeuSansEtreDupliquee(): void
+    {
+        $source = $this->source('csv_everwin');
+        $this->univers($source);
+        $lignes = JeuDeDonnees::temps(2);
+        $lignes[1] = new LigneImport(3, array_replace($lignes[1]->valeurs, ['collaborateur' => 'C999']));
+        $lignes = array_values($lignes);
+        $import = $this->charger($source, TypeObjet::Temps, $lignes);
+
+        $import->rejouer();
+        $this->entityManager()->flush();
+        $this->traiter($import, new AdaptateurFictif($lignes), 'inutile');
+
+        self::assertSame([['resolue' => false, 'ligne' => 3]], $this->connexion()->fetchAllAssociative('SELECT resolue, ligne FROM anomalie'));
+    }
+
+    public function testUneCorrespondanceDUneAutreSourceNeRelieRien(): void
+    {
+        $source = $this->source('csv_everwin');
+        $autre = $this->source('csv_float');
+        $this->univers($source);
+        $collaborateur = $this->connexion()->fetchOne('SELECT id FROM collaborateur');
+        self::assertIsString($collaborateur);
+        $this->entityManager()->persist(new Correspondance(Uuid::v7()->toRfc4122(), $autre, TypeObjet::Collaborateurs, 'C999', $collaborateur, 'admin', new \DateTimeImmutable()));
+        $this->entityManager()->flush();
+        $lignes = JeuDeDonnees::temps(1);
+        $lignes[0] = new LigneImport(2, array_replace($lignes[0]->valeurs, ['collaborateur' => 'C999']));
+
+        $this->charger($source, TypeObjet::Temps, $lignes);
+
+        self::assertSame(0, $this->compter('temps'));
+        self::assertSame(1, $this->compter('anomalie'));
     }
 
     public function testLeProjetPorteLeCodeDeSonChefDeProjet(): void
@@ -120,6 +214,41 @@ final class ImportDonneesTest extends KernelTestCase
         self::assertSame('camille-cp', $this->connexion()->fetchOne('SELECT chef_projet_code FROM projet'));
         self::assertSame('120000.00', $this->connexion()->fetchOne('SELECT montant_contrat FROM projet'));
         self::assertNull($this->connexion()->fetchOne('SELECT fin_prevue FROM projet'));
+    }
+
+    // US-008 : montants du projet (coût prévu, achats), profil du collaborateur et coûts par profil.
+    public function testLeCoutPrevuLesAchatsEtLeProfilSontEcrits(): void
+    {
+        $source = $this->source('csv_everwin');
+        $this->charger($source, TypeObjet::Clients, JeuDeDonnees::clients());
+        $this->charger($source, TypeObjet::Collaborateurs, JeuDeDonnees::collaborateurs());
+        $this->charger($source, TypeObjet::Projets, JeuDeDonnees::projets());
+
+        self::assertSame('84000.50', $this->connexion()->fetchOne('SELECT cout_prevu FROM projet'));
+        self::assertSame('2500.00', $this->connexion()->fetchOne('SELECT achats FROM projet'));
+        self::assertSame('dev', $this->connexion()->fetchOne('SELECT profil_code FROM collaborateur'));
+    }
+
+    public function testLesCoutsParProfilSontImportesEtRejouablesSansDoublon(): void
+    {
+        $source = $this->source('csv_everwin');
+
+        $this->charger($source, TypeObjet::CoutsProfil, JeuDeDonnees::coutsProfil());
+        $this->charger($source, TypeObjet::CoutsProfil, JeuDeDonnees::coutsProfil());
+
+        self::assertSame(2, $this->compter('cout_profil'));
+        self::assertSame(['480.00', '510.50'], $this->connexion()->fetchFirstColumn('SELECT cout_journalier FROM cout_profil ORDER BY valable_du'));
+        self::assertSame(0, $this->compter('anomalie'));
+    }
+
+    public function testUnCoutParProfilNegatifEstUneAnomalieDeValeur(): void
+    {
+        $lignes = [new LigneImport(2, ['cle_source' => 'CP1', 'profil' => 'dev', 'cout_journalier' => '-5', 'valable_du' => '2026-01-01'])];
+
+        $this->charger($this->source('csv_everwin'), TypeObjet::CoutsProfil, $lignes);
+
+        self::assertSame(0, $this->compter('cout_profil'));
+        self::assertSame(1, $this->compter('anomalie'));
     }
 
     public function testDeuxSourcesPeuventAvoirLaMemeCle(): void
@@ -159,7 +288,7 @@ final class ImportDonneesTest extends KernelTestCase
     public function testLeJeuFictifSImporteSansAnomalie(): void
     {
         $source = $this->source('csv_everwin');
-        $fichiers = ['01-clients' => TypeObjet::Clients, '02-collaborateurs' => TypeObjet::Collaborateurs, '03-projets' => TypeObjet::Projets, '04-lots' => TypeObjet::Lots, '05-temps' => TypeObjet::Temps];
+        $fichiers = ['01-clients' => TypeObjet::Clients, '02-collaborateurs' => TypeObjet::Collaborateurs, '03-projets' => TypeObjet::Projets, '04-lots' => TypeObjet::Lots, '05-temps' => TypeObjet::Temps, '06-couts-profil' => TypeObjet::CoutsProfil];
 
         foreach ($fichiers as $nom => $type) {
             $contenu = file_get_contents(\dirname(__DIR__, 3) . '/fixtures/csv/' . $nom . '.csv');
@@ -173,6 +302,13 @@ final class ImportDonneesTest extends KernelTestCase
         self::assertSame(3, $this->connexion()->fetchOne("SELECT COUNT(*) FROM projet WHERE chef_projet_code = 'camille-cp'"));
         self::assertSame(4, $this->connexion()->fetchOne('SELECT COUNT(DISTINCT chef_projet_code) FROM projet'));
         self::assertSame(96, $this->compter('temps'));
+        // US-008 CA-3, CA-4, CA-5 : un projet de 6 personnes, un projet de 2 personnes, un projet sans montant de contrat.
+        $parProjet = $this->connexion()->fetchFirstColumn('SELECT COUNT(DISTINCT t.collaborateur_id) FROM projet p JOIN temps t ON t.projet_id = p.id GROUP BY p.code');
+        self::assertContains(6, $parProjet);
+        self::assertContains(2, $parProjet);
+        self::assertSame(0, $this->compter('collaborateur WHERE profil_code IS NULL'));
+        self::assertGreaterThan(0, $this->compter('projet WHERE montant_contrat IS NULL'));
+        self::assertGreaterThan(0, $this->compter('projet WHERE cout_prevu IS NOT NULL AND montant_contrat IS NOT NULL'));
     }
 
     private function empreinteDesTemps(Source $source): string
@@ -218,7 +354,14 @@ final class ImportDonneesTest extends KernelTestCase
         $imports = self::getContainer()->get(ImportRepository::class);
         $import = Import::recevoir($imports->prochaineIdentite(), $source, $type, new \DateTimeImmutable());
         $imports->enregistrer($import);
+        $this->traiter($import, $adaptateur, $emplacement);
 
+        return $import;
+    }
+
+    private function traiter(Import $import, SourceAdapter $adaptateur, string $emplacement): void
+    {
+        $imports = self::getContainer()->get(ImportRepository::class);
         $handler = new ImporterLotHandler(
             $imports,
             $adaptateur,
@@ -226,10 +369,9 @@ final class ImportDonneesTest extends KernelTestCase
             self::getContainer()->get(EcritureDonnees::class),
             new StockageFichiersLocal($this->dossier),
             new HorlogeFixe(),
+            self::getContainer()->get(Transaction::class),
         );
         $handler(new ImporterLot($import->id, $emplacement));
-
-        return $import;
     }
 
     private function ecrireCsv(string $contenu): string

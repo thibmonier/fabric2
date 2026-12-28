@@ -30,6 +30,8 @@ use Symfony\Component\Uid\Uuid;
 final class ImportContext implements Context
 {
     private ?string $fichier = null;
+    /** @var array<string, string> version physique (xmin) de chaque temps, notée avant un rejeu */
+    private array $versions = [];
 
     public function __construct(
         private readonly Navigateur $navigateur,
@@ -92,6 +94,40 @@ final class ImportContext implements Context
         $this->fichier = $this->ecrire(JeuDeDonnees::csv(array_values($lignes)));
     }
 
+    #[Given('un fichier CSV de :nombre lignes de temps dont la ligne :ligne cite le collaborateur :code')]
+    public function unFichierDeTempsAvecUnCollaborateurInconnu(int $nombre, int $ligne, string $code): void
+    {
+        $lignes = JeuDeDonnees::temps($nombre);
+        $lignes[$ligne - 2] = new LigneImport($ligne, array_replace($lignes[$ligne - 2]->valeurs, ['collaborateur' => $code]));
+        $this->fichier = $this->ecrire(JeuDeDonnees::csv(array_values($lignes)));
+    }
+
+    #[Given('un lot corrigé de :nombre lignes de temps dont les lignes :a et :b ont :jours jours')]
+    public function unLotCorrige(int $nombre, int $a, int $b, string $jours): void
+    {
+        $lignes = JeuDeDonnees::temps($nombre);
+        foreach ([$a, $b] as $numero) {
+            $lignes[$numero - 2] = new LigneImport($numero, array_replace($lignes[$numero - 2]->valeurs, ['jours' => $jours]));
+        }
+        $this->fichier = $this->ecrire(JeuDeDonnees::csv(array_values($lignes)));
+    }
+
+    #[Given('un fichier CSV de :nombre lignes de clients dont la ligne :ligne a une clé de plus de 100 caractères')]
+    public function unFichierDeClientsAvecUneCleTropLongue(int $nombre, int $ligne): void
+    {
+        $csv = "cle_source;nom\n";
+        for ($i = 1; $i <= $nombre; ++$i) {
+            $csv .= ($i === $ligne ? str_repeat('K', 101) : 'N' . $i) . ';Client ' . $i . "\n";
+        }
+        $this->fichier = $this->ecrire($csv);
+    }
+
+    #[Given('je note la version de chaque temps')]
+    public function jeNoteLesVersions(): void
+    {
+        $this->versions = $this->versionsDesTemps();
+    }
+
     #[Given('un fichier CSV sans les en-têtes attendus')]
     public function unFichierSansEnTetes(): void
     {
@@ -144,6 +180,14 @@ final class ImportContext implements Context
         $handler($message);
     }
 
+    #[When('je rejoue l\'import')]
+    public function jeRejoueLImport(): void
+    {
+        $this->navigateur->appeler('GET', '/imports/' . $this->dernierImport());
+        $this->navigateur->client()->submit($this->navigateur->client()->getCrawler()->selectButton('Rejouer')->form());
+        Verifier::egal(303, $this->navigateur->reponse()->getStatusCode(), 'Redirection après « Rejouer ».');
+    }
+
     #[When('j\'ouvre le suivi de l\'import à l\'écran')]
     public function jOuvreLeSuiviALEcran(): void
     {
@@ -174,6 +218,32 @@ final class ImportContext implements Context
     public function desTempsSontEnregistres(int $nombre): void
     {
         Verifier::egal($nombre, $this->connexion->fetchOne('SELECT COUNT(*) FROM temps'), 'Temps en base.');
+    }
+
+    #[Then(':nombre import(s) est/sont enregistré(s)')]
+    public function desImportsSontEnregistres(int $nombre): void
+    {
+        Verifier::egal($nombre, $this->connexion->fetchOne('SELECT COUNT(*) FROM import'), 'Imports en base.');
+    }
+
+    #[Then(':nombre client(s) est/sont enregistré(s)')]
+    public function desClientsSontEnregistres(int $nombre): void
+    {
+        Verifier::egal($nombre, $this->connexion->fetchOne('SELECT COUNT(*) FROM client'), 'Clients en base.');
+    }
+
+    #[Then('aucun temps n\'a été réécrit')]
+    public function aucunTempsReecrit(): void
+    {
+        $this->desTempsOntEteReecrits(0);
+    }
+
+    #[Then(':nombre temps ont été réécrits')]
+    public function desTempsOntEteReecrits(int $nombre): void
+    {
+        $apres = $this->versionsDesTemps();
+        $reecrits = array_filter($apres, fn(string $version, string $cle): bool => ($this->versions[$cle] ?? null) !== $version, ARRAY_FILTER_USE_BOTH);
+        Verifier::egal($nombre, \count($reecrits), 'Temps réécrits.');
     }
 
     #[Then('le fichier déposé est supprimé')]
@@ -216,6 +286,24 @@ final class ImportContext implements Context
         Verifier::egal((string) $nombre, $this->navigateur->client()->getCrawler()->filter('[data-lignes]')->text(), 'Nombre de lignes affiché.');
     }
 
+    #[Then('l\'anomalie de la ligne :ligne est résolue')]
+    public function lAnomalieEstResolue(int $ligne): void
+    {
+        Verifier::egal([true], $this->connexion->fetchFirstColumn('SELECT resolue FROM anomalie WHERE ligne = :ligne', ['ligne' => $ligne]), 'Anomalie de la ligne ' . $ligne);
+    }
+
+    #[Then('aucune anomalie n\'est enregistrée')]
+    public function aucuneAnomalie(): void
+    {
+        Verifier::egal(0, $this->connexion->fetchOne('SELECT COUNT(*) FROM anomalie'), 'Anomalies en base.');
+    }
+
+    #[Then('le suivi indique :nombre anomalie ouverte')]
+    public function leSuiviIndiqueLesAnomaliesOuvertes(int $nombre): void
+    {
+        Verifier::vrai(str_contains($this->navigateur->client()->getCrawler()->filter('#titre-anomalies')->text(), \sprintf('(%d)', $nombre)), 'Nombre d\'anomalies ouvertes.');
+    }
+
     #[Then('le suivi propose d\'actualiser')]
     public function leSuiviProposeDActualiser(): void
     {
@@ -233,6 +321,15 @@ final class ImportContext implements Context
     public function uneAnomalieEstEnregistree(int $nombre, string $type, int $ligne): void
     {
         Verifier::egal($nombre, $this->connexion->fetchOne('SELECT COUNT(*) FROM anomalie WHERE type = :type AND ligne = :ligne', ['type' => $type, 'ligne' => $ligne]), 'Anomalies.');
+    }
+
+    /** @return array<string, string> */
+    private function versionsDesTemps(): array
+    {
+        /** @var array<string, string> $versions */
+        $versions = $this->connexion->fetchAllKeyValue('SELECT cle_source, xmin::text FROM temps');
+
+        return $versions;
     }
 
     private function fichierDepose(): string

@@ -29,7 +29,7 @@ final class EcrivainTemps extends EcrivainDbal
 
     protected function references(): array
     {
-        return ['collaborateur' => 'collaborateur', 'projet' => 'projet', 'lot' => 'lot'];
+        return ['collaborateur' => TypeObjet::Collaborateurs, 'projet' => TypeObjet::Projets, 'lot' => TypeObjet::Lots];
     }
 
     protected function valeurs(LigneImport $ligne, array $ids): array

@@ -12,6 +12,257 @@
         }
     ],
     "paths": {
+        "/api/v1/imports/{importId}/anomalies": {
+            "get": {
+                "operationId": "api_imports_importIdanomalies_get_collection",
+                "tags": [
+                    "Anomalie"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Import inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Anomalie collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Anomalie"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Anomalie.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Anomalie.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Les anomalies d'un import, par ligne (1 000 au plus)",
+                "description": "Les anomalies d'un import, par ligne (1 000 au plus)",
+                "parameters": [
+                    {
+                        "name": "importId",
+                        "in": "path",
+                        "description": "ImportApi identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
+        "/api/v1/correspondances": {
+            "get": {
+                "operationId": "api_correspondances_get_collection",
+                "tags": [
+                    "Correspondance"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Correspondance collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Correspondance"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Correspondance.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Correspondance.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Les correspondances enregistr\u00e9es, par type puis cl\u00e9 source",
+                "description": "Les correspondances enregistr\u00e9es, par type puis cl\u00e9 source",
+                "parameters": []
+            },
+            "put": {
+                "operationId": "api_correspondances_put",
+                "tags": [
+                    "Correspondance"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Source, type ou cl\u00e9 invalides, ou identifiant interne inexistant : probl\u00e8me RFC 9457, rien n'est \u00e9crit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "200": {
+                        "description": "Correspondance resource updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Correspondance"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Correspondance.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Relie une cl\u00e9 source \u00e0 un objet interne (cr\u00e9e ou corrige la correspondance)",
+                "description": "Rejouer ensuite l'import : les lignes reli\u00e9es sont appliqu\u00e9es et leur anomalie passe \u00ab r\u00e9solue \u00bb.",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The updated Correspondance resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "source",
+                                    "type",
+                                    "cleSource",
+                                    "idInterne"
+                                ],
+                                "properties": {
+                                    "source": {
+                                        "type": "string",
+                                        "example": "csv_everwin"
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "clients",
+                                            "collaborateurs",
+                                            "projets",
+                                            "lots"
+                                        ]
+                                    },
+                                    "cleSource": {
+                                        "type": "string",
+                                        "example": "C999"
+                                    },
+                                    "idInterne": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
+        },
         "/api/v1/imports": {
             "post": {
                 "operationId": "api_imports_post",
@@ -21,6 +272,9 @@
                 "responses": {
                     "403": {
                         "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "409": {
+                        "description": "Un import est d\u00e9j\u00e0 en cours pour cette source : probl\u00e8me RFC 9457, rien n'est \u00e9crit."
                     },
                     "422": {
                         "description": "Fichier invalide (en-t\u00eates manquants, plus de 10 Mo, pas un CSV) ou source inconnue : probl\u00e8me RFC 9457, rien n'est \u00e9crit.",
@@ -72,7 +326,7 @@
                     }
                 },
                 "summary": "D\u00e9pose un fichier CSV au format commun",
-                "description": "Trait\u00e9 en t\u00e2che de fond : suivre l'avancement avec GET /api/v1/imports/{id}.",
+                "description": "Trait\u00e9 en t\u00e2che de fond : suivre l'avancement avec GET /api/v1/imports/{id}. Red\u00e9poser le m\u00eame fichier rejoue l'import : appliqu\u00e9 sans anomalie ouverte, il passe \u00ab deja_applique \u00bb sans rien \u00e9crire ; sinon il est retrait\u00e9 (anomalies corrig\u00e9es par une correspondance).",
                 "parameters": [],
                 "requestBody": {
                     "description": "The new Import resource",
@@ -160,6 +414,56 @@
                 ]
             }
         },
+        "/api/v1/projets/{id}/indicateurs": {
+            "get": {
+                "operationId": "api_projets_idindicateurs_get",
+                "tags": [
+                    "IndicateursProjet"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "IndicateursProjet resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IndicateursProjet"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IndicateursProjet.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Indicateurs d'un projet : valeurs, formule et termes (jours ; euros ; marges, masqu\u00e9es si elles r\u00e9v\u00e8lent un co\u00fbt individuel)",
+                "description": "Indicateurs d'un projet : valeurs, formule et termes (jours ; euros ; marges, masqu\u00e9es si elles r\u00e9v\u00e8lent un co\u00fbt individuel)",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "IndicateursProjet identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
         "/api/v1/moi": {
             "get": {
                 "operationId": "api_moi_get",
@@ -205,6 +509,109 @@
                 "summary": "Profil de la personne connect\u00e9e",
                 "description": "Profil de la personne connect\u00e9e",
                 "parameters": []
+            }
+        },
+        "/api/v1/moi/preferences": {
+            "put": {
+                "operationId": "api_moipreferences_put",
+                "tags": [
+                    "Preferences"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "422": {
+                        "description": "Th\u00e8me inconnu ou absent : probl\u00e8me RFC 9457, rien n'est \u00e9crit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "200": {
+                        "description": "Preferences resource updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Preferences"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Preferences.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Choisit le th\u00e8me de l'application (conserv\u00e9 d'une session \u00e0 l'autre)",
+                "description": "Choisit le th\u00e8me de l'application (conserv\u00e9 d'une session \u00e0 l'autre)",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The updated Preferences resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "theme"
+                                ],
+                                "properties": {
+                                    "theme": {
+                                        "type": "string",
+                                        "enum": [
+                                            "clair",
+                                            "sombre"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
             }
         },
         "/api/v1/projets": {
@@ -312,6 +719,185 @@
                         "explode": false
                     }
                 ]
+            }
+        },
+        "/api/v1/lots/{lotId}/restes-a-faire": {
+            "get": {
+                "operationId": "api_lots_lotIdrestes-a-faire_get_collection",
+                "tags": [
+                    "ResteAFaire"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Lot d'un projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Lot inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "ResteAFaire collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ResteAFaire"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "ResteAFaire.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ResteAFaire.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Historique des restes \u00e0 faire d'un lot, la saisie la plus r\u00e9cente en premier",
+                "description": "Historique des restes \u00e0 faire d'un lot, la saisie la plus r\u00e9cente en premier",
+                "parameters": [
+                    {
+                        "name": "lotId",
+                        "in": "path",
+                        "description": "ResteAFaire identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_lots_lotIdrestes-a-faire_post",
+                "tags": [
+                    "ResteAFaire"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Lot d'un projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Lot inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Valeur n\u00e9gative ou non num\u00e9rique, commentaire trop long ou corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe le champ, rien n'est \u00e9crit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "201": {
+                        "description": "ResteAFaire resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ResteAFaire"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ResteAFaire.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Saisit le reste \u00e0 faire d'un lot (ajoute une saisie, n'en \u00e9crase aucune)",
+                "description": "L'atterrissage du projet est recalcul\u00e9 : `GET /api/v1/projets/{id}/indicateurs` refl\u00e8te la saisie.",
+                "parameters": [
+                    {
+                        "name": "lotId",
+                        "in": "path",
+                        "description": "ResteAFaire identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new ResteAFaire resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "jours"
+                                ],
+                                "properties": {
+                                    "jours": {
+                                        "type": "string",
+                                        "example": "12.5",
+                                        "description": "Jours restants, d\u00e9cimal positif ou nul (deux d\u00e9cimales au plus)."
+                                    },
+                                    "commentaire": {
+                                        "type": "string",
+                                        "maxLength": 500
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
             }
         },
         "/api/v1/session": {
@@ -433,6 +1019,79 @@
     },
     "components": {
         "schemas": {
+            "Anomalie": {
+                "type": "object",
+                "description": "Les anomalies d'un import (r\u00e9solues comprises) : ce qu'il faut relier pour les corriger. Droit IMPORTER.",
+                "properties": {
+                    "ligne": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "libelleType": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "resolue": {
+                        "type": "boolean"
+                    },
+                    "typeObjetReference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cleReference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "Anomalie.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "ligne": {
+                                "type": "integer"
+                            },
+                            "type": {
+                                "type": "string"
+                            },
+                            "libelleType": {
+                                "type": "string"
+                            },
+                            "message": {
+                                "type": "string"
+                            },
+                            "resolue": {
+                                "type": "boolean"
+                            },
+                            "typeObjetReference": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "cleReference": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "Les anomalies d'un import (r\u00e9solues comprises) : ce qu'il faut relier pour les corriger. Droit IMPORTER."
+            },
             "ConstraintViolation": {
                 "type": "object",
                 "description": "Unprocessable entity",
@@ -497,6 +1156,69 @@
                         ]
                     }
                 }
+            },
+            "Correspondance": {
+                "type": "object",
+                "description": "Correspondances saisies \u00e0 la main entre la cl\u00e9 d'un outil source et l'identifiant interne. Droit IMPORTER (administrateur).",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "cleSource": {
+                        "type": "string"
+                    },
+                    "idInterne": {
+                        "type": "string"
+                    },
+                    "creePar": {
+                        "type": "string"
+                    },
+                    "creeLe": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "Correspondance.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "source": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "type": "string"
+                            },
+                            "cleSource": {
+                                "type": "string"
+                            },
+                            "idInterne": {
+                                "type": "string"
+                            },
+                            "creePar": {
+                                "type": "string"
+                            },
+                            "creeLe": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                ],
+                "description": "Correspondances saisies \u00e0 la main entre la cl\u00e9 d'un outil source et l'identifiant interne. Droit IMPORTER (administrateur)."
             },
             "Error": {
                 "type": "object",
@@ -793,6 +1515,95 @@
                 ],
                 "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER."
             },
+            "IndicateursProjet": {
+                "type": "object",
+                "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive, avancement et marges d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur.\nMarges (US-008) : `statut` vaut calcule, non_calculable ou masque ; masqu\u00e9e, une marge n'a ni valeur ni terme et dit `raison` (le masquage a lieu\ndans la requ\u00eate des indicateurs, avant cette s\u00e9rialisation).",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "periode": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "vendu": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "consomme": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "resteAFaire": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "atterrissage": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "derive": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "avancement": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "marges": {
+                        "type": "array",
+                        "items": {}
+                    }
+                }
+            },
+            "IndicateursProjet.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "periode": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "vendu": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "consomme": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "resteAFaire": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "atterrissage": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "derive": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "avancement": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "marges": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        }
+                    }
+                ],
+                "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive, avancement et marges d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur.\nMarges (US-008) : `statut` vaut calcule, non_calculable ou masque ; masqu\u00e9e, une marge n'a ni valeur ni terme et dit `raison` (le masquage a lieu\ndans la requ\u00eate des indicateurs, avant cette s\u00e9rialisation)."
+            },
             "Moi": {
                 "type": "object",
                 "description": "Profil de la personne connect\u00e9e (GET /api/v1/moi).",
@@ -807,6 +1618,9 @@
                         "type": "string"
                     },
                     "libelleRole": {
+                        "type": "string"
+                    },
+                    "theme": {
                         "type": "string"
                     }
                 }
@@ -830,11 +1644,39 @@
                             },
                             "libelleRole": {
                                 "type": "string"
+                            },
+                            "theme": {
+                                "type": "string"
                             }
                         }
                     }
                 ],
                 "description": "Profil de la personne connect\u00e9e (GET /api/v1/moi)."
+            },
+            "Preferences": {
+                "type": "object",
+                "description": "Pr\u00e9f\u00e9rences de la personne connect\u00e9e (PUT /api/v1/moi/preferences).",
+                "properties": {
+                    "theme": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Preferences.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "theme": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "description": "Pr\u00e9f\u00e9rences de la personne connect\u00e9e (PUT /api/v1/moi/preferences)."
             },
             "Projet": {
                 "type": "object",
@@ -897,6 +1739,69 @@
                 ],
                 "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran."
             },
+            "ResteAFaire": {
+                "type": "object",
+                "description": "Reste \u00e0 faire d'un lot, en jours : historique en ajout seul (la derni\u00e8re saisie fait foi). M\u00eames handlers et m\u00eames droits\n(ProjetVoter) que le composant SaisieResteAFaire de la fiche projet. Saisie r\u00e9serv\u00e9e au chef de projet du projet.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "lotId": {
+                        "type": "string"
+                    },
+                    "jours": {
+                        "type": "string"
+                    },
+                    "commentaire": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "saisiPar": {
+                        "type": "string"
+                    },
+                    "saisiLe": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "ResteAFaire.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "lotId": {
+                                "type": "string"
+                            },
+                            "jours": {
+                                "type": "string"
+                            },
+                            "commentaire": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "saisiPar": {
+                                "type": "string"
+                            },
+                            "saisiLe": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                ],
+                "description": "Reste \u00e0 faire d'un lot, en jours : historique en ajout seul (la derni\u00e8re saisie fait foi). M\u00eames handlers et m\u00eames droits\n(ProjetVoter) que le composant SaisieResteAFaire de la fiche projet. Saisie r\u00e9serv\u00e9e au chef de projet du projet."
+            },
             "Session.Moi": {
                 "type": "object",
                 "description": "Session de la personne connect\u00e9e. L'ouverture par profil simul\u00e9 est r\u00e9serv\u00e9e aux environnements dev, demo et test :\nl'authenticator ne la traite pas en production, et le processeur r\u00e9pond alors 404 (CA-4).",
@@ -911,6 +1816,9 @@
                         "type": "string"
                     },
                     "libelleRole": {
+                        "type": "string"
+                    },
+                    "theme": {
                         "type": "string"
                     }
                 }
@@ -933,6 +1841,9 @@
                                 "type": "string"
                             },
                             "libelleRole": {
+                                "type": "string"
+                            },
+                            "theme": {
                                 "type": "string"
                             }
                         }
@@ -968,16 +1879,36 @@
             "description": "Profil de la personne connect\u00e9e (GET /api/v1/moi)."
         },
         {
+            "name": "Preferences",
+            "description": "Pr\u00e9f\u00e9rences de la personne connect\u00e9e (PUT /api/v1/moi/preferences)."
+        },
+        {
             "name": "Session",
             "description": "Session de la personne connect\u00e9e. L'ouverture par profil simul\u00e9 est r\u00e9serv\u00e9e aux environnements dev, demo et test :\nl'authenticator ne la traite pas en production, et le processeur r\u00e9pond alors 404 (CA-4)."
+        },
+        {
+            "name": "Anomalie",
+            "description": "Les anomalies d'un import (r\u00e9solues comprises) : ce qu'il faut relier pour les corriger. Droit IMPORTER."
+        },
+        {
+            "name": "Correspondance",
+            "description": "Correspondances saisies \u00e0 la main entre la cl\u00e9 d'un outil source et l'identifiant interne. Droit IMPORTER (administrateur)."
         },
         {
             "name": "Import",
             "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER."
         },
         {
+            "name": "IndicateursProjet",
+            "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive, avancement et marges d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur.\nMarges (US-008) : `statut` vaut calcule, non_calculable ou masque ; masqu\u00e9e, une marge n'a ni valeur ni terme et dit `raison` (le masquage a lieu\ndans la requ\u00eate des indicateurs, avant cette s\u00e9rialisation)."
+        },
+        {
             "name": "Projet",
             "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran."
+        },
+        {
+            "name": "ResteAFaire",
+            "description": "Reste \u00e0 faire d'un lot, en jours : historique en ajout seul (la derni\u00e8re saisie fait foi). M\u00eames handlers et m\u00eames droits\n(ProjetVoter) que le composant SaisieResteAFaire de la fiche projet. Saisie r\u00e9serv\u00e9e au chef de projet du projet."
         }
     ],
     "webhooks": {}

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-005
 
 namespace App\Integration\Presentation\Api;
 
@@ -11,10 +11,12 @@ use ApiPlatform\State\ProcessorInterface;
 use App\Integration\Application\ConsulterImportHandler;
 use App\Integration\Application\DeposerFichierHandler;
 use App\Integration\Domain\FichierInvalide;
+use App\Integration\Domain\ImportEnCours;
 use App\Integration\Domain\SourceInconnue;
 use App\Integration\Presentation\RequeteDepot;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 /** @implements ProcessorInterface<null, ImportApi> */
@@ -39,6 +41,8 @@ final readonly class DeposerImportProcessor implements ProcessorInterface
             $id = ($this->deposer)($this->depot->commande($requete));
         } catch (FichierInvalide|SourceInconnue $erreur) {
             throw new UnprocessableEntityHttpException($erreur->getMessage(), $erreur);
+        } catch (ImportEnCours $erreur) {
+            throw new ConflictHttpException($erreur->getMessage(), $erreur);
         }
 
         return ImportApi::depuis(($this->consulter)($id));

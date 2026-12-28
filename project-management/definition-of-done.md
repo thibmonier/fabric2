@@ -13,6 +13,7 @@ API Platform, Doctrine / PostgreSQL, Twig + Live Components (voir [tech-spec.md]
 ## Tests
 
 - [ ] TDD : chaque critère d'acceptation a au moins un test (PHPUnit ou Behat) qui a d'abord échoué
+- [ ] Rouge d'abord : un commit `test(<scope>): …` dont le test **échoue** précède le commit `feat(<scope>): …` qui le fait passer ; la revue de story le vérifie dans `git log`
 - [ ] Couverture ≥ 80 % (globale et sur le code de la story) ; **100 % des formules §10 et des droits touchés**
 - [ ] Intégration sur PostgreSQL réel ; droits testés par l'écran **et** par l'API avec les profils CP et DP
 - [ ] Parcours E2E Behat/Panther mis à jour si la story change un parcours principal

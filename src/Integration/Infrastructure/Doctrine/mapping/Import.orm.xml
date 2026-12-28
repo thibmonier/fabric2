@@ -8,10 +8,15 @@
             <join-column name="source_id" nullable="false" on-delete="RESTRICT"/>
         </many-to-one>
         <field name="typeObjet" column="type_objet" type="string" length="20" enum-type="App\Integration\Domain\TypeObjet"/>
-        <field name="statut" type="string" length="10" enum-type="App\Integration\Domain\StatutImport"/>
+        <field name="statut" type="string" length="20" enum-type="App\Integration\Domain\StatutImport"/>
         <field name="lignes" type="integer"/>
         <field name="recuLe" column="recu_le" type="datetimetz_immutable"/>
+        <field name="emplacement" type="string" length="255" nullable="true"/>
+        <field name="empreinte" type="string" length="64" nullable="true"/>
         <field name="appliqueLe" column="applique_le" type="datetimetz_immutable" nullable="true"/>
+        <unique-constraints>
+            <unique-constraint name="import_source_empreinte_uniq" columns="source_id,empreinte"/>
+        </unique-constraints>
         <indexes>
             <index name="import_recu_le_idx" columns="recu_le"/>
         </indexes>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Integration\Domain\Correspondance" table="correspondance">
+        <id name="id" type="guid"/>
+        <many-to-one field="source" target-entity="App\Integration\Domain\Source">
+            <join-column name="source_id" nullable="false" on-delete="RESTRICT"/>
+        </many-to-one>
+        <field name="typeObjet" column="type_objet" type="string" length="20" enum-type="App\Integration\Domain\TypeObjet"/>
+        <field name="cleSource" column="cle_source" type="string" length="100"/>
+        <field name="idInterne" column="id_interne" type="guid"/>
+        <field name="creePar" column="cree_par" type="string" length="100"/>
+        <field name="creeLe" column="cree_le" type="datetimetz_immutable"/>
+        <unique-constraints>
+            <unique-constraint name="correspondance_source_type_cle_uniq" columns="source_id,type_objet,cle_source"/>
+        </unique-constraints>
+    </entity>
+</doctrine-mapping>

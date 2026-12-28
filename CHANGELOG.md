@@ -8,8 +8,34 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 - Le noyau accepte `APP_ENV=demo` (il le refusait : l'environnement demo ne pouvait pas démarrer).
 
+### Changed
+
+- `GET /api/v1/moi` et `POST /api/v1/session` renvoient aussi le `theme` de la personne (`clair` par défaut).
+- Le nombre d'anomalies d'un import (suivi, liste, API) compte les anomalies **ouvertes** : une anomalie résolue au rejeu n'y figure plus mais reste listée.
+- `phpunit.dist.xml` : `memory_limit` à 512 Mo (la suite approchait les 128 Mo par défaut) ; `composer behat` aussi.
+
 ### Added
 
+- US-008 : **marge vendue**, **marge à terminaison** et **écart de marge** (rouge avec libellé au-delà de `app.marge.seuil_ecart_rouge`) sur la fiche projet et `GET /api/v1/projets/{id}/indicateurs` (`marges`), avec formule et termes en euros ; « non calculable » sans montant de contrat. Formules `MargeVendue`, `MargeATerminaison`, `EcartMarge`, `CoutResteAFaire` ; `PolitiqueMasquage` testée à 100 % sans mutant survivant.
+- US-008 : **masquage des coûts individuels** : sous `app.masquage.seuil_personnes` personnes dans le consommé, la marge à terminaison, ses coûts et l'écart sont masqués avec la raison pour le CP, avant sérialisation (écran et API) ; le DP voit les valeurs ; tests de déduction par différence.
+- US-008 : format commun : colonnes `cout_prevu` et `achats` (projets), `profil` (collaborateurs), type `couts_profil` ; migration réversible (`projet.cout_prevu`, `projet.achats`, `collaborateur.profil_code`, `cout_profil`) ; jeu fictif complété et fixture `JeuFictifFixtures` (restes à faire de démonstration).
+- US-007 : saisie du reste à faire d'un lot. Composant **SaisieResteAFaire** (Live Component) sur la fiche projet avec l'historique du lot (plus récent en premier, jamais écrasé, auteur et date) et `POST`/`GET /api/v1/lots/{id}/restes-a-faire` (même handler, 422 sur le champ `jours`, 403 hors de son projet, 404) ; droit `PROJET_SAISIR_RESTE_A_FAIRE` (CP sur ses projets) ; contrat dans `docs/openapi.json`.
+- US-007 : dépendance `symfony/ux-live-component` ; le JavaScript des composants est chargé sur la fiche sous un nonce de CSP par requête (pas de `unsafe-inline`) ; l'image de production exécute `importmap:install` avant `asset-map:compile`.
+- US-006 : bloc **Indicateurs** de la fiche projet (vendu en jours et en euros, consommé, reste à faire, atterrissage, dérive, avancement) avec le détail de chaque formule ; « non saisi » et « non calculé » plutôt qu'une valeur trompeuse quand un lot n'a pas de reste à faire.
+- US-006 : API `GET /api/v1/projets/{id}/indicateurs` (valeurs, formule et termes, mêmes droits `ProjetVoter` que l'écran, test de parité) ; contrat dans `docs/openapi.json`.
+- US-006 : module `Statistiques` (formules `Atterrissage`, `Derive`, `Avancement` pures, testées à 100 % ; `RecalculerFaits`, `IndicateursProjet`) ; migration réversible (`reste_a_faire` en ajout seul, `projet.budget_jours_revise`, `fait_quotidien_projet`).
+- US-021 : thème clair par défaut et thème sombre conservé. Le choix est enregistré par personne (`preference_utilisateur`), posé côté serveur sur `<html data-theme>` dès le premier rendu (sans flash, sans lien avec le mode du système), et se change par le sélecteur de la navigation (accessible au clavier, état actif marqué par une coche) ou par `PUT /api/v1/moi/preferences` (422 pour un thème inconnu).
+- US-021 : `Tools/axe-audit.mjs` audite chaque écran dans les deux thèmes (contraste texte/fond ≥ 4,5:1) ; migration réversible.
+- US-004 : correspondance des identifiants. Une référence introuvable (collaborateur, client, projet, lot) devient une anomalie `identifiant_inconnu` ; l'écran **Correspondances** (et le suivi d'import) relie la clé source à un objet de l'application ; une correspondance enregistrée relie les lignes des imports suivants.
+- US-004 : API `GET` et `PUT /api/v1/correspondances` (422 si l'objet n'existe pas) et `GET /api/v1/imports/{id}/anomalies`, réservées à l'administrateur (403 pour le CP) ; contrat dans `docs/openapi.json`.
+- US-004 : l'import garde son fichier tant qu'une anomalie reste ouverte ; au rejeu (`RejouerImportHandler`), une anomalie corrigée passe « résolue » et reste dans l'historique ; le nombre d'anomalies affiché est celui des anomalies ouvertes.
+- US-004 : migrations réversibles (table `correspondance` UNIQUE (source, type, clé), colonnes de référence de `anomalie`, emplacement du fichier de `import`).
+- US-005 : rejeu sans doublon. Un lot est identifié par l'empreinte SHA-256 de son fichier (`UNIQUE (source, empreinte)`) : redéposé à l'identique et sans anomalie ouverte, il passe « Déjà appliqué » sans rien écrire ; avec des anomalies ou rejeté, il est retraité sur le même import ; corrigé, seules les lignes modifiées sont réécrites.
+- US-005 : bouton **Rejouer** sur le suivi d'import (même handler que le redépôt par l'API, accessible au clavier, protégé par jeton CSRF).
+- US-005 : un second import pour une source dont un import est en cours est refusé (`409` problem+json ; index partiel « un seul import en cours par source »).
+- US-005 : l'import s'écrit en une seule transaction : une erreur de base ou un fichier non UTF-8 en cours de route annule tout et passe l'import « rejeté » sans ligne partielle (lève le `shortcut` de US-002).
+- US-005 : migration réversible (empreinte, statut `deja_applique`, index d'unicité).
+- Outillage : `Tools/verifier-avant-push.sh` (reproduit la CI sans `.env.test`), consigne « rouge d'abord » dans la définition de terminé.
 - Déploiement de l'environnement demo sur Railway : `.railway/railway.ts` (IaC : build Dockerfile depuis `main`, migrations avant chaque déploiement, sonde `/sante`) et `docker/demarrer-demo.sh` (web et consommateur Messenger dans le même conteneur).
 - Squelette Symfony 8.2 sur PHP 8.6 et FrankenPHP, image Docker multi-étapes non-root, `compose.yaml` (web, worker Messenger, PostgreSQL 17).
 - Outillage qualité : PHPStan niveau max, PHP-CS-Fixer (PER-CS 3.0), Deptrac, PHPUnit, Behat, Infection.

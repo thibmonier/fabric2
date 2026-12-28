@@ -39,6 +39,11 @@ jobs:
       - name: Installer les dépendances
         run: docker compose run --rm --no-deps web composer install --no-interaction --prefer-dist
 
+      # composer.json ne branche pas les auto-scripts sur post-install-cmd :
+      # les paquets importmap (Stimulus, Live Component) s'installent ici, comme dans le Dockerfile.
+      - name: Installer les paquets importmap
+        run: docker compose run --rm --no-deps web php bin/console importmap:install
+
       - name: Audit des dépendances
         run: docker compose run --rm --no-deps web composer audit
 

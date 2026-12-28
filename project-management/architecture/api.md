@@ -29,7 +29,7 @@ test de parité échoue sinon.
 | GET | `/projets` | FR-001 | CP (les siens), DP (tous) | collection triable `?order[derive]=desc` |
 | GET | `/projets/{id}` | FR-002, FR-004 | `PROJET_VOIR` | fiche |
 | GET | `/projets/{id}/indicateurs` | FR-002, FR-004 | `PROJET_VOIR` | valeurs + formule + termes |
-| POST | `/lots/{id}/restes-a-faire` | FR-003 | `PROJET_PILOTER` | `201` + atterrissage recalculé |
+| POST | `/lots/{id}/restes-a-faire` | FR-003 | `PROJET_SAISIR_RESTE_A_FAIRE` (CP sur ses projets) | `201` + saisie ; l'atterrissage est recalculé à la lecture |
 | GET | `/lots/{id}/restes-a-faire` | FR-003 | `PROJET_VOIR` | historique |
 | GET | `/projets/{id}/echeances` | FR-005 | `PROJET_VOIR` | échéancier |
 | GET | `/projets/{id}/staffing?semaines=8` | FR-006 | `PROJET_VOIR` | par semaine, personne, profil, `nature` |
@@ -59,18 +59,33 @@ test de parité échoue sinon.
 
 ```json
 {
-  "projet": "/api/v1/projets/0194f1c2-0001-7000-8000-000000000001",
+  "id": "0194f1c2-0001-7000-8000-000000000001",
   "periode": { "au": "2026-12-28" },
   "vendu": { "jours": "135.00", "euros": "94500.00" },
-  "consomme": { "jours": "98.00", "euros": null, "masque": true, "raison": "cout-individuel" },
-  "resteAFaire": { "jours": "44.50" },
-  "atterrissage": { "jours": "142.50", "formule": "consomme + reste_a_faire" },
-  "derive": { "jours": "7.50", "pourcentage": "5.56", "gravite": "orange" },
-  "margeVendue": { "pourcentage": "32.00", "formule": "(montant_contrat - cout_prevu) / montant_contrat" },
-  "margeATerminaison": { "pourcentage": null, "masque": true },
-  "fraicheur": [{ "source": "csv_everwin", "dernierImport": "2026-12-27T18:02:00+01:00" }]
+  "consomme": { "jours": "98.00" },
+  "resteAFaire": { "jours": "44.50", "saisi": true },
+  "atterrissage": { "jours": "142.50", "formule": "consomme + reste_a_faire", "termes": { "consomme": "98.00", "reste_a_faire": "44.50" } },
+  "derive": { "jours": "7.50", "pourcentage": "5.56", "formule": "atterrissage - budget_revise", "termes": { "atterrissage": "142.50", "budget_revise": "135.00" } },
+  "avancement": { "pourcentage": "68.77", "formule": "consomme / atterrissage", "termes": { "consomme": "98.00", "atterrissage": "142.50" } },
+  "marges": {
+    "vendue": { "pourcentage": "30.00", "statut": "calcule", "raison": null, "formule": "(montant_contrat - cout_prevu) / montant_contrat", "termes": { "montant_contrat": "94500.00", "cout_prevu": "66150.00" } },
+    "aTerminaison": { "pourcentage": null, "statut": "masque", "raison": "Masqué : moins de 3 personnes dans le consommé, le coût révélerait celui d'une personne.", "formule": "(montant_contrat - cout_consomme - cout_reste_a_faire - achats) / montant_contrat", "termes": { "montant_contrat": null, "cout_consomme": null, "cout_reste_a_faire": null, "achats": null } },
+    "ecart": { "points": null, "statut": "masque", "libelle": "Masqué : moins de 3 personnes dans le consommé, le coût révélerait celui d'une personne." }
+  }
 }
 ```
+
+Livré par US-006 : un reste à faire non saisi donne `resteAFaire.saisi: false` et `jours`, `atterrissage`, `derive` et `avancement`
+à `null` (jamais zéro). Livré par US-008 : `marges` (`vendue`, `aTerminaison`, `ecart`) avec `statut` `calcule`, `non_calculable` ou `masque` ; masquée (CP, moins de 3 personnes dans le consommé), une marge n'a ni valeur ni terme et dit sa `raison`, l'écart a le statut `masque` ; l'écart vaut `rouge`, `normal`, `non_calculable` ou `masque` et porte toujours un `libelle`. La gravité de la dérive et la fraîcheur des sources arrivent avec US-011.
+
+### `POST /api/v1/lots/{id}/restes-a-faire` (profil CP)
+
+```json
+{ "jours": "12.5", "commentaire": "Reprise du périmètre" }
+```
+
+`201` : `{ "id": "…", "lotId": "…", "jours": "12.50", "commentaire": "Reprise du périmètre", "saisiPar": "camille-cp", "saisiLe": "2026-12-28T10:00:00+01:00" }`.
+Valeur négative ou non numérique : `422` `application/problem+json`, `detail` « Champ « jours » : … » ; lot d'un autre projet : `403` ; lot inconnu : `404`.
 
 ### `POST /api/v1/projets/{id}/arbitrages` incomplet → `422`
 

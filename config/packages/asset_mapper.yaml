@@ -5,3 +5,5 @@ asset_mapper:
         - assets/
     metadata_dir: '%kernel.project_dir%/var/assets'
     minimum_release_age: 604800
+    # Les navigateurs ciblés gèrent l'importmap nativement : pas de polyfill chargé depuis un CDN (CSP script-src 'self').
+    importmap_polyfill: false

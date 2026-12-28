@@ -7,6 +7,7 @@ namespace App\Tests\Support\Integration;
 use App\Integration\Domain\Anomalie;
 use App\Integration\Domain\Import;
 use App\Integration\Domain\ImportRepository;
+use App\Integration\Domain\Source;
 
 final class ImportsEnMemoire implements ImportRepository
 {
@@ -31,6 +32,28 @@ final class ImportsEnMemoire implements ImportRepository
         return $this->imports[$id] ?? null;
     }
 
+    public function parEmpreinte(Source $source, string $empreinte): ?Import
+    {
+        foreach ($this->imports as $import) {
+            if ($import->source->id === $source->id && $import->empreinte === $empreinte) {
+                return $import;
+            }
+        }
+
+        return null;
+    }
+
+    public function enCoursPour(Source $source): bool
+    {
+        foreach ($this->imports as $import) {
+            if ($import->source->id === $source->id && !$import->statut->estTermine()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function derniers(int $nombre): array
     {
         return \array_slice(array_reverse(array_values($this->imports)), 0, $nombre);
@@ -39,7 +62,7 @@ final class ImportsEnMemoire implements ImportRepository
     public function ajouterAnomalies(Import $import, array $problemes): void
     {
         foreach ($problemes as $probleme) {
-            $this->anomalies[$import->id][] = new Anomalie('a' . \count($this->anomalies[$import->id] ?? []), $import, $probleme->ligne, $probleme->type, $probleme->message);
+            $this->anomalies[$import->id][] = new Anomalie('a' . \count($this->anomalies[$import->id] ?? []), $import, $probleme->ligne, $probleme->type, $probleme->message, false, $probleme->reference?->type, $probleme->reference?->cle);
         }
     }
 
@@ -48,16 +71,33 @@ final class ImportsEnMemoire implements ImportRepository
         return \array_slice($this->anomalies[$import->id] ?? [], 0, $limite);
     }
 
-    public function purgerAnomalies(Import $import): void
+    public function marquerAnomaliesResolues(Import $import): void
     {
-        unset($this->anomalies[$import->id]);
+        foreach ($this->anomalies[$import->id] ?? [] as $anomalie) {
+            $anomalie->resolue = true;
+        }
+    }
+
+    public function fusionnerAnomaliesRepetees(Import $import): void
+    {
+        $ouvertes = [];
+        foreach ($this->anomalies[$import->id] ?? [] as $anomalie) {
+            if (!$anomalie->resolue) {
+                $ouvertes[$anomalie->ligne . $anomalie->type->value] = true;
+            }
+        }
+        $restantes = array_values(array_filter(
+            $this->anomalies[$import->id] ?? [],
+            static fn(Anomalie $a): bool => !$a->resolue || !isset($ouvertes[$a->ligne . $a->type->value]),
+        ));
+        [] === $restantes ? $this->anomalies = array_diff_key($this->anomalies, [$import->id => true]) : $this->anomalies[$import->id] = $restantes;
     }
 
     public function nombresAnomalies(array $imports): array
     {
         $nombres = [];
         foreach ($imports as $import) {
-            $nombres[$import->id] = \count($this->anomalies[$import->id] ?? []);
+            $nombres[$import->id] = \count(array_filter($this->anomalies[$import->id] ?? [], static fn(Anomalie $a): bool => !$a->resolue));
         }
 
         return $nombres;

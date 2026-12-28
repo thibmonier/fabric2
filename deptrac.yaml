@@ -54,6 +54,15 @@ deptrac:
         - name: ProjetPresentation
           collectors:
               - { type: classLike, value: '^App\\Projet\\Presentation\\' }
+        - name: StatistiquesDomain
+          collectors:
+              - { type: classLike, value: '^App\\Statistiques\\Domain\\' }
+        - name: StatistiquesApplication
+          collectors:
+              - { type: classLike, value: '^App\\Statistiques\\Application\\' }
+        - name: StatistiquesInfrastructure
+          collectors:
+              - { type: classLike, value: '^App\\Statistiques\\Infrastructure\\' }
         - name: StaffingDomain
           collectors:
               - { type: classLike, value: '^App\\Staffing\\Domain\\' }
@@ -88,5 +97,9 @@ deptrac:
         ProjetDomain: [SharedDomain]
         ProjetApplication: [ProjetDomain, SharedDomain, SharedApplication]
         ProjetInfrastructure: [ProjetDomain, SharedDomain, Symfony, Doctrine]
-        ProjetPresentation: [ProjetDomain, ProjetApplication, SharedDomain, Symfony, ApiPlatform, Twig]
+        ProjetPresentation: [ProjetDomain, ProjetApplication, StatistiquesDomain, StatistiquesApplication, SharedDomain, Symfony, ApiPlatform, Twig]
         StaffingDomain: [SharedDomain]
+        # Statistiques : formules et faits. Les écrans (ProjetPresentation) appellent ses cas d'usage.
+        StatistiquesDomain: [SharedDomain]
+        StatistiquesApplication: [StatistiquesDomain, SharedDomain, SharedApplication]
+        StatistiquesInfrastructure: [StatistiquesDomain, StatistiquesApplication, SharedDomain, SharedApplication, Symfony, Doctrine]

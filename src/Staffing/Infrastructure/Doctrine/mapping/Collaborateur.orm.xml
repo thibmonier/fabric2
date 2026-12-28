@@ -8,6 +8,7 @@
         <field name="nomAffiche" column="nom_affiche" type="string" length="200"/>
         <field name="facturable" type="boolean"/>
         <field name="capaciteHebdoJours" column="capacite_hebdo_jours" type="decimal" precision="8" scale="2"/>
+        <field name="profilCode" column="profil_code" type="string" length="200" nullable="true"/>
         <field name="sourceId" column="source_id" type="guid"/>
         <field name="cleSource" column="cle_source" type="string" length="100"/>
         <unique-constraints>

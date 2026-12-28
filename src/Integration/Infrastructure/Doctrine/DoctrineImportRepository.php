@@ -2,14 +2,19 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-004
 
 namespace App\Integration\Infrastructure\Doctrine;
 
 use App\Integration\Domain\Anomalie;
 use App\Integration\Domain\Import;
+use App\Integration\Domain\ImportEnCours;
 use App\Integration\Domain\ImportRepository;
+use App\Integration\Domain\Source;
+use App\Integration\Domain\StatutImport;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -25,12 +30,32 @@ final readonly class DoctrineImportRepository implements ImportRepository
     public function enregistrer(Import $import): void
     {
         $this->entityManager->persist($import);
-        $this->entityManager->flush();
+
+        try {
+            $this->entityManager->flush();
+        } catch (UniqueConstraintViolationException $erreur) {
+            // Deux dépôts simultanés pour une source (index « un seul import en cours ») ou le même lot déposé deux fois en même temps.
+            throw ImportEnCours::pourSource($import->source->code);
+        }
     }
 
     public function parId(string $id): ?Import
     {
         return Uuid::isValid($id) ? $this->entityManager->find(Import::class, $id) : null;
+    }
+
+    public function parEmpreinte(Source $source, string $empreinte): ?Import
+    {
+        return $this->entityManager->getRepository(Import::class)->findOneBy(['source' => $source, 'empreinte' => $empreinte]);
+    }
+
+    public function enCoursPour(Source $source): bool
+    {
+        return false !== $this->entityManager->getConnection()->fetchOne(
+            'SELECT 1 FROM import WHERE source_id = :source AND statut IN (:statuts)',
+            ['source' => $source->id, 'statuts' => [StatutImport::Recu->value, StatutImport::Valide->value]],
+            ['statuts' => ArrayParameterType::STRING],
+        );
     }
 
     public function derniers(int $nombre): array
@@ -51,7 +76,9 @@ final readonly class DoctrineImportRepository implements ImportRepository
                     'type' => $probleme->type->value,
                     'message' => mb_substr($probleme->message, 0, 500),
                     'resolue' => 0,
-                ], ['resolue' => \Doctrine\DBAL\ParameterType::BOOLEAN]);
+                    'type_objet_reference' => $probleme->reference?->type->value,
+                    'cle_reference' => null === $probleme->reference ? null : mb_substr($probleme->reference->cle, 0, 100),
+                ], ['resolue' => ParameterType::BOOLEAN]);
             }
         });
     }
@@ -61,9 +88,20 @@ final readonly class DoctrineImportRepository implements ImportRepository
         return $this->entityManager->getRepository(Anomalie::class)->findBy(['import' => $import], ['ligne' => 'ASC'], $limite);
     }
 
-    public function purgerAnomalies(Import $import): void
+    public function marquerAnomaliesResolues(Import $import): void
     {
-        $this->entityManager->getConnection()->executeStatement('DELETE FROM anomalie WHERE import_id = :import', ['import' => $import->id]);
+        $this->entityManager->getConnection()->executeStatement('UPDATE anomalie SET resolue = TRUE WHERE import_id = :import', ['import' => $import->id]);
+    }
+
+    public function fusionnerAnomaliesRepetees(Import $import): void
+    {
+        $this->entityManager->getConnection()->executeStatement(
+            'DELETE FROM anomalie ancienne USING anomalie ouverte
+             WHERE ancienne.import_id = :import AND ancienne.resolue
+               AND ouverte.import_id = ancienne.import_id AND NOT ouverte.resolue
+               AND ouverte.ligne = ancienne.ligne AND ouverte.type = ancienne.type',
+            ['import' => $import->id],
+        );
     }
 
     public function nombresAnomalies(array $imports): array
@@ -74,7 +112,7 @@ final readonly class DoctrineImportRepository implements ImportRepository
         }
 
         $lignes = $this->entityManager->getConnection()->fetchAllKeyValue(
-            'SELECT import_id, COUNT(*) FROM anomalie WHERE import_id IN (:ids) GROUP BY import_id',
+            'SELECT import_id, COUNT(*) FROM anomalie WHERE import_id IN (:ids) AND NOT resolue GROUP BY import_id',
             ['ids' => array_keys($nombres)],
             ['ids' => ArrayParameterType::STRING],
         );
