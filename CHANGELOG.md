@@ -12,10 +12,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 - `GET /api/v1/moi` et `POST /api/v1/session` renvoient aussi le `theme` de la personne (`clair` par défaut).
 - Le nombre d'anomalies d'un import (suivi, liste, API) compte les anomalies **ouvertes** : une anomalie résolue au rejeu n'y figure plus mais reste listée.
-- `phpunit.dist.xml` : `memory_limit` à 512 Mo (la suite approchait les 128 Mo par défaut).
+- `phpunit.dist.xml` : `memory_limit` à 512 Mo (la suite approchait les 128 Mo par défaut) ; `composer behat` aussi.
 
 ### Added
 
+- US-007 : saisie du reste à faire d'un lot. Composant **SaisieResteAFaire** (Live Component) sur la fiche projet avec l'historique du lot (plus récent en premier, jamais écrasé, auteur et date) et `POST`/`GET /api/v1/lots/{id}/restes-a-faire` (même handler, 422 sur le champ `jours`, 403 hors de son projet, 404) ; droit `PROJET_SAISIR_RESTE_A_FAIRE` (CP sur ses projets) ; contrat dans `docs/openapi.json`.
+- US-007 : dépendance `symfony/ux-live-component` ; le JavaScript des composants est chargé sur la fiche sous un nonce de CSP par requête (pas de `unsafe-inline`) ; l'image de production exécute `importmap:install` avant `asset-map:compile`.
 - US-006 : bloc **Indicateurs** de la fiche projet (vendu en jours et en euros, consommé, reste à faire, atterrissage, dérive, avancement) avec le détail de chaque formule ; « non saisi » et « non calculé » plutôt qu'une valeur trompeuse quand un lot n'a pas de reste à faire.
 - US-006 : API `GET /api/v1/projets/{id}/indicateurs` (valeurs, formule et termes, mêmes droits `ProjetVoter` que l'écran, test de parité) ; contrat dans `docs/openapi.json`.
 - US-006 : module `Statistiques` (formules `Atterrissage`, `Derive`, `Avancement` pures, testées à 100 % ; `RecalculerFaits`, `IndicateursProjet`) ; migration réversible (`reste_a_faire` en ajout seul, `projet.budget_jours_revise`, `fait_quotidien_projet`).

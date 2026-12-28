@@ -17,8 +17,9 @@ use App\Statistiques\Domain\ProjetIntrouvable;
  * Requête unique de l'écran et de l'API : aucun calcul d'indicateur ailleurs que dans les formules du Domain.
  * Le droit PROJET_VOIR est exigé par l'appelant (voter) avant l'appel.
  *
- * shortcut : le fait du jour est recalculé à chaque lecture (un projet, deux requêtes) faute d'événements
- * ImportTermine et ResteAFaireSaisi ; à remplacer par la lecture du fait quand US-007 les introduit.
+ * shortcut : le fait du jour est recalculé à chaque lecture (un projet, deux requêtes), ce qui suffit à US-007 (la saisie
+ * d'un reste à faire est visible à la lecture suivante) ; à remplacer par la lecture du fait, mis à jour par les
+ * événements ImportTermine et ResteAFaireSaisi, quand le volume ou les alertes (US-009+) l'exigeront.
  */
 final readonly class IndicateursProjetHandler
 {

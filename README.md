@@ -108,9 +108,18 @@ La fiche `/projets/{id}` et `GET /api/v1/projets/{id}/indicateurs` (mêmes droit
 (somme des budgets des lots, montant du contrat), le consommé (somme des temps), le reste à faire (dernière saisie de chaque lot),
 l'atterrissage (consommé + reste à faire), la dérive (atterrissage − budget révisé, à défaut le vendu) et l'avancement, chacun avec sa
 formule et ses termes. Les formules vivent dans `src/Statistiques/Domain` (une classe par indicateur, testées à 100 %). Un lot sans
-reste à faire saisi laisse l'atterrissage, la dérive et l'avancement « non calculés ». La saisie du reste à faire arrive avec US-007 :
-d'ici là, sur la demo, les fiches affichent « non saisi » ; pour en démontrer le calcul, insérer des lignes dans `reste_a_faire`
-(`id`, `lot_id`, `jours`, `saisi_par`, `saisi_le`) ; `projet.budget_jours_revise` s'alimente de la même façon.
+reste à faire saisi laisse l'atterrissage, la dérive et l'avancement « non calculés ».
+
+## Saisir le reste à faire (US-007)
+
+Sur la fiche projet, chaque lot a son composant **SaisieResteAFaire** (Live Component, `symfony/ux-live-component`) : champ « Reste à faire
+(jours) » (la virgule ou le point conviennent), commentaire facultatif et historique du lot, la saisie la plus récente en premier.
+`POST` et `GET /api/v1/lots/{id}/restes-a-faire` font la même chose par l'API (même `SaisirResteAFaireHandler`, même droit
+`PROJET_SAISIR_RESTE_A_FAIRE` : le CP sur ses projets ; le DP lit l'historique mais ne saisit pas). Une valeur négative ou non
+numérique répond `422` (problème RFC 9457 qui nomme le champ `jours`), un lot d'un autre projet `403`, un lot inconnu `404`.
+L'historique est en ajout seul (déclencheur PostgreSQL) avec auteur et date. Le recalcul de l'atterrissage est celui de la lecture :
+pas d'événement `ResteAFaireSaisi` tant que le fait du jour est recalculé à chaque lecture (voir le `shortcut` de `IndicateursProjetHandler`).
+Le JavaScript du composant (Stimulus, importmap) n'est chargé que sur la fiche, sous un nonce de CSP (jamais `unsafe-inline`).
 
 ## Configuration
 

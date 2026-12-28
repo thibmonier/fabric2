@@ -721,6 +721,185 @@
                 ]
             }
         },
+        "/api/v1/lots/{lotId}/restes-a-faire": {
+            "get": {
+                "operationId": "api_lots_lotIdrestes-a-faire_get_collection",
+                "tags": [
+                    "ResteAFaire"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Lot d'un projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Lot inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "ResteAFaire collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ResteAFaire"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "ResteAFaire.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ResteAFaire.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Historique des restes \u00e0 faire d'un lot, la saisie la plus r\u00e9cente en premier",
+                "description": "Historique des restes \u00e0 faire d'un lot, la saisie la plus r\u00e9cente en premier",
+                "parameters": [
+                    {
+                        "name": "lotId",
+                        "in": "path",
+                        "description": "ResteAFaire identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_lots_lotIdrestes-a-faire_post",
+                "tags": [
+                    "ResteAFaire"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Lot d'un projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Lot inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Valeur n\u00e9gative ou non num\u00e9rique, commentaire trop long ou corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe le champ, rien n'est \u00e9crit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "201": {
+                        "description": "ResteAFaire resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ResteAFaire"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ResteAFaire.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Saisit le reste \u00e0 faire d'un lot (ajoute une saisie, n'en \u00e9crase aucune)",
+                "description": "L'atterrissage du projet est recalcul\u00e9 : `GET /api/v1/projets/{id}/indicateurs` refl\u00e8te la saisie.",
+                "parameters": [
+                    {
+                        "name": "lotId",
+                        "in": "path",
+                        "description": "ResteAFaire identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new ResteAFaire resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "jours"
+                                ],
+                                "properties": {
+                                    "jours": {
+                                        "type": "string",
+                                        "example": "12.5",
+                                        "description": "Jours restants, d\u00e9cimal positif ou nul (deux d\u00e9cimales au plus)."
+                                    },
+                                    "commentaire": {
+                                        "type": "string",
+                                        "maxLength": 500
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
+        },
         "/api/v1/session": {
             "post": {
                 "operationId": "api_session_post",
@@ -1552,6 +1731,69 @@
                 ],
                 "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran."
             },
+            "ResteAFaire": {
+                "type": "object",
+                "description": "Reste \u00e0 faire d'un lot, en jours : historique en ajout seul (la derni\u00e8re saisie fait foi). M\u00eames handlers et m\u00eames droits\n(ProjetVoter) que le composant SaisieResteAFaire de la fiche projet. Saisie r\u00e9serv\u00e9e au chef de projet du projet.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "lotId": {
+                        "type": "string"
+                    },
+                    "jours": {
+                        "type": "string"
+                    },
+                    "commentaire": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "saisiPar": {
+                        "type": "string"
+                    },
+                    "saisiLe": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "ResteAFaire.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "lotId": {
+                                "type": "string"
+                            },
+                            "jours": {
+                                "type": "string"
+                            },
+                            "commentaire": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "saisiPar": {
+                                "type": "string"
+                            },
+                            "saisiLe": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                ],
+                "description": "Reste \u00e0 faire d'un lot, en jours : historique en ajout seul (la derni\u00e8re saisie fait foi). M\u00eames handlers et m\u00eames droits\n(ProjetVoter) que le composant SaisieResteAFaire de la fiche projet. Saisie r\u00e9serv\u00e9e au chef de projet du projet."
+            },
             "Session.Moi": {
                 "type": "object",
                 "description": "Session de la personne connect\u00e9e. L'ouverture par profil simul\u00e9 est r\u00e9serv\u00e9e aux environnements dev, demo et test :\nl'authenticator ne la traite pas en production, et le processeur r\u00e9pond alors 404 (CA-4).",
@@ -1655,6 +1897,10 @@
         {
             "name": "Projet",
             "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran."
+        },
+        {
+            "name": "ResteAFaire",
+            "description": "Reste \u00e0 faire d'un lot, en jours : historique en ajout seul (la derni\u00e8re saisie fait foi). M\u00eames handlers et m\u00eames droits\n(ProjetVoter) que le composant SaisieResteAFaire de la fiche projet. Saisie r\u00e9serv\u00e9e au chef de projet du projet."
         }
     ],
     "webhooks": {}
