@@ -13,18 +13,21 @@ use Symfony\Component\DomCrawler\Crawler;
  */
 final class ComposantLive
 {
-    /** @param array<string, string> $modifies champs saisis (propriétés écrivables du composant) */
-    public static function appeler(KernelBrowser $client, Crawler $page, string $action, array $modifies): void
+    /**
+     * @param array<string, string> $modifies  champs saisis (propriétés écrivables du composant, `valeurs.<lot>` pour un élément de tableau)
+     * @param array<string, string> $arguments arguments de l'action (#[LiveArg])
+     */
+    public static function appeler(KernelBrowser $client, Crawler $page, string $action, array $modifies, string $composant = 'SaisieResteAFaire', array $arguments = []): void
     {
-        $noeud = $page->filter('[data-live-props-value]');
+        $noeud = $page->filter('[data-live-name-value=' . $composant . ']');
         if (0 === \count($noeud)) {
-            throw new \LogicException('Aucun Live Component sur la page.');
+            throw new \LogicException('Aucun Live Component « ' . $composant . ' » sur la page.');
         }
 
         $client->request(
             'POST',
             (string) $noeud->attr('data-live-url-value') . '/' . $action,
-            ['data' => json_encode(['props' => json_decode((string) $noeud->attr('data-live-props-value'), true, flags: JSON_THROW_ON_ERROR), 'updated' => $modifies], JSON_THROW_ON_ERROR)],
+            ['data' => json_encode(['props' => json_decode((string) $noeud->attr('data-live-props-value'), true, flags: JSON_THROW_ON_ERROR), 'updated' => $modifies, 'args' => $arguments], JSON_THROW_ON_ERROR)],
             [],
             ['HTTPS' => 'on', 'HTTP_ACCEPT' => 'application/vnd.live-component+html'],
         );

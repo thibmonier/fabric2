@@ -2,93 +2,146 @@
 
 declare(strict_types=1);
 
-// Story: US-007
+// Story: US-007, US-033
 
 namespace App\Projet\Presentation\Web;
 
-use App\Projet\Application\ResteAFaire\HistoriqueResteAFaireHandler;
-use App\Projet\Application\ResteAFaire\ProjetDuLotHandler;
+use App\Projet\Application\ResteAFaire\LotAvecSaisie;
+use App\Projet\Application\ResteAFaire\LotsAvecDerniereSaisieHandler;
 use App\Projet\Application\ResteAFaire\SaisirResteAFaire;
 use App\Projet\Application\ResteAFaire\SaisirResteAFaireHandler;
-use App\Projet\Domain\LotInconnu;
+use App\Projet\Application\VoirProjet\VoirProjetHandler;
+use App\Projet\Domain\ProjetConsomme;
+use App\Projet\Domain\ProjetInconnu;
 use App\Projet\Domain\ResteAFaire;
 use App\Projet\Domain\ResteAFaireInvalide;
 use App\Projet\Presentation\AuteurConnecte;
 use App\Projet\Presentation\DroitProjets;
+use App\Statistiques\Application\IndicateursProjetHandler;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
+use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
+use Symfony\UX\LiveComponent\ComponentToolsTrait;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
- * Saisie du reste à faire d'un lot et son historique. Mêmes handlers et mêmes droits que l'API ; le lot est une propriété
- * non écrivable (protégée par la somme de contrôle du composant) et chaque rendu ou action revérifie les droits.
+ * Saisie du reste à faire de tous les lots d'un projet dans un seul tableau. Mêmes handlers et mêmes droits que l'API ;
+ * le projet est une propriété non écrivable (protégée par la somme de contrôle du composant), le lot d'une action est
+ * un argument libre : il est donc vérifié contre les lots du projet, et chaque rendu ou action revérifie les droits.
  */
 #[AsLiveComponent('SaisieResteAFaire', template: 'components/SaisieResteAFaire.html.twig')]
 final class SaisieResteAFaire
 {
+    use ComponentToolsTrait;
     use DefaultActionTrait;
 
     #[LiveProp]
-    public string $lotId = '';
+    public string $projetId = '';
 
-    #[LiveProp]
-    public string $libelle = '';
-
+    /** @var array<string, string> nouvelle valeur tapée, par identifiant de lot */
     #[LiveProp(writable: true)]
-    public string $jours = '';
+    public array $valeurs = [];
 
-    #[LiveProp(writable: true)]
-    public string $commentaire = '';
-
-    /** @var array<string, string> message par champ, posé par la dernière action */
+    /** @var array<string, string> message par lot, posé par la dernière action */
     public array $erreurs = [];
 
-    public bool $enregistre = false;
+    public ?ResteAFaire $enregistree = null;
+
+    public string $libelleEnregistre = '';
 
     public function __construct(
         private readonly DroitProjets $droit,
-        private readonly AuthorizationCheckerInterface $autorisations,
         private readonly AuteurConnecte $auteur,
-        private readonly ProjetDuLotHandler $projetDuLot,
+        private readonly VoirProjetHandler $voir,
+        private readonly LotsAvecDerniereSaisieHandler $lots,
         private readonly SaisirResteAFaireHandler $saisir,
-        private readonly HistoriqueResteAFaireHandler $historique,
+        private readonly IndicateursProjetHandler $indicateurs,
     ) {}
 
+    /** Au premier rendu, chaque champ propose la valeur enregistrée du lot : le bouton reste désactivé tant qu'elle ne change pas. */
+    public function mount(string $projetId): void
+    {
+        $this->projetId = $projetId;
+        foreach ($this->lots() as $ligne) {
+            $this->valeurs[$ligne->lot->id] = $this->enregistre($ligne) ?? '';
+        }
+    }
+
     #[LiveAction]
-    public function saisir(): void
+    public function saisir(#[LiveArg] string $lot): void
     {
         $this->droit->exigerSaisirResteAFaire($this->projet());
+        $ligne = $this->ligne($lot);
+        $valeur = $this->valeurs[$lot] ?? '';
+        if (!ValeurSaisie::differe($valeur, $this->enregistre($ligne))) {
+            return;
+        }
         try {
-            ($this->saisir)(new SaisirResteAFaire($this->lotId, $this->jours, $this->commentaire, $this->auteur->code()));
+            $this->enregistree = ($this->saisir)(new SaisirResteAFaire($lot, $valeur, null, $this->auteur->code()));
         } catch (ResteAFaireInvalide $erreur) {
-            $this->erreurs[$erreur->champ] = $erreur->getMessage();
+            $this->erreurs[$lot] = $erreur->getMessage();
 
             return;
         }
-        [$this->jours, $this->commentaire, $this->enregistre] = ['', '', true];
+        $this->libelleEnregistre = $ligne->lot->libelle;
+        $this->valeurs[$lot] = ValeurSaisie::enSaisie($this->enregistree->jours);
+        $this->emit('resteAFaireEnregistre');
     }
 
-    /** @return list<ResteAFaire> la plus récente en premier */
-    public function historique(): array
+    /** @return list<LigneSaisie> */
+    public function lignes(): array
     {
-        $this->droit->exigerVoir($this->projet());
+        return array_map(function (LotAvecSaisie $ligne): LigneSaisie {
+            $id = $ligne->lot->id;
+            $enregistre = $this->enregistre($ligne);
+            $valeur = $this->valeurs[$id] ?? '';
 
-        return ($this->historique)($this->lotId);
+            return new LigneSaisie($id, $ligne->lot->libelle, $ligne->derniere, $enregistre, $valeur, ValeurSaisie::differe($valeur, $enregistre), $this->erreurs[$id] ?? null);
+        }, $this->lots());
     }
 
     public function peutSaisir(): bool
     {
-        return $this->autorisations->isGranted('PROJET_SAISIR_RESTE_A_FAIRE', $this->projet());
+        return $this->droit->peutSaisirResteAFaire($this->projet());
     }
 
-    private function projet(): \App\Projet\Domain\ProjetConsomme
+    /** Total retenu : le reste à faire que l'atterrissage utilise (une seule règle, celle des indicateurs). */
+    public function totalRetenu(): ?string
+    {
+        return ($this->indicateurs)($this->projetId)->resteAFaireJours;
+    }
+
+    /** @return list<LotAvecSaisie> */
+    private function lots(): array
+    {
+        $this->droit->exigerVoir($this->projet());
+
+        return ($this->lots)($this->projetId);
+    }
+
+    private function enregistre(LotAvecSaisie $ligne): ?string
+    {
+        return null === $ligne->derniere ? null : ValeurSaisie::enSaisie($ligne->derniere->jours);
+    }
+
+    private function ligne(string $lot): LotAvecSaisie
+    {
+        foreach ($this->lots() as $ligne) {
+            if ($ligne->lot->id === $lot) {
+                return $ligne;
+            }
+        }
+
+        throw new NotFoundHttpException('Ce lot n\'appartient pas à ce projet.');
+    }
+
+    private function projet(): ProjetConsomme
     {
         try {
-            return ($this->projetDuLot)($this->lotId);
-        } catch (LotInconnu $erreur) {
+            return ($this->voir)($this->projetId);
+        } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
     }

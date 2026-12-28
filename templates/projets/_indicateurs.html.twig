@@ -1,0 +1,40 @@
+{# Story: US-032 — macros d'affichage des indicateurs de la fiche. #}
+{# Un nombre en français avec son unité, ou le libellé de son absence : jamais un zéro à la place d'une valeur inconnue. #}
+{% macro nombre(valeur, unite, absent) %}{% if valeur is null %}{{ absent }}{% else %}{{ valeur|number_format(2, ',', ' ') }} {{ unite }}{% endif %}{% endmacro %}
+
+{# Détail d'une formule : identique à l'API (formule et termes). #}
+{% macro detail(nom, titre, calcul, unites, absents) %}
+    <details data-detail="{{ nom }}">
+        <summary>Détail de {{ titre }}</summary>
+        <p>Formule : <code data-formule>{{ calcul.formule }}</code></p>
+        <dl class="details">
+            {% for terme, valeur in calcul.termes %}
+                <dt>{{ terme }}</dt>
+                <dd data-terme="{{ terme }}">{{ _self.nombre(valeur, unites[terme], absents[terme]) }}</dd>
+            {% endfor %}
+        </dl>
+    </details>
+{% endmacro %}
+
+{# Détail d'une marge en euros ; `masquer` cache aussi les euros d'une marge non masquée quand la fiche masque la marge à terminaison ; un terme masqué est dit « masqué », jamais une valeur (le masquage est déjà fait en amont du gabarit). #}
+{% macro detailMarge(nom, titre, marge, masquer = false) %}
+    <details data-detail="{{ nom }}">
+        <summary>Détail de {{ titre }}</summary>
+        <p>Formule : <code data-formule>{{ marge.formule }}</code></p>
+        {% if marge.raisonMasquage is not null %}<p>{{ marge.raisonMasquage }}</p>{% endif %}
+        <dl class="details">
+            {% for terme, valeur in marge.termes %}
+                <dt>{{ terme }}</dt>
+                <dd data-terme="{{ terme }}">{{ _self.nombre(masquer ? null : valeur, '€', marge.raisonMasquage is null and not masquer ? 'non renseigné' : 'masqué') }}</dd>
+            {% endfor %}
+        </dl>
+    </details>
+{% endmacro %}
+
+{# Une ligne du calcul de la marge : libellé et montant, ou le libellé de son absence. #}
+{% macro ligne(nom, libelle, montant, absent, signe = '') %}
+    <div class="calcul-marge__ligne" data-ligne="{{ nom }}">
+        <dt>{{ libelle }}</dt>
+        <dd data-montant>{% if montant is null %}{{ absent }}{% else %}{{ signe }}{{ montant|number_format(2, ',', ' ') }} €{% endif %}</dd>
+    </div>
+{% endmacro %}

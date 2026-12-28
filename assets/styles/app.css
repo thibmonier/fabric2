@@ -19,4 +19,7 @@
 @import url('./bandeau.css');
 @import url('./liste-projets.css');
 @import url('./accueil.css');
+@import url('./fiche-projet.css');
+@import url('./saisie-raf.css');
+@import url('./historique-lot.css');
 @import url('./turbo.css');

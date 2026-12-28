@@ -26,7 +26,11 @@
 
 ## Écarts admis avec la maquette
 
-- Aucun.
+- Auteur : code de compte (« camille-cp »), pas de nom d'affichage (absent du domaine).
+- Les saisies remplacées restent listées (historique en ajout seul) ; la maquette n'en montre qu'une par jour. La plus récente indique « remplace X j, saisi le même jour ».
+- Sans JavaScript, un lien du sélecteur ouvre le cadre seul (pas de page complète) : l'application exige déjà JavaScript (Live Components).
+- Navigation clavier : les liens `role=radio` se parcourent à la tabulation (pas de flèches) ; shortcut à reprendre avec un contrôleur Stimulus de roving tabindex si les tests utilisateurs le demandent.
+- Fidélité vérifiée sur le HTML et les classes (pas de navigateur dans l'environnement du worker) : comparaison côte à côte et axe-core à rejouer.
 
 ## Critères d'Acceptation
 

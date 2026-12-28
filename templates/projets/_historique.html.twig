@@ -1,0 +1,26 @@
+{# Story: US-033, US-034 — cadre Turbo de l'historique d'un lot : sélecteur de lot (radiogroup) et tableau Date / Valeur / Auteur. Variables : projet, lots, lotHistorique, lignes. #}
+<turbo-frame id="historique-lot">
+    <div class="historique__selecteur" role="radiogroup" aria-label="Lot">
+        {% for lot in lots %}
+            <a class="historique__lot" role="radio" aria-checked="{{ lot.id == lotHistorique.id ? 'true' : 'false' }}"
+               href="{{ path('projet_historique', {id: projet.id, lot: lot.id}) }}">{{ lot.libelle }}</a>
+        {% endfor %}
+    </div>
+    <twig:Tableau legende="Historique des saisies du lot {{ lotHistorique.libelle }}, la plus récente en premier" data-historique>
+        <thead>
+        <tr><th scope="col">Date</th><th scope="col" class="table-donnees__entete--droite">Valeur</th><th scope="col">Auteur</th></tr>
+        </thead>
+        <tbody>
+        {% for ligne in lignes %}
+            <tr>
+                <th scope="row">{{ ligne.saisie.saisiLe|date('d/m/Y', 'Europe/Paris') }}</th>
+                <td class="nombre" data-saisie-jours>{{ ligne.saisie.jours|number_format(2, ',', ' ') }} j</td>
+                <td data-saisie-auteur>{{ ligne.saisie.saisiPar }}
+                    {%- if ligne.remplace is not null %}<br><span class="historique__remplace">remplace {{ ligne.remplace|number_format(2, ',', ' ') }} j, saisi le même jour</span>{% endif %}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3" class="etat-vide">Aucune saisie pour ce lot.</td></tr>
+        {% endfor %}
+        </tbody>
+    </twig:Tableau>
+</turbo-frame>

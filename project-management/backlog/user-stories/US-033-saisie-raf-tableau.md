@@ -27,6 +27,13 @@
 ## Écarts admis avec la maquette
 
 - Saisie par profil : hors périmètre (US-007 ne la livre pas).
+- Colonne « Enregistré » : la valeur seule ; la mention « avant : X j » de la maquette n'est pas affichée (l'historique du lot, US-034, donne les valeurs remplacées). Même chose pour « Avant la saisie » sur les cartes KPI.
+- Date de saisie : date de la dernière saisie du lot, sans « à l'instant ».
+- « Total retenu » : somme de la dernière saisie de chaque lot, telle que l'atterrissage la calcule (une seule règle, celle des indicateurs) ; dès qu'un lot n'a aucune saisie le total est « non saisi » et la ligne dit pourquoi.
+- Commentaire facultatif : retiré de l'écran (absent de la maquette) ; il reste accepté par l'API.
+- Conflit de saisie concurrente et ajustement du directeur (états 3 et 4 de la maquette) : hors périmètre de la story.
+- Le bouton « Enregistrer » est un vrai bouton désactivé (`disabled`) plutôt qu'un lien factice ; il porte un libellé accessible complet (« Enregistrer le reste à faire du lot X »).
+- Fidélité visuelle vérifiée sur le HTML et les classes (aucun navigateur dans l'environnement du worker) : comparaison côte à côte et axe-core à rejouer (README, section « Accessibilité »).
 
 ## Critères d'Acceptation
 

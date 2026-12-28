@@ -26,8 +26,15 @@
 
 ## Écarts admis avec la maquette
 
-- Badge de santé, prochain jalon, Facturé, graphiques, échéancier, notes : états vides justifiés (US-009, US-012, US-013, US-014, US-022).
-- Blocs « Détail de la formule » conservés (traçabilité US-006 et US-008).
+- Badge de santé, prochain jalon, Facturé, graphiques, échéancier, notes : états vides justifiés (US-009, US-012, US-013, US-014, US-022). Le badge de santé est remplacé par « Santé non calculée », le jalon par « prochain jalon : non renseigné », la carte Facturé par « Indisponible ».
+- Action « Remplir le point hebdomadaire » : visible mais désactivée (`aria-disabled`), le point hebdomadaire n'existe pas encore.
+- Puce de dérive de la carte Atterrissage (« +12,5 % » colorée) : remplacée par la dérive en jours et en pourcentage dans la note, aucun seuil de statut n'étant défini avant la santé (US-009).
+- Carte Marge à terminaison : la note donne la marge vendue et l'écart avec son libellé en toutes lettres (statut jamais porté par la couleur seule) .
+- « Calcul de la marge » : la ligne finale donne la marge en pourcentage seulement, le montant en euros de la marge n'étant pas calculé par le domaine (aucun calcul dans le gabarit) ; une ligne « Achats » apparaît quand ils sont non nuls.
+- Marge masquée (US-008) : aucun euro dans la page (calcul, montant du contrat, détail de la marge vendue) ; la carte dit « Masquée » et la note donne le motif.
+- Blocs « Détail de la formule » conservés (traçabilité US-006 et US-008), regroupés dans une carte « Détail des formules » absente de la maquette.
+- Ordre des sections : la saisie du reste à faire (US-033) vient sous « Calcul de la marge », avant les blocs en état vide.
+- Auteur d'une saisie : code de compte (pas de nom d'affichage dans le domaine).
 
 ## Critères d'Acceptation
 
