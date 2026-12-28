@@ -25,6 +25,13 @@ Les colonnes qui désignent un autre objet (`client`, `projet`, `collaborateur`,
 **dans la même source** : importez donc dans l'ordre clients, collaborateurs, projets, lots, temps. Une référence introuvable
 (ni dans la source, ni parmi les correspondances saisies) donne une anomalie de type `identifiant_inconnu` : la ligne n'est pas appliquée.
 
+## Rejeu, doublons et concurrence (US-005)
+
+- **Rejeu à l'identique** : redéposer le même fichier (même empreinte SHA-256, même source) retrouve l'import existant. Appliqué sans anomalie ouverte, il passe au statut `deja_applique` (« Déjà appliqué ») et rien n'est écrit ; sinon il est retraité.
+- **Lot corrigé** : un fichier différent crée un nouvel import ; l'upsert sur (source, `cle_source`) ne réécrit que les lignes dont une valeur a changé. Les lignes absentes du nouveau lot ne sont pas supprimées.
+- **Concurrence** : un second dépôt pour une source dont un import est `recu` ou `valide` est refusé (`409`, RFC 9457).
+- **Tout ou rien** : le lot s'écrit en une transaction ; une erreur de base de données ou un fichier illisible en cours de route annule tout, l'import passe `rejete` sans ligne partielle (le fichier reste pour le rejeu en cas d'erreur de base).
+
 ## Correspondances et rejeu (US-004)
 
 Quand une clé n'existe pas dans la source (par exemple un code collaborateur propre à un autre outil), l'administrateur la **relie**

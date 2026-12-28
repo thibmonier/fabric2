@@ -88,7 +88,9 @@ Le domaine est du PHP pur : Deptrac l'impose (`deptrac.yaml`).
 
 Un administrateur dépose un CSV au format commun ([docs/format-commun.md](docs/format-commun.md)) sur `/imports` ou par
 `POST /api/v1/imports`. Le fichier est conservé hors webroot (`var/imports/<env>/`, nom généré) et traité par le service
-`worker` (`messenger:consume async`), puis supprimé. Le jeu fictif `fixtures/csv/` s'importe dans l'ordre des préfixes
+`worker` (`messenger:consume async`), puis supprimé (sauf tant qu'une anomalie reste ouverte ou que l'écriture a échoué : il sert au rejeu).
+Un import s'applique en une transaction (tout ou rien), un seul import est en cours par source (409 sinon) et redéposer le même
+fichier (empreinte SHA-256) rejoue l'import sans doublon (US-004, US-005). Le jeu fictif `fixtures/csv/` s'importe dans l'ordre des préfixes
 (clients, collaborateurs, projets, lots, temps) avec la source `csv_everwin` (créée par `doctrine:fixtures:load`).
 Le worker doit voir le même dossier `var/` que le web : en production, un volume partagé ou un stockage objet sera nécessaire
 (voir ADR-005, déploiement à faire par un humain).
