@@ -72,7 +72,7 @@
         "stan": "phpstan analyse --memory-limit=1G --ansi",
         "deptrac": "deptrac analyse --no-progress --fail-on-uncovered --report-uncovered",
         "test": "phpunit",
-        "behat": "behat --colors --strict",
+        "behat": "behat --colors --strict --no-interaction --no-snippets",
         "mutation": "@php -d pcov.enabled=1 vendor/bin/infection --threads=4 --no-progress",
         "quality": [
             "@cs",
@@ -83,7 +83,7 @@
         ],
         "test:cov": [
             "@php -d pcov.enabled=1 vendor/bin/phpunit --coverage-text --coverage-clover=var/coverage/clover.xml",
-            "@php tools/verifier-couverture.php var/coverage/clover.xml 80"
+            "@php Tools/verifier-couverture.php var/coverage/clover.xml 80"
         ]
     },
     "require-dev": {
