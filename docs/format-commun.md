@@ -18,12 +18,23 @@ avant d'être validée et écrite. Données fictives uniquement dans le dépôt.
 | `cle_source` | obligatoire sur chaque ligne : l'identifiant de l'objet dans l'outil d'origine, unique par source |
 
 Une ligne dont une valeur est invalide n'arrête pas l'import : elle est écartée et devient une **anomalie** (type `format` :
-valeur absente ou mal écrite ; type `valeur` : valeur hors limites, par exemple des jours négatifs). Les autres lignes sont appliquées.
+valeur absente ou mal écrite ; type `valeur` : valeur hors limites, par exemple des jours négatifs ; type `identifiant_inconnu` : référence à un objet inconnu, voir plus bas). Les autres lignes sont appliquées.
 
 Les objets sont écrits par **upsert sur (source, `cle_source`)** : redéposer une ligne met l'objet à jour sans le dupliquer.
 Les colonnes qui désignent un autre objet (`client`, `projet`, `collaborateur`, `lot`) contiennent la `cle_source` de cet objet
 **dans la même source** : importez donc dans l'ordre clients, collaborateurs, projets, lots, temps. Une référence introuvable
-donne une anomalie de type `valeur`.
+(ni dans la source, ni parmi les correspondances saisies) donne une anomalie de type `identifiant_inconnu` : la ligne n'est pas appliquée.
+
+## Correspondances et rejeu (US-004)
+
+Quand une clé n'existe pas dans la source (par exemple un code collaborateur propre à un autre outil), l'administrateur la **relie**
+à l'objet de l'application : écran **Correspondances** (ou depuis le suivi de l'import) ou `PUT /api/v1/correspondances`
+(`source`, `type`, `cleSource`, `idInterne`). Une correspondance est unique par (source, type, clé) ; l'identifiant interne doit exister
+(sinon `422`). Elle sert à tous les imports suivants de la même source.
+
+Tant qu'un import a des anomalies ouvertes, son fichier est conservé : le bouton **Rejouer** du suivi le retraite. Les lignes reliées
+sont ajoutées, les autres ne sont pas dupliquées, et l'anomalie corrigée passe « résolue » (elle reste dans l'historique).
+`GET /api/v1/imports/{id}/anomalies` liste les anomalies, avec le type d'objet et la clé à relier.
 
 ## Dépôt
 
