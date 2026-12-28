@@ -6,6 +6,7 @@ namespace App\Tests\Behat;
 
 use App\Integration\Application\ImporterLot;
 use App\Integration\Application\ImporterLotHandler;
+use App\Integration\Application\RejouerImportHandler;
 use App\Integration\Domain\EcritureDonnees;
 use App\Integration\Domain\FichierInvalide;
 use App\Integration\Domain\LigneImport;
@@ -92,6 +93,14 @@ final class ImportContext implements Context
         $this->fichier = $this->ecrire(JeuDeDonnees::csv(array_values($lignes)));
     }
 
+    #[Given('un fichier CSV de :nombre lignes de temps dont la ligne :ligne cite le collaborateur :code')]
+    public function unFichierDeTempsAvecUnCollaborateurInconnu(int $nombre, int $ligne, string $code): void
+    {
+        $lignes = JeuDeDonnees::temps($nombre);
+        $lignes[$ligne - 2] = new LigneImport($ligne, array_replace($lignes[$ligne - 2]->valeurs, ['collaborateur' => $code]));
+        $this->fichier = $this->ecrire(JeuDeDonnees::csv(array_values($lignes)));
+    }
+
     #[Given('un fichier CSV sans les en-têtes attendus')]
     public function unFichierSansEnTetes(): void
     {
@@ -142,6 +151,14 @@ final class ImportContext implements Context
         $message = $messages[0]->getMessage();
         \assert($message instanceof ImporterLot);
         $handler($message);
+    }
+
+    #[When('je rejoue l\'import')]
+    public function jeRejoueLImport(): void
+    {
+        // Même handler que le bouton « Rejouer » de l'écran de suivi.
+        $handler = $this->navigateur->client()->getContainer()->get(RejouerImportHandler::class);
+        $handler($this->dernierImport());
     }
 
     #[When('j\'ouvre le suivi de l\'import à l\'écran')]
@@ -214,6 +231,24 @@ final class ImportContext implements Context
     public function leSuiviAfficheLesLignes(int $nombre): void
     {
         Verifier::egal((string) $nombre, $this->navigateur->client()->getCrawler()->filter('[data-lignes]')->text(), 'Nombre de lignes affiché.');
+    }
+
+    #[Then('l\'anomalie de la ligne :ligne est résolue')]
+    public function lAnomalieEstResolue(int $ligne): void
+    {
+        Verifier::egal([true], $this->connexion->fetchFirstColumn('SELECT resolue FROM anomalie WHERE ligne = :ligne', ['ligne' => $ligne]), 'Anomalie de la ligne ' . $ligne);
+    }
+
+    #[Then('aucune anomalie n\'est enregistrée')]
+    public function aucuneAnomalie(): void
+    {
+        Verifier::egal(0, $this->connexion->fetchOne('SELECT COUNT(*) FROM anomalie'), 'Anomalies en base.');
+    }
+
+    #[Then('le suivi indique :nombre anomalie ouverte')]
+    public function leSuiviIndiqueLesAnomaliesOuvertes(int $nombre): void
+    {
+        Verifier::vrai(str_contains($this->navigateur->client()->getCrawler()->filter('#titre-anomalies')->text(), \sprintf('(%d)', $nombre)), 'Nombre d\'anomalies ouvertes.');
     }
 
     #[Then('le suivi propose d\'actualiser')]

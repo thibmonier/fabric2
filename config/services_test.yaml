@@ -21,6 +21,8 @@ services:
         alias: App\Integration\Application\ImporterLotHandler
     test.App\Integration\Application\DeposerFichierHandler:
         alias: App\Integration\Application\DeposerFichierHandler
+    test.App\Integration\Application\RejouerImportHandler:
+        alias: App\Integration\Application\RejouerImportHandler
     test.App\Integration\Application\ConsulterImportHandler:
         alias: App\Integration\Application\ConsulterImportHandler
     test.App\Integration\Domain\ImportRepository:
