@@ -6,6 +6,7 @@ use App\Kernel;
 use App\Tests\Behat\ConnexionContext;
 use App\Tests\Behat\ImportContext;
 use App\Tests\Behat\NavigateurContext;
+use App\Tests\Behat\ProjetContext;
 use Behat\Config\Config;
 use Behat\Config\Extension;
 use Behat\Config\Profile;
@@ -22,7 +23,7 @@ return (new Config())
             ->withSuite(
                 (new Suite('default'))
                     ->withPaths('%paths.base%/features')
-                    ->withContexts(NavigateurContext::class, ConnexionContext::class, ImportContext::class),
+                    ->withContexts(NavigateurContext::class, ConnexionContext::class, ImportContext::class, ProjetContext::class),
             ),
     )
 ;
