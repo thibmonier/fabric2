@@ -10,6 +10,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Added
 
+- US-004 : correspondance des identifiants. Une référence introuvable (collaborateur, client, projet, lot) devient une anomalie `identifiant_inconnu` ; l'écran **Correspondances** (et le suivi d'import) relie la clé source à un objet de l'application ; une correspondance enregistrée relie les lignes des imports suivants.
+- US-004 : API `GET` et `PUT /api/v1/correspondances` (422 si l'objet n'existe pas) et `GET /api/v1/imports/{id}/anomalies`, réservées à l'administrateur (403 pour le CP) ; contrat dans `docs/openapi.json`.
+- US-004 : l'import garde son fichier tant qu'une anomalie reste ouverte ; au rejeu (`RejouerImportHandler`), une anomalie corrigée passe « résolue » et reste dans l'historique ; le nombre d'anomalies affiché est celui des anomalies ouvertes.
+- US-004 : migrations réversibles (table `correspondance` UNIQUE (source, type, clé), colonnes de référence de `anomalie`, emplacement du fichier de `import`).
+- Outillage : `Tools/verifier-avant-push.sh` (reproduit la CI sans `.env.test`), consigne « rouge d'abord » dans la définition de terminé.
 - Déploiement de l'environnement demo sur Railway : `.railway/railway.ts` (IaC : build Dockerfile depuis `main`, migrations avant chaque déploiement, sonde `/sante`) et `docker/demarrer-demo.sh` (web et consommateur Messenger dans le même conteneur).
 - Squelette Symfony 8.2 sur PHP 8.6 et FrankenPHP, image Docker multi-étapes non-root, `compose.yaml` (web, worker Messenger, PostgreSQL 17).
 - Outillage qualité : PHPStan niveau max, PHP-CS-Fixer (PER-CS 3.0), Deptrac, PHPUnit, Behat, Infection.
