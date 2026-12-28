@@ -99,6 +99,30 @@ final class ImportsHttpTest extends WebTestCase
         self::assertSame([], glob($this->dossier() . '/*'), 'Le fichier est supprimé après traitement.');
     }
 
+    // US-005 CA-4
+    public function testUnSecondDepotPendantUnImportEnCoursEstRefuseEn409ParLApiEtParLEcran(): void
+    {
+        $this->ouvrirSession('admin');
+        $this->deposerParApi(self::CLIENTS);
+        self::assertResponseStatusCodeSame(202);
+
+        $this->deposerParApi("cle_source;nom\nK9;Client Neuf\n");
+
+        self::assertResponseStatusCodeSame(409);
+        self::assertResponseHeaderSame('content-type', 'application/problem+json');
+        self::assertStringContainsString('csv_everwin', $this->champ('detail'));
+
+        $this->client->request('GET', '/imports');
+        $formulaire = $this->client->getCrawler()->selectButton('Déposer')->form(['source' => 'csv_everwin', 'type' => 'clients']);
+        $this->televerser($formulaire, $this->fichierTemporaire("cle_source;nom\nK8;Autre\n", 'autre.csv'));
+        $this->client->submit($formulaire);
+
+        self::assertResponseStatusCodeSame(409);
+        self::assertSelectorTextContains('[role=alert]', 'en cours');
+        self::assertSame(1, $this->compter('import'));
+        self::assertCount(1, glob($this->dossier() . '/*') ?: []);
+    }
+
     public function testUnFichierSansLesEnTetesAttendusEstRefuseEn422SansRienEcrire(): void
     {
         $this->ouvrirSession('admin');

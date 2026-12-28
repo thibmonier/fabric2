@@ -14,6 +14,7 @@ use App\Integration\Domain\LigneImport;
 use App\Integration\Domain\Source;
 use App\Integration\Domain\SourceAdapter;
 use App\Integration\Domain\StatutImport;
+use App\Integration\Domain\Transaction;
 use App\Integration\Domain\TypeObjet;
 use App\Integration\Domain\ValidateurLigne;
 use App\Integration\Infrastructure\Storage\StockageFichiersLocal;
@@ -326,6 +327,7 @@ final class ImportDonneesTest extends KernelTestCase
             self::getContainer()->get(EcritureDonnees::class),
             new StockageFichiersLocal($this->dossier),
             new HorlogeFixe(),
+            self::getContainer()->get(Transaction::class),
         );
         $handler(new ImporterLot($import->id, $emplacement));
     }

@@ -21,6 +21,7 @@ use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Integration\ImportsEnMemoire;
 use App\Tests\Support\Integration\SourcesEnMemoire;
 use App\Tests\Support\Integration\StockageEnMemoire;
+use App\Tests\Support\Integration\TransactionEnMemoire;
 use PHPUnit\Framework\TestCase;
 
 final class ImporterLotHandlerTest extends TestCase
@@ -30,6 +31,7 @@ final class ImporterLotHandlerTest extends TestCase
     private EcritureEnregistree $ecriture;
     private StockageEnMemoire $stockage;
     private HorlogeFixe $horloge;
+    private TransactionEnMemoire $transaction;
     private Import $import;
 
     protected function setUp(): void
@@ -38,6 +40,7 @@ final class ImporterLotHandlerTest extends TestCase
         $this->adaptateur = new AdaptateurFictif();
         $this->ecriture = new EcritureEnregistree();
         $this->stockage = new StockageEnMemoire();
+        $this->transaction = new TransactionEnMemoire();
         $this->horloge = new HorlogeFixe(new \DateTimeImmutable('2026-12-28T10:05:00+01:00'));
         $this->import = Import::recevoir('imp-9', (new SourcesEnMemoire())->source, TypeObjet::Clients, new \DateTimeImmutable('2026-12-28T10:00:00+01:00'));
         $this->imports->enregistrer($this->import);
@@ -54,6 +57,30 @@ final class ImporterLotHandlerTest extends TestCase
         self::assertSame(1000, $this->import->lignes);
         self::assertEquals($this->horloge->instant, $this->import->appliqueLe);
         self::assertSame([], $this->imports->anomalies);
+    }
+
+    // US-005 CA-5 : tout le lot s'écrit dans une seule transaction ; une erreur en cours de route l'annule en entier.
+    public function testToutLeLotEstEcritDansUneSeuleTransaction(): void
+    {
+        $this->adaptateur->lignes = $this->clients(1000);
+
+        $this->traiter();
+
+        self::assertSame(1, $this->transaction->executions);
+    }
+
+    public function testUneErreurDeBaseAuMilieuDUnPaquetRejetteLImportEtGardeLeFichierPourLeRejeu(): void
+    {
+        $this->import->conserverFichier('/stock/x.csv');
+        $this->adaptateur->lignes = $this->clients(1000);
+        $this->ecriture->echecAuPaquet = 2;
+
+        $this->traiter();
+
+        self::assertSame(StatutImport::Rejete, $this->import->statut);
+        self::assertSame(0, $this->import->lignes);
+        self::assertSame([], $this->stockage->supprimes);
+        self::assertSame('/stock/x.csv', $this->import->emplacement);
     }
 
     public function testLeFichierEstSupprimeApresTraitement(): void
@@ -178,7 +205,7 @@ final class ImporterLotHandlerTest extends TestCase
 
     private function handler(): ImporterLotHandler
     {
-        return new ImporterLotHandler($this->imports, $this->adaptateur, new ValidateurLigne(), $this->ecriture, $this->stockage, $this->horloge);
+        return new ImporterLotHandler($this->imports, $this->adaptateur, new ValidateurLigne(), $this->ecriture, $this->stockage, $this->horloge, $this->transaction);
     }
 
     /** @return list<LigneImport> */

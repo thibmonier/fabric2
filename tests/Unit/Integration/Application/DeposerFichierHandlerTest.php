@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Integration\Application;
 use App\Integration\Application\DeposerFichier;
 use App\Integration\Application\DeposerFichierHandler;
 use App\Integration\Domain\FichierInvalide;
+use App\Integration\Domain\ImportEnCours;
 use App\Integration\Domain\ProblemeLigne;
 use App\Integration\Domain\SourceInconnue;
 use App\Integration\Domain\StatutImport;
@@ -123,6 +124,32 @@ final class DeposerFichierHandlerTest extends TestCase
         $this->imports->parId($id)?->appliquer(1, new \DateTimeImmutable());
 
         return $id;
+    }
+
+    // US-005 CA-4 : un second dépôt pour une source dont un import est en cours est refusé, sans aucune trace.
+    public function testUnSecondDepotPendantUnImportEnCoursEstRefuse(): void
+    {
+        $this->handler()(new DeposerFichier('csv_everwin', 'clients', '/tmp/php1'));
+
+        try {
+            $this->handler()(new DeposerFichier('csv_everwin', 'temps', '/tmp/php2'));
+            self::fail('Un 409 est attendu.');
+        } catch (ImportEnCours $erreur) {
+            self::assertStringContainsString('csv_everwin', $erreur->getMessage());
+            self::assertCount(1, $this->imports->imports);
+            self::assertCount(1, $this->stockage->conserves);
+            self::assertCount(1, $this->planificateur->messages);
+        }
+    }
+
+    public function testUnDepotEstPossibleUneFoisLImportPrecedentTermine(): void
+    {
+        $premier = $this->handler()(new DeposerFichier('csv_everwin', 'clients', '/tmp/php1'));
+        $this->imports->parId($premier)?->rejeter();
+
+        $second = $this->handler()(new DeposerFichier('csv_everwin', 'temps', '/tmp/php2'));
+
+        self::assertNotSame($premier, $second);
     }
 
     public function testUnFichierInvalideNeLaisseAucuneTrace(): void
