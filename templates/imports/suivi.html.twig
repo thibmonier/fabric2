@@ -7,6 +7,10 @@
     <p><a href="{{ path('imports') }}">← Retour aux imports</a></p>
     <h1>Suivi de l'import</h1>
 
+    {% if erreur %}
+        <p class="alerte" role="alert">{{ erreur }}</p>
+    {% endif %}
+
     <section class="carte carte--large" aria-labelledby="titre-etat" data-import="{{ suivi.id }}">
         <h2 id="titre-etat">État</h2>
         <dl class="details">
@@ -25,6 +29,13 @@
                 <dd>{{ suivi.appliqueLe|date('d/m/Y H:i', 'Europe/Paris') }}</dd>
             {% endif %}
         </dl>
+        {% if suivi.rejouable %}
+            <form method="post" action="{{ path('imports_rejouer', {id: suivi.id}) }}" class="formulaire">
+                <input type="hidden" name="_csrf_token" value="{{ jetonRejeu }}">
+                <button class="bouton" type="submit">Rejouer</button>
+                <span class="aide">Retraite le fichier conservé : après une correspondance, les lignes reliées sont ajoutées sans dupliquer les autres.</span>
+            </form>
+        {% endif %}
         {% if not suivi.termine %}
             <p>Le traitement est en cours. <a href="{{ path('imports_suivi', {id: suivi.id}) }}">Actualiser</a></p>
         {% endif %}

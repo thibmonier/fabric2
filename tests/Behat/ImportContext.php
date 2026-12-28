@@ -6,7 +6,6 @@ namespace App\Tests\Behat;
 
 use App\Integration\Application\ImporterLot;
 use App\Integration\Application\ImporterLotHandler;
-use App\Integration\Application\RejouerImportHandler;
 use App\Integration\Domain\EcritureDonnees;
 use App\Integration\Domain\FichierInvalide;
 use App\Integration\Domain\LigneImport;
@@ -156,9 +155,9 @@ final class ImportContext implements Context
     #[When('je rejoue l\'import')]
     public function jeRejoueLImport(): void
     {
-        // Même handler que le bouton « Rejouer » de l'écran de suivi.
-        $handler = $this->navigateur->client()->getContainer()->get(RejouerImportHandler::class);
-        $handler($this->dernierImport());
+        $this->navigateur->appeler('GET', '/imports/' . $this->dernierImport());
+        $this->navigateur->client()->submit($this->navigateur->client()->getCrawler()->selectButton('Rejouer')->form());
+        Verifier::egal(303, $this->navigateur->reponse()->getStatusCode(), 'Redirection après « Rejouer ».');
     }
 
     #[When('j\'ouvre le suivi de l\'import à l\'écran')]

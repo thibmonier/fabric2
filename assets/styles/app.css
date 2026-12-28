@@ -292,7 +292,8 @@ h2 {
   background: var(--color-warning-soft);
 }
 
-.statut--applique {
+.statut--applique,
+.statut--deja_applique {
   background: var(--color-good-soft);
 }
 

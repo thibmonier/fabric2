@@ -11,9 +11,11 @@ use App\Integration\Application\DeposerFichierHandler;
 use App\Integration\Application\ListerImportsHandler;
 use App\Integration\Application\ListerSourcesHandler;
 use App\Integration\Application\ProposerObjetsHandler;
+use App\Integration\Application\RejouerImportHandler;
 use App\Integration\Domain\FichierInvalide;
 use App\Integration\Domain\ImportEnCours;
 use App\Integration\Domain\ImportInconnu;
+use App\Integration\Domain\ImportNonRejouable;
 use App\Integration\Domain\SourceInconnue;
 use App\Integration\Domain\TypeObjet;
 use App\Integration\Presentation\RequeteDepot;
@@ -34,6 +36,7 @@ use Twig\Environment;
 final readonly class ImportsController
 {
     private const string JETON_CSRF = 'import';
+    private const string JETON_REJEU = 'rejeu';
 
     public function __construct(
         private Environment $twig,
@@ -43,6 +46,7 @@ final readonly class ImportsController
         private ListerImportsHandler $lister,
         private ListerSourcesHandler $sources,
         private ProposerObjetsHandler $objets,
+        private RejouerImportHandler $rejouer,
         private CsrfTokenManagerInterface $jetons,
     ) {}
 
@@ -73,17 +77,43 @@ final readonly class ImportsController
     #[Route('/imports/{id}', name: 'imports_suivi', methods: ['GET'])]
     public function suivi(string $id): Response
     {
+        return $this->afficherSuivi($id);
+    }
+
+    // Même handler que le rejeu par l'API (redépôt du même fichier) : le fichier conservé repart au traitement.
+    #[Route('/imports/{id}/rejouer', name: 'imports_rejouer', methods: ['POST'])]
+    public function rejouer(string $id, Request $requete): Response
+    {
+        if (!$this->jetons->isTokenValid(new CsrfToken(self::JETON_REJEU, $requete->request->getString('_csrf_token')))) {
+            return $this->afficherSuivi($id, 'Le formulaire a expiré : rechargez la page et recommencez.', Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
         try {
-            $suivi = ($this->consulter)($id);
+            ($this->rejouer)($id);
         } catch (ImportInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
+        } catch (ImportNonRejouable|ImportEnCours $erreur) {
+            return $this->afficherSuivi($id, $erreur->getMessage(), Response::HTTP_CONFLICT);
+        }
+
+        return new RedirectResponse('/imports/' . $id, Response::HTTP_SEE_OTHER);
+    }
+
+    private function afficherSuivi(string $id, ?string $erreur = null, int $statut = Response::HTTP_OK): Response
+    {
+        try {
+            $suivi = ($this->consulter)($id);
+        } catch (ImportInconnu $inconnu) {
+            throw new NotFoundHttpException($inconnu->getMessage(), $inconnu);
         }
 
         return new Response($this->twig->render('imports/suivi.html.twig', [
             'suivi' => $suivi,
+            'erreur' => $erreur,
             'objets' => ($this->objets)(),
             'jeton' => $this->jetons->getToken(CorrespondancesController::JETON_CSRF)->getValue(),
-        ]));
+            'jetonRejeu' => $this->jetons->getToken(self::JETON_REJEU)->getValue(),
+        ]), $statut);
     }
 
     private function afficherDepot(?string $erreur = null, int $statut = Response::HTTP_OK): Response
