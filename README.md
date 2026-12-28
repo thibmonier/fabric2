@@ -102,6 +102,16 @@ un CP voit ses projets (`projet.chef_projet_code` = code de son profil), un DP t
 rôles). `GET /api/v1/projets` et `/api/v1/projets/{id}` appliquent les mêmes droits (`ProjetVoter`) et la même requête.
 Hors périmètre : 403 (écran) ou 403 problem+json (API).
 
+## Indicateurs d'un projet (US-006)
+
+La fiche `/projets/{id}` et `GET /api/v1/projets/{id}/indicateurs` (mêmes droits, même `IndicateursProjetHandler`) donnent le vendu
+(somme des budgets des lots, montant du contrat), le consommé (somme des temps), le reste à faire (dernière saisie de chaque lot),
+l'atterrissage (consommé + reste à faire), la dérive (atterrissage − budget révisé, à défaut le vendu) et l'avancement, chacun avec sa
+formule et ses termes. Les formules vivent dans `src/Statistiques/Domain` (une classe par indicateur, testées à 100 %). Un lot sans
+reste à faire saisi laisse l'atterrissage, la dérive et l'avancement « non calculés ». La saisie du reste à faire arrive avec US-007 :
+d'ici là, sur la demo, les fiches affichent « non saisi » ; pour en démontrer le calcul, insérer des lignes dans `reste_a_faire`
+(`id`, `lot_id`, `jours`, `saisi_par`, `saisi_le`) ; `projet.budget_jours_revise` s'alimente de la même façon.
+
 ## Configuration
 
 Les valeurs par défaut sans secret sont dans `.env.dist`. Les secrets réels (`APP_SECRET`, `DATABASE_URL` de

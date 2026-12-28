@@ -59,18 +59,19 @@ test de parité échoue sinon.
 
 ```json
 {
-  "projet": "/api/v1/projets/0194f1c2-0001-7000-8000-000000000001",
+  "id": "0194f1c2-0001-7000-8000-000000000001",
   "periode": { "au": "2026-12-28" },
   "vendu": { "jours": "135.00", "euros": "94500.00" },
-  "consomme": { "jours": "98.00", "euros": null, "masque": true, "raison": "cout-individuel" },
-  "resteAFaire": { "jours": "44.50" },
-  "atterrissage": { "jours": "142.50", "formule": "consomme + reste_a_faire" },
-  "derive": { "jours": "7.50", "pourcentage": "5.56", "gravite": "orange" },
-  "margeVendue": { "pourcentage": "32.00", "formule": "(montant_contrat - cout_prevu) / montant_contrat" },
-  "margeATerminaison": { "pourcentage": null, "masque": true },
-  "fraicheur": [{ "source": "csv_everwin", "dernierImport": "2026-12-27T18:02:00+01:00" }]
+  "consomme": { "jours": "98.00" },
+  "resteAFaire": { "jours": "44.50", "saisi": true },
+  "atterrissage": { "jours": "142.50", "formule": "consomme + reste_a_faire", "termes": { "consomme": "98.00", "reste_a_faire": "44.50" } },
+  "derive": { "jours": "7.50", "pourcentage": "5.56", "formule": "atterrissage - budget_revise", "termes": { "atterrissage": "142.50", "budget_revise": "135.00" } },
+  "avancement": { "pourcentage": "68.77", "formule": "consomme / atterrissage", "termes": { "consomme": "98.00", "atterrissage": "142.50" } }
 }
 ```
+
+Livré par US-006 : un reste à faire non saisi donne `resteAFaire.saisi: false` et `jours`, `atterrissage`, `derive` et `avancement`
+à `null` (jamais zéro). Les euros du consommé, les marges, la gravité de la dérive et la fraîcheur des sources arrivent avec US-008 et US-011.
 
 ### `POST /api/v1/projets/{id}/arbitrages` incomplet → `422`
 

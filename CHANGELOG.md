@@ -16,6 +16,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Added
 
+- US-006 : bloc **Indicateurs** de la fiche projet (vendu en jours et en euros, consommé, reste à faire, atterrissage, dérive, avancement) avec le détail de chaque formule ; « non saisi » et « non calculé » plutôt qu'une valeur trompeuse quand un lot n'a pas de reste à faire.
+- US-006 : API `GET /api/v1/projets/{id}/indicateurs` (valeurs, formule et termes, mêmes droits `ProjetVoter` que l'écran, test de parité) ; contrat dans `docs/openapi.json`.
+- US-006 : module `Statistiques` (formules `Atterrissage`, `Derive`, `Avancement` pures, testées à 100 % ; `RecalculerFaits`, `IndicateursProjet`) ; migration réversible (`reste_a_faire` en ajout seul, `projet.budget_jours_revise`, `fait_quotidien_projet`).
 - US-021 : thème clair par défaut et thème sombre conservé. Le choix est enregistré par personne (`preference_utilisateur`), posé côté serveur sur `<html data-theme>` dès le premier rendu (sans flash, sans lien avec le mode du système), et se change par le sélecteur de la navigation (accessible au clavier, état actif marqué par une coche) ou par `PUT /api/v1/moi/preferences` (422 pour un thème inconnu).
 - US-021 : `Tools/axe-audit.mjs` audite chaque écran dans les deux thèmes (contraste texte/fond ≥ 4,5:1) ; migration réversible.
 - US-004 : correspondance des identifiants. Une référence introuvable (collaborateur, client, projet, lot) devient une anomalie `identifiant_inconnu` ; l'écran **Correspondances** (et le suivi d'import) relie la clé source à un objet de l'application ; une correspondance enregistrée relie les lignes des imports suivants.
