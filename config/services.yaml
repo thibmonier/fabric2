@@ -22,6 +22,15 @@ services:
     App\Integration\Application\PlanificateurImport: '@App\Integration\Infrastructure\Messenger\MessengerPlanificateurImport'
     App\Shared\Domain\Horloge: '@App\Shared\Infrastructure\HorlogeSysteme'
 
+    App\Acces\Application\UtilisateurCourant: '@App\Acces\Infrastructure\Security\SecurityUtilisateurCourant'
+
+    # Le Domain est du PHP pur (entités, valeurs) : il n'est jamais un service.
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/*/Domain/'
+
     # Le Domain n'est pas autowiré : ses services sans dépendance se déclarent à la main.
     App\Integration\Domain\ValidateurLigne: ~
 
@@ -31,16 +40,7 @@ services:
 
     # Handler Messenger déclaré ici pour garder l'Application sans dépendance à Symfony.
     App\Integration\Application\ImporterLotHandler:
-        tags: [{ name: messenger.message_handler, handler: App\Integration\Application\ImporterLotHandler }]
-
-    App\Acces\Application\UtilisateurCourant: '@App\Acces\Infrastructure\Security\SecurityUtilisateurCourant'
-
-    # Le Domain est du PHP pur (entités, valeurs) : il n'est jamais un service.
-    App\:
-        resource: '../src/'
-        exclude:
-            - '../src/Kernel.php'
-            - '../src/*/Domain/'
+        tags: [messenger.message_handler]
 
 when@prod:
     parameters:
