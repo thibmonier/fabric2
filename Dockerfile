@@ -47,6 +47,7 @@ COPY --from=vendor --chown=app:app /app/vendor ./vendor
 COPY --chown=app:app . .
 RUN composer dump-autoload --classmap-authoritative --no-dev \
     && APP_SECRET=build php bin/console cache:warmup --env=prod \
+    && php bin/console importmap:install --env=prod \
     && php bin/console asset-map:compile --env=prod
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-app.ini
 EXPOSE 8080

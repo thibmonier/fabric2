@@ -36,6 +36,10 @@ services:
 
     App\Acces\Application\UtilisateurCourant: '@App\Acces\Infrastructure\Security\SecurityUtilisateurCourant'
 
+    # Un nonce de CSP par requête : réinitialisé entre deux requêtes d'un même processus (worker, tests).
+    App\Shared\Application\CspNonce:
+        tags: [{ name: kernel.reset, method: reset }]
+
     # Le Domain est du PHP pur (entités, valeurs) : il n'est jamais un service.
     App\:
         resource: '../src/'

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Infrastructure\Http;
 
+use App\Shared\Application\CspNonce;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 
@@ -11,7 +12,6 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
 final class EnTetesSecuriteSubscriber
 {
     private const array EN_TETES = [
-        'Content-Security-Policy' => "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'",
         'X-Content-Type-Options' => 'nosniff',
         'X-Frame-Options' => 'DENY',
         'Referrer-Policy' => 'strict-origin-when-cross-origin',
@@ -21,6 +21,10 @@ final class EnTetesSecuriteSubscriber
         'Permissions-Policy' => 'camera=(), microphone=(), geolocation=()',
     ];
 
+    private const string CSP = "default-src 'self'; script-src 'self' 'nonce-%s'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'";
+
+    public function __construct(private readonly CspNonce $nonce) {}
+
     #[AsEventListener]
     public function __invoke(ResponseEvent $event): void
     {
@@ -29,6 +33,7 @@ final class EnTetesSecuriteSubscriber
         }
 
         $headers = $event->getResponse()->headers;
+        $headers->set('Content-Security-Policy', \sprintf(self::CSP, $this->nonce->valeur()));
         foreach (self::EN_TETES as $nom => $valeur) {
             $headers->set($nom, $valeur);
         }
