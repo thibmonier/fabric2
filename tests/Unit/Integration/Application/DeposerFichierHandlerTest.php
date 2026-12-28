@@ -7,8 +7,10 @@ namespace App\Tests\Unit\Integration\Application;
 use App\Integration\Application\DeposerFichier;
 use App\Integration\Application\DeposerFichierHandler;
 use App\Integration\Domain\FichierInvalide;
+use App\Integration\Domain\ProblemeLigne;
 use App\Integration\Domain\SourceInconnue;
 use App\Integration\Domain\StatutImport;
+use App\Integration\Domain\TypeAnomalie;
 use App\Integration\Domain\TypeObjet;
 use App\Tests\Support\Integration\AdaptateurFictif;
 use App\Tests\Support\Integration\HorlogeFixe;
@@ -45,6 +47,81 @@ final class DeposerFichierHandlerTest extends TestCase
         self::assertCount(1, $this->planificateur->messages);
         self::assertSame($id, $this->planificateur->messages[0]->importId);
         self::assertSame('/stock/0.csv', $this->planificateur->messages[0]->emplacement);
+    }
+
+    public function testLImportPorteLEmpreinteSha256DuFichierDepose(): void
+    {
+        $this->stockage->contenus['/tmp/php1'] = "cle_source;nom\nK1;A\n";
+
+        $id = $this->handler()(new DeposerFichier('csv_everwin', 'clients', '/tmp/php1'));
+
+        self::assertSame(hash('sha256', "cle_source;nom\nK1;A\n"), $this->imports->parId($id)?->empreinte);
+    }
+
+    // US-005 CA-1 : le même lot déjà appliqué sans anomalie ouverte n'écrit rien et est marqué « déjà appliqué ».
+    public function testLeMemeLotDejaAppliqueEstMarqueDejaAppliqueSansRienPlanifier(): void
+    {
+        $premier = $this->deposerEtAppliquer('/tmp/php1', 'lot A');
+
+        $second = $this->handler()(new DeposerFichier('csv_everwin', 'clients', '/tmp/php2'));
+
+        self::assertSame($premier, $second, 'Le même import est retrouvé.');
+        self::assertSame(StatutImport::DejaApplique, $this->imports->parId($second)?->statut);
+        self::assertCount(1, $this->imports->imports);
+        self::assertCount(1, $this->planificateur->messages, 'Rien de nouveau à traiter.');
+        self::assertCount(0, $this->stockage->supprimes, 'Le fichier du premier dépôt a déjà été libéré par le worker.');
+        self::assertCount(1, $this->stockage->conserves, 'Le second fichier n\'est pas conservé.');
+    }
+
+    public function testLeMemeLotAvecDesAnomaliesOuvertesEstRetraiteSurLeMemeImport(): void
+    {
+        $premier = $this->deposerEtAppliquer('/tmp/php1', 'lot A');
+        $import = $this->imports->parId($premier) ?? throw new \LogicException();
+        $import->conserverFichier('/stock/0.csv');
+        $this->imports->ajouterAnomalies($import, [new ProblemeLigne(3, TypeAnomalie::IdentifiantInconnu, 'inconnu')]);
+
+        $second = $this->handler()(new DeposerFichier('csv_everwin', 'clients', '/tmp/php2'));
+
+        self::assertSame($premier, $second);
+        self::assertSame(StatutImport::Recu, $import->statut);
+        self::assertCount(2, $this->planificateur->messages);
+        self::assertSame('/stock/1.csv', $this->planificateur->messages[1]->emplacement);
+        self::assertSame('/stock/1.csv', $import->emplacement);
+        self::assertSame(['/stock/0.csv'], $this->stockage->supprimes, 'L\'ancien fichier est remplacé.');
+    }
+
+    public function testLeMemeLotRejeteEstRetraiteSurLeMemeImport(): void
+    {
+        $premier = $this->handler()(new DeposerFichier('csv_everwin', 'clients', '/tmp/php1'));
+        $import = $this->imports->parId($premier) ?? throw new \LogicException();
+        $import->rejeter();
+
+        $second = $this->handler()(new DeposerFichier('csv_everwin', 'clients', '/tmp/php2'));
+
+        self::assertSame($premier, $second);
+        self::assertSame(StatutImport::Recu, $import->statut);
+        self::assertCount(2, $this->planificateur->messages);
+    }
+
+    public function testUnLotDifferentCreeUnNouvelImport(): void
+    {
+        $premier = $this->deposerEtAppliquer('/tmp/php1', 'lot A');
+        $this->stockage->contenus['/tmp/php2'] = 'lot B';
+
+        $second = $this->handler()(new DeposerFichier('csv_everwin', 'clients', '/tmp/php2'));
+
+        self::assertNotSame($premier, $second);
+        self::assertSame(StatutImport::Recu, $this->imports->parId($second)?->statut);
+    }
+
+    private function deposerEtAppliquer(string $chemin, string $contenu): string
+    {
+        $this->stockage->contenus[$chemin] = $contenu;
+        $this->stockage->contenus['/tmp/php2'] = $contenu;
+        $id = $this->handler()(new DeposerFichier('csv_everwin', 'clients', $chemin));
+        $this->imports->parId($id)?->appliquer(1, new \DateTimeImmutable());
+
+        return $id;
     }
 
     public function testUnFichierInvalideNeLaisseAucuneTrace(): void

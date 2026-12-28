@@ -7,6 +7,7 @@ namespace App\Tests\Support\Integration;
 use App\Integration\Domain\Anomalie;
 use App\Integration\Domain\Import;
 use App\Integration\Domain\ImportRepository;
+use App\Integration\Domain\Source;
 
 final class ImportsEnMemoire implements ImportRepository
 {
@@ -29,6 +30,28 @@ final class ImportsEnMemoire implements ImportRepository
     public function parId(string $id): ?Import
     {
         return $this->imports[$id] ?? null;
+    }
+
+    public function parEmpreinte(Source $source, string $empreinte): ?Import
+    {
+        foreach ($this->imports as $import) {
+            if ($import->source->id === $source->id && $import->empreinte === $empreinte) {
+                return $import;
+            }
+        }
+
+        return null;
+    }
+
+    public function enCoursPour(Source $source): bool
+    {
+        foreach ($this->imports as $import) {
+            if ($import->source->id === $source->id && !$import->statut->estTermine()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function derniers(int $nombre): array
