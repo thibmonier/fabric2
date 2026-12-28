@@ -34,7 +34,8 @@
 - Marge masquée (US-008) : aucun euro dans la page (calcul, montant du contrat, détail de la marge vendue) ; la carte dit « Masquée » et la note donne le motif.
 - Blocs « Détail de la formule » conservés (traçabilité US-006 et US-008), regroupés dans une carte « Détail des formules » absente de la maquette.
 - Ordre des sections : la saisie du reste à faire (US-033) vient sous « Calcul de la marge », avant les blocs en état vide.
-- Auteur d'une saisie : code de compte (pas de nom d'affichage dans le domaine).
+- Auteur d'une saisie et chef de projet : nom du profil du module Acces (« Camille »), lu par le port `NomsAffichage` et le filtre Twig `nom_affichage` ; le code de compte reste le repli quand aucun profil n'est connu. Les profils simulés n'ont que le prénom (« Camille », pas « Camille Roux »).
+- Santé non calculée : pastille neutre (composant `Badge`, état `neutre`, sans couleur de statut) à la place du badge « Critique » de la maquette.
 
 ## Critères d'Acceptation
 

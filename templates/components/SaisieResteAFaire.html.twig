@@ -7,7 +7,7 @@
 <div {{ attributes.defaults({class: 'saisie-raf'}) }}>
     {% if saisie is not null %}
         <twig:Bandeau>
-            <strong>Enregistré.</strong> {{ libelleEnregistre }} : {{ saisie.jours|number_format(2, ',', ' ') }} j, saisi par {{ saisie.saisiPar }} le {{ saisie.saisiLe|date('d/m/Y', 'Europe/Paris') }}. L'atterrissage et la marge ci-dessus sont recalculés.
+            <strong>Enregistré.</strong> {{ libelleEnregistre }} : {{ saisie.jours|number_format(2, ',', ' ') }} j, saisi par {{ saisie.saisiPar|nom_affichage }} le {{ saisie.saisiLe|date('d/m/Y', 'Europe/Paris') }}. L'atterrissage et la marge ci-dessus sont recalculés.
         </twig:Bandeau>
     {% endif %}
 
@@ -31,7 +31,7 @@
                 {% for ligne in lignes %}
                     <tr data-lot="{{ ligne.lotId }}" data-lot-libelle="{{ ligne.libelle }}">
                         <th scope="row">{{ ligne.libelle }}</th>
-                        <td data-derniere-saisie>{% if ligne.derniere %}{{ ligne.derniere.saisiLe|date('d/m', 'Europe/Paris') }} · {{ ligne.derniere.saisiPar }}{% else %}Aucune saisie{% endif %}</td>
+                        <td data-derniere-saisie>{% if ligne.derniere %}{{ ligne.derniere.saisiLe|date('d/m', 'Europe/Paris') }} · {{ ligne.derniere.saisiPar|nom_affichage }}{% else %}Aucune saisie{% endif %}</td>
                         <td data-enregistre class="nombre">{% if ligne.derniere %}{{ ligne.derniere.jours|number_format(2, ',', ' ') }} j{% else %}—{% endif %}</td>
                         {% if peutSaisir %}
                             <td>

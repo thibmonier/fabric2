@@ -37,6 +37,7 @@ services:
     App\Statistiques\Domain\FaitsProjetRepository: '@App\Statistiques\Infrastructure\Doctrine\DbalFaitsProjetRepository'
     App\Statistiques\Domain\CoutsConsommes: '@App\Statistiques\Infrastructure\Doctrine\DbalCoutsConsommes'
     App\Shared\Application\MasquageCouts: '@App\Acces\Infrastructure\Security\SecurityMasquageCouts'
+    App\Shared\Application\NomsAffichage: '@App\Acces\Infrastructure\NomsAffichageUtilisateurs'
     App\Shared\Application\PerimetreCourant: '@App\Acces\Infrastructure\Security\SecurityPerimetreCourant'
     App\Shared\Domain\Horloge: '@App\Shared\Infrastructure\HorlogeSysteme'
 
