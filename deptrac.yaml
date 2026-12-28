@@ -45,6 +45,15 @@ deptrac:
         - name: ProjetDomain
           collectors:
               - { type: classLike, value: '^App\\Projet\\Domain\\' }
+        - name: ProjetApplication
+          collectors:
+              - { type: classLike, value: '^App\\Projet\\Application\\' }
+        - name: ProjetInfrastructure
+          collectors:
+              - { type: classLike, value: '^App\\Projet\\Infrastructure\\' }
+        - name: ProjetPresentation
+          collectors:
+              - { type: classLike, value: '^App\\Projet\\Presentation\\' }
         - name: StaffingDomain
           collectors:
               - { type: classLike, value: '^App\\Staffing\\Domain\\' }
@@ -77,4 +86,7 @@ deptrac:
         IntegrationInfrastructure: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine]
         IntegrationPresentation: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
         ProjetDomain: [SharedDomain]
+        ProjetApplication: [ProjetDomain, SharedDomain, SharedApplication]
+        ProjetInfrastructure: [ProjetDomain, SharedDomain, Symfony, Doctrine]
+        ProjetPresentation: [ProjetDomain, ProjetApplication, SharedDomain, Symfony, ApiPlatform, Twig]
         StaffingDomain: [SharedDomain]
