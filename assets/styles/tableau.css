@@ -87,5 +87,6 @@
 }
 
 .table-donnees__fleche {
+  margin-left: 4px;
   font-size: 9px;
 }
