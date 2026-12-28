@@ -28,6 +28,11 @@ final class ResteAFaireEnMemoire implements ResteAFaireRepository, LotRepository
         return $this->lots[$lotId] ?? null;
     }
 
+    public function identifiantSuivant(): string
+    {
+        return \sprintf('0194f1c2-0003-7000-8000-%012d', \count($this->saisies) + 1);
+    }
+
     public function ajouter(ResteAFaire $saisie): void
     {
         $this->saisies[] = $saisie;

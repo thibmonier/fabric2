@@ -6,8 +6,8 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Domain\Utilisateur;
-use App\Acces\Infrastructure\Security\UtilisateurSecurise;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Acces\Infrastructure\Security\UtilisateurSecurise;
 use App\Tests\Support\Projet\BaseProjets;
 use App\Tests\Support\Projet\ComposantLive;
 use Doctrine\DBAL\Connection;
@@ -84,7 +84,7 @@ final class ResteAFaireEcranTest extends WebTestCase
             self::assertStringContainsString('jours', mb_strtolower($erreur->text()));
             self::assertSame('alert', $erreur->attr('role'));
         }
-        self::assertSame(0, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire'));
+        self::assertSame(0, $this->base->nombreRestesAFaire());
     }
 
     public function testLeChampEtLeBoutonOntUnLibelleEtLeFormulaireEstNavigableAuClavier(): void
@@ -94,23 +94,27 @@ final class ResteAFaireEcranTest extends WebTestCase
 
         $page = $this->client->getCrawler();
 
-        self::assertCount(1, $page->filter('label[for=reste-a-faire-jours]'));
-        self::assertCount(1, $page->filter('input#reste-a-faire-jours[name=jours]'));
-        self::assertCount(1, $page->filter('label[for=reste-a-faire-commentaire]'));
-        self::assertSame('Enregistrer le reste à faire', trim($page->filter('form button[type=submit]')->text()));
+        foreach (['jours', 'commentaire'] as $champ) {
+            $id = $page->filter('input[name=' . $champ . ']')->attr('id');
+            self::assertCount(1, $page->filter('label[for=' . $id . ']'), 'Libellé du champ ' . $champ);
+        }
+        self::assertSame('Enregistrer le reste à faire', trim($page->filter('[data-lot] form button[type=submit]')->text()));
     }
 
     public function testLeComposantRefuseLaSaisieSurUnLotDUnProjetQuiNEstPasCeluiDuChefDeProjet(): void
     {
         [, $lotAutre] = $this->projetDe98Jours('alex-cp');
-        $composant = $this->createLiveComponent('SaisieResteAFaire', ['lotId' => $lotAutre], $this->client)
-            ->actingAs(new UtilisateurSecurise(new Utilisateur('camille-cp', 'Camille', Role::ChefDeProjet)));
 
         try {
+            $composant = $this->createLiveComponent('SaisieResteAFaire', ['lotId' => $lotAutre], $this->client)
+                ->actingAs(new UtilisateurSecurise(new Utilisateur('camille-cp', 'Camille', Role::ChefDeProjet)));
             $composant->set('jours', '5')->call('saisir');
             self::fail('La saisie sur le lot d\'un autre projet doit être refusée.');
-        } catch (AccessDeniedException) {
-            self::assertSame(0, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire'));
+        } catch (\Throwable $erreur) {
+            // Twig enveloppe l'exception du rendu ; le pare-feu parcourt la chaîne et répond 403.
+            for ($cause = $erreur; null !== $cause && !$cause instanceof AccessDeniedException; $cause = $cause->getPrevious());
+            self::assertInstanceOf(AccessDeniedException::class, $cause);
+            self::assertSame(0, $this->base->nombreRestesAFaire());
         }
     }
 
@@ -129,7 +133,7 @@ final class ResteAFaireEcranTest extends WebTestCase
         $this->client->request('POST', (string) $noeud->attr('data-live-url-value') . '/saisir', ['data' => json_encode(['props' => $props, 'updated' => ['jours' => '5']], JSON_THROW_ON_ERROR)], [], ['HTTPS' => 'on', 'HTTP_ACCEPT' => 'application/vnd.live-component+html']);
 
         self::assertResponseStatusCodeSame(400);
-        self::assertSame(0, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire'));
+        self::assertSame(0, $this->base->nombreRestesAFaire());
     }
 
     public function testLaFicheDUnProjetDUnAutreChefDeProjetEstRefusee(): void
@@ -138,7 +142,7 @@ final class ResteAFaireEcranTest extends WebTestCase
 
         $this->ouvrir('camille-cp', $projet, 403);
 
-        self::assertSame(0, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire'));
+        self::assertSame(0, $this->base->nombreRestesAFaire());
     }
 
     public function testLeDirecteurVoitLHistoriqueSansFormulaireDeSaisie(): void

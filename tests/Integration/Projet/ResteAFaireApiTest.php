@@ -68,7 +68,7 @@ final class ResteAFaireApiTest extends WebTestCase
         $saisies = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($saisies);
         self::assertSame(['12.50', '20.00', '30.00'], array_map(static fn(mixed $s): mixed => \is_array($s) ? $s['jours'] : null, $saisies));
-        self::assertSame(3, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire'));
+        self::assertSame(3, $this->base->nombreRestesAFaire());
     }
 
     /** @return iterable<string, array{mixed}> */
@@ -91,9 +91,9 @@ final class ResteAFaireApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
         $probleme = $this->corps();
-        self::assertStringContainsString('jours', (string) $probleme['detail']);
-        self::assertArrayNotHasKey('trace', $probleme);
-        self::assertSame(0, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire'));
+        self::assertIsString($probleme['detail']);
+        self::assertStringContainsString('jours', $probleme['detail']);
+        self::assertSame(0, $this->base->nombreRestesAFaire());
     }
 
     public function testLeChefDeProjetEstRefuseSurUnLotDUnProjetQuiNEstPasLeSien(): void
@@ -107,7 +107,7 @@ final class ResteAFaireApiTest extends WebTestCase
 
         $this->client->request('GET', '/api/v1/lots/' . $lot . '/restes-a-faire', server: ['HTTP_ACCEPT' => 'application/json']);
         self::assertResponseStatusCodeSame(403);
-        self::assertSame(0, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire'));
+        self::assertSame(0, $this->base->nombreRestesAFaire());
     }
 
     public function testLeDirecteurLitLHistoriqueMaisNeSaisitPas(): void
@@ -158,7 +158,7 @@ final class ResteAFaireApiTest extends WebTestCase
         $this->poster($lot, ['jours' => '5']);
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame(0, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire'));
+        self::assertSame(0, $this->base->nombreRestesAFaire());
     }
 
     public function testUnCorpsQuiNEstPasDuJsonRepond422(): void

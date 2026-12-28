@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Projet;
 
-use Symfony\Component\BrowserKit\AbstractBrowser;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
@@ -14,7 +14,7 @@ use Symfony\Component\DomCrawler\Crawler;
 final class ComposantLive
 {
     /** @param array<string, string> $modifies champs saisis (propriétés écrivables du composant) */
-    public static function appeler(AbstractBrowser $client, Crawler $page, string $action, array $modifies): void
+    public static function appeler(KernelBrowser $client, Crawler $page, string $action, array $modifies): void
     {
         $noeud = $page->filter('[data-live-props-value]');
         if (0 === \count($noeud)) {

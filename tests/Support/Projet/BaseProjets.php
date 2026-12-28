@@ -79,6 +79,13 @@ final class BaseProjets
         ]);
     }
 
+    public function nombreRestesAFaire(): int
+    {
+        $nombre = $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire');
+
+        return \is_int($nombre) ? $nombre : throw new \UnexpectedValueException('Entier attendu.');
+    }
+
     private function source(): string
     {
         if (null === $this->sourceId) {

@@ -44,7 +44,7 @@ final class ResteAFaireContext implements Context
         $this->fiche = $this->navigateur->client()->getCrawler();
     }
 
-    #[When('j\'appelle POST /api/v1/lots/{id}/restes-a-faire du projet :nom avec :jours j')]
+    #[When('j\'appelle l\'API de saisie du reste à faire du projet :nom avec :jours j')]
     public function jAppelleLApi(string $nom, string $jours): void
     {
         $this->navigateur->appeler('POST', '/api/v1/lots/' . $this->lot($nom) . '/restes-a-faire', json: json_encode(['jours' => $jours], JSON_THROW_ON_ERROR));
@@ -83,7 +83,7 @@ final class ResteAFaireContext implements Context
     #[Then(':nombre saisie(s) est/sont conservée(s) sans écrasement')]
     public function desSaisiesSontConservees(int $nombre): void
     {
-        Verifier::egal($nombre, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire'), 'Saisies conservées.');
+        Verifier::egal($nombre, $this->base->nombreRestesAFaire(), 'Saisies conservées.');
     }
 
     #[Then('les :nombre saisies enregistrées sont identiques')]
