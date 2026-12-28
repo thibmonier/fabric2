@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Integration;
 
 use App\Integration\Application\ImporterLot;
 use App\Integration\Application\ImporterLotHandler;
+use App\Integration\Domain\Correspondance;
 use App\Integration\Domain\EcritureDonnees;
 use App\Integration\Domain\Import;
 use App\Integration\Domain\ImportRepository;
@@ -108,7 +109,59 @@ final class ImportDonneesTest extends KernelTestCase
         $anomalie = $this->connexion()->fetchAssociative('SELECT ligne, type, message FROM anomalie');
         self::assertIsArray($anomalie);
         self::assertSame(3, $anomalie['ligne']);
+        self::assertSame('identifiant_inconnu', $anomalie['type']);
         self::assertStringContainsString('« INCONNU »', \is_string($anomalie['message']) ? $anomalie['message'] : '');
+    }
+
+    // US-004 CA-1 : une clé introuvable devient une anomalie « identifiant_inconnu » qui retient quoi relier ; la ligne n'est pas appliquée.
+    public function testUnCodeCollaborateurInconnuEstSignaleSansEtreApplique(): void
+    {
+        $source = $this->source('csv_everwin');
+        $this->univers($source);
+        $lignes = JeuDeDonnees::temps(2);
+        $lignes[1] = new LigneImport(3, array_replace($lignes[1]->valeurs, ['collaborateur' => 'C999']));
+
+        $this->charger($source, TypeObjet::Temps, $lignes);
+
+        self::assertSame(1, $this->compter('temps'));
+        $anomalie = $this->connexion()->fetchAssociative('SELECT ligne, type, type_objet_reference, cle_reference FROM anomalie');
+        self::assertSame(['ligne' => 3, 'type' => 'identifiant_inconnu', 'type_objet_reference' => 'collaborateurs', 'cle_reference' => 'C999'], $anomalie);
+    }
+
+    // US-004 CA-3 : une correspondance déjà enregistrée relie la ligne sans anomalie.
+    public function testUneCorrespondanceEnregistreeRelieLaLigneSansAnomalie(): void
+    {
+        $source = $this->source('csv_everwin');
+        $this->univers($source);
+        $collaborateur = $this->connexion()->fetchOne('SELECT id FROM collaborateur');
+        self::assertIsString($collaborateur);
+        $this->entityManager()->persist(new Correspondance(Uuid::v7()->toRfc4122(), $source, TypeObjet::Collaborateurs, 'C999', $collaborateur, 'admin', new \DateTimeImmutable()));
+        $this->entityManager()->flush();
+        $lignes = JeuDeDonnees::temps(1);
+        $lignes[0] = new LigneImport(2, array_replace($lignes[0]->valeurs, ['collaborateur' => 'C999']));
+
+        $this->charger($source, TypeObjet::Temps, $lignes);
+
+        self::assertSame(0, $this->compter('anomalie'));
+        self::assertSame($collaborateur, $this->connexion()->fetchOne('SELECT collaborateur_id FROM temps'));
+    }
+
+    public function testUneCorrespondanceDUneAutreSourceNeRelieRien(): void
+    {
+        $source = $this->source('csv_everwin');
+        $autre = $this->source('csv_float');
+        $this->univers($source);
+        $collaborateur = $this->connexion()->fetchOne('SELECT id FROM collaborateur');
+        self::assertIsString($collaborateur);
+        $this->entityManager()->persist(new Correspondance(Uuid::v7()->toRfc4122(), $autre, TypeObjet::Collaborateurs, 'C999', $collaborateur, 'admin', new \DateTimeImmutable()));
+        $this->entityManager()->flush();
+        $lignes = JeuDeDonnees::temps(1);
+        $lignes[0] = new LigneImport(2, array_replace($lignes[0]->valeurs, ['collaborateur' => 'C999']));
+
+        $this->charger($source, TypeObjet::Temps, $lignes);
+
+        self::assertSame(0, $this->compter('temps'));
+        self::assertSame(1, $this->compter('anomalie'));
     }
 
     public function testLeProjetPorteLeCodeDeSonChefDeProjet(): void
