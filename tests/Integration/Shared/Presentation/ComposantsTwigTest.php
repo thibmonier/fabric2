@@ -75,6 +75,22 @@ final class ComposantsTwigTest extends KernelTestCase
         self::assertStringContainsString('scope="col"', $html);
     }
 
+    public function testLaFlecheDeTriEstSepareeDuLibelleParUneMarge(): void
+    {
+        $css = (string) file_get_contents(\dirname(__DIR__, 4) . '/assets/styles/tableau.css');
+
+        self::assertMatchesRegularExpression('~\.table-donnees__fleche\s*\{[^}]*margin-left:\s*4px~', $css);
+    }
+
+    public function testLeBadgeNeutreDitSonTexteSansCouleurDeStatut(): void
+    {
+        $html = (string) $this->renderTwigComponent('Badge', ['etat' => 'neutre', 'libelle' => 'Santé non calculée']);
+
+        self::assertStringContainsString('badge--neutre', $html);
+        self::assertStringContainsString('Santé non calculée', $html);
+        self::assertStringNotContainsString('badge--critique', $html);
+    }
+
     public function testUneColonneTrieeAscendanteUtiliseLaFlecheHaute(): void
     {
         $html = (string) $this->renderTwigComponent('ColonneTri', ['libelle' => 'Projet', 'href' => '/projets', 'sens' => 'ascendant']);

@@ -46,6 +46,15 @@ final class IndicateursEcranTest extends WebTestCase
         self::assertSame('68,77 %', $this->indicateur('avancement'));
     }
 
+    public function testLaSanteNonCalculeeEstUneSmallePastilleNeutreDeLEnTete(): void
+    {
+        $this->ouvrir('camille-cp', $this->projetDe98JoursEt44Virgule5());
+
+        $pastille = $this->client->getCrawler()->filter('.titre-page__badge .badge--neutre');
+        self::assertCount(1, $pastille);
+        self::assertStringContainsString('Santé non calculée', $pastille->text());
+    }
+
     public function testLeDetailDeLAtterrissageAfficheLaFormuleEtSesTermes(): void
     {
         $projet = $this->projetDe98JoursEt44Virgule5();
