@@ -55,3 +55,6 @@
 ###< phpunit/phpunit ###
 /.deptrac.cache
 /.phpstan.cache
+
+# Railway IaC (dépendances du fichier de configuration)
+/.railway/node_modules/

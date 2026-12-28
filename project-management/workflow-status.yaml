@@ -2,6 +2,7 @@
 project: fabric2  # Pilotage de La Fabrique
 track: enterprise
 initialized_at: 2026-12-28T08:27:52Z
+updated_at: 2026-12-28T16:17:18Z
 current_phase: implementation
 
 scope:
@@ -40,5 +41,5 @@ phases:
   implementation:
     status: in-progress  # sprint-1-walking_skeleton démarré le 2026-12-28
 
-next_action: "Revue humaine de la PR #1 puis merge ; déployer demo (TASK-005) ; démonstration et clôture du sprint 1"
-next_command: "/bear-workflow:retro 1 --close (après merge et démo)"
+next_action: "Déployer demo (TASK-005), faire la démonstration (TASK-027), puis clôturer le sprint 1"
+next_command: "/bear-workflow:retro 1 --close"
