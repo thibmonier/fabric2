@@ -55,9 +55,9 @@ stories:
         reason: "DoD worker validée : 64 tests PHPUnit, 8 scénarios Behat, couverture 92 %, PHPStan max, Deptrac OK ; reste PR, CI et démo"
   US-002:
     title: "Import CSV au format commun (projets et temps)"
-    status: "in-progress"
-    previous_status: "ready-for-dev"
-    tdd_phase: "red"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "done"
     sprint_id: "sprint-1-walking_skeleton"
     story_points: 8
     epic_id: "EPIC-001"
@@ -65,21 +65,21 @@ stories:
     dependencies: ["US-001"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 9
-      completed: 0
+      completed: 9
       list: ["TASK-013", "TASK-014", "TASK-015", "TASK-016", "TASK-017", "TASK-018", "TASK-019", "TASK-020", "TASK-021"]
       status:
-        TASK-013: "in-progress"
-        TASK-014: "to-do"
-        TASK-015: "to-do"
-        TASK-016: "to-do"
-        TASK-017: "to-do"
-        TASK-018: "to-do"
-        TASK-019: "to-do"
-        TASK-020: "to-do"
-        TASK-021: "to-do"
+        TASK-013: "done"
+        TASK-014: "done"
+        TASK-015: "done"
+        TASK-016: "done"
+        TASK-017: "done"
+        TASK-018: "done"
+        TASK-019: "done"
+        TASK-020: "done"
+        TASK-021: "done"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
@@ -96,10 +96,16 @@ stories:
         to: "in-progress"
         by: "auto-sprint"
         reason: "Implémentation démarrée par /bear-workflow:auto-sprint 1"
+      - timestamp: "2026-12-28T15:53:21Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "DoD worker validée : 179 tests PHPUnit, 18 scénarios Behat, couverture 94,8 %, MSI 92 %, PHPStan max, Deptrac OK"
   US-003:
     title: "Liste de mes projets avec consommé, mêmes droits à l'écran et dans l'API"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "in-progress"
+    previous_status: "ready-for-dev"
+    tdd_phase: "red"
     sprint_id: "sprint-1-walking_skeleton"
     story_points: 5
     epic_id: "EPIC-001"
@@ -113,7 +119,7 @@ stories:
       completed: 0
       list: ["TASK-022", "TASK-023", "TASK-024", "TASK-025", "TASK-026", "TASK-027"]
       status:
-        TASK-022: "to-do"
+        TASK-022: "in-progress"
         TASK-023: "to-do"
         TASK-024: "to-do"
         TASK-025: "to-do"
@@ -130,6 +136,11 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-1-walking_skeleton (/bear-workflow:start 1)"
+      - timestamp: "2026-12-28T15:53:21Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "Implémentation démarrée par /bear-workflow:auto-sprint 1"
   US-004:
     title: "Correspondance des identifiants et traitement des anomalies"
     status: "backlog"
