@@ -1,0 +1,15 @@
+{# Story: US-030 — carte KPI : libellé, valeur, puce de variation, note. Sans valeur : libellé d'absence, jamais « 0 ». #}
+{% props libelle, valeur = null, absence = 'Non calculé', note = null, variation = null, etat = null %}
+{% set absent = valeur is null or valeur is same as('') %}
+<section {{ attributes.defaults({class: 'kpi' ~ (absent ? ' kpi--absent' : '')}) }}>
+    <p class="kpi__libelle">{{ libelle }}</p>
+    <div class="kpi__ligne">
+        {% if absent %}
+            <span class="kpi__absence">{{ absence }}</span>
+        {% else %}
+            <span class="kpi__valeur">{{ valeur }}</span>
+            {% if variation and etat %}<twig:Badge :etat="etat" :libelle="variation" />{% endif %}
+        {% endif %}
+    </div>
+    {% if note %}<p class="kpi__note">{{ note }}</p>{% endif %}
+</section>

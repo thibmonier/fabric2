@@ -13,3 +13,87 @@
 .carte--large {
   max-width: 960px;
 }
+
+/* Composants Carte et TitrePage (US-030) : section de la maquette et titre de page. */
+.panneau {
+  min-width: 0;
+  padding: var(--padding-card);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+}
+
+.panneau__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+
+.panneau__titres {
+  min-width: 0;
+}
+
+.panneau__titre {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.panneau__sous-titre {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.panneau__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.titre-page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+
+.titre-page__textes {
+  min-width: 0;
+}
+
+.titre-page__titre {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.titre-page__badge {
+  display: inline-block;
+  margin-left: 8px;
+  vertical-align: 4px;
+  letter-spacing: 0;
+}
+
+.titre-page__sous-titre {
+  margin: 5px 0 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.titre-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}

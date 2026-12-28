@@ -1,0 +1,8 @@
+{# Story: US-030 — tableau de la maquette. Le contenu fournit thead / tbody ; la légende (caption) reste pour les lecteurs d'écran. #}
+{% props legende %}
+<div class="table-donnees__zone">
+    <table {{ attributes.defaults({class: 'table-donnees'}) }}>
+        <caption class="sr-only">{{ legende }}</caption>
+        {% block content %}{% endblock %}
+    </table>
+</div>

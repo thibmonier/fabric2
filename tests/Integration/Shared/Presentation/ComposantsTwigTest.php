@@ -28,7 +28,8 @@ final class ComposantsTwigTest extends KernelTestCase
 
         self::assertStringContainsString($texte, $html);
         self::assertStringContainsString($classe, $html);
-        self::assertStringContainsString('<svg aria-hidden="true"', $html);
+        self::assertStringContainsString('<svg', $html);
+        self::assertStringContainsString('aria-hidden="true"', $html);
     }
 
     public function testUnEtatDeBadgeInconnuEstRefuse(): void

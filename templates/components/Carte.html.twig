@@ -1,0 +1,14 @@
+{# Story: US-030 — section de la maquette : titre h2, sous-titre et zone d'actions facultatifs. Blocs : actions, content. #}
+{% props titre = null, sousTitre = null, idTitre = null %}
+<section {{ attributes.defaults({class: 'panneau'}).without('aria-labelledby') }}{% if titre and idTitre %} aria-labelledby="{{ idTitre }}"{% endif %}>
+    {% if titre or block('actions') is not empty %}
+        <div class="panneau__entete">
+            <div class="panneau__titres">
+                {% if titre %}<h2 class="panneau__titre"{% if idTitre %} id="{{ idTitre }}"{% endif %}>{{ titre }}</h2>{% endif %}
+                {% if sousTitre %}<p class="panneau__sous-titre">{{ sousTitre }}</p>{% endif %}
+            </div>
+            {% if block('actions') is not empty %}<div class="panneau__actions">{% block actions %}{% endblock %}</div>{% endif %}
+        </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+</section>

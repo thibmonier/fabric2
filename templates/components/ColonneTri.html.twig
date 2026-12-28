@@ -1,0 +1,6 @@
+{# Story: US-030 — en-tête de colonne triable : aria-sort et flèche de la maquette (▼ décroissant, ▲ croissant). sens : ascendant | descendant | absent. #}
+{% props libelle, href, sens = null, alignement = 'gauche' %}
+{% set tri = {ascendant: {aria: 'ascending', fleche: '▲', texte: 'croissant'}, descendant: {aria: 'descending', fleche: '▼', texte: 'décroissant'}}[sens] ?? null %}
+<th scope="col" class="table-donnees__entete table-donnees__entete--{{ alignement }}"{% if tri %} aria-sort="{{ tri.aria }}"{% endif %}>
+    <a class="table-donnees__tri{% if tri %} table-donnees__tri--actif{% endif %}" href="{{ href }}">{{ libelle }}{% if tri %}<span class="table-donnees__fleche" aria-hidden="true">{{ tri.fleche }}</span><span class="sr-only"> (tri {{ tri.texte }} actif)</span>{% endif %}</a>
+</th>

@@ -44,10 +44,10 @@ final class ContrasteThemeTest extends TestCase
     {
         $css = (string) file_get_contents(__DIR__ . '/../../../assets/styles/theme.css');
         preg_match('/:root\s*\{(.*?)\n\}/s', $css, $clair);
-        $jetons = self::lire($clair[1]);
+        $jetons = self::lire($clair[1] ?? '');
         if ($sombre) {
             preg_match("/:root\\[data-theme='dark'\\]\\s*\\{(.*?)\\n\\}/s", $css, $s);
-            $jetons = [...$jetons, ...self::lire($s[1])];
+            $jetons = [...$jetons, ...self::lire($s[1] ?? '')];
         }
 
         return $jetons;

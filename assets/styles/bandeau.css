@@ -1,0 +1,45 @@
+/* Composant Bandeau (US-030) : confirmation annoncée (role=status), jamais portée par la couleur seule (icône + texte). */
+.bandeau {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-good);
+  border-radius: var(--radius-control);
+  background: var(--color-good-soft);
+  color: var(--color-text);
+}
+
+.bandeau--attention {
+  border-color: var(--color-warning);
+  background: var(--color-warning-soft);
+}
+
+.bandeau--erreur {
+  border-color: var(--color-critical);
+  background: var(--color-critical-soft);
+}
+
+.bandeau__icone {
+  margin-top: 1px;
+  color: var(--color-good);
+}
+
+.bandeau--attention .bandeau__icone {
+  color: var(--color-warning);
+}
+
+.bandeau--erreur .bandeau__icone {
+  color: var(--color-critical);
+}
+
+.bandeau__icone svg {
+  display: block;
+  flex: none;
+}
+
+.bandeau__texte {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
