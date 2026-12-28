@@ -8,6 +8,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 - Le noyau accepte `APP_ENV=demo` (il le refusait : l'environnement demo ne pouvait pas démarrer).
 
+### Changed
+
+- Le nombre d'anomalies d'un import (suivi, liste, API) compte les anomalies **ouvertes** : une anomalie résolue au rejeu n'y figure plus mais reste listée.
+- `phpunit.dist.xml` : `memory_limit` à 512 Mo (la suite approchait les 128 Mo par défaut).
+
 ### Added
 
 - US-004 : correspondance des identifiants. Une référence introuvable (collaborateur, client, projet, lot) devient une anomalie `identifiant_inconnu` ; l'écran **Correspondances** (et le suivi d'import) relie la clé source à un objet de l'application ; une correspondance enregistrée relie les lignes des imports suivants.
