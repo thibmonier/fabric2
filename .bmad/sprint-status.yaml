@@ -1,191 +1,18 @@
 # .bmad/sprint-status.yaml
 version: "1.0"
 metadata:
-  sprint_id: "sprint-1-walking_skeleton"
-  name: "Walking skeleton"
-  start_date: "2026-12-28"
+  sprint_id: "sprint-2-fiche_projet"
+  name: "Fiche projet"
+  start_date: "2026-12-29"
   end_date: "2027-01-08"
-  goal: "Un administrateur importe un CSV fictif et un chef de projet voit, avec ses seuls droits, la liste de ses projets et leur consommé, à l'écran comme dans l'API, sur l'environnement demo"
-  capacity_points: 18
+  goal: "L'import est fiable (correspondances, rejeu sans doublon) et le chef de projet lit sur la fiche l'atterrissage et les marges de son projet, et actualise son reste à faire, sur demo"
+  capacity_points: 30
 stories:
-  US-001:
-    title: "Connexion par profil simulé et coque d'accueil"
-    status: "done"
-    previous_status: "review"
-    tdd_phase: "done"
-    sprint_id: "sprint-1-walking_skeleton"
-    merged_at: "2026-12-28T16:16:17Z"
-    merge_sha: "1dc4e28af6b1a8bf2d744ddf5d51fea7f899f14e"
-    review:
-      pr: 1
-      approved: true
-      approved_by: merge
-      approved_at: "2026-12-28T16:16:17Z"
-    story_points: 5
-    epic_id: "EPIC-001"
-    priority: "must"
-    dependencies: []
-    acceptance_criteria:
-      total: 5
-      validated: 5
-    tasks:
-      total: 6
-      completed: 6
-      list: ["TASK-007", "TASK-008", "TASK-009", "TASK-010", "TASK-011", "TASK-012"]
-      status:
-        TASK-007: "done"
-        TASK-008: "done"
-        TASK-009: "done"
-        TASK-010: "done"
-        TASK-011: "done"
-        TASK-012: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-28T14:22:14Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-1-walking_skeleton (/bear-workflow:start 1)"
-      - timestamp: "2026-12-28T14:31:05Z"
-        from: "ready-for-dev"
-        to: "in-progress"
-        by: "auto-sprint"
-        reason: "Implémentation démarrée par /bear-workflow:auto-sprint 1"
-      - timestamp: "2026-12-28T15:20:24Z"
-        from: "in-progress"
-        to: "review"
-        by: "auto-sprint"
-        reason: "DoD worker validée : 64 tests PHPUnit, 8 scénarios Behat, couverture 92 %, PHPStan max, Deptrac OK ; reste PR, CI et démo"
-      - timestamp: "2026-12-28T16:17:04Z"
-        from: "review"
-        to: "done"
-        by: "sync"
-        reason: "PR #1 merged"
-  US-002:
-    title: "Import CSV au format commun (projets et temps)"
-    status: "done"
-    previous_status: "review"
-    tdd_phase: "done"
-    sprint_id: "sprint-1-walking_skeleton"
-    merged_at: "2026-12-28T16:16:17Z"
-    merge_sha: "1dc4e28af6b1a8bf2d744ddf5d51fea7f899f14e"
-    review:
-      pr: 1
-      approved: true
-      approved_by: merge
-      approved_at: "2026-12-28T16:16:17Z"
-    story_points: 8
-    epic_id: "EPIC-001"
-    priority: "must"
-    dependencies: ["US-001"]
-    acceptance_criteria:
-      total: 5
-      validated: 5
-    tasks:
-      total: 9
-      completed: 9
-      list: ["TASK-013", "TASK-014", "TASK-015", "TASK-016", "TASK-017", "TASK-018", "TASK-019", "TASK-020", "TASK-021"]
-      status:
-        TASK-013: "done"
-        TASK-014: "done"
-        TASK-015: "done"
-        TASK-016: "done"
-        TASK-017: "done"
-        TASK-018: "done"
-        TASK-019: "done"
-        TASK-020: "done"
-        TASK-021: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-28T14:22:14Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-1-walking_skeleton (/bear-workflow:start 1)"
-      - timestamp: "2026-12-28T15:21:19Z"
-        from: "ready-for-dev"
-        to: "in-progress"
-        by: "auto-sprint"
-        reason: "Implémentation démarrée par /bear-workflow:auto-sprint 1"
-      - timestamp: "2026-12-28T15:53:21Z"
-        from: "in-progress"
-        to: "review"
-        by: "auto-sprint"
-        reason: "DoD worker validée : 179 tests PHPUnit, 18 scénarios Behat, couverture 94,8 %, MSI 92 %, PHPStan max, Deptrac OK"
-      - timestamp: "2026-12-28T16:17:04Z"
-        from: "review"
-        to: "done"
-        by: "sync"
-        reason: "PR #1 merged"
-  US-003:
-    title: "Liste de mes projets avec consommé, mêmes droits à l'écran et dans l'API"
-    status: "done"
-    previous_status: "review"
-    tdd_phase: "done"
-    sprint_id: "sprint-1-walking_skeleton"
-    merged_at: "2026-12-28T16:16:17Z"
-    merge_sha: "1dc4e28af6b1a8bf2d744ddf5d51fea7f899f14e"
-    review:
-      pr: 1
-      approved: true
-      approved_by: merge
-      approved_at: "2026-12-28T16:16:17Z"
-    story_points: 5
-    epic_id: "EPIC-001"
-    priority: "must"
-    dependencies: ["US-002"]
-    acceptance_criteria:
-      total: 5
-      validated: 5
-    tasks:
-      total: 6
-      completed: 6
-      list: ["TASK-022", "TASK-023", "TASK-024", "TASK-025", "TASK-026", "TASK-027"]
-      status:
-        TASK-022: "done"
-        TASK-023: "done"
-        TASK-024: "done"
-        TASK-025: "done"
-        TASK-026: "done"
-        TASK-027: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-28T14:22:14Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-1-walking_skeleton (/bear-workflow:start 1)"
-      - timestamp: "2026-12-28T15:53:21Z"
-        from: "ready-for-dev"
-        to: "in-progress"
-        by: "auto-sprint"
-        reason: "Implémentation démarrée par /bear-workflow:auto-sprint 1"
-      - timestamp: "2026-12-28T16:06:00Z"
-        from: "in-progress"
-        to: "review"
-        by: "auto-sprint"
-        reason: "DoD worker validée : 215 tests PHPUnit, 24 scénarios Behat, couverture 95,5 %, MSI 97 % ; démo demo (TASK-027) bloquée par TASK-005"
-      - timestamp: "2026-12-28T16:17:04Z"
-        from: "review"
-        to: "done"
-        by: "sync"
-        reason: "PR #1 merged"
   US-004:
     title: "Correspondance des identifiants et traitement des anomalies"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-2-fiche_projet"
     story_points: 5
     epic_id: "EPIC-001"
     priority: "must"
@@ -194,19 +21,33 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 0
+      total: 7
       completed: 0
-      list: []
+      list: ["TASK-031", "TASK-032", "TASK-033", "TASK-034", "TASK-035", "TASK-036", "TASK-037"]
+      status:
+        TASK-031: "to-do"
+        TASK-032: "to-do"
+        TASK-033: "to-do"
+        TASK-034: "to-do"
+        TASK-035: "to-do"
+        TASK-036: "to-do"
+        TASK-037: "to-do"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-28T16:48:10Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-2-fiche_projet (/bear-workflow:start 2)"
   US-005:
     title: "Rejouer un import sans créer de doublon"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-2-fiche_projet"
     story_points: 3
     epic_id: "EPIC-001"
     priority: "must"
@@ -215,19 +56,32 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 0
+      total: 6
       completed: 0
-      list: []
+      list: ["TASK-038", "TASK-039", "TASK-040", "TASK-041", "TASK-042", "TASK-043"]
+      status:
+        TASK-038: "to-do"
+        TASK-039: "to-do"
+        TASK-040: "to-do"
+        TASK-041: "to-do"
+        TASK-042: "to-do"
+        TASK-043: "to-do"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-28T16:48:10Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-2-fiche_projet (/bear-workflow:start 2)"
   US-006:
     title: "Vendu, consommé, reste à faire et atterrissage sur la fiche projet"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-2-fiche_projet"
     story_points: 5
     epic_id: "EPIC-002"
     priority: "must"
@@ -236,19 +90,33 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 0
+      total: 7
       completed: 0
-      list: []
+      list: ["TASK-049", "TASK-050", "TASK-051", "TASK-052", "TASK-053", "TASK-054", "TASK-055"]
+      status:
+        TASK-049: "to-do"
+        TASK-050: "to-do"
+        TASK-051: "to-do"
+        TASK-052: "to-do"
+        TASK-053: "to-do"
+        TASK-054: "to-do"
+        TASK-055: "to-do"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-28T16:48:10Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-2-fiche_projet (/bear-workflow:start 2)"
   US-007:
     title: "Saisir le reste à faire par lot ou par profil"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-2-fiche_projet"
     story_points: 5
     epic_id: "EPIC-002"
     priority: "must"
@@ -257,19 +125,31 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 0
+      total: 5
       completed: 0
-      list: []
+      list: ["TASK-056", "TASK-057", "TASK-058", "TASK-059", "TASK-060"]
+      status:
+        TASK-056: "to-do"
+        TASK-057: "to-do"
+        TASK-058: "to-do"
+        TASK-059: "to-do"
+        TASK-060: "to-do"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-28T16:48:10Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-2-fiche_projet (/bear-workflow:start 2)"
   US-008:
     title: "Marge vendue et marge à terminaison, avec masquage des coûts individuels"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-2-fiche_projet"
     story_points: 8
     epic_id: "EPIC-002"
     priority: "must"
@@ -278,15 +158,28 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 0
+      total: 7
       completed: 0
-      list: []
+      list: ["TASK-061", "TASK-062", "TASK-063", "TASK-064", "TASK-065", "TASK-066", "TASK-067"]
+      status:
+        TASK-061: "to-do"
+        TASK-062: "to-do"
+        TASK-063: "to-do"
+        TASK-064: "to-do"
+        TASK-065: "to-do"
+        TASK-066: "to-do"
+        TASK-067: "to-do"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-28T16:48:10Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-2-fiche_projet (/bear-workflow:start 2)"
   US-009:
     title: "Échéancier et alerte de facturation"
     status: "backlog"
@@ -541,8 +434,9 @@ stories:
         reason: "Story créée par /bear-workflow:plan --only=backlog"
   US-021:
     title: "Thème clair par défaut et thème sombre conservé"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-2-fiche_projet"
     story_points: 3
     epic_id: "EPIC-005"
     priority: "must"
@@ -551,15 +445,26 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 0
+      total: 5
       completed: 0
-      list: []
+      list: ["TASK-044", "TASK-045", "TASK-046", "TASK-047", "TASK-048"]
+      status:
+        TASK-044: "to-do"
+        TASK-045: "to-do"
+        TASK-046: "to-do"
+        TASK-047: "to-do"
+        TASK-048: "to-do"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-28T16:48:10Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-2-fiche_projet (/bear-workflow:start 2)"
   US-022:
     title: "Graphiques ECharts lisibles avec tableau de données"
     status: "backlog"
@@ -644,25 +549,34 @@ stories:
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+archived_sprints:
+  sprint-1-walking_skeleton:
+    name: "Walking skeleton"
+    epic: "EPIC-001"
+    closed_date: "2026-12-28"
+    points_committed: 18
+    points_delivered: 18
+    stories:
+      US-001: { status: "done", points: 5, merged_at: "2026-12-28T16:16:17Z", merge_sha: "1dc4e28af6b1a8bf2d744ddf5d51fea7f899f14e", pr: 1 }
+      US-002: { status: "done", points: 8, merged_at: "2026-12-28T16:16:17Z", merge_sha: "1dc4e28af6b1a8bf2d744ddf5d51fea7f899f14e", pr: 1 }
+      US-003: { status: "done", points: 5, merged_at: "2026-12-28T16:16:17Z", merge_sha: "1dc4e28af6b1a8bf2d744ddf5d51fea7f899f14e", pr: 1 }
+    cross_cutting_tasks:
+      TASK-001: { title: "Spike compatibilité API Platform 5 / Live Components × PHP 8.6", status: "done" }
+      TASK-002: { title: "Squelette Symfony 8.2, Dockerfile FrankenPHP et compose.yaml", status: "done" }
+      TASK-003: { title: "Outillage qualité (PHPStan, PHP-CS-Fixer, Deptrac, PHPUnit, Behat, Infection)", status: "done" }
+      TASK-004: { title: "CI GitHub Actions", status: "done" }
+      TASK-005: { title: "Déploiement demo sur Railway", status: "done" }
+      TASK-006: { title: "README et CHANGELOG initial", status: "done" }
 cross_cutting_tasks:
-  TASK-001:
-    title: "Spike compatibilité API Platform 5 / Live Components × PHP 8.6"
-    status: "done"
-  TASK-002:
-    title: "Squelette Symfony 8.2, Dockerfile FrankenPHP et compose.yaml"
-    status: "done"
-  TASK-003:
-    title: "Outillage qualité (PHPStan, PHP-CS-Fixer, Deptrac, PHPUnit, Behat, Infection)"
-    status: "done"
-  TASK-004:
-    title: "CI GitHub Actions"
-    status: "done"
-  TASK-005:
-    title: "Déploiement demo sur Railway"
-    status: "done"
-  TASK-006:
-    title: "README et CHANGELOG initial"
-    status: "done"
+  TASK-028:
+    title: "Script de vérification avant push"
+    status: "to-do"
+  TASK-029:
+    title: "Consigne « rouge d'abord » pour les workers"
+    status: "to-do"
+  TASK-030:
+    title: "Mesure du temps réel par story"
+    status: "to-do"
 routing:
   auto_transitions:
     enabled: true
