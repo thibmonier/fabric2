@@ -91,7 +91,9 @@ Un administrateur dépose un CSV au format commun ([docs/format-commun.md](docs/
 `worker` (`messenger:consume async`), puis supprimé (sauf tant qu'une anomalie reste ouverte ou que l'écriture a échoué : il sert au rejeu).
 Un import s'applique en une transaction (tout ou rien), un seul import est en cours par source (409 sinon) et redéposer le même
 fichier (empreinte SHA-256) rejoue l'import sans doublon (US-004, US-005). Le jeu fictif `fixtures/csv/` s'importe dans l'ordre des préfixes
-(clients, collaborateurs, projets, lots, temps) avec la source `csv_everwin` (créée par `doctrine:fixtures:load`).
+(clients, collaborateurs, projets, lots, temps, coûts par profil) avec la source `csv_everwin` (créée par `doctrine:fixtures:load`).
+`doctrine:fixtures:load` importe aussi ce jeu (fixture `JeuFictifFixtures`) et saisit quelques restes à faire : sur la demo, PRJ-002 a un consommé de 2 personnes
+(marge à terminaison masquée pour un CP), PRJ-003 de 6 personnes, et les projets en régie (PRJ-001, 004, 007, 010) n'ont pas de montant de contrat (marges « non calculables »).
 Le worker doit voir le même dossier `var/` que le web : en production, un volume partagé ou un stockage objet sera nécessaire
 (voir ADR-005, déploiement à faire par un humain).
 
@@ -120,6 +122,20 @@ numérique répond `422` (problème RFC 9457 qui nomme le champ `jours`), un lot
 L'historique est en ajout seul (déclencheur PostgreSQL) avec auteur et date. Le recalcul de l'atterrissage est celui de la lecture :
 pas d'événement `ResteAFaireSaisi` tant que le fait du jour est recalculé à chaque lecture (voir le `shortcut` de `IndicateursProjetHandler`).
 Le JavaScript du composant (Stimulus, importmap) n'est chargé que sur la fiche, sous un nonce de CSP (jamais `unsafe-inline`).
+
+## Marges et masquage des coûts (US-008)
+
+La fiche projet et `GET /api/v1/projets/{id}/indicateurs` ajoutent la **marge vendue** `(montant_contrat - cout_prevu) / montant_contrat`, la
+**marge à terminaison** `(montant_contrat - cout_consomme - cout_reste_a_faire - achats) / montant_contrat` et l'**écart** entre les deux
+(rouge, avec son libellé, au-delà de `app.marge.seuil_ecart_rouge` points, 5 par défaut), chacune avec sa formule et ses termes en euros. Le coût du
+consommé vient des temps valorisés au tarif du **profil** (`cout_profil`, jamais par personne) ; le reste à faire est valorisé au coût journalier moyen du consommé.
+Sans montant de contrat (nul ou absent), les marges sont « non calculables », sans division par zéro.
+
+**Masquage** : si le consommé porte sur moins de `app.masquage.seuil_personnes` personnes (3 par défaut), un coût ou une marge à terminaison permettrait de déduire
+le coût d'une personne. Pour le CP (et tout rôle autre que le directeur), `IndicateursProjetHandler` renvoie alors la marge à terminaison, ses termes en euros et l'écart
+**vides, avec la raison**, avant toute sérialisation : écran et API ne reçoivent jamais la valeur. Le DP voit les valeurs. La marge vendue ne dépend d'aucun coût
+individuel : elle reste visible. Limite assumée : à un seuil de 3, la différence entre deux lectures de 3 et de 4 personnes révèle un coût individuel
+(`DeductionCoutIndividuelTest`) ; relever le seuil la ferme.
 
 ## Configuration
 

@@ -66,12 +66,17 @@ test de parité échoue sinon.
   "resteAFaire": { "jours": "44.50", "saisi": true },
   "atterrissage": { "jours": "142.50", "formule": "consomme + reste_a_faire", "termes": { "consomme": "98.00", "reste_a_faire": "44.50" } },
   "derive": { "jours": "7.50", "pourcentage": "5.56", "formule": "atterrissage - budget_revise", "termes": { "atterrissage": "142.50", "budget_revise": "135.00" } },
-  "avancement": { "pourcentage": "68.77", "formule": "consomme / atterrissage", "termes": { "consomme": "98.00", "atterrissage": "142.50" } }
+  "avancement": { "pourcentage": "68.77", "formule": "consomme / atterrissage", "termes": { "consomme": "98.00", "atterrissage": "142.50" } },
+  "marges": {
+    "vendue": { "pourcentage": "30.00", "statut": "calcule", "raison": null, "formule": "(montant_contrat - cout_prevu) / montant_contrat", "termes": { "montant_contrat": "94500.00", "cout_prevu": "66150.00" } },
+    "aTerminaison": { "pourcentage": null, "statut": "masque", "raison": "Masqué : moins de 3 personnes dans le consommé, le coût révélerait celui d'une personne.", "formule": "(montant_contrat - cout_consomme - cout_reste_a_faire - achats) / montant_contrat", "termes": { "montant_contrat": null, "cout_consomme": null, "cout_reste_a_faire": null, "achats": null } },
+    "ecart": { "points": null, "statut": "masque", "libelle": "Masqué : moins de 3 personnes dans le consommé, le coût révélerait celui d'une personne." }
+  }
 }
 ```
 
 Livré par US-006 : un reste à faire non saisi donne `resteAFaire.saisi: false` et `jours`, `atterrissage`, `derive` et `avancement`
-à `null` (jamais zéro). Les euros du consommé, les marges, la gravité de la dérive et la fraîcheur des sources arrivent avec US-008 et US-011.
+à `null` (jamais zéro). Livré par US-008 : `marges` (`vendue`, `aTerminaison`, `ecart`) avec `statut` `calcule`, `non_calculable` ou `masque` ; masquée (CP, moins de 3 personnes dans le consommé), une marge n'a ni valeur ni terme et dit sa `raison`, l'écart a le statut `masque` ; l'écart vaut `rouge`, `normal`, `non_calculable` ou `masque` et porte toujours un `libelle`. La gravité de la dérive et la fraîcheur des sources arrivent avec US-011.
 
 ### `POST /api/v1/lots/{id}/restes-a-faire` (profil CP)
 

@@ -446,8 +446,8 @@
                         }
                     }
                 },
-                "summary": "Indicateurs d'un projet : valeurs, formule et termes (jours ; euros du vendu)",
-                "description": "Indicateurs d'un projet : valeurs, formule et termes (jours ; euros du vendu)",
+                "summary": "Indicateurs d'un projet : valeurs, formule et termes (jours ; euros ; marges, masqu\u00e9es si elles r\u00e9v\u00e8lent un co\u00fbt individuel)",
+                "description": "Indicateurs d'un projet : valeurs, formule et termes (jours ; euros ; marges, masqu\u00e9es si elles r\u00e9v\u00e8lent un co\u00fbt individuel)",
                 "parameters": [
                     {
                         "name": "id",
@@ -1517,7 +1517,7 @@
             },
             "IndicateursProjet": {
                 "type": "object",
-                "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive et avancement d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur.",
+                "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive, avancement et marges d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur.\nMarges (US-008) : `statut` vaut calcule, non_calculable ou masque ; masqu\u00e9e, une marge n'a ni valeur ni terme et dit `raison` (le masquage a lieu\ndans la requ\u00eate des indicateurs, avant cette s\u00e9rialisation).",
                 "properties": {
                     "id": {
                         "type": "string"
@@ -1547,6 +1547,10 @@
                         "items": {}
                     },
                     "avancement": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "marges": {
                         "type": "array",
                         "items": {}
                     }
@@ -1590,11 +1594,15 @@
                             "avancement": {
                                 "type": "array",
                                 "items": {}
+                            },
+                            "marges": {
+                                "type": "array",
+                                "items": {}
                             }
                         }
                     }
                 ],
-                "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive et avancement d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur."
+                "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive, avancement et marges d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur.\nMarges (US-008) : `statut` vaut calcule, non_calculable ou masque ; masqu\u00e9e, une marge n'a ni valeur ni terme et dit `raison` (le masquage a lieu\ndans la requ\u00eate des indicateurs, avant cette s\u00e9rialisation)."
             },
             "Moi": {
                 "type": "object",
@@ -1892,7 +1900,7 @@
         },
         {
             "name": "IndicateursProjet",
-            "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive et avancement d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur."
+            "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive, avancement et marges d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur.\nMarges (US-008) : `statut` vaut calcule, non_calculable ou masque ; masqu\u00e9e, une marge n'a ni valeur ni terme et dit `raison` (le masquage a lieu\ndans la requ\u00eate des indicateurs, avant cette s\u00e9rialisation)."
         },
         {
             "name": "Projet",
