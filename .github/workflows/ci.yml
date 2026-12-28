@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HADOLINT_IMAGE: hadolint/hadolint:v2.15.1
+  TRIVY_IMAGE: aquasec/trivy:0.76.2
+
+jobs:
+  qualite:
+    name: Qualité, tests et sécurité des dépendances
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # Actions tierces épinglées par SHA de commit (le tag est en commentaire).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Le conteneur tourne en utilisateur non-root (uid 10001) : il doit pouvoir écrire dans l'espace de travail.
+      - name: Autoriser l'écriture dans l'espace de travail
+        run: chmod -R a+rwX "$GITHUB_WORKSPACE"
+
+      - name: Construire l'image de développement
+        run: docker compose build web
+
+      # PostgreSQL réel : le service db de compose.yaml.
+      - name: Démarrer PostgreSQL
+        run: docker compose up -d --wait db
+
+      - name: Installer les dépendances
+        run: docker compose run --rm --no-deps web composer install --no-interaction --prefer-dist
+
+      - name: Audit des dépendances
+        run: docker compose run --rm --no-deps web composer audit
+
+      - name: Valider composer.json et le conteneur
+        run: |
+          docker compose run --rm --no-deps web composer validate --strict
+          docker compose run --rm --no-deps web php bin/console lint:container
+          docker compose run --rm --no-deps web php bin/console lint:yaml config
+          docker compose run --rm --no-deps web php bin/console lint:twig templates
+
+      - name: PHP-CS-Fixer (PER-CS 3.0)
+        run: docker compose run --rm --no-deps web composer cs
+
+      - name: PHPStan (niveau max)
+        run: |
+          docker compose run --rm --no-deps web php bin/console cache:warmup
+          docker compose run --rm --no-deps web composer stan
+
+      - name: Deptrac (frontières des modules)
+        run: docker compose run --rm --no-deps web composer deptrac
+
+      - name: Préparer la base de test
+        run: |
+          docker compose run --rm web php bin/console doctrine:database:create --env=test --if-not-exists
+          docker compose run --rm web php bin/console doctrine:migrations:migrate --env=test --no-interaction
+
+      - name: PHPUnit avec couverture (seuil 80 %)
+        run: docker compose run --rm web composer test:cov
+
+      - name: Behat
+        run: docker compose run --rm web composer behat
+
+      - name: Exporter le contrat OpenAPI
+        run: docker compose run --rm --no-deps web php bin/console api:openapi:export --output=var/openapi.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: openapi
+          path: var/openapi.json
+          if-no-files-found: error
+
+  docker:
+    name: Image Docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: hadolint
+        run: docker run --rm -i "$HADOLINT_IMAGE" < Dockerfile
+
+      - name: Construire l'image de production
+        run: docker build --target prod --tag fabric2:ci .
+
+      - name: Vérifier l'utilisateur non-root
+        run: test "$(docker run --rm fabric2:ci id -u)" != "0"
+
+      - name: Scan de l'image (Trivy)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" \
+            image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed fabric2:ci
