@@ -125,6 +125,21 @@ a {
   color: var(--color-text-muted);
 }
 
+.coque__theme {
+  display: flex;
+  gap: 6px;
+}
+
+/* L'option active se reconnaît à sa coche et à sa bordure, pas à la couleur seule. */
+.coque__theme .bouton[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  border-width: 2px;
+}
+
+.coque__theme .bouton[aria-pressed='true']::before {
+  content: '✓ ';
+}
+
 .coque__utilisateur {
   font-weight: 600;
 }

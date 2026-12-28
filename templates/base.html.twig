@@ -1,6 +1,6 @@
-{# Story: US-001 #}
+{# Story: US-001, US-021 #}
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="{{ theme_courant() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,6 +36,13 @@
                     <span class="coque__utilisateur" data-utilisateur>{{ app.user.utilisateur.nom }}</span>
                     <span class="coque__role">· {{ app.user.utilisateur.role.libelle }}</span>
                 </span>
+                <form class="coque__theme" method="post" action="{{ path('preferences_theme') }}" aria-label="Thème de l'application">
+                    {% set theme = theme_courant() %}
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('theme') }}">
+                    <input type="hidden" name="retour" value="{{ app.request.requestUri }}">
+                    <button class="bouton" type="submit" name="theme" value="clair" aria-pressed="{{ 'light' == theme ? 'true' : 'false' }}">Thème clair</button>
+                    <button class="bouton" type="submit" name="theme" value="sombre" aria-pressed="{{ 'dark' == theme ? 'true' : 'false' }}">Thème sombre</button>
+                </form>
                 <form method="post" action="{{ logout_path() }}">
                     <button class="bouton" type="submit">Se déconnecter</button>
                 </form>
