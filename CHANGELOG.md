@@ -16,6 +16,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Added
 
+- US-037 : écran **Mon compte** (`/mon-compte`, authentifié, même source que `GET /api/v1/moi`) : identité, rôle, mode de connexion « Profil simulé » en lecture seule, thème (même POST que l'en-tête, retour sur l'écran) et déconnexion ; ni mot de passe ni e-mail. Composants partagés `Avatar` (initiales) et `Coque:SelecteurTheme`.
 - US-029 : en-tête `Coque:Entete` des maquettes : recherche (GET `/projets?q=`), « Données fictives », sélecteur Clair/Sombre segmenté à icônes (POST et `data-turbo="false"` conservés), avatar d'initiales, nom et rôle en bouton à chevron ; menu utilisateur en `<details>` piloté par le contrôleur Stimulus `menu-utilisateur` (Échap ferme, focus rendu au bouton) avec « Mon compte » et « Se déconnecter » (POST + CSRF).
 - US-030 : composants Twig anonymes de la charte (`Carte`, `TitrePage`, `CarteKpi`, `Badge`, `Tableau`, `ColonneTri`, `Bandeau`) avec un fichier CSS chacun ; KPI sans valeur = libellé d'absence (jamais « 0 »), badge icône + texte, `aria-sort`, `role="status"` ; tests de rendu et de contraste ≥ 4,5:1 dans les deux thèmes.
 - US-028 : barre latérale de 232 px des maquettes, composant Twig `Coque:Menu` (entrées filtrées par `is_granted`, icônes SVG inline, entrée active en `aria-current`, survol, section d'administration sous un filet, repli sous 800 px avec cibles de 44 px).

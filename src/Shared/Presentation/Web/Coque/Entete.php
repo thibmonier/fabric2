@@ -22,15 +22,4 @@ final class Entete
 
     /** Terme de recherche à réafficher (liste des projets filtrée). */
     public string $recherche = '';
-
-    /** Initiales du nom affiché : première lettre des deux premiers mots. */
-    public function initiales(): string
-    {
-        $mots = preg_split('/\s+/u', trim($this->nom), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-
-        return implode('', array_map(
-            static fn(string $mot): string => mb_strtoupper(mb_substr($mot, 0, 1)),
-            \array_slice($mots, 0, 2),
-        ));
-    }
 }

@@ -1,0 +1,9 @@
+{# Story: US-029, US-037 — sélecteur Clair/Sombre segmenté (en-tête et Mon compte). POST + CSRF existants, rechargement complet (data-turbo="false"). #}
+{% props theme, retour %}
+{% macro icone(trace) %}<svg class="coque__icone" aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{{ trace|raw }}</svg>{% endmacro %}
+<form {{ attributes.defaults({class: 'coque__theme'}) }} method="post" data-turbo="false" action="{{ path('preferences_theme') }}" role="group" aria-label="Thème de l'application">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('theme') }}">
+    <input type="hidden" name="retour" value="{{ retour }}">
+    <button class="coque__theme-option" type="submit" name="theme" value="clair" title="Thème clair" aria-pressed="{{ 'light' == theme ? 'true' : 'false' }}">{{ _self.icone('<circle cx="10" cy="10" r="3.2"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/>') }}Clair</button>
+    <button class="coque__theme-option" type="submit" name="theme" value="sombre" title="Thème sombre" aria-pressed="{{ 'dark' == theme ? 'true' : 'false' }}">{{ _self.icone('<path d="M16 12A6.5 6.5 0 0 1 8 4a6.5 6.5 0 1 0 8 8z"/>') }}Sombre</button>
+</form>

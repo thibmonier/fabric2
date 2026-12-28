@@ -1,0 +1,46 @@
+{# Story: US-037 — maquette mon-compte (clair et sombre) ; lecture seule : ni mot de passe ni e-mail avec des profils simulés. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon compte · Pilotage de La Fabrique{% endblock %}
+
+{% block contenu %}
+    <div class="compte">
+        <twig:TitrePage titre="Mon compte" sousTitre="Votre identité, votre mode de connexion et vos préférences" />
+        <div class="compte__colonnes">
+            <div class="compte__colonne">
+                <twig:Carte titre="Identité" idTitre="titre-identite">
+                    <div class="compte__apercu">
+                        <twig:Avatar :nom="moi.nom" :taille="56" data-compte-initiales />
+                        <p class="compte__apercu-texte"><strong>{{ moi.nom }}</strong><span>{{ moi.libelleRole }}</span></p>
+                    </div>
+                    <dl class="compte__lignes">
+                        <div class="compte__ligne"><dt>Nom</dt><dd data-compte-nom>{{ moi.nom }}</dd></div>
+                        <div class="compte__ligne"><dt>Rôle</dt><dd data-compte-role>{{ moi.libelleRole }}</dd></div>
+                    </dl>
+                </twig:Carte>
+                <twig:Carte titre="Connexion" sousTitre="Lecture seule" idTitre="titre-connexion">
+                    <dl class="compte__lignes">
+                        <div class="compte__ligne">
+                            <dt>Mode de connexion</dt>
+                            <dd data-compte-mode><span class="puce"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3.2"/><path d="M4 16.5c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5"/></svg>Profil simulé</span></dd>
+                        </div>
+                    </dl>
+                    <p class="compte__note">Vous êtes connecté·e avec un profil simulé. La gestion des identifiants de connexion viendra avec le fournisseur d’identité.</p>
+                </twig:Carte>
+            </div>
+            <div class="compte__colonne">
+                <twig:Carte titre="Préférences" sousTitre="Appliquées à tous vos écrans" idTitre="titre-preferences">
+                    <div class="compte__preference">
+                        <span class="compte__preference-nom">Thème : <span data-compte-theme>{{ libelleTheme }}</span></span>
+                        <twig:Coque:SelecteurTheme :theme="theme_courant()" :retour="path('mon_compte')" />
+                    </div>
+                </twig:Carte>
+                <twig:Carte titre="Session" sousTitre="Quitter l’application sur cet appareil" idTitre="titre-session">
+                    <form method="post" action="{{ logout_path() }}" data-turbo="false">
+                        <button class="bouton bouton--icone" type="submit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M12 7l3 3-3 3M15 10H8"/></svg>Se déconnecter</button>
+                    </form>
+                </twig:Carte>
+            </div>
+        </div>
+    </div>
+{% endblock %}
