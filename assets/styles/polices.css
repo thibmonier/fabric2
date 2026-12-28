@@ -1,0 +1,9 @@
+/* Plus Jakarta Sans (licence OFL, voir assets/fonts/OFL.txt), auto-hébergée : la CSP n'autorise que 'self'.
+   Une seule police variable (sous-ensemble latin) couvre les graisses 400 à 700 de la charte. */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+}
