@@ -24,3 +24,9 @@
   background: var(--color-good-soft);
   color: var(--color-good);
 }
+
+/* Santé non calculée : aucune couleur de statut, le texte et l'icône en anneau portent le sens. */
+.badge--neutre {
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+}

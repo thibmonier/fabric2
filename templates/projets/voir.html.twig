@@ -8,7 +8,7 @@
         <p class="fiche__retour"><a href="{{ path('projets') }}">← Retour aux projets</a></p>
 
         <twig:TitrePage :titre="projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type ~ ' · ' ~ projet.chefProjet ~ ' · ' ~ projet.code ~ ' · prochain jalon : non renseigné'" :data-projet="projet.id">
-            <twig:block name="badge"><span class="statut">Santé non calculée</span></twig:block>
+            <twig:block name="badge"><twig:Badge etat="neutre" libelle="Santé non calculée" /></twig:block>
             <twig:block name="actions">
                 {# shortcut: le point hebdomadaire n'existe pas encore, l'action reste visible mais désactivée ; à brancher avec le point hebdomadaire. #}
                 <button class="bouton bouton--principal" type="button" aria-disabled="true" aria-describedby="aide-point-hebdomadaire" data-action-point-hebdomadaire>Remplir le point hebdomadaire</button>
