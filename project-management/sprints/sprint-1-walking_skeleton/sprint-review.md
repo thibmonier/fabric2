@@ -111,3 +111,10 @@ Notes de session :
 1. Fournir le compte et les secrets Railway, puis faire TASK-005 et TASK-027.
 2. Relecture humaine et merge de la PR #1 (CI à confirmer verte), puis passage des 3 stories en `done`.
 3. Rétrospective (`/bear-workflow:retro 1`) puis planification du sprint 2 ; recalibrer la capacité.
+
+## Mise à jour du 2026-12-28 : démonstration sur demo
+
+Déploiement Railway en place (PR #2, `85410e0`, configuration `.railway/railway.ts`). Démonstration validée par le
+Product Owner sur l'environnement demo : l'administrateur importe les 5 CSV fictifs (statut « appliqué », 0 anomalie),
+le CP `camille-cp` voit ses 3 projets avec leur consommé, le DP `dominique-dp` voit les 12. **Objectif du sprint atteint.**
+TASK-005 et TASK-027 passent à `done`.

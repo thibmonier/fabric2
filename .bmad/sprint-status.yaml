@@ -147,7 +147,7 @@ stories:
       validated: 5
     tasks:
       total: 6
-      completed: 5
+      completed: 6
       list: ["TASK-022", "TASK-023", "TASK-024", "TASK-025", "TASK-026", "TASK-027"]
       status:
         TASK-022: "done"
@@ -155,7 +155,7 @@ stories:
         TASK-024: "done"
         TASK-025: "done"
         TASK-026: "done"
-        TASK-027: "blocked"
+        TASK-027: "done"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
@@ -659,7 +659,7 @@ cross_cutting_tasks:
     status: "done"
   TASK-005:
     title: "Déploiement demo sur Railway"
-    status: "blocked"
+    status: "done"
   TASK-006:
     title: "README et CHANGELOG initial"
     status: "done"
