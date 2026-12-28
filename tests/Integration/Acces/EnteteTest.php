@@ -56,7 +56,7 @@ final class EnteteTest extends WebTestCase
 
         self::assertSelectorExists('header details.coque__menu-utilisateur[data-controller=menu-utilisateur]');
         self::assertSelectorExists('header details[data-controller=menu-utilisateur] > summary[aria-label="Menu utilisateur de Camille Roux"]');
-        self::assertSelectorExists('details[data-controller=menu-utilisateur][data-action*="menu-utilisateur#fermer"]');
+        self::assertSelectorExists('details[data-controller=menu-utilisateur][data-action*="menu-utilisateur#toucheEnfoncee"]');
     }
 
     public function testLeMenuUtilisateurProposeMonCompteEtLaDeconnexionEnPost(): void

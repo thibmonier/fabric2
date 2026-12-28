@@ -27,6 +27,10 @@
 ## Écarts admis avec la maquette
 
 - Mention de fraîcheur : « Données fictives » sans date d'import tant que US-023 n'est pas livrée.
+- Menu utilisateur : `<details>` natif sans `role="menu"` ni `role="menuitem"` (la maquette les pose sur un panneau absolu) : un `role="menu"` imposerait la gestion des flèches ; ici Tab parcourt le lien et le bouton. Échap et le clic extérieur ferment, le focus revient au bouton.
+- Le bouton du sélecteur de thème garde `title="Thème clair|sombre"` et `aria-pressed` (la maquette utilise des liens `aria-current`) : c'est un POST, pas une navigation.
+- Rôle affiché avec le libellé de l'application (« Chef de projet »), pas celui de la maquette (« Cheffe de projet »).
+- Cibles du sélecteur de thème à 44 px (la maquette : 36 px), pour la règle d'accessibilité du sprint.
 
 ## Critères d'Acceptation
 
