@@ -68,12 +68,13 @@ Fonctionnalité: Saisir le reste à faire d'un lot
   Scénario: US-033 CA-2 Enregistrer une ligne : bandeau, total retenu et cartes KPI mis à jour sans rechargement
     Soit un projet "Alpha" de "camille-cp" avec les lots "Développement", "Reprise" et "Recette"
     Et le lot "Développement" du projet "Alpha" a un reste à faire de "84" j
+    Et le lot "Reprise" du projet "Alpha" a un reste à faire de "34" j
     Et le lot "Recette" du projet "Alpha" a un reste à faire de "28" j
     Quand je saisis à l'écran "42,5" j dans le champ du lot "Recette" du projet "Alpha"
     Alors le bandeau annonce "Enregistré."
-    Et le total retenu est "126,50 j"
-    Et les cartes KPI sont rafraîchies sans rechargement et affichent l'atterrissage "224,50 j"
-    Et 3 saisies sont conservées sans écrasement
+    Et le total retenu est "160,50 j"
+    Et les cartes KPI sont rafraîchies sans rechargement et affichent l'atterrissage "258,50 j"
+    Et 4 saisies sont conservées sans écrasement
 
   @ecran
   Scénario: US-033 CA-3 Une valeur invalide est liée au champ et rien n'est enregistré
