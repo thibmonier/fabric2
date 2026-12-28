@@ -24,3 +24,12 @@
   justify-content: center;
   gap: 8px;
 }
+
+/* Lien qui a l'allure d'un bouton (accès depuis une carte). */
+.bouton--lien {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  white-space: nowrap;
+}

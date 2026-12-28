@@ -55,7 +55,8 @@ final class EnteteTest extends WebTestCase
         $this->client->request('GET', '/accueil');
 
         self::assertSelectorExists('header details.coque__menu-utilisateur[data-controller=menu-utilisateur]');
-        self::assertSelectorExists('header details[data-controller=menu-utilisateur] > summary[aria-label="Menu utilisateur de Camille Roux"]');
+        self::assertSelectorExists('header details[data-controller=menu-utilisateur] > summary');
+        self::assertSelectorTextContains('details[data-controller=menu-utilisateur] > summary .sr-only', 'Menu utilisateur');
         self::assertSelectorExists('details[data-controller=menu-utilisateur][data-action*="menu-utilisateur#toucheEnfoncee"]');
     }
 

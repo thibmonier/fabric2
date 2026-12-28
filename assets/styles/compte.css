@@ -1,10 +1,4 @@
 /* Écran Mon compte (US-037). Aucune couleur en dur : tout vient des jetons de theme.css. */
-.compte {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
 .compte__colonnes {
   display: flex;
   flex-wrap: wrap;

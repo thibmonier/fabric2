@@ -26,7 +26,13 @@
 
 ## Écarts admis avec la maquette
 
-- Selon les maquettes validées de US-026.
+- Selon les maquettes validées de US-026, avec les écarts suivants.
+- Connexion : pas de sélecteur Clair/Sombre dans l'en-tête de la page (le thème est une préférence par personne, enregistrée après connexion ; avant, la page est en clair). Pas de date d'import dans « Données fictives » (US-023).
+- Accueil de l'administration : sous-titre « Bonjour <nom>. » au lieu de la date et de la semaine (pas de formateur de date français dans le projet). « Identifiants à rattacher » devient « Anomalies à traiter » : l'application compte les anomalies ouvertes de la dernière importation, pas seulement les identifiants inconnus ; le second bouton ouvre les correspondances sans « les 3 identifiants ».
+- Imports : pas de colonne « Fichier » (le nom du fichier n'est pas conservé) ; la colonne « Suivi » (lien) est conservée ; Lignes et Anomalies valent « — » tant que l'import n'est pas terminé. Le champ fichier garde le `<input type="file">` natif stylé (bouton « Parcourir » aux couleurs de la charte) au lieu du faux champ de la maquette : il reste étiqueté et activable au clavier.
+- Correspondances : la maquette liste les identifiants inconnus à rattacher par ligne ; l'application garde sa saisie « Relier une clé » (source, type, clé, objet) et la liste des correspondances enregistrées, la liste des inconnus restant dans le suivi d'import (« Relier » par anomalie).
+- Suivi d'import (absent des maquettes) : habillé avec les mêmes composants ; états « Reçu », « Validé » et « Déjà appliqué » en pastille neutre (icône horloge + texte), « Appliqué » et « Rejeté » en `Badge`.
+- Les messages d'erreur utilisent `Bandeau` en `role="alert"` (les tests et lecteurs d'écran les attendent ainsi).
 
 ## Critères d'Acceptation
 

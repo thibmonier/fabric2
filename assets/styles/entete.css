@@ -70,9 +70,13 @@
 }
 
 /* Sélecteur Clair / Sombre segmenté. L'option active se reconnaît à son fond et à son filet, pas à la couleur seule. */
-.coque__theme {
+.coque__theme-groupe {
   display: inline-flex;
   gap: 2px;
+}
+
+.coque__theme {
+  display: inline-flex;
   padding: 3px;
   border: 1px solid var(--color-border);
   border-radius: 9px;

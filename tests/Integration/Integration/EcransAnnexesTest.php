@@ -69,12 +69,12 @@ final class EcransAnnexesTest extends WebTestCase
     {
         $this->ouvrirSession('admin');
         $this->unImport('applique');
-        $this->unImport('recu');
 
         $this->client->request('GET', '/accueil');
 
         self::assertSelectorNotExists('.kpi--absent');
-        self::assertSelectorExists('.kpi .badge');
+        self::assertSelectorExists('.kpi .badge--sous-controle');
+        self::assertSelectorTextContains('main', 'Anomalies à traiter');
     }
 
     public function testLesImportsUtilisentLesComposantsDeLaCharte(): void

@@ -34,7 +34,13 @@ Fonctionnalité: Connexion, accueil de l'administration, imports et correspondan
     Et j'ouvre le suivi de l'import à l'écran
     Alors le suivi est contenu dans le cadre Turbo "suivi-import"
     Et le cadre de suivi se rafraîchit seul tant que l'import est en cours
-    Quand le worker traite la file
+
+  @ecran
+  Scénario: CA-2 Le cadre ne se rafraîchit plus une fois l'import terminé
+    Soit je suis connecté avec le profil "Administrateur démo"
+    Et un fichier CSV de 10 lignes de temps au format commun
+    Quand je dépose ce fichier de type "temps" pour la source "csv_everwin" par l'écran
+    Et le worker traite la file
     Et j'ouvre le suivi de l'import à l'écran
     Alors le cadre de suivi ne se rafraîchit plus
 

@@ -24,7 +24,7 @@ final readonly class EcransAnnexesContext implements Context
     #[Then('chaque statut de la liste des imports porte une icône et un texte')]
     public function chaqueStatutPorteUneIconeEtUnTexte(): void
     {
-        $statuts = $this->navigateur->client()->getCrawler()->filter('table.table-donnees tbody td:nth-child(5)');
+        $statuts = $this->navigateur->client()->getCrawler()->filter('table.table-donnees tbody td.import-statut');
 
         Verifier::vrai($statuts->count() > 0, 'Aucun statut listé.');
         foreach ($statuts as $statut) {

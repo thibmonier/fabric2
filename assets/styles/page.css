@@ -1,0 +1,22 @@
+/* Mise en page commune des écrans habillés par la charte : pile verticale de blocs et rangée d'indicateurs. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.page__kpis,
+.page__rangee {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.page__rangee > .panneau {
+  flex: 1 1 320px;
+}
+
+/* Les en-têtes de colonne alignés à droite (ColonneTri, Tableau) : `.table-donnees th` est plus spécifique que la classe seule. */
+.table-donnees th.table-donnees__entete--droite {
+  text-align: right;
+}
