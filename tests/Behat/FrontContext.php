@@ -29,9 +29,9 @@ final class FrontContext implements Context
     public function leFichierDePoliceEstServi(): void
     {
         $declaration = (string) $this->declarationDePolice('Plus Jakarta Sans');
-        Verifier::egal(1, preg_match('~url\(["\']?(/[^"\')]+\.woff2)["\']?\)~', $declaration, $m), 'URL woff2 locale attendue.');
+        $url = self::capturer('~url\(["\']?(/[^"\')]+\.woff2)["\']?\)~', $declaration, 'URL woff2 locale attendue.');
 
-        $this->navigateur->appeler('GET', $m[1]);
+        $this->navigateur->appeler('GET', $url);
         Verifier::egal(200, $this->navigateur->reponse()->getStatusCode(), 'Statut du fichier de police.');
     }
 
@@ -40,10 +40,10 @@ final class FrontContext implements Context
     {
         $html = (string) $this->navigateur->reponse()->getContent();
         $csp = (string) $this->navigateur->reponse()->headers->get('Content-Security-Policy');
-        Verifier::egal(1, preg_match("~'nonce-([^']+)'~", $csp, $nonce), 'Nonce dans la CSP.');
+        $nonce = self::capturer("~'nonce-([^']+)'~", $csp, 'Nonce dans la CSP.');
 
-        Verifier::vrai(str_contains($html, '<script type="importmap" nonce="' . $nonce[1] . '"'), 'importmap avec le nonce de la CSP.');
-        Verifier::vrai(str_contains($html, '<script type="module" nonce="' . $nonce[1] . '"'), 'Module « app » importé avec le nonce.');
+        Verifier::vrai(str_contains($html, '<script type="importmap" nonce="' . $nonce . '"'), 'importmap avec le nonce de la CSP.');
+        Verifier::vrai(str_contains($html, '<script type="module" nonce="' . $nonce . '"'), 'Module « app » importé avec le nonce.');
     }
 
     #[Then('le module Turbo est déclaré dans la carte d\'import')]
@@ -78,8 +78,7 @@ final class FrontContext implements Context
     {
         $html = (string) $this->navigateur->reponse()->getContent();
         $this->toutesLesFeuilles();
-        Verifier::egal(1, preg_match('~"app": "([^"]+)"~', $html, $m), 'Module app dans l\'importmap.');
-        $this->navigateur->appeler('GET', $m[1]);
+        $this->navigateur->appeler('GET', self::capturer('~"app": "([^"]+)"~', $html, 'Module app dans l\'importmap.'));
         Verifier::vrai(str_contains($this->contenu(), '.turbo-progress-bar'), 'Injection du style de la barre Turbo neutralisée.');
     }
 
@@ -109,6 +108,13 @@ final class FrontContext implements Context
         preg_match_all('~@font-face\s*\{[^}]*\}~', $css, $m);
 
         return $m[0];
+    }
+
+    private static function capturer(string $motif, string $texte, string $message): string
+    {
+        Verifier::egal(1, preg_match($motif, $texte, $m), $message);
+
+        return $m[1] ?? '';
     }
 
     private static function resoudre(string $feuille, string $relative): string
