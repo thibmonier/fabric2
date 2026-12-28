@@ -14,11 +14,11 @@ use Symfony\Component\DomCrawler\Crawler;
 final class ComposantLive
 {
     /** @param array<string, string> $modifies champs saisis (propriétés écrivables du composant) */
-    public static function appeler(KernelBrowser $client, Crawler $page, string $action, array $modifies): void
+    public static function appeler(KernelBrowser $client, Crawler $page, string $action, array $modifies, string $composant = 'SaisieResteAFaire'): void
     {
-        $noeud = $page->filter('[data-live-props-value]');
+        $noeud = $page->filter('[data-live-name-value=' . $composant . ']');
         if (0 === \count($noeud)) {
-            throw new \LogicException('Aucun Live Component sur la page.');
+            throw new \LogicException('Aucun Live Component « ' . $composant . ' » sur la page.');
         }
 
         $client->request(

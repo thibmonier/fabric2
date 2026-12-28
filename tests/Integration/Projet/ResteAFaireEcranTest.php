@@ -137,7 +137,7 @@ final class ResteAFaireEcranTest extends WebTestCase
         [$projet] = $this->projetDe98Jours();
         [, $lotAutre] = $this->projetDe98Jours('alex-cp');
         $this->ouvrir('camille-cp', $projet);
-        $noeud = $this->client->getCrawler()->filter('[data-live-props-value]');
+        $noeud = $this->client->getCrawler()->filter('[data-live-name-value=SaisieResteAFaire]');
         $props = json_decode((string) $noeud->attr('data-live-props-value'), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($props);
 

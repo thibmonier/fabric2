@@ -36,7 +36,8 @@ final class IndicateursEcranTest extends WebTestCase
         $this->ouvrir('camille-cp', $projet);
 
         self::assertSame('135,00 j', $this->indicateur('vendu-jours'));
-        self::assertSame('94 500,00 €', $this->indicateur('vendu-euros'));
+        // Moins de 3 personnes dans le consommé : la marge est masquée, donc aucun euro à l'écran (US-032 CA-3).
+        self::assertCount(0, $this->client->getCrawler()->filter('[data-indicateur=vendu-euros]'));
         self::assertSame('98,00 j', $this->indicateur('consomme'));
         self::assertSame('44,50 j', $this->indicateur('reste-a-faire'));
         self::assertSame('142,50 j', $this->indicateur('atterrissage'));
@@ -81,7 +82,7 @@ final class IndicateursEcranTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame('0,00 j', $this->indicateur('consomme'));
-        self::assertSame('non renseigné', $this->indicateur('vendu-euros'));
+        self::assertCount(0, $this->client->getCrawler()->filter('[data-indicateur=vendu-euros]'));
     }
 
     public function testLeChefDeProjetEstRefuseSurLeProjetDUnAutre(): void

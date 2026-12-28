@@ -1,0 +1,76 @@
+/* Fiche projet (US-032) : disposition des cartes KPI et des sections. Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.fiche {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-cards);
+}
+
+.fiche__retour {
+  margin: 0;
+}
+
+.fiche__indicateurs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-cards);
+}
+
+.fiche__kpis,
+.fiche__rangee {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-cards);
+}
+
+.fiche__rangee > * {
+  flex: 1 1 380px;
+}
+
+.fiche .panneau {
+  min-width: 0;
+}
+
+/* L'action n'existe pas encore : elle reste visible, grisée, et le lecteur d'écran en donne la raison. */
+.fiche .bouton[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.etat-vide {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Calcul de la marge : libellé à gauche, montant à droite, total en gras. */
+.calcul-marge {
+  margin: 0;
+}
+
+.calcul-marge__ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.calcul-marge__ligne dt {
+  color: var(--color-text-muted);
+}
+
+.calcul-marge__ligne dd {
+  margin: 0;
+  text-align: right;
+}
+
+.calcul-marge__ligne--total {
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.calcul-marge__ligne--total dt {
+  color: var(--color-text);
+}

@@ -16,7 +16,7 @@ final class FicheProjetContext implements Context
     #[Then('l\'en-tête de la fiche donne le client, le type et le chef de projet')]
     public function lEnTeteDonneLaMeta(): void
     {
-        $meta = trim($this->page()->filter('[data-fiche-meta]')->text());
+        $meta = trim($this->page()->filter('.titre-page__sous-titre')->text());
         Verifier::vrai(\count(explode(' · ', $meta)) >= 3, 'La méta « client · type · chef de projet » est affichée (obtenu « ' . $meta . ' »).');
     }
 
