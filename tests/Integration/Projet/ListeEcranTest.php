@@ -111,10 +111,23 @@ final class ListeEcranTest extends WebTestCase
         $this->ouvrir('camille-cp', '/projets');
 
         $marge = $this->client->getCrawler()->filter('[data-projet="' . $projet . '"] [data-marge]');
-        self::assertStringContainsString('Masqué', $marge->text());
+        self::assertSame('Masquée', trim($marge->text()));
         self::assertSame('masque', $marge->attr('data-statut'));
+        self::assertCount(1, $marge->filter('svg[aria-hidden="true"]'));
         self::assertStringNotContainsString('%', $marge->text());
         self::assertStringNotContainsString('€', $marge->text());
+    }
+
+    public function testLeMotifDeMasquageEstDansUneNoteSousLeTableauRelieeAuxMargesMasquees(): void
+    {
+        [$projet] = (new CasMarges($this->base))->avecPersonnes(2);
+        $this->ouvrir('camille-cp', '/projets');
+
+        $note = $this->client->getCrawler()->filter('[data-note-masquage]');
+        self::assertCount(1, $note);
+        self::assertStringContainsString('moins de 3 personnes', $note->text());
+        $marge = $this->client->getCrawler()->filter('[data-projet="' . $projet . '"] [data-marge]');
+        self::assertSame($note->attr('id'), $marge->attr('aria-describedby'));
     }
 
     public function testUneMargeVisibleMontreLaMargeAterminaisonEtLaMargeVendue(): void
