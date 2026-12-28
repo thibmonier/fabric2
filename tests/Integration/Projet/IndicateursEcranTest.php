@@ -55,6 +55,15 @@ final class IndicateursEcranTest extends WebTestCase
         self::assertStringContainsString('Santé non calculée', $pastille->text());
     }
 
+    public function testLaMetaDeLaFicheDonneLeNomDuChefDeProjetEtPasSonCode(): void
+    {
+        $this->ouvrir('camille-cp', $this->projetDe98JoursEt44Virgule5());
+
+        $meta = $this->client->getCrawler()->filter('.titre-page__sous-titre')->text();
+        self::assertStringContainsString('Camille', $meta);
+        self::assertStringNotContainsString('camille-cp', $meta);
+    }
+
     public function testLeDetailDeLAtterrissageAfficheLaFormuleEtSesTermes(): void
     {
         $projet = $this->projetDe98JoursEt44Virgule5();

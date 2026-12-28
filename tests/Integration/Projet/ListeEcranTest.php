@@ -43,6 +43,18 @@ final class ListeEcranTest extends WebTestCase
         self::assertStringContainsString('Client de test', $this->client->getCrawler()->filter('tbody tr')->first()->filter('th')->text());
     }
 
+    public function testLeChefDeProjetEstAfficheParSonNomEtLeCodeInconnuResteEnRepli(): void
+    {
+        $this->quatreProjets();
+        $this->base->creerProjet('marc-inconnu', '1000', '100');
+        $this->ouvrir('dominique-dp', '/projets');
+
+        $texte = $this->client->getCrawler()->filter('[data-projet]')->each(static fn($ligne): string => $ligne->text());
+        self::assertStringContainsString('Camille', implode(' ', $texte));
+        self::assertStringNotContainsString('camille-cp', implode(' ', $texte));
+        self::assertStringContainsString('marc-inconnu', implode(' ', $texte));
+    }
+
     public function testLeTriCroissantGardeLesNonCalculablesALaFin(): void
     {
         $ids = $this->quatreProjets();

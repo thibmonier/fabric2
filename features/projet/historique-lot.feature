@@ -22,7 +22,7 @@ Fonctionnalité: Historique du reste à faire par lot
     Alors le sélecteur de lot est un groupe radio avec les lots "Développement", "Recette" et "Reprise"
     Quand je choisis le lot "Recette" dans le sélecteur
     Alors seul le cadre d'historique est renvoyé
-    Et l'historique affiche les lignes "18/01/2026 | 42,50 j | camille-cp", "11/01/2026 | 28,00 j | camille-cp"
+    Et l'historique affiche les lignes "18/01/2026 | 42,50 j | Camille", "11/01/2026 | 28,00 j | Camille"
     Et le lot "Recette" est coché dans le sélecteur
 
   @ecran

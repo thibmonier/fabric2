@@ -65,7 +65,12 @@ final class ResteAFaireEcranTest extends WebTestCase
         $valeurs = $this->client->getCrawler()->filter('[data-historique] [data-saisie-jours]')->each(static fn($n): string => trim($n->text()));
 
         self::assertSame(['12,50 j', '20,00 j', '30,00 j'], $valeurs);
-        self::assertStringContainsString('camille-cp', $this->client->getCrawler()->filter('[data-historique] [data-saisie-auteur]')->first()->text());
+        $auteur = $this->client->getCrawler()->filter('[data-historique] [data-saisie-auteur]')->first()->text();
+        self::assertStringContainsString('Camille', $auteur);
+        self::assertStringNotContainsString('camille-cp', $auteur);
+        $derniere = $this->client->getCrawler()->filter('[data-derniere-saisie]')->first()->text();
+        self::assertStringContainsString('Camille', $derniere);
+        self::assertStringNotContainsString('camille-cp', $derniere);
     }
 
     public function testUneValeurNegativeOuNonNumeriqueAfficheUnMessageSurLeChampSansRienEnregistrer(): void
