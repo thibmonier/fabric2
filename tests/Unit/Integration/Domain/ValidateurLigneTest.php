@@ -60,6 +60,13 @@ final class ValidateurLigneTest extends TestCase
         yield 'jours absents' => [TypeObjet::Temps, 'jours', ''];
         yield 'montant mal formé' => [TypeObjet::Projets, 'montant_contrat', '12 000'];
         yield 'date de début mal formée' => [TypeObjet::Projets, 'debut', 'demain'];
+        yield 'coût prévu mal formé' => [TypeObjet::Projets, 'cout_prevu', '70 000'];
+        yield 'achats mal formés' => [TypeObjet::Projets, 'achats', 'beaucoup'];
+        yield 'coût journalier absent' => [TypeObjet::CoutsProfil, 'cout_journalier', ''];
+        yield 'coût journalier mal formé' => [TypeObjet::CoutsProfil, 'cout_journalier', '4,80'];
+        yield 'profil absent' => [TypeObjet::CoutsProfil, 'profil', ''];
+        yield 'début de validité absent' => [TypeObjet::CoutsProfil, 'valable_du', ''];
+        yield 'début de validité mal formé' => [TypeObjet::CoutsProfil, 'valable_du', '1er janvier'];
     }
 
     #[DataProvider('anomaliesDeValeur')]
@@ -77,6 +84,10 @@ final class ValidateurLigneTest extends TestCase
         yield 'type de projet inconnu' => [TypeObjet::Projets, 'type', 'abonnement'];
         yield 'booléen inconnu' => [TypeObjet::Temps, 'facturable', 'peut-être'];
         yield 'montant négatif' => [TypeObjet::Projets, 'montant_contrat', '-5'];
+        yield 'coût prévu négatif' => [TypeObjet::Projets, 'cout_prevu', '-5'];
+        yield 'achats négatifs' => [TypeObjet::Projets, 'achats', '-5'];
+        yield 'coût journalier négatif' => [TypeObjet::CoutsProfil, 'cout_journalier', '-480'];
+        yield 'profil trop long' => [TypeObjet::Collaborateurs, 'profil', str_repeat('a', 201)];
         yield 'capacité négative' => [TypeObjet::Collaborateurs, 'capacite_hebdo_jours', '-5'];
         yield 'budget trop grand' => [TypeObjet::Lots, 'budget_jours', '1000000'];
         yield 'texte trop long' => [TypeObjet::Clients, 'nom', str_repeat('a', 201)];
@@ -85,6 +96,14 @@ final class ValidateurLigneTest extends TestCase
     public function testUneCelluleFacultativeVideEstAcceptee(): void
     {
         self::assertNull($this->verifier(TypeObjet::Projets, ['montant_contrat' => '', 'debut' => '', 'fin_prevue' => ''] + $this->valide(TypeObjet::Projets)));
+    }
+
+    public function testLesColonnesDeUs008SontFacultativesEtAbsentesAcceptees(): void
+    {
+        self::assertNull($this->verifier(TypeObjet::Projets, ['cout_prevu' => '', 'achats' => ''] + $this->valide(TypeObjet::Projets)));
+        self::assertNull($this->verifier(TypeObjet::Projets, ['cout_prevu' => '70000.50', 'achats' => '1500'] + $this->valide(TypeObjet::Projets)));
+        self::assertNull($this->verifier(TypeObjet::Collaborateurs, ['profil' => ''] + $this->valide(TypeObjet::Collaborateurs)));
+        self::assertNull($this->verifier(TypeObjet::Collaborateurs, ['profil' => 'dev'] + $this->valide(TypeObjet::Collaborateurs)));
     }
 
     public function testUnTexteDe200CaracteresEstAccepte(): void
@@ -115,6 +134,7 @@ final class ValidateurLigneTest extends TestCase
             TypeObjet::Projets => ['cle_source' => 'P1', 'code' => 'P001', 'nom' => 'Projet', 'client' => 'K1', 'type' => 'forfait', 'chef_projet' => 'camille-cp', 'montant_contrat' => '100000.50', 'debut' => '2026-01-05', 'fin_prevue' => '2026-12-18'],
             TypeObjet::Lots => ['cle_source' => 'L1', 'projet' => 'P1', 'libelle' => 'Lot', 'budget_jours' => '120'],
             TypeObjet::Temps => self::TEMPS,
+            TypeObjet::CoutsProfil => ['cle_source' => 'CP1', 'profil' => 'dev', 'cout_journalier' => '480', 'valable_du' => '2026-01-01'],
         };
     }
 }

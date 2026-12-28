@@ -44,4 +44,33 @@ final class TypeObjetTest extends TestCase
         self::assertSame('Projets', TypeObjet::Projets->libelle());
         self::assertSame('Temps', TypeObjet::Temps->libelle());
     }
+
+    // US-008 : coût par profil, coût prévu, achats et profil du collaborateur entrent par le format commun.
+    public function testLesCoutsParProfilSontUnTypeDeFichier(): void
+    {
+        self::assertSame(TypeObjet::CoutsProfil, TypeObjet::from('couts_profil'));
+        self::assertSame(['cle_source', 'profil', 'cout_journalier', 'valable_du'], TypeObjet::CoutsProfil->entetes());
+        self::assertSame('Coûts par profil', TypeObjet::CoutsProfil->libelle());
+    }
+
+    public function testSeuleUneCleSourceDeReferenceRecoitUneCorrespondance(): void
+    {
+        self::assertFalse(TypeObjet::CoutsProfil->estReference());
+        self::assertFalse(TypeObjet::Temps->estReference());
+        self::assertTrue(TypeObjet::Lots->estReference());
+    }
+
+    public function testLesNouvellesColonnesSontValideesMaisPasExigeesDansLEnTete(): void
+    {
+        self::assertArrayHasKey('cout_prevu', TypeObjet::Projets->champs());
+        self::assertArrayHasKey('achats', TypeObjet::Projets->champs());
+        self::assertArrayHasKey('profil', TypeObjet::Collaborateurs->champs());
+        self::assertNotContains('cout_prevu', TypeObjet::Projets->entetes());
+        self::assertNotContains('achats', TypeObjet::Projets->entetes());
+        self::assertNotContains('profil', TypeObjet::Collaborateurs->entetes());
+        self::assertContains('montant_contrat', TypeObjet::Projets->entetes());
+        self::assertSame(['cout_prevu', 'achats'], TypeObjet::Projets->facultatives());
+        self::assertSame(['profil'], TypeObjet::Collaborateurs->facultatives());
+        self::assertSame([], TypeObjet::Temps->facultatives());
+    }
 }

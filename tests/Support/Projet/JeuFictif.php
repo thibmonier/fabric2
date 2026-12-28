@@ -22,7 +22,7 @@ use Symfony\Component\Uid\Uuid;
 /** Charge le jeu fictif `fixtures/csv/` (12 projets, 3 par CP) par le vrai traitement d'import, sans file ni stockage. */
 final class JeuFictif
 {
-    private const array FICHIERS = ['01-clients' => TypeObjet::Clients, '02-collaborateurs' => TypeObjet::Collaborateurs, '03-projets' => TypeObjet::Projets, '04-lots' => TypeObjet::Lots, '05-temps' => TypeObjet::Temps];
+    private const array FICHIERS = ['01-clients' => TypeObjet::Clients, '02-collaborateurs' => TypeObjet::Collaborateurs, '03-projets' => TypeObjet::Projets, '04-lots' => TypeObjet::Lots, '05-temps' => TypeObjet::Temps, '06-couts-profil' => TypeObjet::CoutsProfil];
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,

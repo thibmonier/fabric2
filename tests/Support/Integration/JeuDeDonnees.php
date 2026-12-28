@@ -18,7 +18,7 @@ final class JeuDeDonnees
     /** @return list<LigneImport> */
     public static function collaborateurs(): array
     {
-        return [new LigneImport(2, ['cle_source' => 'C1', 'code' => 'C001', 'nom_affiche' => 'Collaborateur 001', 'facturable' => 'oui', 'capacite_hebdo_jours' => '5'])];
+        return [new LigneImport(2, ['cle_source' => 'C1', 'code' => 'C001', 'nom_affiche' => 'Collaborateur 001', 'facturable' => 'oui', 'capacite_hebdo_jours' => '5', 'profil' => 'dev'])];
     }
 
     /** @return list<LigneImport> */
@@ -27,6 +27,7 @@ final class JeuDeDonnees
         return [new LigneImport(2, [
             'cle_source' => 'P1', 'code' => 'P001', 'nom' => 'Refonte', 'client' => 'K1', 'type' => 'forfait',
             'chef_projet' => 'camille-cp', 'montant_contrat' => '120000', 'debut' => '2026-01-05', 'fin_prevue' => '',
+            'cout_prevu' => '84000.50', 'achats' => '2500',
         ])];
     }
 
@@ -34,6 +35,15 @@ final class JeuDeDonnees
     public static function lots(): array
     {
         return [new LigneImport(2, ['cle_source' => 'L1', 'projet' => 'P1', 'libelle' => 'Cadrage', 'budget_jours' => '40'])];
+    }
+
+    /** @return list<LigneImport> */
+    public static function coutsProfil(): array
+    {
+        return [
+            new LigneImport(2, ['cle_source' => 'CP1', 'profil' => 'dev', 'cout_journalier' => '480', 'valable_du' => '2026-01-01']),
+            new LigneImport(3, ['cle_source' => 'CP2', 'profil' => 'dev', 'cout_journalier' => '510.50', 'valable_du' => '2026-07-01']),
+        ];
     }
 
     /** @return list<LigneImport> */

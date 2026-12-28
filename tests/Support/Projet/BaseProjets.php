@@ -17,7 +17,7 @@ final class BaseProjets
 
     public function __construct(private readonly Connection $connexion) {}
 
-    public function creerProjet(string $chefProjetCode = 'camille-cp', ?string $montantContrat = null, ?string $budgetJoursRevise = null): string
+    public function creerProjet(string $chefProjetCode = 'camille-cp', ?string $montantContrat = null, ?string $budgetJoursRevise = null, ?string $coutPrevu = null, ?string $achats = null): string
     {
         $id = Uuid::v7()->toRfc4122();
         $this->connexion->insert('projet', [
@@ -29,6 +29,8 @@ final class BaseProjets
             'chef_projet_code' => $chefProjetCode,
             'montant_contrat' => $montantContrat,
             'budget_jours_revise' => $budgetJoursRevise,
+            'cout_prevu' => $coutPrevu,
+            'achats' => $achats,
             'source_id' => $this->source(),
             'cle_source' => 'P' . $this->sequence,
         ]);
@@ -77,6 +79,69 @@ final class BaseProjets
             'saisi_par' => 'camille-cp',
             'saisi_le' => $saisiLe,
         ]);
+    }
+
+    /** Une personne de profil donné (coût journalier par profil : jamais par personne). */
+    public function creerCollaborateur(?string $profilCode): string
+    {
+        $id = Uuid::v7()->toRfc4122();
+        $this->connexion->insert('collaborateur', [
+            'id' => $id,
+            'code' => 'COL-' . ++$this->sequence,
+            'nom_affiche' => 'Collaborateur ' . $this->sequence,
+            'facturable' => 'true',
+            'capacite_hebdo_jours' => '5',
+            'profil_code' => $profilCode,
+            'source_id' => $this->source(),
+            'cle_source' => 'C-' . $this->sequence,
+        ], ['facturable' => \Doctrine\DBAL\ParameterType::BOOLEAN]);
+
+        return $id;
+    }
+
+    public function definirCoutProfil(string $profilCode, string $coutJournalier, string $valableDu = '2020-01-01'): void
+    {
+        $this->connexion->insert('cout_profil', [
+            'id' => Uuid::v7()->toRfc4122(),
+            'profil_code' => $profilCode,
+            'cout_journalier' => $coutJournalier,
+            'valable_du' => $valableDu,
+            'source_id' => $this->source(),
+            'cle_source' => 'CP-' . ++$this->sequence,
+        ]);
+    }
+
+    public function ajouterTempsDe(string $collaborateurId, string $projetId, ?string $lotId, string $jour, string $jours): void
+    {
+        $this->connexion->insert('temps', [
+            'id' => Uuid::v7()->toRfc4122(),
+            'projet_id' => $projetId,
+            'lot_id' => $lotId,
+            'jour' => $jour,
+            'jours' => $jours,
+            'facturable' => 'true',
+            'source_id' => $this->source(),
+            'cle_source' => 'T' . ++$this->sequence,
+            'collaborateur_id' => $collaborateurId,
+        ], ['facturable' => \Doctrine\DBAL\ParameterType::BOOLEAN]);
+    }
+
+    /**
+     * Un projet dont `$jours` (une ligne de temps par personne) sont valorisés par profil : renvoie [projet, lot].
+     *
+     * @param list<string> $profils un profil par personne, 10 j chacune le 2026-01-05
+     *
+     * @return array{string, string}
+     */
+    public function creerProjetValorise(string $chef, array $profils, ?string $montantContrat, ?string $coutPrevu, ?string $achats = null): array
+    {
+        $projet = $this->creerProjet($chef, $montantContrat, null, $coutPrevu, $achats);
+        $lot = $this->creerLot($projet, '135');
+        foreach ($profils as $profil) {
+            $this->ajouterTempsDe($this->creerCollaborateur($profil), $projet, $lot, '2026-01-05', '10');
+        }
+
+        return [$projet, $lot];
     }
 
     public function nombreRestesAFaire(): int

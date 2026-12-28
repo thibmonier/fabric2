@@ -216,6 +216,41 @@ final class ImportDonneesTest extends KernelTestCase
         self::assertNull($this->connexion()->fetchOne('SELECT fin_prevue FROM projet'));
     }
 
+    // US-008 : montants du projet (coût prévu, achats), profil du collaborateur et coûts par profil.
+    public function testLeCoutPrevuLesAchatsEtLeProfilSontEcrits(): void
+    {
+        $source = $this->source('csv_everwin');
+        $this->charger($source, TypeObjet::Clients, JeuDeDonnees::clients());
+        $this->charger($source, TypeObjet::Collaborateurs, JeuDeDonnees::collaborateurs());
+        $this->charger($source, TypeObjet::Projets, JeuDeDonnees::projets());
+
+        self::assertSame('84000.50', $this->connexion()->fetchOne('SELECT cout_prevu FROM projet'));
+        self::assertSame('2500.00', $this->connexion()->fetchOne('SELECT achats FROM projet'));
+        self::assertSame('dev', $this->connexion()->fetchOne('SELECT profil_code FROM collaborateur'));
+    }
+
+    public function testLesCoutsParProfilSontImportesEtRejouablesSansDoublon(): void
+    {
+        $source = $this->source('csv_everwin');
+
+        $this->charger($source, TypeObjet::CoutsProfil, JeuDeDonnees::coutsProfil());
+        $this->charger($source, TypeObjet::CoutsProfil, JeuDeDonnees::coutsProfil());
+
+        self::assertSame(2, $this->compter('cout_profil'));
+        self::assertSame(['480.00', '510.50'], $this->connexion()->fetchFirstColumn('SELECT cout_journalier FROM cout_profil ORDER BY valable_du'));
+        self::assertSame(0, $this->compter('anomalie'));
+    }
+
+    public function testUnCoutParProfilNegatifEstUneAnomalieDeValeur(): void
+    {
+        $lignes = [new LigneImport(2, ['cle_source' => 'CP1', 'profil' => 'dev', 'cout_journalier' => '-5', 'valable_du' => '2026-01-01'])];
+
+        $this->charger($this->source('csv_everwin'), TypeObjet::CoutsProfil, $lignes);
+
+        self::assertSame(0, $this->compter('cout_profil'));
+        self::assertSame(1, $this->compter('anomalie'));
+    }
+
     public function testDeuxSourcesPeuventAvoirLaMemeCle(): void
     {
         $this->charger($this->source('csv_everwin'), TypeObjet::Clients, JeuDeDonnees::clients());
@@ -253,7 +288,7 @@ final class ImportDonneesTest extends KernelTestCase
     public function testLeJeuFictifSImporteSansAnomalie(): void
     {
         $source = $this->source('csv_everwin');
-        $fichiers = ['01-clients' => TypeObjet::Clients, '02-collaborateurs' => TypeObjet::Collaborateurs, '03-projets' => TypeObjet::Projets, '04-lots' => TypeObjet::Lots, '05-temps' => TypeObjet::Temps];
+        $fichiers = ['01-clients' => TypeObjet::Clients, '02-collaborateurs' => TypeObjet::Collaborateurs, '03-projets' => TypeObjet::Projets, '04-lots' => TypeObjet::Lots, '05-temps' => TypeObjet::Temps, '06-couts-profil' => TypeObjet::CoutsProfil];
 
         foreach ($fichiers as $nom => $type) {
             $contenu = file_get_contents(\dirname(__DIR__, 3) . '/fixtures/csv/' . $nom . '.csv');
@@ -267,6 +302,13 @@ final class ImportDonneesTest extends KernelTestCase
         self::assertSame(3, $this->connexion()->fetchOne("SELECT COUNT(*) FROM projet WHERE chef_projet_code = 'camille-cp'"));
         self::assertSame(4, $this->connexion()->fetchOne('SELECT COUNT(DISTINCT chef_projet_code) FROM projet'));
         self::assertSame(96, $this->compter('temps'));
+        // US-008 CA-3, CA-4, CA-5 : un projet de 6 personnes, un projet de 2 personnes, un projet sans montant de contrat.
+        $parProjet = $this->connexion()->fetchAllKeyValue('SELECT p.code, COUNT(DISTINCT t.collaborateur_id) FROM projet p JOIN temps t ON t.projet_id = p.id GROUP BY p.code');
+        self::assertContains(6, array_map('intval', $parProjet));
+        self::assertContains(2, array_map('intval', $parProjet));
+        self::assertSame(0, $this->compter('collaborateur WHERE profil_code IS NULL'));
+        self::assertGreaterThan(0, $this->compter('projet WHERE montant_contrat IS NULL'));
+        self::assertGreaterThan(0, $this->compter('projet WHERE cout_prevu IS NOT NULL AND montant_contrat IS NOT NULL'));
     }
 
     private function empreinteDesTemps(Source $source): string

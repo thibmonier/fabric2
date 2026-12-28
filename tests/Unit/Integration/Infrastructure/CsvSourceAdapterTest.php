@@ -39,6 +39,27 @@ final class CsvSourceAdapterTest extends TestCase
         self::assertSame(4, $lignes[1]->numero);
     }
 
+    // US-008 : les colonnes ajoutées au format (coût prévu, achats, profil) restent facultatives pour les fichiers déjà exportés.
+    public function testUnFichierDeProjetsSansLesColonnesDeUs008EstAccepte(): void
+    {
+        $this->ecrire("cle_source;code;nom;client;type;chef_projet;montant_contrat;debut;fin_prevue\nP1;PRJ-1;Refonte;K1;forfait;camille-cp;1000;;\n");
+
+        $lignes = iterator_to_array($this->adapter()->lire($this->chemin, 's', TypeObjet::Projets)->lignes, false);
+
+        self::assertCount(1, $lignes);
+        self::assertSame('', $lignes[0]->valeur('cout_prevu'));
+    }
+
+    public function testUneColonneObligatoireManquanteRejetteToujoursLeFichier(): void
+    {
+        $this->ecrire("cle_source;code;nom;client;type;chef_projet;cout_prevu\nP1;PRJ-1;Refonte;K1;forfait;camille-cp;1\n");
+
+        $this->expectException(FichierInvalide::class);
+        $this->expectExceptionMessage('montant_contrat');
+
+        $this->adapter()->verifier($this->chemin, TypeObjet::Projets);
+    }
+
     public function testLOrdreDesColonnesEtLesColonnesEnPlusSontTolerees(): void
     {
         $this->ecrire("\u{FEFF}nom;extra;cle_source\r\nAlpha;x;K1\r\n");

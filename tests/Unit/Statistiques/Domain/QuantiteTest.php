@@ -99,4 +99,44 @@ final class QuantiteTest extends TestCase
 
         Quantite::depuis('1')->enPourcentDe(Quantite::zero());
     }
+
+    #[DataProvider('proportions')]
+    public function testUneProportionSArronditAuCentiemeEnSEloignantDeZero(string $quantite, string $numerateur, string $denominateur, string $attendu): void
+    {
+        self::assertSame($attendu, Quantite::depuis($quantite)->proportion(Quantite::depuis($numerateur), Quantite::depuis($denominateur))->enTexte());
+    }
+
+    /** @return iterable<string, array{string, string, string, string}> */
+    public static function proportions(): iterable
+    {
+        yield 'exacte' => ['1000', '10', '20', '500.00'];
+        yield 'au tiers' => ['100', '1', '3', '33.33'];
+        yield 'aux deux tiers, arrondi supérieur' => ['100', '2', '3', '66.67'];
+        yield 'demi-centime, arrondi en s\'éloignant de zéro' => ['0.01', '0.5', '1', '0.01'];
+        yield 'négatif' => ['-100', '2', '3', '-66.67'];
+        yield 'dénominateur négatif' => ['100', '2', '-3', '-66.67'];
+        yield 'deux négatifs' => ['-100', '-2', '3', '66.67'];
+        yield 'nul' => ['0', '2', '3', '0.00'];
+    }
+
+    public function testUneProportionDeBaseNulleLeveUneErreur(): void
+    {
+        $this->expectException(\DivisionByZeroError::class);
+
+        Quantite::depuis('1')->proportion(Quantite::depuis('1'), Quantite::zero());
+    }
+
+    public function testUnDepassementDeCapaciteNEstJamaisUneValeurFausse(): void
+    {
+        $this->expectException(\RangeException::class);
+
+        Quantite::depuis('999999999999.99')->proportion(Quantite::depuis('999999999999.99'), Quantite::depuis('1'));
+    }
+
+    public function testPlusGrandQueCompareStrictement(): void
+    {
+        self::assertTrue(Quantite::depuis('5.01')->plusGrandQue(Quantite::depuis('5')));
+        self::assertFalse(Quantite::depuis('5')->plusGrandQue(Quantite::depuis('5')));
+        self::assertFalse(Quantite::depuis('4.99')->plusGrandQue(Quantite::depuis('5')));
+    }
 }

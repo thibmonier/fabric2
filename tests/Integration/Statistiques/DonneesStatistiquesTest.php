@@ -191,4 +191,18 @@ final class DonneesStatistiquesTest extends KernelTestCase
 
         return $service;
     }
+
+    public function testLeContratPorteLeCoutPrevuEtLesAchats(): void
+    {
+        $avec = $this->base->creerProjet(montantContrat: '100000', coutPrevu: '70000.50', achats: '1500');
+        $sans = $this->base->creerProjet();
+
+        $contrat = self::getContainer()->get(ContratProjets::class)->contrat($avec);
+        $vide = self::getContainer()->get(ContratProjets::class)->contrat($sans);
+
+        self::assertSame('70000.50', $contrat?->coutPrevu?->enTexte());
+        self::assertSame('1500.00', $contrat->achats?->enTexte());
+        self::assertNull($vide?->coutPrevu);
+        self::assertNull($vide->achats);
+    }
 }

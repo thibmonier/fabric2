@@ -9,6 +9,8 @@ use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
 use App\Statistiques\Application\IndicateursProjetHandler;
 use App\Statistiques\Application\RecalculerFaitsHandler;
 use App\Statistiques\Infrastructure\Doctrine\DbalContratProjets;
+use App\Statistiques\Infrastructure\Doctrine\DbalCoutsConsommes;
+use App\Tests\Support\Statistiques\MasquageEnMemoire;
 use App\Statistiques\Infrastructure\Doctrine\DbalFaitsProjetRepository;
 use App\Statistiques\Infrastructure\Doctrine\DbalSourceFaits;
 use App\Tests\Support\Integration\HorlogeFixe;
@@ -200,7 +202,7 @@ final class IndicateursApiTest extends WebTestCase
         /** @var array{driver: 'pdo_pgsql', host: string, port: int, user: string, password: string, dbname: string} $parametres */
         $parametres = ['driver' => 'pdo_pgsql'] + self::getContainer()->get(Connection::class)->getParams();
         $connexion = DriverManager::getConnection($parametres, (new Configuration())->setMiddlewares([new Middleware($compteur)]));
-        $handler = new IndicateursProjetHandler(new RecalculerFaitsHandler(new DbalSourceFaits($connexion), new DbalFaitsProjetRepository($connexion)), new DbalContratProjets($connexion), new HorlogeFixe());
+        $handler = new IndicateursProjetHandler(new RecalculerFaitsHandler(new DbalSourceFaits($connexion), new DbalFaitsProjetRepository($connexion)), new DbalContratProjets($connexion), new DbalCoutsConsommes($connexion), new MasquageEnMemoire(Role::Directeur), new HorlogeFixe(), '5.00');
 
         $handler($projet);
 
