@@ -5,6 +5,7 @@ api_platform:
         paths:
             - '%kernel.project_dir%/src/Acces/Presentation/Api'
             - '%kernel.project_dir%/src/Integration/Presentation/Api'
+            - '%kernel.project_dir%/src/Projet/Presentation/Api'
     formats:
         json: ['application/json']
         jsonld: ['application/ld+json']

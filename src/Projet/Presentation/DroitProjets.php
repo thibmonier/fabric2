@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+// Story: US-003
+
+namespace App\Projet\Presentation;
+
+use App\Shared\Domain\ProjetAvecResponsable;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+
+/** Mêmes droits (ProjetVoter) pour le contrôleur de l'écran et les providers de l'API. */
+final readonly class DroitProjets
+{
+    public function __construct(private AuthorizationCheckerInterface $autorisations) {}
+
+    /** @throws AccessDeniedException */
+    public function exigerListe(): void
+    {
+        if (!$this->autorisations->isGranted('PROJETS_LISTER')) {
+            throw new AccessDeniedException();
+        }
+    }
+
+    /** @throws AccessDeniedException */
+    public function exigerVoir(ProjetAvecResponsable $projet): void
+    {
+        if (!$this->autorisations->isGranted('PROJET_VOIR', $projet)) {
+            throw new AccessDeniedException();
+        }
+    }
+}
