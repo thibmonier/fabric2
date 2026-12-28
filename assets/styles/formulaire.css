@@ -1,0 +1,44 @@
+/* Formulaires et champs. Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.formulaire {
+  display: grid;
+  gap: 14px;
+  max-width: 480px;
+}
+
+.champ {
+  display: grid;
+  gap: 4px;
+}
+
+.champ label {
+  font-weight: 600;
+}
+
+.champ select,
+.champ input[type='file'] {
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  min-height: var(--target-min);
+}
+
+.aide {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+/* Correction d'une anomalie depuis le suivi (US-004) : formulaire compact dans le tableau. */
+.formulaire--en-ligne {
+  max-width: none;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.formulaire--en-ligne select {
+  min-height: var(--target-min);
+  max-width: 100%;
+}

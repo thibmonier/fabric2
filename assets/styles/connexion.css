@@ -1,0 +1,24 @@
+/* Écran de connexion. Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.profils {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profils form {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profils .bouton {
+  flex: 0 0 180px;
+}
+
+.connexion main {
+  max-width: 720px;
+  margin: 0 auto;
+}

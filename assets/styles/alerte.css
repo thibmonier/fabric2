@@ -1,0 +1,10 @@
+/* Alerte d'erreur. Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.alerte {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--color-critical-soft);
+  color: var(--color-critical);
+  font-weight: 600;
+}

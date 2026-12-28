@@ -1,0 +1,15 @@
+/* Carte : section de contenu. Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.carte {
+  max-width: 640px;
+  margin-top: 18px;
+  padding: var(--padding-card);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+/* Écran Imports (US-002) */
+.carte--large {
+  max-width: 960px;
+}

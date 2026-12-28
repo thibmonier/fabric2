@@ -1,0 +1,29 @@
+/* Tableau : en-têtes triables et nombres. Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.tableau {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+}
+
+.tableau th,
+.tableau td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+/* Tableau des projets : en-têtes triables (liens) et nombres alignés à droite. */
+.tableau th[aria-sort] a::after {
+  content: " ↑";
+}
+
+.tableau th[aria-sort="descending"] a::after {
+  content: " ↓";
+}
+
+.tableau .nombre {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
