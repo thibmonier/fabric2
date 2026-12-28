@@ -13,11 +13,11 @@
     {%- endif -%}
 {% endmacro %}
 
-{# Marge à terminaison et, en sous-ligne, la marge vendue ; masquée : le motif seul (US-008), aucun chiffre ni montant. #}
+{# Marge à terminaison et, en sous-ligne, la marge vendue ; masquée : libellé court avec cadenas, le motif est dans la note du tableau (US-008), aucun chiffre ni montant. #}
 {% macro marge(indicateurs) %}
     {%- set marge = indicateurs.margeATerminaison -%}
     {%- if marge.raisonMasquage is not null -%}
-        <span data-marge data-statut="masque" class="marge marge--masquee">{{ marge.raisonMasquage }}</span>
+        <span data-marge data-statut="masque" class="marge marge--masquee" aria-describedby="note-masquage"><svg class="marge__cadenas" aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>Masquée</span>
     {%- elseif marge.valeur is null -%}
         <span data-marge data-statut="non_calculable" class="marge marge--absente">non calculable</span>
     {%- else -%}

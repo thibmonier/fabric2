@@ -61,6 +61,10 @@
                         {% endfor %}
                     </tbody>
                 </twig:Tableau>
+                {% set masques = projets|filter(l => l.indicateurs.margeATerminaison.raisonMasquage is not null) %}
+                {% if masques is not empty %}
+                    <p class="liste-projets__note" id="note-masquage" data-note-masquage>{{ (masques|first).indicateurs.margeATerminaison.raisonMasquage }}</p>
+                {% endif %}
                 <p class="liste-projets__note">Santé, 8 semaines et prochain jalon seront renseignés avec les alertes, l'historique et les jalons ; le reste à faire apparaît à sa première saisie.</p>
             </twig:Carte>
         {% endif %}
