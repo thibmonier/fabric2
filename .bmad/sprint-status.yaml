@@ -103,9 +103,9 @@ stories:
         reason: "DoD worker validée : 179 tests PHPUnit, 18 scénarios Behat, couverture 94,8 %, MSI 92 %, PHPStan max, Deptrac OK"
   US-003:
     title: "Liste de mes projets avec consommé, mêmes droits à l'écran et dans l'API"
-    status: "in-progress"
-    previous_status: "ready-for-dev"
-    tdd_phase: "red"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "done"
     sprint_id: "sprint-1-walking_skeleton"
     story_points: 5
     epic_id: "EPIC-001"
@@ -113,18 +113,18 @@ stories:
     dependencies: ["US-002"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 6
-      completed: 0
+      completed: 5
       list: ["TASK-022", "TASK-023", "TASK-024", "TASK-025", "TASK-026", "TASK-027"]
       status:
-        TASK-022: "in-progress"
-        TASK-023: "to-do"
-        TASK-024: "to-do"
-        TASK-025: "to-do"
-        TASK-026: "to-do"
-        TASK-027: "to-do"
+        TASK-022: "done"
+        TASK-023: "done"
+        TASK-024: "done"
+        TASK-025: "done"
+        TASK-026: "done"
+        TASK-027: "blocked"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
@@ -141,6 +141,11 @@ stories:
         to: "in-progress"
         by: "auto-sprint"
         reason: "Implémentation démarrée par /bear-workflow:auto-sprint 1"
+      - timestamp: "2026-12-28T16:06:00Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "DoD worker validée : 215 tests PHPUnit, 24 scénarios Behat, couverture 95,5 %, MSI 97 % ; démo demo (TASK-027) bloquée par TASK-005"
   US-004:
     title: "Correspondance des identifiants et traitement des anomalies"
     status: "backlog"
@@ -615,10 +620,10 @@ cross_cutting_tasks:
     status: "done"
   TASK-004:
     title: "CI GitHub Actions"
-    status: "in-progress"
+    status: "done"
   TASK-005:
     title: "Déploiement demo sur Railway"
-    status: "to-do"
+    status: "blocked"
   TASK-006:
     title: "README et CHANGELOG initial"
     status: "done"
