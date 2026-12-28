@@ -16,6 +16,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Added
 
+- US-028 : barre latérale de 232 px des maquettes, composant Twig `Coque:Menu` (entrées filtrées par `is_granted`, icônes SVG inline, entrée active en `aria-current`, survol, section d'administration sous un filet, repli sous 800 px avec cibles de 44 px).
 - US-027 : fondations du front. Plus Jakarta Sans auto-hébergée (woff2 variable latin, licence OFL, `font-display: swap`) ; `app.css` découpé en un fichier par composant ; Turbo Drive (`symfony/ux-turbo`) sur toutes les pages, `importmap()` avec nonce partout, barre de progression stylée sans `<style>` injecté (CSP) ; `data-turbo="false"` sur thème, connexion et déconnexion ; `symfony/ux-twig-component` déclaré ; garde `composer styles-inline` (CI) contre tout `style=` dans `templates/` ; ADR-007.
 - US-008 : **marge vendue**, **marge à terminaison** et **écart de marge** (rouge avec libellé au-delà de `app.marge.seuil_ecart_rouge`) sur la fiche projet et `GET /api/v1/projets/{id}/indicateurs` (`marges`), avec formule et termes en euros ; « non calculable » sans montant de contrat. Formules `MargeVendue`, `MargeATerminaison`, `EcartMarge`, `CoutResteAFaire` ; `PolitiqueMasquage` testée à 100 % sans mutant survivant.
 - US-008 : **masquage des coûts individuels** : sous `app.masquage.seuil_personnes` personnes dans le consommé, la marge à terminaison, ses coûts et l'écart sont masqués avec la raison pour le CP, avant sérialisation (écran et API) ; le DP voit les valeurs ; tests de déduction par différence.

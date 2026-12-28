@@ -27,7 +27,10 @@
 ## Écarts admis avec la maquette
 
 - Entrées vers des écrans non livrés (Point hebdomadaire, Staffing, Finance) : absentes tant qu'ils n'existent pas, pas de lien mort.
-- Imports et Correspondances (administrateur) : section sous un filet, absente des maquettes.
+- Imports et Correspondances (administrateur) : section sous un filet, absente des maquettes. Le filet est un mélange du jeton `--color-nav-text` (le jeton `--color-nav-border` se confond avec le fond de la barre en clair).
+- Les entrées sont des `ul/li` (garde d'accessibilité) là où les maquettes posent des `<a>` directs ; « Fiche projet » n'est pas une entrée (on y arrive depuis la liste).
+- Sous 800 px, les entrées se placent en ligne au-dessus du contenu (les maquettes n'en définissent pas le repli).
+- Comparaison côte à côte dans un navigateur non faite par l'agent (certificat local de développement refusé) : fidélité vérifiée sur le CSS transposé de la maquette, à confirmer en revue visuelle.
 
 ## Critères d'Acceptation
 
