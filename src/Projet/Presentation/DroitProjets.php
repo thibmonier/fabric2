@@ -38,4 +38,10 @@ final readonly class DroitProjets
             throw new AccessDeniedException();
         }
     }
+
+    /** Sans lever d'exception : l'écran n'affiche le formulaire de saisie qu'à qui peut saisir. */
+    public function peutSaisirResteAFaire(ProjetAvecResponsable $projet): bool
+    {
+        return $this->autorisations->isGranted('PROJET_SAISIR_RESTE_A_FAIRE', $projet);
+    }
 }

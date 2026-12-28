@@ -18,13 +18,15 @@
 
         {{ component('FicheIndicateurs', {projetId: projet.id}) }}
 
-        <twig:Carte titre="Reste à faire par lot" idTitre="titre-raf">
-            {% for lot in lots %}
-                {{ component('SaisieResteAFaire', {lotId: lot.id, libelle: lot.libelle}) }}
-            {% else %}
-                <p class="etat-vide">Aucun lot pour ce projet.</p>
-            {% endfor %}
+        <twig:Carte titre="Reste à faire par lot" sousTitre="Un champ par lot, en jours. Jours : zéro ou plus, deux décimales au plus." idTitre="titre-raf">
+            {{ component('SaisieResteAFaire', {projetId: projet.id}) }}
         </twig:Carte>
+
+        {% if lots is not empty %}
+            <twig:Carte titre="Historique du reste à faire" sousTitre="Chaque valeur avec son auteur et sa date" idTitre="titre-historique">
+                {% include 'projets/_historique.html.twig' %}
+            </twig:Carte>
+        {% endif %}
 
         <div class="fiche__rangee">
             <twig:Carte titre="Atterrissage dans le temps" idTitre="titre-graphique-atterrissage">

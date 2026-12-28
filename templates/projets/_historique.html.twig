@@ -1,0 +1,17 @@
+{# Story: US-033, US-034 — historique d'un lot : date, valeur, auteur ; la plus récente en premier. Variables : lotHistorique, saisies. #}
+<twig:Tableau legende="Historique des saisies du lot {{ lotHistorique.libelle }}, la plus récente en premier" data-historique>
+    <thead>
+    <tr><th scope="col">Date</th><th scope="col" class="table-donnees__entete--droite">Valeur</th><th scope="col">Auteur</th></tr>
+    </thead>
+    <tbody>
+    {% for saisie in saisies %}
+        <tr>
+            <th scope="row">{{ saisie.saisiLe|date('d/m/Y', 'Europe/Paris') }}</th>
+            <td class="nombre" data-saisie-jours>{{ saisie.jours|number_format(2, ',', ' ') }} j</td>
+            <td data-saisie-auteur>{{ saisie.saisiPar }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="3" class="etat-vide">Aucune saisie pour ce lot.</td></tr>
+    {% endfor %}
+    </tbody>
+</twig:Tableau>

@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-006, US-007
+// Story: US-003, US-006, US-007, US-033
 
 namespace App\Projet\Presentation\Web;
 
 use App\Projet\Application\ListerProjets\ListerProjets;
 use App\Projet\Application\ListerProjets\ListerProjetsHandler;
+use App\Projet\Application\ResteAFaire\HistoriqueResteAFaireHandler;
 use App\Projet\Application\ResteAFaire\LotsDuProjetHandler;
 use App\Projet\Application\VoirProjet\VoirProjetHandler;
 use App\Projet\Domain\ColonneTri;
 use App\Projet\Domain\ProjetInconnu;
 use App\Projet\Presentation\DroitProjets;
-use App\Statistiques\Application\IndicateursProjetHandler;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -30,8 +30,8 @@ final readonly class ProjetsController
         private DroitProjets $droit,
         private ListerProjetsHandler $lister,
         private VoirProjetHandler $voir,
-        private IndicateursProjetHandler $indicateurs,
         private LotsDuProjetHandler $lots,
+        private HistoriqueResteAFaireHandler $historique,
     ) {}
 
     #[Route('/projets', name: 'projets', methods: ['GET'])]
@@ -58,6 +58,13 @@ final readonly class ProjetsController
         }
         $this->droit->exigerVoir($projet);
 
-        return new Response($this->twig->render('projets/voir.html.twig', ['projet' => $projet, 'indicateurs' => ($this->indicateurs)($projet->id), 'lots' => ($this->lots)($projet->id)]));
+        $lots = ($this->lots)($projet->id);
+
+        return new Response($this->twig->render('projets/voir.html.twig', [
+            'projet' => $projet,
+            'lots' => $lots,
+            'lotHistorique' => $lots[0] ?? null,
+            'saisies' => [] === $lots ? [] : ($this->historique)($lots[0]->id),
+        ]));
     }
 }

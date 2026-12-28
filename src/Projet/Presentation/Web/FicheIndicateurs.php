@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-032
+// Story: US-032, US-033
 
 namespace App\Projet\Presentation\Web;
 
@@ -14,6 +14,7 @@ use App\Statistiques\Application\IndicateursProjetHandler;
 use App\Statistiques\Domain\ProjetIntrouvable;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+use Symfony\UX\LiveComponent\Attribute\LiveListener;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
@@ -34,6 +35,10 @@ final class FicheIndicateurs
         private readonly VoirProjetHandler $voir,
         private readonly IndicateursProjetHandler $indicateurs,
     ) {}
+
+    /** L'événement émis par la saisie du reste à faire : le rendu qui suit relit les indicateurs, rien d'autre à faire. */
+    #[LiveListener('resteAFaireEnregistre')]
+    public function rafraichir(): void {}
 
     public function indicateurs(): IndicateursProjet
     {

@@ -78,7 +78,7 @@ final class ResteAFaireEcranTest extends WebTestCase
 
             self::assertResponseIsSuccessful();
             $page = $this->client->getCrawler();
-            $champ = $page->filter('tr[data-lot=' . $lot . '] input[type=text]');
+            $champ = $page->filter('tr[data-lot="' . $lot . '"] input[type=text]');
             self::assertSame('true', $champ->attr('aria-invalid'));
             $erreur = $page->filter('#' . $champ->attr('aria-describedby'));
             self::assertStringContainsString('jours', mb_strtolower($erreur->text()));
@@ -107,7 +107,7 @@ final class ResteAFaireEcranTest extends WebTestCase
         $this->base->ajouterResteAFaire($lot, '28');
         $this->ouvrir('camille-cp', $projet);
 
-        $ligne = $this->client->getCrawler()->filter('tr[data-lot=' . $lot . ']');
+        $ligne = $this->client->getCrawler()->filter('tr[data-lot="' . $lot . '"]');
 
         self::assertSame('Nouveau reste à faire du lot Lot unique, en jours', $ligne->filter('input[type=text]')->attr('aria-label'));
         self::assertSame('28', $ligne->filter('input[type=text]')->attr('value'));
