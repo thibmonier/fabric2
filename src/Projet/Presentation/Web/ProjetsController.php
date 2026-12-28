@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003
+// Story: US-003, US-006
 
 namespace App\Projet\Presentation\Web;
 
@@ -12,6 +12,7 @@ use App\Projet\Application\VoirProjet\VoirProjetHandler;
 use App\Projet\Domain\ColonneTri;
 use App\Projet\Domain\ProjetInconnu;
 use App\Projet\Presentation\DroitProjets;
+use App\Statistiques\Application\IndicateursProjetHandler;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -28,6 +29,7 @@ final readonly class ProjetsController
         private DroitProjets $droit,
         private ListerProjetsHandler $lister,
         private VoirProjetHandler $voir,
+        private IndicateursProjetHandler $indicateurs,
     ) {}
 
     #[Route('/projets', name: 'projets', methods: ['GET'])]
@@ -54,6 +56,6 @@ final readonly class ProjetsController
         }
         $this->droit->exigerVoir($projet);
 
-        return new Response($this->twig->render('projets/voir.html.twig', ['projet' => $projet]));
+        return new Response($this->twig->render('projets/voir.html.twig', ['projet' => $projet, 'indicateurs' => ($this->indicateurs)($projet->id)]));
     }
 }
