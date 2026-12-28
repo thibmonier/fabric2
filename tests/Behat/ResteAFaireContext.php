@@ -24,6 +24,9 @@ final class ResteAFaireContext implements Context
     /** @var array<string, array<string, string>> identifiant des lots par libellé, par projet */
     private array $lotsParLibelle = [];
     private ?Crawler $fiche = null;
+    private ?Crawler $cadre = null;
+    /** @var list<string> */
+    private array $horaires = [];
     /** La fiche telle qu'elle était avant la saisie (état du navigateur, avant le rafraîchissement par événement). */
     private ?Crawler $ficheAvant = null;
 
@@ -48,6 +51,67 @@ final class ResteAFaireContext implements Context
             $this->lotsParLibelle[$nom][$libelle] = $this->base->creerLot($this->projets[$nom], '45', $libelle);
         }
         $this->base->ajouterTemps($this->projets[$nom], $this->lotsParLibelle[$nom][$a], '2026-01-05', '98');
+    }
+
+    #[Given('le lot :libelle du projet :nom a un reste à faire de :jours j le :jour')]
+    public function unLotAUnResteAFaireLe(string $libelle, string $nom, string $jours, string $jour): void
+    {
+        $this->base->ajouterResteAFaire($this->lotDe($nom, $libelle), str_replace(',', '.', $jours), $jour . 'T' . (0 === \count($this->horaires) ? '09' : '15') . ':00:00+01:00');
+        $this->horaires[] = $jour;
+    }
+
+    #[When('je choisis le lot :libelle dans le sélecteur de la fiche du projet :nom')]
+    public function jeChoisisLeLotSurLaFiche(string $libelle, string $nom): void
+    {
+        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom));
+        $this->jeChoisisLeLotAvecLaFiche($libelle, $nom);
+    }
+
+    #[When('je choisis le lot :libelle dans le sélecteur')]
+    public function jeChoisisLeLot(string $libelle): void
+    {
+        $lien = $this->fiche()->filter('[role=radiogroup] a[role=radio]')->reduce(static fn(Crawler $a): bool => $libelle === trim($a->text()));
+        Verifier::vrai(1 === \count($lien), 'Le lot ' . $libelle . ' est dans le sélecteur.');
+        // Comme Turbo : la requête du lien porte l'en-tête du cadre à recharger.
+        $this->navigateur->client()->request('GET', 'https://localhost' . $lien->attr('href'), [], [], ['HTTPS' => 'on', 'HTTP_TURBO_FRAME' => 'historique-lot']);
+        $this->cadre = $this->navigateur->client()->getCrawler();
+    }
+
+    #[Then('le sélecteur de lot est un groupe radio avec les lots :a, :b et :c')]
+    public function leSelecteurEstUnGroupeRadio(string $a, string $b, string $c): void
+    {
+        $libelles = $this->fiche()->filter('turbo-frame#historique-lot [role=radiogroup] a[role=radio]')->each(static fn(Crawler $n): string => trim($n->text()));
+        Verifier::egal([$a, $b, $c], $libelles, 'Lots du sélecteur.');
+        Verifier::vrai(\count($this->fiche()->filter('[role=radiogroup][aria-label]')) > 0, 'Le groupe radio est nommé.');
+    }
+
+    #[Then('seul le cadre d\'historique est renvoyé')]
+    public function seulLeCadreEstRenvoye(): void
+    {
+        $contenu = (string) $this->navigateur->reponse()->getContent();
+        Verifier::vrai(str_contains($contenu, '<turbo-frame id="historique-lot"'), 'La réponse contient le cadre.');
+        Verifier::vrai(!str_contains($contenu, '<html') && !str_contains($contenu, 'coque'), 'Pas de page entière.');
+    }
+
+    #[Then('l\'historique affiche les lignes :a, :b')]
+    public function lHistoriqueAfficheLesLignes(string $a, string $b): void
+    {
+        $lignes = $this->cadre()->filter('[data-historique] tbody tr')->each(static fn(Crawler $tr): string => implode(' | ', $tr->filter('th, td')->each(static fn(Crawler $c): string => trim((string) preg_replace('/\s+/u', ' ', $c->text())))));
+        Verifier::egal([$a, $b], $lignes, 'Lignes de l\'historique.');
+    }
+
+    #[Then('le lot :libelle est coché dans le sélecteur')]
+    public function leLotEstCoche(string $libelle): void
+    {
+        $coches = $this->cadre()->filter('[role=radio][aria-checked=true]')->each(static fn(Crawler $n): string => trim($n->text()));
+        Verifier::egal([$libelle], $coches, 'Lot coché.');
+    }
+
+    #[Then('la première ligne de l\'historique indique :texte')]
+    public function laPremiereLigneIndique(string $texte): void
+    {
+        $ligne = (string) preg_replace('/\s+/u', ' ', $this->cadre()->filter('[data-historique] tbody tr')->first()->text());
+        Verifier::vrai(str_contains($ligne, $texte), 'La première ligne indique « ' . $texte . ' » (obtenu « ' . $ligne . ' »).');
     }
 
     #[Given('le lot :libelle du projet :nom a un reste à faire de :jours j')]
@@ -183,6 +247,20 @@ final class ResteAFaireContext implements Context
         $this->ficheAvant = $this->navigateur->client()->getCrawler();
         ComposantLive::appeler($this->navigateur->client(), $this->ficheAvant, 'saisir', ['valeurs.' . $lot => $jours], 'SaisieResteAFaire', ['lot' => $lot]);
         $this->fiche = $this->navigateur->client()->getCrawler();
+    }
+
+    private function jeChoisisLeLotAvecLaFiche(string $libelle, string $nom): void
+    {
+        $this->fiche = $this->navigateur->client()->getCrawler();
+        if (403 === $this->navigateur->reponse()->getStatusCode()) {
+            return;
+        }
+        $this->jeChoisisLeLot($libelle);
+    }
+
+    private function cadre(): Crawler
+    {
+        return $this->cadre ?? throw new \LogicException('Aucun cadre d\'historique chargé.');
     }
 
     private function lotDe(string $nom, string $libelle): string
