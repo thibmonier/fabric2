@@ -46,6 +46,16 @@ docker compose run --rm web php bin/console doctrine:database:create --env=test 
 docker compose run --rm web php bin/console doctrine:migrations:migrate --env=test --no-interaction
 ```
 
+### Avant de pousser
+
+```bash
+Tools/verifier-avant-push.sh
+```
+
+Reproduit la CI : `KERNEL_CLASS` déclaré dans `phpunit.dist.xml`, fichiers requis par les tests versionnés et non ignorés,
+puis `composer test` **sans `.env.test`** (déplacé le temps du test, toujours restauré). Le script s'exécute sur l'hôte
+(il lance Docker) ; ses propres tests : `Tools/tests/verifier-avant-push.test.sh`.
+
 ## Contrat OpenAPI
 
 ```bash
