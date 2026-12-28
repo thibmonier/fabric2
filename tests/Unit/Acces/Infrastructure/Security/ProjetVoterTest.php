@@ -36,6 +36,10 @@ final class ProjetVoterTest extends TestCase
         yield 'CP ne voit pas le projet d\'un autre' => [Role::ChefDeProjet, 'PROJET_VOIR', 'autre-cp', $refuse];
         yield 'DP voit le projet d\'un CP' => [Role::Directeur, 'PROJET_VOIR', 'autre-cp', $accorde];
         yield 'administrateur ne voit aucun projet' => [Role::Administrateur, 'PROJET_VOIR', 'u', $refuse];
+        yield 'CP saisit le reste à faire de son projet' => [Role::ChefDeProjet, 'PROJET_SAISIR_RESTE_A_FAIRE', 'u', $accorde];
+        yield 'CP ne saisit pas sur le projet d\'un autre' => [Role::ChefDeProjet, 'PROJET_SAISIR_RESTE_A_FAIRE', 'autre-cp', $refuse];
+        yield 'DP ne saisit pas le reste à faire' => [Role::Directeur, 'PROJET_SAISIR_RESTE_A_FAIRE', 'u', $refuse];
+        yield 'administrateur ne saisit pas le reste à faire' => [Role::Administrateur, 'PROJET_SAISIR_RESTE_A_FAIRE', 'u', $refuse];
         yield 'CP liste' => [Role::ChefDeProjet, 'PROJETS_LISTER', null, $accorde];
         yield 'DP liste' => [Role::Directeur, 'PROJETS_LISTER', null, $accorde];
         yield 'administrateur ne liste pas' => [Role::Administrateur, 'PROJETS_LISTER', null, $refuse];
@@ -47,6 +51,7 @@ final class ProjetVoterTest extends TestCase
 
         self::assertSame(VoterInterface::ACCESS_DENIED, (new ProjetVoter())->vote(new NullToken(), $projet, ['PROJET_VOIR']));
         self::assertSame(VoterInterface::ACCESS_DENIED, (new ProjetVoter())->vote(new NullToken(), null, ['PROJETS_LISTER']));
+        self::assertSame(VoterInterface::ACCESS_DENIED, (new ProjetVoter())->vote(new NullToken(), $projet, ['PROJET_SAISIR_RESTE_A_FAIRE']));
     }
 
     public function testVoirSansProjetOuUnAutreDroitNEstPasDeSaCompetence(): void

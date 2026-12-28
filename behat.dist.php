@@ -9,6 +9,7 @@ use App\Tests\Behat\ImportContext;
 use App\Tests\Behat\IndicateursContext;
 use App\Tests\Behat\NavigateurContext;
 use App\Tests\Behat\ProjetContext;
+use App\Tests\Behat\ResteAFaireContext;
 use App\Tests\Behat\ThemeContext;
 use Behat\Config\Config;
 use Behat\Config\Extension;
@@ -26,7 +27,7 @@ return (new Config())
             ->withSuite(
                 (new Suite('default'))
                     ->withPaths('%paths.base%/features')
-                    ->withContexts(NavigateurContext::class, ConnexionContext::class, ImportContext::class, CorrespondanceContext::class, ProjetContext::class, ThemeContext::class, IndicateursContext::class),
+                    ->withContexts(NavigateurContext::class, ConnexionContext::class, ImportContext::class, CorrespondanceContext::class, ProjetContext::class, ThemeContext::class, IndicateursContext::class, ResteAFaireContext::class),
             ),
     )
 ;
