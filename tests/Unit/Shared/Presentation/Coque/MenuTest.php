@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Shared\Presentation\Coque;
 use App\Shared\Presentation\Web\Coque\EntreeMenu;
 use App\Shared\Presentation\Web\Coque\Menu;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 // US-028 : les entrées de la barre latérale dépendent des droits (is_granted), jamais du rôle en dur.
@@ -59,7 +60,7 @@ final class MenuTest extends TestCase
             /** @param list<string> $droits */
             public function __construct(private readonly array $droits) {}
 
-            public function isGranted(mixed $attribute, mixed $subject = null): bool
+            public function isGranted(mixed $attribute, mixed $subject = null, ?AccessDecision $accessDecision = null): bool
             {
                 return \in_array($attribute, $this->droits, true);
             }

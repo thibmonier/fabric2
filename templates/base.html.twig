@@ -14,20 +14,7 @@
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 <div class="coque">
     {% if app.user %}
-        <nav class="coque__nav" aria-label="Navigation principale">
-            <div class="coque__marque"><strong>Pilotage</strong><span>Projets et activité</span></div>
-            <ul>
-                {% set route = app.request.attributes.get('_route') %}
-                <li><a class="coque__lien" href="{{ path('accueil') }}"{% if route == 'accueil' %} aria-current="page"{% endif %}>Accueil</a></li>
-                {% if is_granted('PROJETS_LISTER') %}
-                    <li><a class="coque__lien" href="{{ path('projets') }}"{% if route starts with 'projet' %} aria-current="page"{% endif %}>Projets</a></li>
-                {% endif %}
-                {% if is_granted('IMPORTER') %}
-                    <li><a class="coque__lien" href="{{ path('imports') }}"{% if route starts with 'imports' %} aria-current="page"{% endif %}>Imports</a></li>
-                    <li><a class="coque__lien" href="{{ path('correspondances') }}"{% if route starts with 'correspondances' %} aria-current="page"{% endif %}>Correspondances</a></li>
-                {% endif %}
-            </ul>
-        </nav>
+        <twig:Coque:Menu :routeCourante="app.request.attributes.get('_route') ?? ''" />
     {% endif %}
     <div class="coque__colonne">
         {% if app.user %}
