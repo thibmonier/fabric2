@@ -25,6 +25,19 @@ use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
 // US-006 : GET /api/v1/projets/{id}/indicateurs (CA-1 à CA-5 et droits ProjetVoter).
+/**
+ * @phpstan-type Calcul array{jours: ?string, formule: string, termes: array<string, ?string>}
+ * @phpstan-type Indicateurs array{
+ *     id: string,
+ *     periode: array{au: string},
+ *     vendu: array{jours: string, euros: ?string},
+ *     consomme: array{jours: string},
+ *     resteAFaire: array{jours: ?string, saisi: bool},
+ *     atterrissage: Calcul,
+ *     derive: array{jours: ?string, pourcentage: ?string, formule: string, termes: array<string, ?string>},
+ *     avancement: array{pourcentage: ?string, formule: string, termes: array<string, ?string>}
+ * }
+ */
 final class IndicateursApiTest extends WebTestCase
 {
     use Factories;
@@ -204,7 +217,7 @@ final class IndicateursApiTest extends WebTestCase
         return $projet;
     }
 
-    /** @return array<string, array<string, mixed>|string> */
+    /** @return Indicateurs */
     private function indicateurs(string $projet): array
     {
         $this->client->request('GET', '/api/v1/projets/' . $projet . '/indicateurs', server: ['HTTP_ACCEPT' => 'application/json']);
@@ -212,7 +225,7 @@ final class IndicateursApiTest extends WebTestCase
         $donnees = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($donnees);
 
-        /** @var array<string, array<string, mixed>|string> $donnees */
+        /** @var Indicateurs $donnees */
         return $donnees;
     }
 

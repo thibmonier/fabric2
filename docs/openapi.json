@@ -414,6 +414,56 @@
                 ]
             }
         },
+        "/api/v1/projets/{id}/indicateurs": {
+            "get": {
+                "operationId": "api_projets_idindicateurs_get",
+                "tags": [
+                    "IndicateursProjet"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "IndicateursProjet resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IndicateursProjet"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IndicateursProjet.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Indicateurs d'un projet : valeurs, formule et termes (jours ; euros du vendu)",
+                "description": "Indicateurs d'un projet : valeurs, formule et termes (jours ; euros du vendu)",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "IndicateursProjet identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
         "/api/v1/moi": {
             "get": {
                 "operationId": "api_moi_get",
@@ -1286,6 +1336,87 @@
                 ],
                 "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER."
             },
+            "IndicateursProjet": {
+                "type": "object",
+                "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive et avancement d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "periode": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "vendu": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "consomme": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "resteAFaire": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "atterrissage": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "derive": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "avancement": {
+                        "type": "array",
+                        "items": {}
+                    }
+                }
+            },
+            "IndicateursProjet.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "periode": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "vendu": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "consomme": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "resteAFaire": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "atterrissage": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "derive": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "avancement": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        }
+                    }
+                ],
+                "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive et avancement d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur."
+            },
             "Moi": {
                 "type": "object",
                 "description": "Profil de la personne connect\u00e9e (GET /api/v1/moi).",
@@ -1516,6 +1647,10 @@
         {
             "name": "Import",
             "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER."
+        },
+        {
+            "name": "IndicateursProjet",
+            "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive et avancement d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur."
         },
         {
             "name": "Projet",
