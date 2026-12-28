@@ -1,4 +1,4 @@
-# Dépendances — sprint 3
+# Dépendances — sprint 4
 
 | Story | Dépend de | Où | Traitement |
 |-------|-----------|----|------------|

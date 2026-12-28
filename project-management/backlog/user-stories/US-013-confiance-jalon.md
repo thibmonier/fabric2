@@ -3,7 +3,7 @@
 ## Métadonnées
 - **ID**: US-013
 - **EPIC**: EPIC-003
-- **Sprint**: sprint-3-suivi_hebdo (prévisionnel)
+- **Sprint**: sprint-4-suivi_hebdo (prévisionnel)
 - **Statut**: suivi dans .bmad/sprint-status.yaml
 - **Points**: 3
 - **Priorité (MoSCoW)**: Must

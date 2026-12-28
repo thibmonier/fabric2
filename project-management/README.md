@@ -38,12 +38,13 @@ décision de lancer.
 |--------|----------|--------|
 | [1 Walking skeleton](./sprints/sprint-1-walking_skeleton/sprint-goal.md) | Import CSV fictif → liste de mes projets avec droits, écran et API, sur demo | 29 |
 | [2 Fiche projet](./sprints/sprint-2-fiche_projet/sprint-goal.md) | Atterrissage, marges, échéancier, staffing, saisie du RAF | 28 |
-| [3 Suivi hebdo](./sprints/sprint-3-suivi_hebdo/sprint-goal.md) | Point hebdo prérempli, notes, arbitrages, graphiques | 28 |
-| [4 Alertes et accueils](./sprints/sprint-4-alertes_accueils/sprint-goal.md) | Rouge automatique, accueils CP et DP | 26 |
-| [5 BU et P1](./sprints/sprint-5-bu_et_p1/sprint-goal.md) | Chiffres BU, Float lecture seule, synthèse IA, fraîcheur | 20 |
+| [3 Alignement sur les maquettes](./sprints/sprint-3-alignement_maquettes/sprint-goal.md) | Coque, composants et écrans fidèles aux maquettes, Mon compte | 56 |
+| [4 Suivi hebdo](./sprints/sprint-4-suivi_hebdo/sprint-goal.md) | Point hebdo prérempli, notes, arbitrages, graphiques | 28 |
+| [5 Alertes et accueils](./sprints/sprint-5-alertes_accueils/sprint-goal.md) | Rouge automatique, accueils CP et DP | 26 |
+| [6 BU et P1](./sprints/sprint-6-bu_et_p1/sprint-goal.md) | Chiffres BU, Float lecture seule, synthèse IA, fraîcheur | 20 |
 
-**Total** : 25 stories, 131 points, 5 sprints (environ 10 semaines si la capacité de 30 points se confirme ; à
-recalibrer après le sprint 1, mesure utile à PT-08).
+**Total** : 37 stories, 187 points, 6 sprints. Sprint 3 ajouté le 2026-12-28 pour aligner les écrans sur les maquettes
+(décision du PO) ; les sprints suivants sont décalés d'un rang.
 
 ## Workflow
 

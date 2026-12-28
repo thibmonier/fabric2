@@ -1,4 +1,4 @@
-# Sprint 5 — bu et p1
+# Sprint 6 — bu et p1
 
 ## Objectif du sprint
 
@@ -9,7 +9,7 @@ Le directeur suit les chiffres de la BU et les tests non bloquants (Float lectur
 | Champ | Valeur |
 |-------|--------|
 | Durée | 2 semaines |
-| Dates | à fixer par `/bear-workflow:start 5` |
+| Dates | à fixer par `/bear-workflow:start 6` |
 | Capacité | 30 points (hypothèse ; temps disponible par semaine inconnu, à recalibrer après le sprint 1) |
 | Engagement | 20 points, 4 stories |
 | Statut | prévisionnel tant que le sprint n'est pas démarré |
@@ -18,11 +18,11 @@ Le directeur suit les chiffres de la BU et les tests non bloquants (Float lectur
 
 | Cérémonie | Format (une personne) |
 |-----------|-----------------------|
-| Planification | 1 h au démarrage : `/bear-workflow:start 5`, décomposition en tâches |
+| Planification | 1 h au démarrage : `/bear-workflow:start 6`, décomposition en tâches |
 | Point quotidien | 5 min écrites : fait, à faire, blocages |
 | Affinage | 30 min en milieu de sprint sur le sprint suivant |
 | Revue | démonstration sur l'environnement demo, `/bear-workflow:review` |
-| Rétrospective | format Starfish, `/bear-workflow:retro 5` |
+| Rétrospective | format Starfish, `/bear-workflow:retro 6` |
 
 ## Stories sélectionnées (ordre d'exécution)
 

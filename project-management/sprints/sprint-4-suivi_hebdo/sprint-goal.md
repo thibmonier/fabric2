@@ -1,4 +1,4 @@
-# Sprint 3 — suivi hebdo
+# Sprint 4 — suivi hebdo
 
 ## Objectif du sprint
 
@@ -9,7 +9,7 @@ Le chef de projet remplit son point hebdomadaire prérempli en moins de 10 minut
 | Champ | Valeur |
 |-------|--------|
 | Durée | 2 semaines |
-| Dates | à fixer par `/bear-workflow:start 3` |
+| Dates | à fixer par `/bear-workflow:start 4` |
 | Capacité | 30 points (hypothèse ; temps disponible par semaine inconnu, à recalibrer après le sprint 1) |
 | Engagement | 28 points, 6 stories |
 | Statut | prévisionnel tant que le sprint n'est pas démarré |
@@ -18,11 +18,13 @@ Le chef de projet remplit son point hebdomadaire prérempli en moins de 10 minut
 
 | Cérémonie | Format (une personne) |
 |-----------|-----------------------|
-| Planification | 1 h au démarrage : `/bear-workflow:start 3`, décomposition en tâches |
+| Planification | 1 h au démarrage : `/bear-workflow:start 4`, décomposition en tâches |
 | Point quotidien | 5 min écrites : fait, à faire, blocages |
 | Affinage | 30 min en milieu de sprint sur le sprint suivant |
 | Revue | démonstration sur l'environnement demo, `/bear-workflow:review` |
-| Rétrospective | format Starfish, `/bear-workflow:retro 3` |
+| Rétrospective | format Starfish, `/bear-workflow:retro 4` |
+
+> Décalé d'un sprint le 2026-12-28 : le sprint 3 est consacré à l'alignement des écrans sur les maquettes. US-009 et US-010 (reportées du sprint 2) et le débordement éventuel du sprint 3 sont à intégrer à la planification (`/bear-workflow:start 4`).
 
 ## Stories sélectionnées (ordre d'exécution)
 

@@ -30,6 +30,6 @@ Stories de cet epic incluses dans le MMF du prototype (chaîne import → atterr
 ## Estimation
 
 - **Taille** : XL
-- **Sprints prévus** : sprint 4, sprint 5
+- **Sprints prévus** : sprint 5, sprint 6
 
 _Le statut de l'epic est calculé depuis `.bmad/sprint-status.yaml`._

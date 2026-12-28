@@ -28,6 +28,6 @@ Aucune story de cet epic dans le MMF ; l'epic complète le prototype une fois le
 ## Estimation
 
 - **Taille** : M
-- **Sprints prévus** : sprint 5
+- **Sprints prévus** : sprint 6
 
 _Le statut de l'epic est calculé depuis `.bmad/sprint-status.yaml`._
