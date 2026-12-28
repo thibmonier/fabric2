@@ -132,7 +132,6 @@ final class DbalCoutsConsommesTest extends KernelTestCase
     private function couts(): CoutsConsommes
     {
         $couts = self::getContainer()->get(CoutsConsommes::class);
-        self::assertInstanceOf(CoutsConsommes::class, $couts);
 
         return $couts;
     }
