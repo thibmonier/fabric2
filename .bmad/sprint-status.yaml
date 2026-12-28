@@ -55,8 +55,9 @@ stories:
         reason: "DoD worker validée : 64 tests PHPUnit, 8 scénarios Behat, couverture 92 %, PHPStan max, Deptrac OK ; reste PR, CI et démo"
   US-002:
     title: "Import CSV au format commun (projets et temps)"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "in-progress"
+    previous_status: "ready-for-dev"
+    tdd_phase: "red"
     sprint_id: "sprint-1-walking_skeleton"
     story_points: 8
     epic_id: "EPIC-001"
@@ -70,7 +71,7 @@ stories:
       completed: 0
       list: ["TASK-013", "TASK-014", "TASK-015", "TASK-016", "TASK-017", "TASK-018", "TASK-019", "TASK-020", "TASK-021"]
       status:
-        TASK-013: "to-do"
+        TASK-013: "in-progress"
         TASK-014: "to-do"
         TASK-015: "to-do"
         TASK-016: "to-do"
@@ -90,6 +91,11 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-1-walking_skeleton (/bear-workflow:start 1)"
+      - timestamp: "2026-12-28T15:21:19Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "Implémentation démarrée par /bear-workflow:auto-sprint 1"
   US-003:
     title: "Liste de mes projets avec consommé, mêmes droits à l'écran et dans l'API"
     status: "ready-for-dev"
