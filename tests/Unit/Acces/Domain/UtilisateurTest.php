@@ -64,4 +64,16 @@ final class UtilisateurTest extends TestCase
         yield 'DP' => [Role::Directeur, 'DP'];
         yield 'administrateur' => [Role::Administrateur, 'ADMIN'];
     }
+
+    public function testLePerimetreDesProjetsDependDuRole(): void
+    {
+        $cp = (new Utilisateur('camille-cp', 'Camille', Role::ChefDeProjet))->perimetreProjets();
+        $dp = (new Utilisateur('dominique-dp', 'Dominique', Role::Directeur))->perimetreProjets();
+        $admin = (new Utilisateur('admin', 'Admin', Role::Administrateur))->perimetreProjets();
+
+        self::assertSame('camille-cp', $cp->chefProjetCode());
+        self::assertFalse($cp->autorise('alex-cp'));
+        self::assertTrue($dp->autorise('alex-cp'));
+        self::assertTrue($admin->estVide());
+    }
 }
