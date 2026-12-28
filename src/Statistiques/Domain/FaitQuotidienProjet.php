@@ -8,16 +8,15 @@ namespace App\Statistiques\Domain;
 
 /**
  * Fait d'un projet à un jour (ADR-003) : consommé cumulé et reste à faire en jours, précalculés par RecalculerFaits.
- * `resteAFaireJours` est nul tant qu'un lot n'a aucun reste à faire saisi. `projetId` désigne le module Projet par identifiant.
+ * `resteAFaire` est nul tant qu'un lot n'a aucun reste à faire saisi. `projetId` désigne le module Projet par identifiant.
  */
-class FaitQuotidienProjet
+final readonly class FaitQuotidienProjet
 {
     public function __construct(
-        private readonly string $projetId,
-        private readonly \DateTimeImmutable $jour,
-        private string $consommeJours,
-        private ?string $resteAFaireJours,
-        private StatutCalcul $statut,
+        private string $projetId,
+        private \DateTimeImmutable $jour,
+        private Quantite $consomme,
+        private ?Quantite $resteAFaire,
     ) {}
 
     public function projetId(): string
@@ -32,23 +31,16 @@ class FaitQuotidienProjet
 
     public function consomme(): Quantite
     {
-        return Quantite::depuis($this->consommeJours);
+        return $this->consomme;
     }
 
     public function resteAFaire(): ?Quantite
     {
-        return null === $this->resteAFaireJours ? null : Quantite::depuis($this->resteAFaireJours);
+        return $this->resteAFaire;
     }
 
     public function statut(): StatutCalcul
     {
-        return $this->statut;
-    }
-
-    public function recalculer(Quantite $consomme, ?Quantite $resteAFaire, StatutCalcul $statut): void
-    {
-        $this->consommeJours = $consomme->enTexte();
-        $this->resteAFaireJours = $resteAFaire?->enTexte();
-        $this->statut = $statut;
+        return null === $this->resteAFaire ? StatutCalcul::ResteAFaireIncomplet : StatutCalcul::Complet;
     }
 }

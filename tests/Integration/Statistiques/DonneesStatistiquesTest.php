@@ -123,7 +123,7 @@ final class DonneesStatistiquesTest extends KernelTestCase
         $this->base->creerLot($projet, '20.5');
         $this->base->creerLot($projet, null);
 
-        $contrat = self::getContainer()->get('test.' . ContratProjets::class)->contrat($projet);
+        $contrat = $this->service(ContratProjets::class)->contrat($projet);
 
         self::assertSame('120.50', $contrat?->venduJours->enTexte());
         self::assertSame('94500.00', $contrat->montantContrat);
@@ -132,7 +132,7 @@ final class DonneesStatistiquesTest extends KernelTestCase
 
     public function testLeContratDUnProjetSansLotNiMontantEstVide(): void
     {
-        $contrat = self::getContainer()->get('test.' . ContratProjets::class)->contrat($this->base->creerProjet());
+        $contrat = $this->service(ContratProjets::class)->contrat($this->base->creerProjet());
 
         self::assertSame('0.00', $contrat?->venduJours->enTexte());
         self::assertNull($contrat->montantContrat);
@@ -144,14 +144,14 @@ final class DonneesStatistiquesTest extends KernelTestCase
         $projet = $this->base->creerProjet();
         $lot = $this->base->creerLot($projet, '100');
         $this->base->ajouterTemps($projet, $lot, '2026-01-05', '98');
-        $handler = self::getContainer()->get('test.' . RecalculerFaitsHandler::class);
+        $handler = $this->service(RecalculerFaitsHandler::class);
 
         $handler(new RecalculerFaits($projet, $this->jour));
         $this->base->ajouterResteAFaire($lot, '44.5');
         $handler(new RecalculerFaits($projet, $this->jour));
         self::getContainer()->get(EntityManagerInterface::class)->clear();
 
-        $fait = self::getContainer()->get('test.' . FaitsProjetRepository::class)->trouver($projet, $this->jour);
+        $fait = $this->service(FaitsProjetRepository::class)->trouver($projet, $this->jour);
         self::assertSame('98.00', $fait?->consomme()->enTexte());
         self::assertSame('44.50', $fait->resteAFaire()?->enTexte());
         self::assertSame(StatutCalcul::Complet, $fait->statut());
@@ -165,7 +165,7 @@ final class DonneesStatistiquesTest extends KernelTestCase
         $this->base->ajouterTemps($projet, $lot, '2026-01-05', '98');
         $this->base->ajouterResteAFaire($lot, '44.5');
 
-        $indicateurs = self::getContainer()->get('test.' . IndicateursProjetHandler::class)($projet);
+        $indicateurs = $this->service(IndicateursProjetHandler::class)($projet);
 
         self::assertSame('142.50', $indicateurs->atterrissage->valeur);
         self::assertSame('7.50', $indicateurs->derive->valeur);
@@ -174,6 +174,21 @@ final class DonneesStatistiquesTest extends KernelTestCase
 
     private function source(): SourceFaits
     {
-        return self::getContainer()->get('test.' . SourceFaits::class);
+        return $this->service(SourceFaits::class);
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $classe
+     *
+     * @return T
+     */
+    private function service(string $classe): object
+    {
+        $service = self::getContainer()->get('test.' . $classe);
+        self::assertInstanceOf($classe, $service);
+
+        return $service;
     }
 }

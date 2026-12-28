@@ -7,8 +7,9 @@ doctrine:
         # either here or in the DATABASE_URL env var (see .env file)
         #server_version: '16'
 
-        # La table des sessions est gérée par PdoSessionHandler, hors du modèle ORM.
-        schema_filter: '~^(?!sessions$)~'
+        # La table des sessions est gérée par PdoSessionHandler, et les faits quotidiens (clé composée avec une date, que l'ORM
+        # ne sait pas porter en identifiant) par DBAL : toutes deux hors du modèle ORM.
+        schema_filter: '~^(?!sessions$|fait_quotidien_projet$)~'
 
         profiling_collect_backtrace: '%kernel.debug%'
     orm:
@@ -34,11 +35,6 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Projet/Infrastructure/Doctrine/mapping'
                 prefix: 'App\Projet\Domain'
-            Statistiques:
-                type: xml
-                is_bundle: false
-                dir: '%kernel.project_dir%/src/Statistiques/Infrastructure/Doctrine/mapping'
-                prefix: 'App\Statistiques\Domain'
             Staffing:
                 type: xml
                 is_bundle: false
