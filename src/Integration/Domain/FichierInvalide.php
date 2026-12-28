@@ -36,6 +36,11 @@ final class FichierInvalide extends \DomainException
         return new self('Seuls les fichiers CSV (.csv) sont acceptés.');
     }
 
+    public static function dejaDeposeSousUnAutreType(TypeObjet $type): self
+    {
+        return new self(\sprintf('Ce fichier a déjà été déposé comme « %s » pour cette source.', $type->value));
+    }
+
     public static function typeInconnu(string $type): self
     {
         return new self(\sprintf('Type d\'objet inconnu : « %s ».', $type));

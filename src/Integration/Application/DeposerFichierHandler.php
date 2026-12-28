@@ -2,21 +2,24 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-004, US-005
 
 namespace App\Integration\Application;
 
 use App\Integration\Domain\FichierInvalide;
 use App\Integration\Domain\Import;
 use App\Integration\Domain\ImportRepository;
+use App\Integration\Domain\Source;
 use App\Integration\Domain\SourceAdapter;
 use App\Integration\Domain\SourceInconnue;
 use App\Integration\Domain\SourceRepository;
+use App\Integration\Domain\StatutImport;
 use App\Integration\Domain\StockageFichiers;
 use App\Integration\Domain\TypeObjet;
 use App\Shared\Domain\Horloge;
 
 // Même handler pour l'écran et l'API. Tout contrôle synchrone a lieu avant la première écriture : un rejet ne laisse rien.
+// Un lot est identifié par l'empreinte SHA-256 de son fichier : le redéposer retrouve son import (rejeu, US-005).
 final readonly class DeposerFichierHandler
 {
     public function __construct(
@@ -40,12 +43,51 @@ final readonly class DeposerFichierHandler
         $type = TypeObjet::tryFrom($commande->type) ?? throw FichierInvalide::typeInconnu($commande->type);
         $this->adaptateur->verifier($commande->cheminTemporaire, $type);
 
+        $empreinte = $this->stockage->empreinte($commande->cheminTemporaire);
+        $existant = $this->imports->parEmpreinte($source, $empreinte);
+        if ($existant instanceof Import && $existant->typeObjet !== $type) {
+            throw FichierInvalide::dejaDeposeSousUnAutreType($existant->typeObjet);
+        }
+        if ($existant instanceof Import && $this->estDejaApplique($existant)) {
+            $existant->constaterDejaApplique();
+            $this->imports->enregistrer($existant);
+
+            return $existant->id;
+        }
+
         $emplacement = $this->stockage->conserver($commande->cheminTemporaire);
-        $import = Import::recevoir($this->imports->prochaineIdentite(), $source, $type, $this->horloge->maintenant());
-        $import->conserverFichier($emplacement);
+        $import = $existant instanceof Import ? $this->rejouer($existant, $emplacement) : $this->recevoir($source, $type, $empreinte, $emplacement);
         $this->imports->enregistrer($import);
         $this->planificateur->planifier(new ImporterLot($import->id, $emplacement));
 
         return $import->id;
+    }
+
+    /** Appliqué sans anomalie ouverte : rejouer ne changerait rien. */
+    private function estDejaApplique(Import $import): bool
+    {
+        $applique = StatutImport::Applique === $import->statut || StatutImport::DejaApplique === $import->statut;
+
+        return $applique && 0 === $this->imports->nombresAnomalies([$import])[$import->id];
+    }
+
+    private function rejouer(Import $import, string $emplacement): Import
+    {
+        if (null !== $import->emplacement) {
+            $this->stockage->supprimer($import->emplacement);
+        }
+        $import->rejouer();
+        $import->conserverFichier($emplacement);
+
+        return $import;
+    }
+
+    private function recevoir(Source $source, TypeObjet $type, string $empreinte, string $emplacement): Import
+    {
+        $import = Import::recevoir($this->imports->prochaineIdentite(), $source, $type, $this->horloge->maintenant());
+        $import->identifier($empreinte);
+        $import->conserverFichier($emplacement);
+
+        return $import;
     }
 }

@@ -9,6 +9,8 @@ namespace App\Integration\Infrastructure\Doctrine;
 use App\Integration\Domain\Anomalie;
 use App\Integration\Domain\Import;
 use App\Integration\Domain\ImportRepository;
+use App\Integration\Domain\Source;
+use App\Integration\Domain\StatutImport;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -32,6 +34,20 @@ final readonly class DoctrineImportRepository implements ImportRepository
     public function parId(string $id): ?Import
     {
         return Uuid::isValid($id) ? $this->entityManager->find(Import::class, $id) : null;
+    }
+
+    public function parEmpreinte(Source $source, string $empreinte): ?Import
+    {
+        return $this->entityManager->getRepository(Import::class)->findOneBy(['source' => $source, 'empreinte' => $empreinte]);
+    }
+
+    public function enCoursPour(Source $source): bool
+    {
+        return false !== $this->entityManager->getConnection()->fetchOne(
+            'SELECT 1 FROM import WHERE source_id = :source AND statut IN (:statuts)',
+            ['source' => $source->id, 'statuts' => [StatutImport::Recu->value, StatutImport::Valide->value]],
+            ['statuts' => ArrayParameterType::STRING],
+        );
     }
 
     public function derniers(int $nombre): array

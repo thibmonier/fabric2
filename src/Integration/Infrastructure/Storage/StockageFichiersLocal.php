@@ -14,6 +14,13 @@ final readonly class StockageFichiersLocal implements StockageFichiers
 {
     public function __construct(private string $dossier) {}
 
+    public function empreinte(string $chemin): string
+    {
+        $empreinte = hash_file('sha256', $chemin);
+
+        return false === $empreinte ? throw FichierInvalide::illisible() : $empreinte;
+    }
+
     public function conserver(string $cheminTemporaire): string
     {
         if (!is_dir($this->dossier) && !mkdir($this->dossier, 0o700, true) && !is_dir($this->dossier)) {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-004, US-005
 
 namespace App\Integration\Domain;
 
@@ -13,6 +13,12 @@ interface ImportRepository
     public function enregistrer(Import $import): void;
 
     public function parId(string $id): ?Import;
+
+    /** Le lot déjà reçu pour cette source (même empreinte), quel que soit son statut. */
+    public function parEmpreinte(Source $source, string $empreinte): ?Import;
+
+    /** Un import « reçu » ou « validé » existe pour cette source : un second est refusé (409). */
+    public function enCoursPour(Source $source): bool;
 
     /** @return list<Import> les plus récents d'abord */
     public function derniers(int $nombre): array;

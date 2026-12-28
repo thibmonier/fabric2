@@ -92,6 +92,7 @@ final class DeposerFichierHandlerTest extends TestCase
 
     public function testLeMemeLotRejeteEstRetraiteSurLeMemeImport(): void
     {
+        $this->stockage->contenus['/tmp/php1'] = $this->stockage->contenus['/tmp/php2'] = 'lot R';
         $premier = $this->handler()(new DeposerFichier('csv_everwin', 'clients', '/tmp/php1'));
         $import = $this->imports->parId($premier) ?? throw new \LogicException();
         $import->rejeter();

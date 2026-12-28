@@ -77,7 +77,7 @@ final class RejeuTest extends KernelTestCase
         $lignes[0] = new LigneImport(2, array_replace($lignes[0]->valeurs, ['jours' => '0.75']));
         $lignes[7] = new LigneImport(9, array_replace($lignes[7]->valeurs, ['jours' => '1']));
 
-        $this->deposer(JeuDeDonnees::csv($lignes));
+        $this->deposer(JeuDeDonnees::csv(array_values($lignes)));
         $this->traiterLaFile();
 
         $apres = $this->versionsDesTemps();
@@ -93,7 +93,7 @@ final class RejeuTest extends KernelTestCase
     {
         $lignes = JeuDeDonnees::temps(5);
         $lignes[4] = new LigneImport(6, array_replace($lignes[4]->valeurs, ['collaborateur' => 'C999']));
-        $csv = JeuDeDonnees::csv($lignes);
+        $csv = JeuDeDonnees::csv(array_values($lignes));
         $import = $this->deposer($csv);
         $this->traiterLaFile();
         self::assertSame(4, $this->compter('temps'));

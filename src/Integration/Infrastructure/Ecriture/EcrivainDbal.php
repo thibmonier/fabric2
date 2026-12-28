@@ -16,7 +16,7 @@ use Doctrine\DBAL\ParameterType;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Upsert sur (source_id, cle_source) ; les clés des objets référencés sont résolues en une requête par paquet (pas de N+1).
+ * Upsert sur (source_id, cle_source), qui ne réécrit une ligne que si une valeur a changé (rejeu, US-005) ; les clés des objets référencés sont résolues en une requête par paquet (pas de N+1).
  * Une clé absente de la source est cherchée parmi les correspondances saisies (US-004) ; sans elle, la ligne est écartée
  * en anomalie « identifiant_inconnu ».
  */
@@ -135,11 +135,13 @@ abstract class EcrivainDbal implements EcrivainObjets
         $types = array_map(static fn(mixed $v): ParameterType => \is_bool($v) ? ParameterType::BOOLEAN : ParameterType::STRING, $parametres);
 
         $this->connexion->executeStatement(\sprintf(
-            'INSERT INTO %s (%s) VALUES (%s) ON CONFLICT (source_id, cle_source) DO UPDATE SET %s',
+            'INSERT INTO %1$s AS cible (%2$s) VALUES (%3$s) ON CONFLICT (source_id, cle_source) DO UPDATE SET %4$s WHERE (%5$s) IS DISTINCT FROM (%6$s)',
             $this->table(),
             implode(', ', $colonnes),
             implode(', ', array_map(static fn(string $c): string => ':' . $c, $colonnes)),
             implode(', ', array_map(static fn(string $c): string => \sprintf('%1$s = EXCLUDED.%1$s', $c), array_keys($valeurs))),
+            implode(', ', array_map(static fn(string $c): string => 'cible.' . $c, array_keys($valeurs))),
+            implode(', ', array_map(static fn(string $c): string => 'EXCLUDED.' . $c, array_keys($valeurs))),
         ), $parametres, $types);
     }
 }
