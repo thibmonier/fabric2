@@ -21,7 +21,7 @@ Provider API Platform appelant les requêtes de TASK-023 ; 403 en problem+json h
 
 ## Critères de validation
 
-- [ ] CA-3 et CA-5
+- [x] CA-3 et CA-5
 
 ## Bloqueur
 
@@ -29,9 +29,9 @@ _Aucun bloqueur actuellement_
 
 ## Definition of Done
 
-- [ ] Code écrit et fonctionnel (TDD : test rouge d'abord)
-- [ ] Tests associés passent
-- [ ] Code reviewé
+- [x] Code écrit et fonctionnel (TDD : test rouge d'abord)
+- [x] Tests associés passent
+- [x] Code reviewé
 
 ---
 

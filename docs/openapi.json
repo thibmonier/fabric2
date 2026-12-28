@@ -207,6 +207,113 @@
                 "parameters": []
             }
         },
+        "/api/v1/projets": {
+            "get": {
+                "operationId": "api_projets_get_collection",
+                "tags": [
+                    "Projet"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Profil sans acc\u00e8s aux projets (administrateur) : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Projet collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Projet"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Projet.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Projet.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Mes projets avec leur consomm\u00e9, tri\u00e9s par nom (projets termin\u00e9s compris)",
+                "description": "Mes projets avec leur consomm\u00e9, tri\u00e9s par nom (projets termin\u00e9s compris)",
+                "parameters": []
+            }
+        },
+        "/api/v1/projets/{id}": {
+            "get": {
+                "operationId": "api_projets_id_get",
+                "tags": [
+                    "Projet"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Projet resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Projet"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Projet.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Un projet et son consomm\u00e9",
+                "description": "Un projet et son consomm\u00e9",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Projet identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
         "/api/v1/session": {
             "post": {
                 "operationId": "api_session_post",
@@ -436,6 +543,112 @@
                     }
                 }
             },
+            "HydraCollectionBaseSchema": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "view": {
+                                "type": "object",
+                                "properties": {
+                                    "@id": {
+                                        "type": "string",
+                                        "format": "iri-reference"
+                                    },
+                                    "@type": {
+                                        "type": "string"
+                                    },
+                                    "first": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "iri-reference"
+                                    },
+                                    "last": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "iri-reference"
+                                    },
+                                    "previous": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "iri-reference"
+                                    },
+                                    "next": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "iri-reference"
+                                    }
+                                },
+                                "example": {
+                                    "@id": "string",
+                                    "@type": "string",
+                                    "first": "string",
+                                    "last": "string",
+                                    "previous": "string",
+                                    "next": "string"
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            "HydraCollectionBaseSchemaNoPagination": {
+                "type": "object",
+                "properties": {
+                    "totalItems": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "search": {
+                        "type": "object",
+                        "properties": {
+                            "@type": {
+                                "type": "string"
+                            },
+                            "template": {
+                                "type": "string"
+                            },
+                            "variableRepresentation": {
+                                "type": "string"
+                            },
+                            "mapping": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "@type": {
+                                            "type": "string"
+                                        },
+                                        "variable": {
+                                            "type": "string"
+                                        },
+                                        "property": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "required": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
             "HydraItemBaseSchema": {
                 "type": "object",
                 "properties": {
@@ -623,6 +836,67 @@
                 ],
                 "description": "Profil de la personne connect\u00e9e (GET /api/v1/moi)."
             },
+            "Projet": {
+                "type": "object",
+                "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "nom": {
+                        "type": "string"
+                    },
+                    "client": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "chefProjet": {
+                        "type": "string"
+                    },
+                    "consomme": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Projet.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "nom": {
+                                "type": "string"
+                            },
+                            "client": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "type": "string"
+                            },
+                            "chefProjet": {
+                                "type": "string"
+                            },
+                            "consomme": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran."
+            },
             "Session.Moi": {
                 "type": "object",
                 "description": "Session de la personne connect\u00e9e. L'ouverture par profil simul\u00e9 est r\u00e9serv\u00e9e aux environnements dev, demo et test :\nl'authenticator ne la traite pas en production, et le processeur r\u00e9pond alors 404 (CA-4).",
@@ -700,6 +974,10 @@
         {
             "name": "Import",
             "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER."
+        },
+        {
+            "name": "Projet",
+            "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran."
         }
     ],
     "webhooks": {}

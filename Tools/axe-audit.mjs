@@ -32,6 +32,14 @@ for (const profil of ['(connexion)', ...profils]) {
     const [bouton] = await page.$$(`xpath/.//button[normalize-space()="${profil}"]`);
     await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), bouton.click()]);
     await auditer(page, `Accueil de « ${profil} »`);
+    if (profil !== 'Administrateur démo') {
+      // US-003 : liste des projets (CP et DP) puis page d'un projet.
+      await page.goto(`${urlApp}/projets`, { waitUntil: 'networkidle0' });
+      await auditer(page, `Liste des projets de « ${profil} »`);
+      const [projet] = await page.$$('xpath/.//tbody//a');
+      await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), projet.click()]);
+      await auditer(page, `Page projet de « ${profil} »`);
+    }
     if (profil === 'Administrateur démo') {
       // US-002 : écran Imports et suivi d'un import (au moins un import doit exister : voir README).
       await page.goto(`${urlApp}/imports`, { waitUntil: 'networkidle0' });

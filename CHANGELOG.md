@@ -20,3 +20,6 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 - US-002 : traitement en tâche de fond (Messenger, transport Doctrine) par paquets de 500, upsert sur (source, `cle_source`), lignes invalides écartées en anomalies « format » ou « valeur », fichier supprimé après traitement.
 - US-002 : `docs/format-commun.md` (un exemple par type) et jeu fictif `fixtures/csv/` (12 projets dont 3 pour `camille-cp`).
 - US-002 : migration réversible des tables source, import, anomalie, client, projet, lot, collaborateur et temps.
+- US-003 : écran `/projets` (tableau triable par projet, client ou consommé, consommé en jours au format français, projets terminés compris), page `/projets/{id}` et lien dans la navigation.
+- US-003 : API `GET /api/v1/projets` et `GET /api/v1/projets/{id}` (401 sans session, 403 problem+json hors périmètre, 404 si inconnu) ; contrat dans `docs/openapi.json`.
+- US-003 : `ProjetVoter` (`PROJET_VOIR`, `PROJETS_LISTER` ; refus par défaut) : CP sur ses projets, DP sur tous, administrateur aucun ; le périmètre filtre la requête SQL, une seule pour toute la liste (consommé = somme des temps).

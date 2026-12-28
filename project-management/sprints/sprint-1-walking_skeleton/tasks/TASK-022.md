@@ -22,7 +22,7 @@
 
 ## Critères de validation
 
-- [ ] 100 % de couverture sur le voter
+- [x] 100 % de couverture sur le voter
 
 ## Bloqueur
 
@@ -30,9 +30,9 @@ _Aucun bloqueur actuellement_
 
 ## Definition of Done
 
-- [ ] Code écrit et fonctionnel (TDD : test rouge d'abord)
-- [ ] Tests associés passent
-- [ ] Code reviewé
+- [x] Code écrit et fonctionnel (TDD : test rouge d'abord)
+- [x] Tests associés passent
+- [x] Code reviewé
 
 ---
 

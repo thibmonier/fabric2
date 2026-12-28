@@ -22,7 +22,7 @@ Relecture avec la checklist DoD, export OpenAPI, CHANGELOG, démonstration de l'
 
 ## Critères de validation
 
-- [ ] objectif du sprint démontré sur demo
+- [ ] objectif du sprint démontré sur demo (hors périmètre : Railway non déployé)
 
 ## Bloqueur
 

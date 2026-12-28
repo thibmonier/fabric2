@@ -70,8 +70,8 @@ docker stop chrome && docker rm chrome
 ## Organisation du code
 
 `src/{Acces,Integration,Projet,Staffing,Shared}/{Domain,Application,Infrastructure,Presentation}` (architecture
-hexagonale, [ADR-001](docs/adr/ADR-001-monolithe-modulaire.md)). Au sprint 1 : `Acces`, `Integration` (import), `Shared`, et les
-entités `Projet` et `Staffing` (mapping seul, sans couche applicative encore).
+hexagonale, [ADR-001](docs/adr/ADR-001-monolithe-modulaire.md)). Au sprint 1 : `Acces`, `Integration` (import), `Projet` (liste des projets), `Shared`, et les
+entités `Staffing` (mapping seul, sans couche applicative encore).
 Le domaine est du PHP pur : Deptrac l'impose (`deptrac.yaml`).
 
 ## Import de données (US-002)
@@ -82,6 +82,13 @@ Un administrateur dépose un CSV au format commun ([docs/format-commun.md](docs/
 (clients, collaborateurs, projets, lots, temps) avec la source `csv_everwin` (créée par `doctrine:fixtures:load`).
 Le worker doit voir le même dossier `var/` que le web : en production, un volume partagé ou un stockage objet sera nécessaire
 (voir ADR-005, déploiement à faire par un humain).
+
+## Projets (US-003)
+
+`/projets` liste les projets du périmètre de la personne connectée avec leur consommé (somme des temps, en jours) :
+un CP voit ses projets (`projet.chef_projet_code` = code de son profil), un DP tous, l'administrateur aucun (séparation des
+rôles). `GET /api/v1/projets` et `/api/v1/projets/{id}` appliquent les mêmes droits (`ProjetVoter`) et la même requête.
+Hors périmètre : 403 (écran) ou 403 problem+json (API).
 
 ## Configuration
 
