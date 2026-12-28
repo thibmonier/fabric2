@@ -75,6 +75,7 @@
         "cs:fix": "php-cs-fixer fix --ansi",
         "stan": "phpstan analyse --memory-limit=1G --ansi",
         "deptrac": "deptrac analyse --no-progress --fail-on-uncovered --report-uncovered",
+        "styles-inline": "@php Tools/verifier-styles-inline.php templates",
         "test": "phpunit",
         "behat": "@php -d memory_limit=512M vendor/bin/behat --colors --strict --no-interaction --no-snippets",
         "mutation": "@php -d pcov.enabled=1 vendor/bin/infection --threads=4 --no-progress",
@@ -82,6 +83,7 @@
             "@cs",
             "@stan",
             "@deptrac",
+            "@styles-inline",
             "@test",
             "@behat"
         ],
