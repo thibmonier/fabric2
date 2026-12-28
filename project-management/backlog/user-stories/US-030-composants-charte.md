@@ -26,7 +26,11 @@
 
 ## Écarts admis avec la maquette
 
-- Badge : le statut n'est jamais porté par la seule couleur (icône et texte).
+- Badge : le statut n'est jamais porté par la seule couleur (icône et texte) ; les icônes prennent `currentColor` au lieu d'un `fill` en dur.
+- Classes des composants : `.panneau`, `.kpi`, `.badge`, `.table-donnees`, `.bandeau`, `.titre-page`. Les classes historiques `.carte`, `.tableau`, `.statut` restent pour les écrans non encore migrés (US-031 et suivantes).
+- Le tableau n'impose pas de largeur minimale (la maquette fixe 1060 px en `style=`) : la zone défile horizontalement si besoin.
+- Bandeau : variantes `attention` et `erreur` ajoutées (la maquette ne montre que le succès), mêmes jetons de statut.
+- Contraste ≥ 4,5:1 mesuré par calcul WCAG sur les jetons (`ContrasteThemeTest`, deux thèmes) ; l'audit navigateur `Tools/axe-audit.mjs` n'a pas été rejoué par l'agent.
 
 ## Critères d'Acceptation
 
