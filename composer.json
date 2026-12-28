@@ -1,0 +1,86 @@
+{
+    "name": "conserto/pilotage-fabrique",
+    "description": "Pilotage de La Fabrique — prototype (lot 0)",
+    "type": "project",
+    "license": "proprietary",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require": {
+        "php": ">=8.6",
+        "api-platform/doctrine-orm": "^5",
+        "api-platform/symfony": "^5",
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/doctrine-fixtures-bundle": "^4.3",
+        "doctrine/doctrine-migrations-bundle": "^4.0",
+        "doctrine/orm": "^3.8",
+        "symfony/asset": "8.2.*",
+        "symfony/asset-mapper": "8.2.*",
+        "symfony/console": "^8.2",
+        "symfony/doctrine-messenger": "8.2.*",
+        "symfony/dotenv": "^8.2",
+        "symfony/flex": "^2.12",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/messenger": "8.2.*",
+        "symfony/monolog-bundle": "^4.1",
+        "symfony/property-access": "8.2.*",
+        "symfony/property-info": "8.2.*",
+        "symfony/runtime": "^8.2",
+        "symfony/security-bundle": "8.2.*",
+        "symfony/serializer": "8.2.*",
+        "symfony/translation": "8.2.*",
+        "symfony/twig-bundle": "8.2.*",
+        "symfony/validator": "8.2.*",
+        "symfony/yaml": "^8.2",
+        "zenstruck/foundry": "^2.18"
+    },
+    "config": {
+        "allow-plugins": {
+            "symfony/flex": true,
+            "symfony/runtime": true,
+            "infection/extension-installer": false
+        },
+        "bump-after-update": true,
+        "sort-packages": true,
+        "platform": {
+            "php": "8.6.1"
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "App\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "symfony": {
+            "allow-contrib": false,
+            "require": "8.2.*"
+        }
+    },
+    "scripts": {
+        "auto-scripts": {
+            "cache:clear": "symfony-cmd",
+            "assets:install %PUBLIC_DIR%": "symfony-cmd",
+            "importmap:install": "symfony-cmd"
+        }
+    },
+    "require-dev": {
+        "behat/behat": "^4.1",
+        "deptrac/deptrac": "^4.7",
+        "friends-of-behat/symfony-extension": "^2.7",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "infection/infection": "^0.35.16",
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-doctrine": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-symfony": "^2.1",
+        "phpunit/phpunit": "^13.5",
+        "symfony/browser-kit": "8.2.*",
+        "symfony/css-selector": "8.2.*",
+        "symfony/phpunit-bridge": "*"
+    }
+}

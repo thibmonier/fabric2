@@ -1,0 +1,19 @@
+parameters:
+    # Connexion par profil simulé (CA-4) : active hors prod uniquement.
+    app.profil_simule_actif: true
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Le Domain est du PHP pur (entités, valeurs) : il n'est jamais un service.
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/*/Domain/'
+
+when@prod:
+    parameters:
+        app.profil_simule_actif: false
