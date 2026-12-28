@@ -27,7 +27,7 @@ final class FicheProjetContext implements Context
         Verifier::egal([$a, $b, $c, $d], $libelles, 'Cartes KPI de la fiche.');
     }
 
-    #[Then('la carte :libelle affiche :valeur')]
+    #[Then('la carte de la fiche :libelle affiche :valeur')]
     public function laCarteAffiche(string $libelle, string $valeur): void
     {
         Verifier::egal($valeur, trim($this->carte($libelle)->filter('.kpi__valeur, .kpi__absence')->first()->text()), 'Valeur de la carte ' . $libelle . '.');

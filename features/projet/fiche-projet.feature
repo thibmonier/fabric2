@@ -19,10 +19,10 @@ Fonctionnalité: Fiche projet conforme à la maquette
     Quand j'ouvre la fiche du projet "Alpha"
     Alors l'en-tête de la fiche donne le client, le type et le chef de projet
     Et la fiche montre les cartes "Atterrissage", "Marge à terminaison", "Facturé" et "Avancement"
-    Et la carte "Atterrissage" affiche "80,00 j"
+    Et la carte de la fiche "Atterrissage" affiche "80,00 j"
     Et la note de la carte "Atterrissage" contient "60,00 j consommés + 20,00 j restants, pour 135,00 j vendus"
-    Et la carte "Marge à terminaison" affiche "58,00 %"
-    Et la carte "Facturé" affiche "Indisponible"
+    Et la carte de la fiche "Marge à terminaison" affiche "58,00 %"
+    Et la carte de la fiche "Facturé" affiche "Indisponible"
     Et le point hebdomadaire est une action désactivée
     Et la page ne contient pas "style="
 
@@ -39,7 +39,7 @@ Fonctionnalité: Fiche projet conforme à la maquette
   Scénario: CA-3 Une marge masquée affiche « Masquée » et le motif, sans aucun euro
     Soit un projet "Alpha" de "camille-cp" valorisé à 2 personnes, montant 100000, coût prévu 70000, achats 10000
     Quand j'ouvre la fiche du projet "Alpha"
-    Alors la carte "Marge à terminaison" affiche "Masquée"
+    Alors la carte de la fiche "Marge à terminaison" affiche "Masquée"
     Et le motif du masquage est affiché
     Et le HTML de la fiche ne contient aucun euro
 
