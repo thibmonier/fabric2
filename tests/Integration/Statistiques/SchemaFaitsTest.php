@@ -33,6 +33,7 @@ final class SchemaFaitsTest extends KernelTestCase
 
     public function testLesIndexEtClesDeLERDExistent(): void
     {
+        /** @var array<string, string> $index */
         $index = $this->connexion()->fetchAllKeyValue("SELECT indexname, indexdef FROM pg_indexes WHERE tablename IN ('reste_a_faire', 'fait_quotidien_projet')");
 
         self::assertStringContainsString('(lot_id, saisi_le DESC)', $index['reste_a_faire_lot_saisi_idx'] ?? '');

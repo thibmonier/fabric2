@@ -12,6 +12,7 @@
         <field name="type" type="string" length="10"/>
         <field name="chefProjetCode" column="chef_projet_code" type="string" length="40"/>
         <field name="montantContrat" column="montant_contrat" type="decimal" precision="14" scale="2" nullable="true"/>
+        <field name="budgetJoursRevise" column="budget_jours_revise" type="decimal" precision="8" scale="2" nullable="true"/>
         <field name="debut" type="date_immutable" nullable="true"/>
         <field name="finPrevue" column="fin_prevue" type="date_immutable" nullable="true"/>
         <field name="sourceId" column="source_id" type="guid"/>

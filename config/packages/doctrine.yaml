@@ -34,6 +34,11 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Projet/Infrastructure/Doctrine/mapping'
                 prefix: 'App\Projet\Domain'
+            Statistiques:
+                type: xml
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Statistiques/Infrastructure/Doctrine/mapping'
+                prefix: 'App\Statistiques\Domain'
             Staffing:
                 type: xml
                 is_bundle: false

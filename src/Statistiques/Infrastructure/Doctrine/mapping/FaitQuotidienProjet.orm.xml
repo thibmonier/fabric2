@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Statistiques\Domain\FaitQuotidienProjet" table="fait_quotidien_projet">
+        <id name="projetId" column="projet_id" type="guid"/>
+        <id name="jour" type="date_immutable"/>
+        <field name="consommeJours" column="consomme_jours" type="decimal" precision="10" scale="2"/>
+        <field name="resteAFaireJours" column="raf_jours" type="decimal" precision="10" scale="2" nullable="true"/>
+        <field name="statut" column="statut_calcule" type="string" length="20" enum-type="App\Statistiques\Domain\StatutCalcul"/>
+        <indexes>
+            <index name="fait_quotidien_projet_jour_idx" columns="jour"/>
+        </indexes>
+    </entity>
+</doctrine-mapping>
