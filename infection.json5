@@ -1,7 +1,7 @@
 {
     "$schema": "vendor/infection/infection/resources/schema.json",
     "source": {
-        "directories": ["src/Acces/Domain", "src/Integration/Domain", "src/Projet/Domain", "src/Shared/Domain"]
+        "directories": ["src/Acces/Domain", "src/Integration/Domain", "src/Projet/Domain", "src/Shared/Domain", "src/Statistiques/Domain"]
     },
     "logs": {
         "text": "var/infection/infection.log"

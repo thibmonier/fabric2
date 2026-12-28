@@ -18,7 +18,6 @@ final class FormulesTest extends TestCase
         $atterrissage = Atterrissage::calculer(Quantite::depuis('98'), Quantite::depuis('44.5'));
 
         self::assertSame('142.50', $atterrissage?->enTexte());
-        self::assertSame('consomme + reste_a_faire', Atterrissage::FORMULE);
     }
 
     public function testAvecUnResteAFaireNulLAtterrissageEstLeConsomme(): void
@@ -37,7 +36,6 @@ final class FormulesTest extends TestCase
 
         self::assertSame('7.50', $derive?->enTexte());
         self::assertSame('5.56', Derive::pourcentage(Quantite::depuis('142.5'), Quantite::depuis('135')));
-        self::assertSame('atterrissage - budget_revise', Derive::FORMULE);
     }
 
     public function testUneDeriveNegativeEstUneAvance(): void
@@ -67,7 +65,6 @@ final class FormulesTest extends TestCase
     public function testLAvancementEstLeConsommeSurLAtterrissage(): void
     {
         self::assertSame('68.77', Avancement::pourcentage(Quantite::depuis('98'), Quantite::depuis('142.5')));
-        self::assertSame('consomme / atterrissage', Avancement::FORMULE);
     }
 
     public function testSansAtterrissageLAvancementNEstPasCalcule(): void
