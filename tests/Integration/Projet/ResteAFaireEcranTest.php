@@ -87,6 +87,20 @@ final class ResteAFaireEcranTest extends WebTestCase
         self::assertSame(0, $this->base->nombreRestesAFaire());
     }
 
+    public function testLaFicheChargeLeJavaScriptDuComposantSousUnNonceDeLaPolitiqueDeSecurite(): void
+    {
+        [$projet] = $this->projetDe98Jours();
+        $this->ouvrir('camille-cp', $projet);
+
+        $csp = (string) $this->client->getResponse()->headers->get('Content-Security-Policy');
+        self::assertSame(1, preg_match("/script-src 'self' 'nonce-([^']+)'/", $csp, $nonce));
+        $importmap = $this->client->getCrawler()->filter('script[type=importmap]');
+        self::assertCount(1, $importmap);
+        self::assertSame($nonce[1], $importmap->attr('nonce'));
+        self::assertStringContainsString('@symfony/ux-live-component', $importmap->text());
+        self::assertStringNotContainsString('unsafe-inline', $csp);
+    }
+
     public function testLeChampEtLeBoutonOntUnLibelleEtLeFormulaireEstNavigableAuClavier(): void
     {
         [$projet] = $this->projetDe98Jours();
