@@ -24,6 +24,21 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Acces/Infrastructure/Doctrine/mapping'
                 prefix: 'App\Acces\Domain'
+            Integration:
+                type: xml
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Integration/Infrastructure/Doctrine/mapping'
+                prefix: 'App\Integration\Domain'
+            Projet:
+                type: xml
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Projet/Infrastructure/Doctrine/mapping'
+                prefix: 'App\Projet\Domain'
+            Staffing:
+                type: xml
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Staffing/Infrastructure/Doctrine/mapping'
+                prefix: 'App\Staffing\Domain'
 
 when@test:
     doctrine:

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Projet\Domain\Lot" table="lot">
+        <id name="id" type="guid"/>
+        <many-to-one field="projet" target-entity="App\Projet\Domain\Projet">
+            <join-column name="projet_id" nullable="false" on-delete="RESTRICT"/>
+        </many-to-one>
+        <field name="libelle" type="string" length="200"/>
+        <field name="budgetJours" column="budget_jours" type="decimal" precision="8" scale="2" nullable="true"/>
+        <field name="sourceId" column="source_id" type="guid"/>
+        <field name="cleSource" column="cle_source" type="string" length="100"/>
+        <unique-constraints>
+            <unique-constraint name="lot_source_cle_uniq" columns="source_id,cle_source"/>
+        </unique-constraints>
+    </entity>
+</doctrine-mapping>

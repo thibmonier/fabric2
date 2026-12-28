@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Projet\Domain\Projet" table="projet">
+        <id name="id" type="guid"/>
+        <many-to-one field="client" target-entity="App\Projet\Domain\Client">
+            <join-column name="client_id" nullable="false" on-delete="RESTRICT"/>
+        </many-to-one>
+        <field name="code" type="string" length="200"/>
+        <field name="nom" type="string" length="200"/>
+        <field name="type" type="string" length="10"/>
+        <field name="chefProjetCode" column="chef_projet_code" type="string" length="40"/>
+        <field name="montantContrat" column="montant_contrat" type="decimal" precision="14" scale="2" nullable="true"/>
+        <field name="debut" type="date_immutable" nullable="true"/>
+        <field name="finPrevue" column="fin_prevue" type="date_immutable" nullable="true"/>
+        <field name="sourceId" column="source_id" type="guid"/>
+        <field name="cleSource" column="cle_source" type="string" length="100"/>
+        <unique-constraints>
+            <unique-constraint name="projet_source_cle_uniq" columns="source_id,cle_source"/>
+        </unique-constraints>
+        <indexes>
+            <index name="projet_chef_projet_idx" columns="chef_projet_code"/>
+        </indexes>
+    </entity>
+</doctrine-mapping>

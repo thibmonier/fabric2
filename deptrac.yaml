@@ -1,5 +1,5 @@
 # Frontières hexagonales (ADR-001). Domain ne dépend que de Shared\Domain, sans Symfony ni Doctrine.
-# Un module (Integration, Projet, Staffing…) s'ajoute en copiant les 4 couches d'Acces et leurs règles.
+# Un module (Suivi, Finance…) s'ajoute en copiant les 4 couches d'Acces et leurs règles.
 deptrac:
     paths:
         - src
@@ -30,6 +30,24 @@ deptrac:
         - name: AccesPresentation
           collectors:
               - { type: classLike, value: '^App\\Acces\\Presentation\\' }
+        - name: IntegrationDomain
+          collectors:
+              - { type: classLike, value: '^App\\Integration\\Domain\\' }
+        - name: IntegrationApplication
+          collectors:
+              - { type: classLike, value: '^App\\Integration\\Application\\' }
+        - name: IntegrationInfrastructure
+          collectors:
+              - { type: classLike, value: '^App\\Integration\\Infrastructure\\' }
+        - name: IntegrationPresentation
+          collectors:
+              - { type: classLike, value: '^App\\Integration\\Presentation\\' }
+        - name: ProjetDomain
+          collectors:
+              - { type: classLike, value: '^App\\Projet\\Domain\\' }
+        - name: StaffingDomain
+          collectors:
+              - { type: classLike, value: '^App\\Staffing\\Domain\\' }
         - name: Symfony
           collectors:
               - { type: classLike, value: '^Symfony\\' }
@@ -54,3 +72,9 @@ deptrac:
         AccesApplication: [AccesDomain, SharedDomain, SharedApplication]
         AccesInfrastructure: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine, Foundry]
         AccesPresentation: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
+        IntegrationDomain: [SharedDomain]
+        IntegrationApplication: [IntegrationDomain, SharedDomain, SharedApplication]
+        IntegrationInfrastructure: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine]
+        IntegrationPresentation: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
+        ProjetDomain: [SharedDomain]
+        StaffingDomain: [SharedDomain]
