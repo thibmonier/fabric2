@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "claude-sonnet-5-5",
+    "CLAUDE_CODE_FORK_SUBAGENT": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "Bash(composer:*)",
+      "Bash(php bin/console:*)",
+      "Bash(hadolint:*)",
+      "Bash(git:*)",
+      "Bash(make:*)",
+      "Bash(docker compose:*)"
+    ],
+    "deny": [
+      "Bash(rm -rf:*)",
+      "Bash(dd:*)",
+      "Bash(mkfs:*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(sudo:*)",
+      "Bash(chmod 777:*)",
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.*.local)",
+      "Read(**/.env.production*)",
+      "Read(**/.env.prod*)",
+      "Read(**/.env.staging*)",
+      "Read(**/.env.development*)",
+      "Read(**/.env.test*)",
+      "Read(**/secrets/**)",
+      "Read(**/*.key)",
+      "Read(**/*.pem)",
+      "Read(**/*credentials.json)",
+      "Read(**/credentials.tfrc.json)",
+      "Read(**/.credentials*)",
+      "Read(**/.aws/credentials)",
+      "Read(**/.git-credentials)",
+      "Read(**/.ssh/**)",
+      "Read(**/id_rsa)",
+      "Read(**/id_ed25519)",
+      "Read(**/*.p12)",
+      "Read(**/*.pfx)",
+      "Read(**/*.tfstate)"
+    ]
+  },
+  "model": "claude-opus-5-5",
+  "enabledPlugins": {
+    "bear-common@bear-craft-26c3f59e": true,
+    "bear-workflow@bear-craft-26c3f59e": true,
+    "bear-team@bear-craft-26c3f59e": true,
+    "bear-qa@bear-craft-26c3f59e": true,
+    "bear-uiux@bear-craft-26c3f59e": true,
+    "bear-gate@bear-craft-26c3f59e": true,
+    "bear-project@bear-craft-26c3f59e": true,
+    "bear-symfony@bear-craft-26c3f59e": true,
+    "bear-php@bear-craft-26c3f59e": true,
+    "bear-docker@bear-craft-26c3f59e": true,
+    "bear-hooks@bear-craft-26c3f59e": true
+  },
+  "extraKnownMarketplaces": {
+    "bear-craft-26c3f59e": {
+      "source": {
+        "source": "directory",
+        "path": "./.bear-craft/marketplace"
+      }
+    }
+  },
+  "spinnerVerbs": {
+    "mode": "replace",
+    "verbs": [
+      "Thinking",
+      "Processing",
+      "Analyzing",
+      "Working",
+      "Editing",
+      "Writing",
+      "Reading",
+      "Running",
+      "Delegating"
+    ]
+  },
+  "plansDirectory": ".claude/plans"
+}

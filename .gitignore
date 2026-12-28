@@ -1,0 +1,28 @@
+# Système
+.DS_Store
+
+# Archives
+*.zip
+
+# Claude Code (réglages locaux)
+.claude/settings.local.json
+
+# Secrets et environnement
+.env
+.env.*
+!.env.example
+!.env.dist
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Symfony / PHP
+/vendor/
+/var/
+/public/bundles/
+/public/assets/
+/.phpunit.cache/
+/.php-cs-fixer.cache
+/infection.log
+/coverage/

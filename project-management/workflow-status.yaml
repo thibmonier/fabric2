@@ -1,0 +1,44 @@
+# project-management/workflow-status.yaml
+project: fabric2  # Pilotage de La Fabrique
+track: enterprise
+initialized_at: 2026-12-28T08:27:52Z
+current_phase: implementation
+
+scope:
+  stage: prototype  # 4 écrans, données fictives ; cible = lots 1 à 4
+  source: "Cahier des charges — Pilotage de La Fabrique/Cahier des charges — Pilotage de La Fabrique.md"
+  mockups: design/maquettes/
+
+complexity:
+  files_impacted: { estimate: "50+ (greenfield)", score: 3 }
+  new_entities: { estimate: "4+ (projet, personne, client, correspondance, point hebdo, note, import)", score: 3 }
+  integrations: { estimate: "5 sources (Everwin, Float, GitLab, SharePoint, Salesforce) + IA", score: 3 }
+  user_stories: { estimate: "~22 exigences prototype, 113 cible", score: 3 }
+  teams: { estimate: 1, score: 1 }
+  security: { estimate: "Élevé (finance, RH, droits par profil, ISO 27001)", score: 3 }
+  total: 16
+
+phases:
+  analysis:
+    status: done
+    artifacts:
+      cahier_des_charges: done
+      mockups: done  # validées le 24/12/2026
+      research: done  # analysis/ — 2026-12-28
+  planning:
+    status: done
+    artifacts:
+      prd: done  # 2026-12-28, v0.1
+      personas: done
+      backlog: done  # 6 epics, 25 stories, 131 points, 5 sprints prévus — 2026-12-28
+  design:
+    status: done
+    artifacts:
+      tech_spec: done  # tech-spec.md v0.1, 2026-12-28
+      architecture: done  # architecture/ : c4-context, c4-container, c4-component, erd, api, security
+      adr: done  # docs/adr/ADR-001 à ADR-004 acceptés, ADR-005 proposé (D3)
+  implementation:
+    status: in-progress  # sprint-1-walking_skeleton démarré le 2026-12-28
+
+next_action: "Valider la porte du sprint 1, puis implémenter TASK-001 (spike PHP 8.6)"
+next_command: "/bear-gate:check sprint 1"

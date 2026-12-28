@@ -1,0 +1,602 @@
+# .bmad/sprint-status.yaml
+version: "1.0"
+metadata:
+  sprint_id: "sprint-1-walking_skeleton"
+  name: "Walking skeleton"
+  start_date: "2026-12-28"
+  end_date: "2027-01-08"
+  goal: "Un administrateur importe un CSV fictif et un chef de projet voit, avec ses seuls droits, la liste de ses projets et leur consommé, à l'écran comme dans l'API, sur l'environnement demo"
+  capacity_points: 18
+stories:
+  US-001:
+    title: "Connexion par profil simulé et coque d'accueil"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-1-walking_skeleton"
+    story_points: 5
+    epic_id: "EPIC-001"
+    priority: "must"
+    dependencies: []
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 6
+      completed: 0
+      list: ["TASK-007", "TASK-008", "TASK-009", "TASK-010", "TASK-011", "TASK-012"]
+      status:
+        TASK-007: "to-do"
+        TASK-008: "to-do"
+        TASK-009: "to-do"
+        TASK-010: "to-do"
+        TASK-011: "to-do"
+        TASK-012: "to-do"
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-28T14:22:14Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-1-walking_skeleton (/bear-workflow:start 1)"
+  US-002:
+    title: "Import CSV au format commun (projets et temps)"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-1-walking_skeleton"
+    story_points: 8
+    epic_id: "EPIC-001"
+    priority: "must"
+    dependencies: ["US-001"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 9
+      completed: 0
+      list: ["TASK-013", "TASK-014", "TASK-015", "TASK-016", "TASK-017", "TASK-018", "TASK-019", "TASK-020", "TASK-021"]
+      status:
+        TASK-013: "to-do"
+        TASK-014: "to-do"
+        TASK-015: "to-do"
+        TASK-016: "to-do"
+        TASK-017: "to-do"
+        TASK-018: "to-do"
+        TASK-019: "to-do"
+        TASK-020: "to-do"
+        TASK-021: "to-do"
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-28T14:22:14Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-1-walking_skeleton (/bear-workflow:start 1)"
+  US-003:
+    title: "Liste de mes projets avec consommé, mêmes droits à l'écran et dans l'API"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-1-walking_skeleton"
+    story_points: 5
+    epic_id: "EPIC-001"
+    priority: "must"
+    dependencies: ["US-002"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 6
+      completed: 0
+      list: ["TASK-022", "TASK-023", "TASK-024", "TASK-025", "TASK-026", "TASK-027"]
+      status:
+        TASK-022: "to-do"
+        TASK-023: "to-do"
+        TASK-024: "to-do"
+        TASK-025: "to-do"
+        TASK-026: "to-do"
+        TASK-027: "to-do"
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-28T14:22:14Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-1-walking_skeleton (/bear-workflow:start 1)"
+  US-004:
+    title: "Correspondance des identifiants et traitement des anomalies"
+    status: "backlog"
+    sprint_id: null
+    story_points: 5
+    epic_id: "EPIC-001"
+    priority: "must"
+    dependencies: ["US-002"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-005:
+    title: "Rejouer un import sans créer de doublon"
+    status: "backlog"
+    sprint_id: null
+    story_points: 3
+    epic_id: "EPIC-001"
+    priority: "must"
+    dependencies: ["US-002"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-006:
+    title: "Vendu, consommé, reste à faire et atterrissage sur la fiche projet"
+    status: "backlog"
+    sprint_id: null
+    story_points: 5
+    epic_id: "EPIC-002"
+    priority: "must"
+    dependencies: ["US-003"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-007:
+    title: "Saisir le reste à faire par lot ou par profil"
+    status: "backlog"
+    sprint_id: null
+    story_points: 5
+    epic_id: "EPIC-002"
+    priority: "must"
+    dependencies: ["US-006"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-008:
+    title: "Marge vendue et marge à terminaison, avec masquage des coûts individuels"
+    status: "backlog"
+    sprint_id: null
+    story_points: 8
+    epic_id: "EPIC-002"
+    priority: "must"
+    dependencies: ["US-006"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-009:
+    title: "Échéancier et alerte de facturation"
+    status: "backlog"
+    sprint_id: null
+    story_points: 5
+    epic_id: "EPIC-002"
+    priority: "must"
+    dependencies: ["US-003"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-010:
+    title: "Staffing prévu à 8 semaines par personne et par profil"
+    status: "backlog"
+    sprint_id: null
+    story_points: 5
+    epic_id: "EPIC-002"
+    priority: "must"
+    dependencies: ["US-002"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-011:
+    title: "Point hebdomadaire prérempli par les données importées"
+    status: "backlog"
+    sprint_id: null
+    story_points: 5
+    epic_id: "EPIC-003"
+    priority: "must"
+    dependencies: ["US-006"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-012:
+    title: "Cotations par axe et statut global justifié"
+    status: "backlog"
+    sprint_id: null
+    story_points: 5
+    epic_id: "EPIC-003"
+    priority: "must"
+    dependencies: ["US-011"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-013:
+    title: "Confiance dans le prochain jalon et dérive de date"
+    status: "backlog"
+    sprint_id: null
+    story_points: 3
+    epic_id: "EPIC-003"
+    priority: "must"
+    dependencies: ["US-011"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-014:
+    title: "Fil de notes CP / DP avec décisions et actions"
+    status: "backlog"
+    sprint_id: null
+    story_points: 5
+    epic_id: "EPIC-003"
+    priority: "must"
+    dependencies: ["US-003"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-015:
+    title: "Demander un arbitrage et y répondre"
+    status: "backlog"
+    sprint_id: null
+    story_points: 5
+    epic_id: "EPIC-003"
+    priority: "must"
+    dependencies: ["US-003"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-016:
+    title: "Moteur d'alertes et rouge automatique"
+    status: "backlog"
+    sprint_id: null
+    story_points: 8
+    epic_id: "EPIC-004"
+    priority: "must"
+    dependencies: ["US-006", "US-012"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-017:
+    title: "Accueil du chef de projet : alertes classées et expliquées"
+    status: "backlog"
+    sprint_id: null
+    story_points: 8
+    epic_id: "EPIC-004"
+    priority: "must"
+    dependencies: ["US-016", "US-001"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-018:
+    title: "Accueil du directeur : décisions à prendre"
+    status: "backlog"
+    sprint_id: null
+    story_points: 5
+    epic_id: "EPIC-004"
+    priority: "must"
+    dependencies: ["US-016", "US-015"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-019:
+    title: "Activité des 4 semaines suivantes et alertes de staffing"
+    status: "backlog"
+    sprint_id: null
+    story_points: 5
+    epic_id: "EPIC-004"
+    priority: "must"
+    dependencies: ["US-010", "US-022"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-020:
+    title: "Chiffres de pilotage de la BU"
+    status: "backlog"
+    sprint_id: null
+    story_points: 8
+    epic_id: "EPIC-004"
+    priority: "must"
+    dependencies: ["US-008", "US-019"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-021:
+    title: "Thème clair par défaut et thème sombre conservé"
+    status: "backlog"
+    sprint_id: null
+    story_points: 3
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: ["US-001"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-022:
+    title: "Graphiques ECharts lisibles avec tableau de données"
+    status: "backlog"
+    sprint_id: null
+    story_points: 5
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: ["US-021"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-023:
+    title: "Fraîcheur des données par source"
+    status: "backlog"
+    sprint_id: null
+    story_points: 2
+    epic_id: "EPIC-006"
+    priority: "should"
+    dependencies: ["US-002"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-024:
+    title: "Connecteur Float en lecture seule"
+    status: "backlog"
+    sprint_id: null
+    story_points: 5
+    epic_id: "EPIC-006"
+    priority: "should"
+    dependencies: ["US-002", "US-004"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-025:
+    title: "Proposition de synthèse IA du point hebdomadaire"
+    status: "backlog"
+    sprint_id: null
+    story_points: 5
+    epic_id: "EPIC-006"
+    priority: "should"
+    dependencies: ["US-011"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 0
+      completed: 0
+      list: []
+    history:
+      - timestamp: "2026-12-28T13:38:26Z"
+        from: "none"
+        to: "backlog"
+        by: "auto"
+        reason: "Story créée par /bear-workflow:plan --only=backlog"
+cross_cutting_tasks:
+  TASK-001:
+    title: "Spike compatibilité API Platform 5 / Live Components × PHP 8.6"
+    status: "to-do"
+  TASK-002:
+    title: "Squelette Symfony 8.2, Dockerfile FrankenPHP et compose.yaml"
+    status: "to-do"
+  TASK-003:
+    title: "Outillage qualité (PHPStan, PHP-CS-Fixer, Deptrac, PHPUnit, Behat, Infection)"
+    status: "to-do"
+  TASK-004:
+    title: "CI GitHub Actions"
+    status: "to-do"
+  TASK-005:
+    title: "Déploiement demo sur Railway"
+    status: "to-do"
+  TASK-006:
+    title: "README et CHANGELOG initial"
+    status: "to-do"
+routing:
+  auto_transitions:
+    enabled: true
+    run_on_session_start: false
+    run_on_task_complete: true
+    rules: []

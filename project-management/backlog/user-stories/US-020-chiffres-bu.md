@@ -1,0 +1,100 @@
+# US-020: Chiffres de pilotage de la BU
+
+## Métadonnées
+- **ID**: US-020
+- **EPIC**: EPIC-004
+- **Sprint**: sprint-5-bu_et_p1 (prévisionnel)
+- **Statut**: suivi dans .bmad/sprint-status.yaml
+- **Points**: 8
+- **Priorité (MoSCoW)**: Must
+- **Persona**: P-002
+- **Créé le**: 2026-12-28
+- **Mis à jour**: 2026-12-28
+
+## Traçabilité
+- **Implements**: FR-018
+- **Dépend de**: US-008, US-019
+- **Bloque**: aucune
+- **Spec Technique**: tech-spec § 5.1 (ChiffresBu, formules) ; architecture/api.md (bu/chiffres)
+
+## User Story
+
+**En tant que** directeur de La Fabrique (P-002),
+**je veux** les chiffres de pilotage de la BU,
+**afin** de suivre l'entité.
+
+## Conversation
+
+- Où sont saisies les cibles (TACE 85 %, CA 150–200 k€) au prototype ?
+- Mois en cours ou dernier mois clos ?
+
+## Critères d'Acceptation
+
+### CA-1 (nominal) : Chiffres du mois
+```gherkin
+GIVEN le jeu fictif
+WHEN l'accueil DP s'affiche
+THEN TACE, intercontrat, congés, CA produit, marge, TJM réalisé, carnet et facturation du mois sont affichés avec leur cible quand elle existe
+```
+
+### CA-2 (alternatif) : Sous la cible
+```gherkin
+GIVEN un TACE de 80 %
+WHEN l'accueil s'affiche
+THEN il est signalé « sous la cible de 85 % » avec un libellé
+```
+
+### CA-3 (alternatif) : Tendance
+```gherkin
+GIVEN 6 mois de données
+WHEN j'ouvre un chiffre
+THEN sa tendance et le détail sont accessibles avec la formule
+```
+
+### CA-4 (erreur) : Accès CP
+```gherkin
+GIVEN le profil CP
+WHEN il appelle GET /api/v1/bu/chiffres
+THEN la réponse est 403
+```
+
+### CA-5 (erreur) : Données incomplètes
+```gherkin
+GIVEN un mois sans import de temps
+WHEN les chiffres s'affichent
+THEN les indicateurs concernés sont « non disponibles » avec la fraîcheur de la source
+```
+
+## Critères par couche
+
+| Couche | Critère |
+|--------|---------|
+| UI (Twig / Live Components) | Accueil DP > ChiffresBu (tuiles avec cible) ; accessible au clavier, statuts avec libellé, français |
+| API (API Platform) | GET /api/v1/bu/chiffres?mois= ; mêmes voters et mêmes handlers que l'écran, erreurs RFC 9457 |
+| Persistance (Doctrine / PostgreSQL) | fait_quotidien_projet, fait_quotidien_personne ; migration versionnée et réversible |
+
+## Notes techniques
+
+Formules Tace, CaProduit, TjmRealise, CarnetCommandes testées à 100 %. BuVoter.
+
+## Tasks
+
+| ID | Type | Description | Estimation |
+|----|------|-------------|------------|
+| - | - | Décomposition faite par `/bear-workflow:start 5` | - |
+
+_Les statuts des tasks sont suivis dans `.bmad/sprint-status.yaml`._
+
+## Progression
+
+0/0 tasks complétées (0%) <!-- dérivé de .bmad/sprint-status.yaml -->
+
+## Definition of Done
+
+Voir [definition-of-done.md](../../definition-of-done.md).
+
+- [ ] Tous les critères d'acceptation validés (tests Behat ou PHPUnit par CA)
+- [ ] Code reviewé
+- [ ] Tests unitaires passent
+- [ ] Tests d'intégration passent (dont droits écran et API)
+- [ ] Documentation mise à jour (OpenAPI exporté)

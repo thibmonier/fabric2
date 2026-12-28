@@ -1,0 +1,100 @@
+# US-011: Point hebdomadaire prérempli par les données importées
+
+## Métadonnées
+- **ID**: US-011
+- **EPIC**: EPIC-003
+- **Sprint**: sprint-3-suivi_hebdo (prévisionnel)
+- **Statut**: suivi dans .bmad/sprint-status.yaml
+- **Points**: 5
+- **Priorité (MoSCoW)**: Must
+- **Persona**: P-001
+- **Créé le**: 2026-12-28
+- **Mis à jour**: 2026-12-28
+
+## Traçabilité
+- **Implements**: FR-007
+- **Dépend de**: US-006
+- **Bloque**: US-012, US-013, US-025
+- **Spec Technique**: tech-spec § 5.2 (PointHebdo), § 6.3 ; architecture/erd.md (point_hebdo)
+
+## User Story
+
+**En tant que** chef de projet (P-001),
+**je veux** un point hebdomadaire prérempli,
+**afin** d'y passer moins de 10 minutes.
+
+## Conversation
+
+- Quels champs reprendre de la semaine précédente : cotations, confiance, commentaires ?
+- Le point est-il modifiable après enregistrement dans la semaine ?
+
+## Critères d'Acceptation
+
+### CA-1 (nominal) : Préremplissage
+```gherkin
+GIVEN un point de la semaine précédente
+WHEN j'ouvre le nouveau point
+THEN les valeurs précédentes et les chiffres importés (consommé, RAF, atterrissage) sont repris
+```
+
+### CA-2 (alternatif) : Premier point
+```gherkin
+GIVEN aucun point précédent
+WHEN j'ouvre le point
+THEN seuls les chiffres importés sont préremplis
+```
+
+### CA-3 (alternatif) : Mobile
+```gherkin
+GIVEN un écran de 375 px de large
+WHEN je remplis le point
+THEN tous les champs sont utilisables sans défilement horizontal
+```
+
+### CA-4 (erreur) : Doublon de semaine
+```gherkin
+GIVEN un point déjà enregistré pour la semaine
+WHEN j'en crée un second
+THEN la création est refusée et le point existant est proposé
+```
+
+### CA-5 (erreur) : Projet d'un autre CP
+```gherkin
+GIVEN le profil CP
+WHEN il ouvre le point d'un projet qui n'est pas le sien
+THEN la réponse est 403 à l'écran et dans l'API
+```
+
+## Critères par couche
+
+| Couche | Critère |
+|--------|---------|
+| UI (Twig / Live Components) | PointHebdo (Live Component, responsive) ; accessible au clavier, statuts avec libellé, français |
+| API (API Platform) | GET /api/v1/projets/{id}/points-hebdo/nouveau, POST /api/v1/projets/{id}/points-hebdo ; mêmes voters et mêmes handlers que l'écran, erreurs RFC 9457 |
+| Persistance (Doctrine / PostgreSQL) | point_hebdo UNIQUE (projet_id, semaine) ; migration versionnée et réversible |
+
+## Notes techniques
+
+Mesurer le temps de remplissage en démonstration (KPI du PRD).
+
+## Tasks
+
+| ID | Type | Description | Estimation |
+|----|------|-------------|------------|
+| - | - | Décomposition faite par `/bear-workflow:start 3` | - |
+
+_Les statuts des tasks sont suivis dans `.bmad/sprint-status.yaml`._
+
+## Progression
+
+0/0 tasks complétées (0%) <!-- dérivé de .bmad/sprint-status.yaml -->
+
+## Definition of Done
+
+Voir [definition-of-done.md](../../definition-of-done.md).
+
+- [ ] Tous les critères d'acceptation validés (tests Behat ou PHPUnit par CA)
+- [ ] Code reviewé
+- [ ] Tests unitaires passent
+- [ ] Tests d'intégration passent (dont droits écran et API)
+- [ ] Documentation mise à jour (OpenAPI exporté)

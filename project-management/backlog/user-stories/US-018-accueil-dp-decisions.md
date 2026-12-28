@@ -1,0 +1,100 @@
+# US-018: Accueil du directeur : décisions à prendre
+
+## Métadonnées
+- **ID**: US-018
+- **EPIC**: EPIC-004
+- **Sprint**: sprint-4-alertes_accueils (prévisionnel)
+- **Statut**: suivi dans .bmad/sprint-status.yaml
+- **Points**: 5
+- **Priorité (MoSCoW)**: Must
+- **Persona**: P-002
+- **Créé le**: 2026-12-28
+- **Mis à jour**: 2026-12-28
+
+## Traçabilité
+- **Implements**: FR-015
+- **Dépend de**: US-016, US-015
+- **Bloque**: aucune
+- **Spec Technique**: tech-spec § 5.2 (DecisionsAPrendre) ; architecture/api.md (accueil)
+
+## User Story
+
+**En tant que** directeur de La Fabrique (P-002),
+**je veux** chaque projet critique présenté comme une décision à prendre,
+**afin** d'agir sans ouvrir le projet.
+
+## Conversation
+
+- Les arbitrages ouverts font-ils partie des décisions à prendre ?
+- Combien de décisions au plus sur l'accueil ?
+
+## Critères d'Acceptation
+
+### CA-1 (nominal) : Décisions
+```gherkin
+GIVEN 3 projets critiques sur 12
+WHEN l'accueil DP s'affiche
+THEN chiffres, cause, options et échéance sont visibles pour chacun
+```
+
+### CA-2 (alternatif) : Projet sous contrôle
+```gherkin
+GIVEN un projet orange avec analyse du CP
+WHEN l'accueil DP s'affiche
+THEN il n'apparaît pas dans les décisions
+```
+
+### CA-3 (alternatif) : Arbitrage ouvert
+```gherkin
+GIVEN un arbitrage ouvert
+WHEN l'accueil DP s'affiche
+THEN il apparaît avec un accès direct à la réponse
+```
+
+### CA-4 (erreur) : Rouge sans analyse
+```gherkin
+GIVEN un projet rouge sans point hebdo
+WHEN l'accueil DP s'affiche
+THEN il apparaît avec « Aucune analyse du chef de projet »
+```
+
+### CA-5 (erreur) : Accès CP
+```gherkin
+GIVEN le profil CP
+WHEN il appelle le bloc décisions de l'accueil DP
+THEN il ne le reçoit pas (403 ou bloc absent) à l'écran comme dans l'API
+```
+
+## Critères par couche
+
+| Couche | Critère |
+|--------|---------|
+| UI (Twig / Live Components) | Accueil DP > DecisionsAPrendre ; accessible au clavier, statuts avec libellé, français |
+| API (API Platform) | GET /api/v1/accueil (profil DP) ; mêmes voters et mêmes handlers que l'écran, erreurs RFC 9457 |
+| Persistance (Doctrine / PostgreSQL) | alerte, arbitrage, point_hebdo ; migration versionnée et réversible |
+
+## Notes techniques
+
+Aucune note supplémentaire.
+
+## Tasks
+
+| ID | Type | Description | Estimation |
+|----|------|-------------|------------|
+| - | - | Décomposition faite par `/bear-workflow:start 4` | - |
+
+_Les statuts des tasks sont suivis dans `.bmad/sprint-status.yaml`._
+
+## Progression
+
+0/0 tasks complétées (0%) <!-- dérivé de .bmad/sprint-status.yaml -->
+
+## Definition of Done
+
+Voir [definition-of-done.md](../../definition-of-done.md).
+
+- [ ] Tous les critères d'acceptation validés (tests Behat ou PHPUnit par CA)
+- [ ] Code reviewé
+- [ ] Tests unitaires passent
+- [ ] Tests d'intégration passent (dont droits écran et API)
+- [ ] Documentation mise à jour (OpenAPI exporté)

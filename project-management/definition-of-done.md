@@ -1,0 +1,45 @@
+# Definition of Done — prototype (lot 0)
+
+Une story est « done » quand **tous** les points ci-dessous sont vrais. Pile : PHP 8.6, Symfony 8.2, FrankenPHP,
+API Platform, Doctrine / PostgreSQL, Twig + Live Components (voir [tech-spec.md](./tech-spec.md)).
+
+## Code
+
+- [ ] Revue faite (relecture de la PR, même par l'auteur seul avec la checklist de revue) et PR fusionnée en squash
+- [ ] Conventions : PER-CS 3.0, Conventional Commits, `// Story: US-xxx` sur les fichiers principaux
+- [ ] SOLID, KISS : méthodes < 20 lignes, aucune règle métier dans un contrôleur, un gabarit ou une ressource API
+- [ ] Frontières de modules respectées (Deptrac vert) ; `Domain` sans dépendance à Symfony ni Doctrine
+
+## Tests
+
+- [ ] TDD : chaque critère d'acceptation a au moins un test (PHPUnit ou Behat) qui a d'abord échoué
+- [ ] Couverture ≥ 80 % (globale et sur le code de la story) ; **100 % des formules §10 et des droits touchés**
+- [ ] Intégration sur PostgreSQL réel ; droits testés par l'écran **et** par l'API avec les profils CP et DP
+- [ ] Parcours E2E Behat/Panther mis à jour si la story change un parcours principal
+- [ ] Infection sur le domaine touché : MSI ≥ 80 %
+- [ ] CI verte ; aucun test instable (horloge injectée, pas de `sleep`)
+
+## Critères par couche
+
+| Couche | Critère |
+|--------|---------|
+| UI | WCAG 2.2 AA (axe-core sans erreur, navigation clavier), statut avec libellé, tableau sous chaque graphique, lisible sans défilement à 1 440 px, français |
+| API | opération API pour chaque action d'écran (test de parité vert), mêmes voters, erreurs RFC 9457, OpenAPI exporté sans rupture non annoncée |
+| Persistance | migration Doctrine versionnée et réversible, contraintes et index de l'ERD, historisation auteur et date des saisies |
+
+## Qualité et sécurité
+
+- [ ] PHPStan niveau max sans erreur ni nouvelle ligne de baseline
+- [ ] API < 200 ms (p95) et écran < 2 s sur le jeu fictif ; pas de N+1 (≤ 15 requêtes SQL par page)
+- [ ] `composer audit` et scan d'image sans vulnérabilité critique ou haute
+- [ ] Aucun secret, aucune donnée réelle, aucune donnée personnelle complète dans le code, les tests ou les journaux
+
+## Documentation
+
+- [ ] Tech-spec, ERD ou api.md mis à jour si la story les change ; ADR si une décision d'architecture est prise
+- [ ] CHANGELOG (Keep a Changelog) mis à jour
+
+## Déploiement et validation
+
+- [ ] Image construite par la CI et déployée sur l'environnement demo (Railway, données fictives), migrations appliquées
+- [ ] Démonstration de la story sur demo validée par le Product Owner (critères d'acceptation cochés dans `.bmad/sprint-status.yaml`)
