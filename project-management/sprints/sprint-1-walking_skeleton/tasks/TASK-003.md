@@ -26,7 +26,7 @@ Installer et configurer PHPStan niveau max, PHP-CS-Fixer PER-CS 3.0, Deptrac (Do
 
 ## Critères de validation
 
-- [ ] chaque outil passe sur le squelette via `docker compose exec`
+- [x] chaque outil passe sur le squelette via `docker compose exec`
 
 ## Bloqueur
 

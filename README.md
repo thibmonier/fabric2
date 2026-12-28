@@ -46,6 +46,27 @@ docker compose run --rm web php bin/console doctrine:database:create --env=test 
 docker compose run --rm web php bin/console doctrine:migrations:migrate --env=test --no-interaction
 ```
 
+## Contrat OpenAPI
+
+```bash
+docker compose run --rm --no-deps web php bin/console api:openapi:export --output=docs/openapi.json
+```
+
+Le fichier `docs/openapi.json` est versionné ; la CI l'exporte aussi en artefact. Les erreurs de l'API suivent la
+RFC 9457 (`application/problem+json`).
+
+## Accessibilité (axe-core)
+
+Audit WCAG 2.2 AA de la connexion et des trois accueils, avec Chrome headless partagé avec le conteneur web
+(l'application doit tourner : `docker compose up -d web`) :
+
+```bash
+docker run -d --name chrome --network container:fabric2-web-1 --shm-size=1g chromedp/headless-shell:latest --ignore-certificate-errors "--remote-allow-origins=*"
+docker run --rm --network container:fabric2-web-1 -v "$PWD/Tools/axe-audit.mjs:/in/axe-audit.mjs:ro" node:24-bookworm-slim \
+  sh -c 'mkdir /w && cd /w && cp /in/axe-audit.mjs . && npm init -y >/dev/null && npm i --silent puppeteer-core axe-core && node axe-audit.mjs http://localhost:9222 https://localhost:8443'
+docker stop chrome && docker rm chrome
+```
+
 ## Organisation du code
 
 `src/{Acces,Integration,Projet,Staffing,Shared}/{Domain,Application,Infrastructure,Presentation}` (architecture

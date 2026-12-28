@@ -22,7 +22,7 @@ Pipeline : lint, PHP-CS-Fixer, PHPStan, Deptrac, PHPUnit et Behat sur PostgreSQL
 ## Critères de validation
 
 - [ ] CI verte sur la branche de la tâche
-- [ ] actions épinglées par SHA
+- [x] actions épinglées par SHA
 
 ## Bloqueur
 

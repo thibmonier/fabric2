@@ -22,7 +22,7 @@ Scénarios Gherkin des 5 critères, par l'écran et par l'API.
 
 ## Critères de validation
 
-- [ ] 5 scénarios verts, écrits avant le code (rouge d'abord)
+- [x] 5 scénarios verts, écrits avant le code (rouge d'abord)
 
 ## Bloqueur
 

@@ -21,7 +21,7 @@ Vérifier que API Platform 5, Symfony UX Live Components, Doctrine ORM 3 et Fran
 
 ## Critères de validation
 
-- [ ] `composer require` des paquets cibles sans conflit sous PHP 8.6, ou repli 8.5 décidé et documenté
+- [x] `composer require` des paquets cibles sans conflit sous PHP 8.6, ou repli 8.5 décidé et documenté
 
 ## Bloqueur
 

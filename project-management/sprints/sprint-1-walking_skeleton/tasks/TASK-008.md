@@ -25,9 +25,9 @@ Port `IdentityProvider` (Domain) et adaptateur de profil simulé. Authenticator 
 
 ## Critères de validation
 
-- [ ] tests unitaires de l'adaptateur
-- [ ] cookie conforme (test d'intégration)
-- [ ] CA-3 : session invalidée
+- [x] tests unitaires de l'adaptateur
+- [x] cookie conforme (test d'intégration)
+- [x] CA-3 : session invalidée
 
 ## Bloqueur
 

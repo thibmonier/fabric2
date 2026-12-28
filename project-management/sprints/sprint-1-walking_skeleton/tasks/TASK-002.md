@@ -25,9 +25,9 @@ Créer le projet Symfony 8.2 avec les modules `src/{Acces,Integration,Projet,Sta
 
 ## Critères de validation
 
-- [ ] `docker compose up` sert la page d'accueil Symfony
-- [ ] hadolint sans erreur
-- [ ] le conteneur tourne en non-root
+- [x] `docker compose up` sert la page d'accueil Symfony
+- [x] hadolint sans erreur
+- [x] le conteneur tourne en non-root
 
 ## Bloqueur
 
