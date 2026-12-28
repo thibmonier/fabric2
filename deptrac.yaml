@@ -95,7 +95,8 @@ deptrac:
         IntegrationInfrastructure: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine]
         IntegrationPresentation: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
         ProjetDomain: [SharedDomain]
-        ProjetApplication: [ProjetDomain, SharedDomain, SharedApplication]
+        # La liste des projets porte les indicateurs de la fiche : ProjetApplication appelle le cas d'usage de Statistiques.
+        ProjetApplication: [ProjetDomain, SharedDomain, SharedApplication, StatistiquesApplication]
         ProjetInfrastructure: [ProjetDomain, SharedDomain, Symfony, Doctrine]
         ProjetPresentation: [ProjetDomain, ProjetApplication, StatistiquesDomain, StatistiquesApplication, SharedDomain, Symfony, ApiPlatform, Twig]
         StaffingDomain: [SharedDomain]

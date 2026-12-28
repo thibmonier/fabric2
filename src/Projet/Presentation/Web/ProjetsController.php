@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-006, US-007
+// Story: US-003, US-006, US-007, US-031
 
 namespace App\Projet\Presentation\Web;
 
@@ -39,10 +39,14 @@ final readonly class ProjetsController
     {
         $this->droit->exigerListe();
         $tri = ColonneTri::depuis($requete->query->getString('tri'));
-        $descendant = 'desc' === $requete->query->getString('ordre');
+        // Sans ordre demandé, la dérive part du pire (décroissante) ; les autres colonnes, de A à Z.
+        $ordre = $requete->query->getString('ordre');
+        $descendant = '' === $ordre ? ColonneTri::Derive === $tri : 'desc' === $ordre;
+        $recherche = trim($requete->query->getString('q'));
 
         return new Response($this->twig->render('projets/index.html.twig', [
-            'projets' => ($this->lister)(new ListerProjets($tri, $descendant)),
+            'projets' => ($this->lister)(new ListerProjets($tri, $descendant, '' === $recherche ? null : $recherche)),
+            'recherche' => $recherche,
             'tri' => $tri->value,
             'ordre' => $descendant ? 'desc' : 'asc',
         ]));

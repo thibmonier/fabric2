@@ -10,5 +10,5 @@ use App\Projet\Domain\ColonneTri;
 
 final readonly class ListerProjets
 {
-    public function __construct(public ColonneTri $tri = ColonneTri::Nom, public bool $descendant = false) {}
+    public function __construct(public ColonneTri $tri = ColonneTri::Derive, public bool $descendant = true, public ?string $recherche = null) {}
 }

@@ -28,6 +28,11 @@
 
 - Colonnes Santé, 8 semaines, Prochain jalon : état vide justifié (US-012, US-013, historique non stocké).
 - Marge finale masquée (US-008) : motif à la place du chiffre.
+- Dérive sans couleur : la maquette la colore selon la santé du projet ; sans seuils d'alerte (US-009) ni santé (US-012), elle est affichée avec son signe (« +10,00 % », « −5,00 % ») et jamais en couleur.
+- Chiffres à deux décimales avec l'unité (« 214,00 j »), comme la fiche, au lieu des entiers de la maquette ; la barre de budget (pointillé) de la colonne Consommé n'est pas reprise : le budget révisé n'a pas encore d'écran (sous-titre sans mention du pointillé).
+- Colonne Client supprimée : le client est la sous-ligne de la colonne Projet (comme la maquette) ; `?tri=client` reste valable par l'URL mais n'a pas d'en-tête. Colonne « Prochain jalon » non triable (pas de donnée).
+- Recherche : `?q=` filtre le nom et le client, sans tenir compte de la casse (les accents comptent) ; le champ de saisie est celui de l'en-tête (coque). L'API de liste n'a pas de filtre `q`.
+- Requêtes : les indicateurs sont lus projet par projet via `IndicateursProjetHandler` (quelques requêtes par projet, linéaire) ; limite assumée dans le code (`shortcut`), à remplacer par la lecture des faits quotidiens.
 
 ## Critères d'Acceptation
 

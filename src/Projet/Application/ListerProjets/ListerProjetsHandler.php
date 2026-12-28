@@ -2,22 +2,49 @@
 
 declare(strict_types=1);
 
-// Story: US-003
+// Story: US-003, US-031
 
 namespace App\Projet\Application\ListerProjets;
 
+use App\Projet\Domain\ColonneTri;
 use App\Projet\Domain\ProjetConsomme;
 use App\Projet\Domain\ProjetLecture;
 use App\Shared\Application\PerimetreCourant;
+use App\Statistiques\Application\IndicateursProjetHandler;
 
-/** Projets du périmètre de la personne connectée, avec leur consommé. Même handler pour l'écran et l'API. */
+/**
+ * Projets du périmètre de la personne connectée, avec leur consommé et les indicateurs de la fiche. Même handler pour l'écran et l'API.
+ *
+ * shortcut : les indicateurs sont demandés projet par projet au handler de la fiche (quelques requêtes chacun, linéaire en nombre de projets),
+ * ce qui suffit pour la douzaine de projets d'un portefeuille ; à remplacer par la lecture des faits quotidiens en une requête
+ * quand les alertes (US-009+) ou le volume l'exigeront.
+ */
 final readonly class ListerProjetsHandler
 {
-    public function __construct(private ProjetLecture $projets, private PerimetreCourant $perimetre) {}
+    public function __construct(private ProjetLecture $projets, private PerimetreCourant $perimetre, private IndicateursProjetHandler $indicateurs) {}
 
-    /** @return list<ProjetConsomme> */
+    /** @return list<ProjetListe> */
     public function __invoke(ListerProjets $requete = new ListerProjets()): array
     {
-        return $this->projets->lister($this->perimetre->obtenir(), $requete->tri, $requete->descendant);
+        $projets = $this->projets->lister($this->perimetre->obtenir(), $requete->tri, $requete->descendant, $requete->recherche);
+        $lignes = array_map(fn(ProjetConsomme $projet): ProjetListe => new ProjetListe($projet, ($this->indicateurs)($projet->id)), $projets);
+
+        return ColonneTri::Derive === $requete->tri ? $this->trierParDerive($lignes, $requete->descendant) : $lignes;
+    }
+
+    /**
+     * Tri stable : à dérive égale, l'ordre de la lecture (nom) est conservé. « Non calculable » reste en dernier dans les deux sens.
+     *
+     * @param list<ProjetListe> $lignes
+     *
+     * @return list<ProjetListe>
+     */
+    private function trierParDerive(array $lignes, bool $descendant): array
+    {
+        $calculables = array_values(array_filter($lignes, static fn(ProjetListe $ligne): bool => null !== $ligne->derive()));
+        $sens = $descendant ? -1 : 1;
+        usort($calculables, static fn(ProjetListe $a, ProjetListe $b): int => $sens * ($a->derive() <=> $b->derive()));
+
+        return [...$calculables, ...array_filter($lignes, static fn(ProjetListe $ligne): bool => null === $ligne->derive())];
     }
 }

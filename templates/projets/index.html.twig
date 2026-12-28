@@ -1,46 +1,68 @@
-{# Story: US-003 #}
+{# Story: US-003, US-031 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Projets · Pilotage de La Fabrique{% endblock %}
 
-{% macro entete(colonne, libelle, tri, ordre) %}
-    {% set sens = tri == colonne ? (ordre == 'asc' ? 'ascending' : 'descending') : 'none' %}
-    {% set prochain = tri == colonne and ordre == 'asc' ? 'desc' : 'asc' %}
-    <th scope="col"{% if sens != 'none' %} aria-sort="{{ sens }}"{% endif %}>
-        <a href="{{ path('projets', {tri: colonne, ordre: prochain}) }}">{{ libelle }}<span class="sr-only"> : trier par ordre {{ prochain == 'asc' ? 'croissant' : 'décroissant' }}</span></a>
-    </th>
-{% endmacro %}
-
 {% block contenu %}
-    <h1>Projets</h1>
-    <p class="sous-titre">Le consommé est la somme des temps imputés, en jours. Les projets terminés sont affichés.</p>
+    <div class="liste-projets">
+        <twig:TitrePage titre="Projets" />
 
-    <section class="carte carte--large" aria-labelledby="titre-projets">
-        <h2 id="titre-projets">Liste des projets</h2>
-        {% if projets is empty %}
-            <p>Aucun projet pour le moment.</p>
+        {% if recherche is not empty and projets is empty %}
+            <twig:Carte titre="Recherche" idTitre="titre-recherche">
+                <p><span data-recherche-vide>Aucun projet ne correspond à « {{ recherche }} »</span>. <a href="{{ path('projets') }}">Voir tous les projets</a></p>
+            </twig:Carte>
+        {% elseif projets is empty %}
+            <twig:Carte titre="Projets" idTitre="titre-projets">
+                <p>Aucun projet pour le moment.</p>
+            </twig:Carte>
         {% else %}
-            <table class="tableau" data-projets>
-                <caption class="sr-only">Projets, {{ projets|length }} au total, triés par {{ {nom: 'nom', client: 'client', consomme: 'consommé'}[tri] }}</caption>
-                <thead>
-                    <tr>
-                        {{ _self.entete('nom', 'Projet', tri, ordre) }}
-                        {{ _self.entete('client', 'Client', tri, ordre) }}
-                        <th scope="col">Chef de projet</th>
-                        {{ _self.entete('consomme', 'Consommé (jours)', tri, ordre) }}
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for projet in projets %}
-                        <tr data-projet="{{ projet.id }}">
-                            <th scope="row"><a href="{{ path('projet_voir', {id: projet.id}) }}">{{ projet.nom }}</a></th>
-                            <td>{{ projet.client }}</td>
-                            <td>{{ projet.chefProjet }}</td>
-                            <td data-consomme class="nombre">{{ projet.consomme|number_format(2, ',', ' ') }} j</td>
+            {% set libelles = {derive: 'dérive', nom: 'nom', client: 'client', consomme: 'consommé'} %}
+            {# Lien de tri d'une colonne : le sens s'inverse si elle est déjà triée, la dérive part du pire, la recherche est conservée. #}
+            {% set liens = {} %}
+            {% for colonne in ['nom', 'consomme', 'derive'] %}
+                {% set liens = liens|merge({(colonne): path('projets', {tri: colonne, ordre: tri == colonne ? (ordre == 'asc' ? 'desc' : 'asc') : ('derive' == colonne ? 'desc' : 'asc'), q: recherche ?: null})}) %}
+            {% endfor %}
+            {% set sens = ordre == 'asc' ? 'ascendant' : 'descendant' %}
+            <twig:Carte :titre="projets|length == 1 ? '1 projet' : projets|length ~ ' projets'" :sousTitre="'Triés par ' ~ libelles[tri] ~ (ordre == 'asc' ? ' croissante' : ' décroissante') ~ ' · le nom ouvre la fiche du projet' ~ (recherche is not empty ? ' · recherche « ' ~ recherche ~ ' »' : '')" idTitre="titre-projets">
+                <twig:Tableau :legende="'Projets, ' ~ projets|length ~ ' au total, triés par ' ~ libelles[tri]" class="table-donnees--projets" data-projets>
+                    <thead>
+                        <tr>
+                            <twig:ColonneTri libelle="Projet" :href="liens.nom" :sens="'nom' == tri ? sens : null" />
+                            <th scope="col" class="table-donnees__entete--gauche">Chef de projet</th>
+                            <th scope="col">Santé</th>
+                            <th scope="col" class="table-donnees__entete--droite">Vendu</th>
+                            <twig:ColonneTri libelle="Consommé" :href="liens.consomme" :sens="'consomme' == tri ? sens : null" alignement="droite" />
+                            <th scope="col" class="table-donnees__entete--droite">Reste</th>
+                            <th scope="col" class="table-donnees__entete--droite">Atterrissage</th>
+                            <twig:ColonneTri libelle="Dérive" :href="liens.derive" :sens="'derive' == tri ? sens : null" alignement="droite" />
+                            <th scope="col">8 semaines</th>
+                            <th scope="col" class="table-donnees__entete--droite">Marge finale</th>
+                            <th scope="col" class="table-donnees__entete--droite">Prochain jalon</th>
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {% import 'projets/_indicateurs_liste.html.twig' as f %}
+                        {% for ligne in projets %}
+                            {% set projet = ligne.projet %}
+                            {% set indicateurs = ligne.indicateurs %}
+                            <tr data-projet="{{ projet.id }}">
+                                <th scope="row"><a href="{{ path('projet_voir', {id: projet.id}) }}">{{ projet.nom }}</a><br><span class="sous-ligne">{{ projet.client }}</span></th>
+                                <td>{{ projet.chefProjet }}<br><span class="sous-ligne">{{ projet.type|capitalize }}</span></td>
+                                <td>{{ f.vide('sante') }}</td>
+                                <td class="nombre" data-vendu>{{ f.jours(indicateurs.venduJours) }}</td>
+                                <td class="nombre" data-consomme>{{ f.jours(indicateurs.consommeJours) }}</td>
+                                <td class="nombre" data-reste>{{ f.jours(indicateurs.resteAFaireJours, 'non saisi') }}</td>
+                                <td class="nombre" data-atterrissage>{{ f.jours(indicateurs.atterrissage.valeur) }}</td>
+                                <td class="nombre">{{ f.derive(indicateurs.derivePourcentage) }}</td>
+                                <td>{{ f.vide('huit-semaines') }}</td>
+                                <td class="nombre">{{ f.marge(indicateurs) }}</td>
+                                <td class="nombre">{{ f.vide('jalon') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </twig:Tableau>
+                <p class="liste-projets__note">Santé, 8 semaines et prochain jalon seront renseignés avec les alertes, l'historique et les jalons (US-012, US-013) ; le reste à faire apparaît à sa première saisie.</p>
+            </twig:Carte>
         {% endif %}
-    </section>
+    </div>
 {% endblock %}

@@ -10,6 +10,7 @@ use App\Integration\Domain\EcritureDonnees;
 use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\SourceAdapter;
 use App\Projet\Domain\ColonneTri;
+use App\Projet\Domain\ProjetConsomme;
 use App\Projet\Infrastructure\Doctrine\DbalProjetLecture;
 use App\Projet\Infrastructure\Doctrine\PerimetreExtension;
 use App\Shared\Domain\PerimetreProjets;
@@ -84,7 +85,12 @@ final class ProjetsHttpTest extends WebTestCase
 
         self::assertSame(array_reverse($croissant), $decroissant);
         self::assertSame('descending', $this->enteteTrie('/projets?tri=consomme&ordre=desc'));
-        self::assertSame('ascending', $this->enteteTrie('/projets?tri=client'));
+        // Le client est la sous-ligne de la colonne Projet (maquette) : il se trie par l'URL, sans en-tête propre.
+        $this->client->request('GET', '/projets?tri=client');
+        $clients = $this->client->getCrawler()->filter('th[scope=row] .sous-ligne')->each(static fn($client): string => $client->text());
+        $tries = $clients;
+        sort($tries);
+        self::assertSame($tries, $clients);
     }
 
     public function testUnTriInconnuRetombeSurLaDeriveDecroissante(): void
@@ -120,7 +126,7 @@ final class ProjetsHttpTest extends WebTestCase
     public function testLaRechercheFiltreSurLeNomEtLeClientSansCasseNiJokers(): void
     {
         $lecture = new DbalProjetLecture($this->connexion(), new PerimetreExtension());
-        $noms = static fn(array $projets): array => array_map(static fn($projet): string => $projet->nom, $projets);
+        $noms = static fn(array $projets): array => array_values(array_map(static fn(mixed $projet): string => $projet instanceof ProjetConsomme ? $projet->nom : '', $projets));
 
         self::assertSame(['Refonte du portail'], $noms($lecture->lister(PerimetreProjets::tous(), ColonneTri::Nom, false, 'PORTAIL')));
         self::assertSame(['Intranet RH', 'Refonte du portail'], $noms($lecture->lister(PerimetreProjets::tous(), ColonneTri::Nom, false, 'client alpha')));

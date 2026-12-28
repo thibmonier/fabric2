@@ -10,7 +10,6 @@ use App\Projet\Application\ListerProjets\ListerProjetsHandler;
 use App\Projet\Application\ListerProjets\ProjetListe;
 use App\Projet\Domain\ColonneTri;
 use App\Projet\Domain\ProjetConsomme;
-use App\Projet\Domain\ProjetLecture;
 use App\Shared\Application\PerimetreCourant;
 use App\Shared\Domain\PerimetreProjets;
 use App\Statistiques\Application\IndicateursProjetHandler;
@@ -101,7 +100,11 @@ final class ListerProjetsEnrichiTest extends TestCase
         self::assertNotNull($liste[0]->indicateurs->margeATerminaison->raisonMasquage);
     }
 
-    /** @param list<ProjetListe> $liste @return list<string> */
+    /**
+     * @param list<ProjetListe> $liste
+     *
+     * @return list<string>
+     */
     private function ids(array $liste): array
     {
         return array_map(static fn($ligne): string => $ligne->projet->id, $liste);

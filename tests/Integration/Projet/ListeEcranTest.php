@@ -61,7 +61,7 @@ final class ListeEcranTest extends WebTestCase
         $this->client->request('GET', '/api/v1/projets', server: ['HTTP_ACCEPT' => 'application/json']);
         $api = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
 
-        self::assertIsArray($api);
+        /** @var list<array{id: string, indicateurs: array{vendu: string, resteAFaire: ?string, atterrissage: ?string, derive: array{pourcentage: ?string}}}> $api */
         self::assertSame($ecran, array_column($api, 'id'));
         self::assertSame(
             [['100.00', '50.00', '110.00', '10.00'], ['100.00', '55.00', '105.00', '5.00'], ['100.00', '55.00', '95.00', '-5.00'], ['100.00', null, null, null]],
@@ -76,7 +76,7 @@ final class ListeEcranTest extends WebTestCase
 
         $derives = $this->client->getCrawler()->filter('[data-derive]');
         self::assertSame('non calculable', $derives->last()->text());
-        self::assertStringNotContainsString('derive--', (string) $derives->last()->attr('class'));
+        self::assertDoesNotMatchRegularExpression('~derive--(critique|a-surveiller|sous-controle)~', (string) $derives->last()->attr('class'));
         self::assertSame('non_calculable', $derives->last()->attr('data-statut'));
     }
 
