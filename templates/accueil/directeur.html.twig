@@ -1,0 +1,15 @@
+{# Story: US-001 #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil du directeur de projets · Pilotage de La Fabrique{% endblock %}
+
+{% block contenu %}
+    <div data-accueil="DP">
+        <h1>Accueil du directeur de projets</h1>
+        <p class="sous-titre">Bonjour {{ app.user.utilisateur.nom }}.</p>
+        <section class="carte" aria-labelledby="titre-portefeuille">
+            <h2 id="titre-portefeuille">Portefeuille de La Fabrique</h2>
+            <p>La vue d'ensemble des projets, les arbitrages et l'activité des équipes arriveront dans les prochains sprints.</p>
+        </section>
+    </div>
+{% endblock %}

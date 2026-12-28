@@ -1,0 +1,15 @@
+{# Story: US-001 #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil de l'administration · Pilotage de La Fabrique{% endblock %}
+
+{% block contenu %}
+    <div data-accueil="ADMIN">
+        <h1>Accueil de l'administration</h1>
+        <p class="sous-titre">Bonjour {{ app.user.utilisateur.nom }}.</p>
+        <section class="carte" aria-labelledby="titre-imports">
+            <h2 id="titre-imports">Imports</h2>
+            <p>Les imports de données et les correspondances arriveront dans les prochains sprints.</p>
+        </section>
+    </div>
+{% endblock %}

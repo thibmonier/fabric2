@@ -1,0 +1,30 @@
+{# Story: US-001 #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Choix du profil · Pilotage de La Fabrique{% endblock %}
+{% block body_attr %} class="connexion"{% endblock %}
+
+{% block contenu %}
+    <h1>Choisissez votre profil</h1>
+    <p class="sous-titre">Démonstration : aucun mot de passe, données fictives.</p>
+
+    {% if erreur %}
+        <p class="alerte" role="alert">Ce profil n'est pas disponible. Choisissez-en un dans la liste.</p>
+    {% endif %}
+
+    <section class="carte" aria-labelledby="titre-profils">
+        <h2 id="titre-profils">Profils de démonstration</h2>
+        <ul class="profils">
+            {% for profil in profils %}
+                <li>
+                    <form method="post" action="{{ path('connexion') }}">
+                        <input type="hidden" name="profil" value="{{ profil.code }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('connexion') }}">
+                        <button class="bouton bouton--principal" type="submit">{{ profil.nom }}</button>
+                        <span>{{ profil.role.libelle }}</span>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}
