@@ -16,7 +16,7 @@ docker compose run --rm --no-deps web composer install
 docker compose run --rm --no-deps web php bin/console importmap:install
 docker compose up -d db
 docker compose run --rm web php bin/console doctrine:migrations:migrate --no-interaction
-docker compose run --rm web php bin/console doctrine:fixtures:load --no-interaction
+docker compose run --rm web php bin/console doctrine:fixtures:load --no-interaction --purge-with-truncate
 docker compose up -d web worker
 ```
 
@@ -164,7 +164,11 @@ déploiement ; `docker/demarrer-demo.sh` lance FrankenPHP et le consommateur Mes
 dépôt CSV (`var/imports`) doit être lisible par les deux (un worker séparé exigera un stockage objet). Variables :
 `APP_ENV=demo`, `APP_SECRET`, `DATABASE_URL` (référence au service PostgreSQL), `TRUSTED_PROXIES`, `DEFAULT_URI`.
 Données de démonstration, une fois après le premier déploiement :
-`railway ssh --service web -- php bin/console doctrine:fixtures:load --no-interaction` (vide la base).
+`railway ssh --service web -- runuser -u app -- php bin/console doctrine:fixtures:load --no-interaction --purge-with-truncate`
+(vide la base). `--purge-with-truncate` est requis : les clés étrangères entre modules ne sont pas mappées dans
+Doctrine, la purge par `DELETE` les supprimerait dans le désordre. `runuser -u app` est requis : `railway ssh` ouvre
+une session root, et le jeu fictif écrit dans `var/imports`, que le serveur web (utilisateur `app`) doit pouvoir lire
+et écrire.
 
 ## Documentation
 
