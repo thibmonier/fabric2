@@ -1,0 +1,50 @@
+# Frontières hexagonales (ADR-001). Domain ne dépend que de Shared\Domain, sans Symfony ni Doctrine.
+# Un module (Integration, Projet, Staffing…) s'ajoute en copiant les 4 couches d'Acces et leurs règles.
+deptrac:
+    paths:
+        - src
+    exclude_files:
+        - '#src/Kernel\.php#'
+    layers:
+        - name: SharedDomain
+          collectors:
+              - { type: classLike, value: '^App\\Shared\\Domain\\' }
+        - name: SharedApplication
+          collectors:
+              - { type: classLike, value: '^App\\Shared\\Application\\' }
+        - name: SharedInfrastructure
+          collectors:
+              - { type: classLike, value: '^App\\Shared\\Infrastructure\\' }
+        - name: SharedPresentation
+          collectors:
+              - { type: classLike, value: '^App\\Shared\\Presentation\\' }
+        - name: AccesDomain
+          collectors:
+              - { type: classLike, value: '^App\\Acces\\Domain\\' }
+        - name: AccesApplication
+          collectors:
+              - { type: classLike, value: '^App\\Acces\\Application\\' }
+        - name: AccesInfrastructure
+          collectors:
+              - { type: classLike, value: '^App\\Acces\\Infrastructure\\' }
+        - name: AccesPresentation
+          collectors:
+              - { type: classLike, value: '^App\\Acces\\Presentation\\' }
+        - name: Symfony
+          collectors:
+              - { type: classLike, value: '^Symfony\\' }
+        - name: Doctrine
+          collectors:
+              - { type: classLike, value: '^Doctrine\\' }
+        - name: ApiPlatform
+          collectors:
+              - { type: classLike, value: '^ApiPlatform\\' }
+    ruleset:
+        SharedDomain: []
+        SharedApplication: [SharedDomain]
+        SharedInfrastructure: [SharedDomain, SharedApplication, Symfony, Doctrine]
+        SharedPresentation: [SharedDomain, SharedApplication, Symfony]
+        AccesDomain: [SharedDomain]
+        AccesApplication: [AccesDomain, SharedDomain, SharedApplication]
+        AccesInfrastructure: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine]
+        AccesPresentation: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform]

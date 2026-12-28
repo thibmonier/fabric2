@@ -53,3 +53,5 @@
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+/.deptrac.cache
+/.phpstan.cache

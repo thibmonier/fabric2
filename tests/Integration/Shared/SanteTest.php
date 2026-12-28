@@ -34,4 +34,15 @@ final class SanteTest extends WebTestCase
         self::assertStringContainsString("default-src 'self'", (string) $client->getResponse()->headers->get('content-security-policy'));
         self::assertStringContainsString("frame-ancestors 'none'", (string) $client->getResponse()->headers->get('content-security-policy'));
     }
+
+    public function testHstsNEstPoseQueSurHttps(): void
+    {
+        $client = self::createClient();
+
+        $client->request('GET', '/sante');
+        self::assertResponseNotHasHeader('strict-transport-security');
+
+        $client->request('GET', '/sante', server: ['HTTPS' => 'on']);
+        self::assertResponseHeaderSame('strict-transport-security', 'max-age=31536000; includeSubDomains');
+    }
 }

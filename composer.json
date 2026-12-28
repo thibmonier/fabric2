@@ -66,7 +66,25 @@
             "cache:clear": "symfony-cmd",
             "assets:install %PUBLIC_DIR%": "symfony-cmd",
             "importmap:install": "symfony-cmd"
-        }
+        },
+        "cs": "php-cs-fixer fix --dry-run --diff --ansi",
+        "cs:fix": "php-cs-fixer fix --ansi",
+        "stan": "phpstan analyse --memory-limit=1G --ansi",
+        "deptrac": "deptrac analyse --no-progress --fail-on-uncovered --report-uncovered",
+        "test": "phpunit",
+        "behat": "behat --colors --strict",
+        "mutation": "infection --threads=4 --show-mutations --no-progress",
+        "quality": [
+            "@cs",
+            "@stan",
+            "@deptrac",
+            "@test",
+            "@behat"
+        ],
+        "test:cov": [
+            "@php -d pcov.enabled=1 vendor/bin/phpunit --coverage-text --coverage-clover=var/coverage/clover.xml",
+            "@php tools/verifier-couverture.php var/coverage/clover.xml 80"
+        ]
     },
     "require-dev": {
         "behat/behat": "^4.1",

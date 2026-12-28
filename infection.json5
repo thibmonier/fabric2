@@ -1,0 +1,15 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": ["src"],
+        "excludes": ["Kernel.php", "Infrastructure", "Presentation", "Application"]
+    },
+    "logs": {
+        "text": "var/infection/infection.log"
+    },
+    "mutators": {"@default": true},
+    "minMsi": 80,
+    "minCoveredMsi": 80,
+    "testFramework": "phpunit",
+    "tmpDir": "var/infection"
+}
