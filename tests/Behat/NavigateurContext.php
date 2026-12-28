@@ -5,33 +5,45 @@ declare(strict_types=1);
 namespace App\Tests\Behat;
 
 use Behat\Behat\Context\Context;
+use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use PHPUnit\Framework\Assert;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
-// Navigateur HTTP partagé par les scénarios : le même client sert l'écran et l'API.
-final class NavigateurContext implements Context
+// Étapes HTTP génériques, sans connaissance du métier.
+final readonly class NavigateurContext implements Context
 {
-    public function __construct(private readonly KernelBrowser $client) {}
+    public function __construct(private Navigateur $navigateur) {}
+
+    #[Given('l\'environnement :environnement')]
+    public function lEnvironnement(string $environnement): void
+    {
+        $this->navigateur->utiliserEnvironnement($environnement);
+    }
 
     #[When('j\'appelle :methode :chemin')]
     public function jAppelle(string $methode, string $chemin): void
     {
-        $this->client->request($methode, $chemin, server: ['HTTPS' => 'on']);
+        $this->navigateur->appeler($methode, $chemin);
     }
 
     #[Then('la réponse a le statut :statut')]
     public function laReponseALeStatut(int $statut): void
     {
-        Assert::assertSame($statut, $this->client->getResponse()->getStatusCode());
+        Verifier::egal($statut, $this->navigateur->reponse()->getStatusCode(), 'Statut HTTP.');
+    }
+
+    #[Then('la réponse est au format :format')]
+    public function laReponseEstAuFormat(string $format): void
+    {
+        Verifier::vrai(str_starts_with((string) $this->navigateur->reponse()->headers->get('Content-Type'), $format), \sprintf('Format %s attendu.', $format));
     }
 
     #[Then('la réponse JSON contient :cle égal à :valeur')]
     public function laReponseJsonContient(string $cle, string $valeur): void
     {
-        $donnees = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
-        Assert::assertIsArray($donnees);
-        Assert::assertSame($valeur, $donnees[$cle] ?? null);
+        $donnees = $this->navigateur->reponseJson();
+
+        Verifier::vrai(\array_key_exists($cle, $donnees), \sprintf('Clé « %s » absente.', $cle));
+        Verifier::egal($valeur, \is_scalar($donnees[$cle]) ? (string) $donnees[$cle] : null, $cle);
     }
 }
