@@ -164,6 +164,118 @@ final class CorrespondancesHttpTest extends WebTestCase
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
     }
 
+    public function testUnChefDeProjetEstRefuseEn403SurLEcranDesCorrespondances(): void
+    {
+        $this->ouvrirSession('camille-cp');
+
+        $this->client->request('GET', '/correspondances');
+        self::assertResponseStatusCodeSame(403);
+        $this->client->request('POST', '/correspondances', ['source' => 'csv_everwin', 'type' => 'collaborateurs', 'cle_source' => 'C999', 'id_interne' => $this->collaborateur]);
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame(0, $this->compter('correspondance'));
+    }
+
+    public function testLEcranPresenteLeFormulaireDeSaisieAccessible(): void
+    {
+        $this->ouvrirSession('admin');
+
+        $this->client->request('GET', '/correspondances');
+
+        self::assertResponseIsSuccessful();
+        foreach (['champ-source', 'champ-type', 'champ-cle', 'champ-interne'] as $champ) {
+            self::assertSelectorExists(\sprintf('label[for=%1$s]', $champ));
+            self::assertSelectorExists(\sprintf('#%1$s[required]', $champ));
+        }
+        self::assertSelectorExists('#champ-interne option[value="' . $this->collaborateur . '"]');
+        self::assertSelectorTextContains('nav', 'Correspondances');
+    }
+
+    public function testLEcranEnregistreUneCorrespondanceEtLaListe(): void
+    {
+        $this->ouvrirSession('admin');
+        $this->client->request('GET', '/correspondances');
+        $formulaire = $this->client->getCrawler()->selectButton('Enregistrer')->form([
+            'source' => 'csv_everwin', 'type' => 'collaborateurs', 'cle_source' => 'C999', 'id_interne' => $this->collaborateur,
+        ]);
+
+        $this->client->submit($formulaire);
+
+        self::assertResponseStatusCodeSame(303);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('[data-correspondance]', 'C999');
+        self::assertSelectorTextContains('[data-correspondance]', 'Collaborateur 001');
+        self::assertSelectorTextContains('[data-correspondance]', 'admin');
+    }
+
+    public function testLEcranRefuseUneCibleInexistanteAvecUnMessageClair(): void
+    {
+        $this->ouvrirSession('admin');
+        $this->client->request('GET', '/correspondances');
+        $formulaire = $this->client->getCrawler()->selectButton('Enregistrer')->form(['source' => 'csv_everwin', 'type' => 'collaborateurs', 'cle_source' => 'C999']);
+        $formulaire->get('id_interne')->disableValidation()->setValue(Uuid::v7()->toRfc4122());
+
+        $this->client->submit($formulaire);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('[role=alert]', 'Aucun objet');
+        self::assertSame(0, $this->compter('correspondance'));
+    }
+
+    public function testLEcranRefuseUnJetonCsrfInvalide(): void
+    {
+        $this->ouvrirSession('admin');
+
+        $this->client->request('POST', '/correspondances', ['source' => 'csv_everwin', 'type' => 'collaborateurs', 'cle_source' => 'C999', 'id_interne' => $this->collaborateur, '_csrf_token' => 'faux']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('[role=alert]', 'expiré');
+        self::assertSame(0, $this->compter('correspondance'));
+    }
+
+    public function testLesAnomaliesDuSuiviProposentDeRelierLaCleInconnue(): void
+    {
+        $this->ouvrirSession('admin');
+        $import = $this->unImport();
+        $this->uneAnomalieInconnue($import, 3, 'C999');
+        $this->uneAnomalieInconnue($import, 5, 'C888', true);
+
+        $this->client->request('GET', '/imports/' . $import);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('#titre-anomalies', '(1)');
+        $lignes = $this->client->getCrawler()->filter('[data-anomalie]');
+        self::assertCount(2, $lignes);
+        self::assertStringContainsString('Identifiant inconnu', $lignes->eq(0)->text());
+        self::assertStringContainsString('Ouverte', $lignes->eq(0)->text());
+        self::assertStringContainsString('Résolue', $lignes->eq(1)->text());
+        self::assertCount(1, $this->client->getCrawler()->filter('[data-relier]'), 'Seule l\'anomalie ouverte se relie.');
+        self::assertSelectorExists('[data-relier] label');
+    }
+
+    public function testRelierDepuisLeSuiviRamenesAuSuivi(): void
+    {
+        $this->ouvrirSession('admin');
+        $import = $this->unImport();
+        $this->uneAnomalieInconnue($import, 3, 'C999');
+        $this->client->request('GET', '/imports/' . $import);
+        $formulaire = $this->client->getCrawler()->filter('[data-relier]')->selectButton('Relier')->form(['id_interne' => $this->collaborateur]);
+
+        $this->client->submit($formulaire);
+
+        self::assertResponseRedirects('/imports/' . $import, 303);
+        self::assertSame(1, $this->compter('correspondance'));
+        self::assertSame('C999', $this->connexion()->fetchOne('SELECT cle_source FROM correspondance'));
+    }
+
+    private function uneAnomalieInconnue(string $import, int $ligne, string $cle, bool $resolue = false): void
+    {
+        $this->connexion()->insert('anomalie', [
+            'id' => Uuid::v7()->toRfc4122(), 'import_id' => $import, 'ligne' => $ligne, 'type' => 'identifiant_inconnu',
+            'message' => 'Colonne « collaborateur » : inconnue', 'resolue' => $resolue,
+            'type_objet_reference' => 'collaborateurs', 'cle_reference' => $cle,
+        ], ['resolue' => \Doctrine\DBAL\ParameterType::BOOLEAN]);
+    }
+
     private function enregistrer(string $idInterne): void
     {
         $this->client->jsonRequest('PUT', '/api/v1/correspondances', [
