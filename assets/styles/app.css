@@ -211,3 +211,91 @@ h2 {
   max-width: 720px;
   margin: 0 auto;
 }
+
+/* Écran Imports (US-002) */
+.carte--large {
+  max-width: 960px;
+}
+
+.formulaire {
+  display: grid;
+  gap: 14px;
+  max-width: 480px;
+}
+
+.champ {
+  display: grid;
+  gap: 4px;
+}
+
+.champ label {
+  font-weight: 600;
+}
+
+.champ select,
+.champ input[type='file'] {
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  min-height: var(--target-min);
+}
+
+.aide {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.tableau {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+}
+
+.tableau th,
+.tableau td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 18px;
+  margin: 10px 0 0;
+}
+
+.details dt {
+  color: var(--color-text-muted);
+}
+
+.details dd {
+  margin: 0;
+}
+
+/* Le statut est toujours dit en toutes lettres ; la couleur n'est qu'un renfort. */
+.statut {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-chip);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.statut--valide {
+  background: var(--color-warning-soft);
+}
+
+.statut--applique {
+  background: var(--color-good-soft);
+}
+
+.statut--rejete {
+  background: var(--color-critical-soft);
+}

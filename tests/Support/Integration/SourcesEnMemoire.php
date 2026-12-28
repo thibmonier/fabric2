@@ -20,4 +20,9 @@ final readonly class SourcesEnMemoire implements SourceRepository
     {
         return $code === $this->source->code ? $this->source : null;
     }
+
+    public function toutes(): array
+    {
+        return [$this->source];
+    }
 }

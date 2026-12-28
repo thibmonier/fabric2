@@ -18,4 +18,9 @@ final readonly class DoctrineSourceRepository implements SourceRepository
     {
         return $this->entityManager->getRepository(Source::class)->findOneBy(['code' => $code]);
     }
+
+    public function toutes(): array
+    {
+        return $this->entityManager->getRepository(Source::class)->findBy([], ['code' => 'ASC']);
+    }
 }

@@ -9,4 +9,7 @@ namespace App\Integration\Domain;
 interface SourceRepository
 {
     public function parCode(string $code): ?Source;
+
+    /** @return list<Source> triées par code */
+    public function toutes(): array;
 }

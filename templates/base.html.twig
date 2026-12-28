@@ -16,7 +16,11 @@
         <nav class="coque__nav" aria-label="Navigation principale">
             <div class="coque__marque"><strong>Pilotage</strong><span>Projets et activité</span></div>
             <ul>
-                <li><a class="coque__lien" href="{{ path('accueil') }}" aria-current="page">Accueil</a></li>
+                {% set route = app.request.attributes.get('_route') %}
+                <li><a class="coque__lien" href="{{ path('accueil') }}"{% if route == 'accueil' %} aria-current="page"{% endif %}>Accueil</a></li>
+                {% if is_granted('IMPORTER') %}
+                    <li><a class="coque__lien" href="{{ path('imports') }}"{% if route starts with 'imports' %} aria-current="page"{% endif %}>Imports</a></li>
+                {% endif %}
             </ul>
         </nav>
     {% endif %}
