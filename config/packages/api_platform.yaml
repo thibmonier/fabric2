@@ -1,7 +1,16 @@
 api_platform:
-    title: Hello API Platform
+    title: Pilotage de La Fabrique
     version: 1.0.0
+    mapping:
+        paths:
+            - '%kernel.project_dir%/src/Acces/Presentation/Api'
+    formats:
+        json: ['application/json']
+        jsonld: ['application/ld+json']
+    error_formats:
+        jsonproblem: ['application/problem+json']
     defaults:
-        stateless: true
+        # L'API partage la session de l'écran (même origine) : elle n'est pas sans état.
+        stateless: false
         cache_headers:
             vary: ['Content-Type', 'Authorization', 'Origin']
