@@ -17,3 +17,5 @@
 | US-007 | 11,5 h | |
 | US-008 | 17,5 h | |
 | Transverses | 3 h | |
+
+> Méthode : le « Passé » d'une story = durée entre les horodatages `in-progress` et `review` de son historique dans `.bmad/sprint-status.yaml` (lecture seule ici, jamais modifié par ce calcul).
