@@ -24,7 +24,7 @@
 
         {% if lots is not empty %}
             <twig:Carte titre="Historique du reste à faire" sousTitre="Chaque valeur avec son auteur et sa date" idTitre="titre-historique">
-                {% include 'projets/_historique.html.twig' %}
+                {% include 'projets/_historique.html.twig' with {lignes: lignes} %}
             </twig:Carte>
         {% endif %}
 

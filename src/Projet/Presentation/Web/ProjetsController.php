@@ -2,16 +2,19 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-006, US-007, US-033
+// Story: US-003, US-006, US-007, US-033, US-034
 
 namespace App\Projet\Presentation\Web;
 
 use App\Projet\Application\ListerProjets\ListerProjets;
 use App\Projet\Application\ListerProjets\ListerProjetsHandler;
 use App\Projet\Application\ResteAFaire\HistoriqueResteAFaireHandler;
+use App\Projet\Application\ResteAFaire\LignesHistorique;
 use App\Projet\Application\ResteAFaire\LotsDuProjetHandler;
 use App\Projet\Application\VoirProjet\VoirProjetHandler;
 use App\Projet\Domain\ColonneTri;
+use App\Projet\Domain\LotResume;
+use App\Projet\Domain\ProjetConsomme;
 use App\Projet\Domain\ProjetInconnu;
 use App\Projet\Presentation\DroitProjets;
 use Symfony\Component\HttpFoundation\Request;
@@ -51,6 +54,47 @@ final readonly class ProjetsController
     #[Route('/projets/{id}', name: 'projet_voir', methods: ['GET'])]
     public function voir(string $id): Response
     {
+        $projet = $this->projet($id);
+        $lots = ($this->lots)($projet->id);
+
+        return new Response($this->twig->render('projets/voir.html.twig', [
+            'projet' => $projet,
+            'lots' => $lots,
+            'lotHistorique' => $lots[0] ?? null,
+            'lignes' => [] === $lots ? [] : LignesHistorique::depuis(($this->historique)($lots[0]->id)),
+        ]));
+    }
+
+    /** Route partielle du cadre Turbo `historique-lot` : l'historique du lot choisi, sans le reste de la page. */
+    #[Route('/projets/{id}/historique', name: 'projet_historique', methods: ['GET'])]
+    public function historique(string $id, Request $requete): Response
+    {
+        $projet = $this->projet($id);
+        $lots = ($this->lots)($projet->id);
+        $lot = $this->lotChoisi($lots, $requete->query->getString('lot'));
+
+        return new Response($this->twig->render('projets/_historique.html.twig', [
+            'projet' => $projet,
+            'lots' => $lots,
+            'lotHistorique' => $lot,
+            'lignes' => LignesHistorique::depuis(($this->historique)($lot->id)),
+        ]));
+    }
+
+    /** @param list<LotResume> $lots */
+    private function lotChoisi(array $lots, string $id): LotResume
+    {
+        foreach ($lots as $lot) {
+            if ($lot->id === $id) {
+                return $lot;
+            }
+        }
+
+        throw new NotFoundHttpException('Ce lot n\'appartient pas à ce projet.');
+    }
+
+    private function projet(string $id): ProjetConsomme
+    {
         try {
             $projet = ($this->voir)($id);
         } catch (ProjetInconnu $erreur) {
@@ -58,13 +102,6 @@ final readonly class ProjetsController
         }
         $this->droit->exigerVoir($projet);
 
-        $lots = ($this->lots)($projet->id);
-
-        return new Response($this->twig->render('projets/voir.html.twig', [
-            'projet' => $projet,
-            'lots' => $lots,
-            'lotHistorique' => $lots[0] ?? null,
-            'saisies' => [] === $lots ? [] : ($this->historique)($lots[0]->id),
-        ]));
+        return $projet;
     }
 }

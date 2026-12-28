@@ -19,7 +19,7 @@ Fonctionnalité: Historique du reste à faire par lot
     Et le lot "Recette" du projet "Alpha" a un reste à faire de "28" j le "2026-01-11"
     Et le lot "Recette" du projet "Alpha" a un reste à faire de "42,5" j le "2026-01-18"
     Quand j'affiche la fiche du projet "Alpha"
-    Alors le sélecteur de lot est un groupe radio avec les lots "Développement", "Reprise" et "Recette"
+    Alors le sélecteur de lot est un groupe radio avec les lots "Développement", "Recette" et "Reprise"
     Quand je choisis le lot "Recette" dans le sélecteur
     Alors seul le cadre d'historique est renvoyé
     Et l'historique affiche les lignes "18/01/2026 | 42,50 j | camille-cp", "11/01/2026 | 28,00 j | camille-cp"
