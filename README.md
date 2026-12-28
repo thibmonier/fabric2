@@ -13,6 +13,7 @@ Données fictives uniquement.
 ```bash
 docker compose build web
 docker compose run --rm --no-deps web composer install
+docker compose run --rm --no-deps web php bin/console importmap:install
 docker compose up -d db
 docker compose run --rm web php bin/console doctrine:migrations:migrate --no-interaction
 docker compose run --rm web php bin/console doctrine:fixtures:load --no-interaction
