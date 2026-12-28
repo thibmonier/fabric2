@@ -1,15 +1,63 @@
-{# Story: US-001 #}
+{# Story: US-001, US-035 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Accueil du directeur de projets · Pilotage de La Fabrique{% endblock %}
 
 {% block contenu %}
-    <div data-accueil="DP">
-        <h1>Accueil du directeur de projets</h1>
-        <p class="sous-titre">Bonjour {{ app.user.utilisateur.nom }}.</p>
-        <section class="carte" aria-labelledby="titre-portefeuille">
-            <h2 id="titre-portefeuille">Portefeuille de La Fabrique</h2>
-            <p>La vue d'ensemble des projets, les arbitrages et l'activité des équipes arriveront dans les prochains sprints.</p>
-        </section>
+    {% set agregats = synthese.agregats %}
+    {% set n = agregats.projets %}
+    <div data-accueil="DP" class="accueil">
+        <twig:TitrePage :titre="n == 0 ? 'Aucun projet dans le portefeuille' : (n == 1 ? '1 projet dans le portefeuille' : n ~ ' projets dans le portefeuille')" :sousTitre="'Bonjour ' ~ app.user.utilisateur.nom ~ '.'" />
+
+        <div class="accueil__kpis">
+            <twig:CarteKpi data-kpi="decisions" libelle="Décisions attendues" absence="Pas encore de données" note="Les arbitrages à rendre arriveront dans un prochain sprint." />
+            {% include 'accueil/_kpi_derive_marge.html.twig' with {agregats: agregats, libelleDerive: 'Dérive du portefeuille'} only %}
+            {# « Marge perdue » est un coût : elle n'existe que pour qui a le droit de voir les coûts (US-008). #}
+            {% if coutsVisibles %}
+                <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue à terminaison" absence="Pas encore de données" note="Elle se calcule sur les projets critiques, dont la santé n'est pas encore évaluée." />
+            {% endif %}
+            <twig:CarteKpi data-kpi="intercontrat" libelle="Intercontrat" absence="Pas encore de données" note="Le staffing arrivera dans un prochain sprint." />
+            <twig:CarteKpi data-kpi="facturation-retard" libelle="Facturation en retard" absence="Pas encore de données" note="L'échéancier arrivera dans un prochain sprint." />
+        </div>
+
+        <twig:Carte titre="Projets" sousTitre="Triés par dérive décroissante · le nom ouvre la fiche du projet" idTitre="titre-projets">
+            {% if synthese.projets is empty %}
+                <p data-projets-vide class="etat-vide">Aucun projet dans le portefeuille pour le moment.</p>
+            {% else %}
+                <twig:Tableau legende="Projets du portefeuille, triés par dérive décroissante" data-projets-directeur>
+                    {% import 'projets/_indicateurs_liste.html.twig' as f %}
+                    <thead>
+                        <tr>
+                            <th scope="col">Projet</th>
+                            <th scope="col" class="table-donnees__entete--droite">Dérive</th>
+                            <th scope="col" class="table-donnees__entete--droite">Marge à terminaison</th>
+                            <th scope="col" class="table-donnees__entete--droite">Cette semaine</th>
+                            <th scope="col">8 semaines</th>
+                            <th scope="col">Ce qui est attendu de vous</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ligne in synthese.projets %}
+                            <tr data-projet="{{ ligne.projet.id }}">
+                                <th scope="row"><a href="{{ path('projet_voir', {id: ligne.projet.id}) }}">{{ ligne.projet.nom }}</a><br><span class="sous-ligne">{{ ligne.projet.client }}</span></th>
+                                <td class="nombre">{{ f.derive(ligne.indicateurs.derivePourcentage) }}</td>
+                                <td class="nombre">{{ f.marge(ligne.indicateurs) }}</td>
+                                <td class="nombre">{{ f.vide('semaine') }}</td>
+                                <td>{{ f.vide('huit-semaines') }}</td>
+                                <td>{{ f.vide('attendu') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </twig:Tableau>
+            {% endif %}
+        </twig:Carte>
+
+        <twig:Carte titre="Staffing et ressources" sousTitre="Activité des personnes sur les prochaines semaines" idTitre="titre-staffing" data-section="staffing">
+            <p class="etat-vide">Aucune donnée de staffing pour le moment : l'activité des équipes arrivera avec le staffing.</p>
+        </twig:Carte>
+
+        <twig:Carte titre="Finance" sousTitre="Production, marge et facturation de l'entité" idTitre="titre-finance" data-section="finance">
+            <p class="etat-vide">Aucune donnée de finance pour le moment : la production et la facturation arriveront avec l'échéancier.</p>
+        </twig:Carte>
     </div>
 {% endblock %}

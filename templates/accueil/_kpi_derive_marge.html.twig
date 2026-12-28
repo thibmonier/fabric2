@@ -1,0 +1,21 @@
+{# Story: US-035 — cartes « dérive » et « marge à terminaison » communes aux accueils CP et DP, agrégées depuis les indicateurs (marges masquées exclues). #}
+{% import 'projets/_indicateurs_liste.html.twig' as f %}
+{% set notes_derive = [] %}
+{% if agregats.derivePourcentage is not null %}
+    {% set notes_derive = notes_derive|merge([agregats.atterrissageJours|number_format(2, ',', ' ') ~ ' j à terminaison pour ' ~ agregats.budgetJours|number_format(2, ',', ' ') ~ ' j vendus']) %}
+{% endif %}
+{% if agregats.projetsSansDerive > 0 %}
+    {% set notes_derive = notes_derive|merge([agregats.projetsSansDerive ~ (agregats.projetsSansDerive == 1 ? ' projet sans dérive calculable exclu' : ' projets sans dérive calculable exclus')]) %}
+{% endif %}
+{% set notes_marge = [] %}
+{% if agregats.margeATerminaison is not null %}
+    {% set notes_marge = notes_marge|merge(['Vendue à ' ~ agregats.margeVendue|number_format(2, ',', ' ') ~ ' % · écart de ' ~ f.signe(agregats.ecartPoints, 'points')]) %}
+{% endif %}
+{% if agregats.projetsMasques > 0 %}
+    {% set notes_marge = notes_marge|merge([agregats.projetsMasques ~ (agregats.projetsMasques == 1 ? ' projet à marge masquée exclu' : ' projets à marge masquée exclus')]) %}
+{% endif %}
+{% if agregats.projetsSansMarge > 0 %}
+    {% set notes_marge = notes_marge|merge([agregats.projetsSansMarge ~ (agregats.projetsSansMarge == 1 ? ' projet sans marge calculable exclu' : ' projets sans marge calculable exclus')]) %}
+{% endif %}
+<twig:CarteKpi data-kpi="derive" :libelle="libelleDerive" :valeur="agregats.derivePourcentage is null ? null : f.signe(agregats.derivePourcentage)" absence="Non calculée" :note="notes_derive|join(' · ') ?: null" />
+<twig:CarteKpi data-kpi="marge" libelle="Marge à terminaison" :valeur="agregats.margeATerminaison is null ? null : agregats.margeATerminaison|number_format(2, ',', ' ') ~ ' %'" absence="Non calculée" :note="notes_marge|join(' · ') ?: null" />

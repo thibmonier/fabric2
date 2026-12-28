@@ -58,7 +58,9 @@ final class AccueilEcranTest extends WebTestCase
     public function testLaMargeAgregeeExclutLesProjetsMasquesEtLeDit(): void
     {
         (new CasMarges($this->base))->avecPersonnes(6);
-        (new CasMarges($this->base))->avecPersonnes(2);
+        // Deux personnes seulement : le coût d'une personne se déduirait, la marge est masquée pour le CP (profil « dev » déjà valorisé).
+        [, $lot] = $this->base->creerProjetValorise('camille-cp', ['dev', 'dev'], '100000', '70000', '10000');
+        $this->base->ajouterResteAFaire($lot, '20');
         $this->ouvrir('camille-cp');
 
         $marge = $this->texte('[data-kpi=marge]');

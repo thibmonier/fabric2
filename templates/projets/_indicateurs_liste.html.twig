@@ -29,3 +29,6 @@
 
 {# Donnée qui n'existe pas encore : état vide dit aux lecteurs d'écran, tiret à l'écran. #}
 {% macro vide(colonne) %}<span class="vide" data-{{ colonne }}><span aria-hidden="true">—</span><span class="sr-only">Non disponible</span></span>{% endmacro %}
+
+{# Pourcentage signé des KPI d'accueil : le signe est toujours dit (+ ou −), jamais la couleur seule. #}
+{% macro signe(valeur, unite = '%') %}{%- set nombre = valeur + 0 -%}{{ nombre > 0 ? '+' : (nombre < 0 ? '−' : '') }}{{ nombre|abs|number_format(2, ',', ' ') }} {{ unite }}{% endmacro %}

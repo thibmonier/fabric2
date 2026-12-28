@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-// Story: US-001
+// Story: US-001, US-035
 
 namespace App\Acces\Presentation\Web;
 
 use App\Acces\Application\UtilisateurCourant;
 use App\Acces\Domain\Role;
+use App\Projet\Application\Accueil\SyntheseProjetsHandler;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -18,7 +19,7 @@ use Twig\Environment;
 #[AsController]
 final readonly class AccueilController
 {
-    public function __construct(private Environment $twig, private UtilisateurCourant $utilisateurCourant) {}
+    public function __construct(private Environment $twig, private UtilisateurCourant $utilisateurCourant, private SyntheseProjetsHandler $synthese) {}
 
     #[Route('/', name: 'racine', methods: ['GET'])]
     public function racine(): RedirectResponse
@@ -37,6 +38,9 @@ final readonly class AccueilController
             Role::Administrateur => 'accueil/administrateur.html.twig',
         };
 
-        return new Response($this->twig->render($gabarit));
+        // Pas de synthèse pour l'administrateur : il n'a pas accès aux projets.
+        $contexte = Role::Administrateur === $utilisateur->role ? [] : ['synthese' => ($this->synthese)(), 'coutsVisibles' => Role::Directeur === $utilisateur->role];
+
+        return new Response($this->twig->render($gabarit, $contexte));
     }
 }
