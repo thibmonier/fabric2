@@ -133,6 +133,22 @@ final class QuantiteTest extends TestCase
         Quantite::depuis('999999999999.99')->proportion(Quantite::depuis('999999999999.99'), Quantite::depuis('1'));
     }
 
+    public function testLeDernierProduitQuiTientDansUnEntierEstCalcule(): void
+    {
+        // (2^31 − 1) × (2^31 + 1) = 2^62 − 1, la limite : 21 474 836,47 × 21 474 836,49 ÷ 0,01
+        $resultat = Quantite::depuis('21474836.47')->proportion(Quantite::depuis('21474836.49'), Quantite::depuis('0.01'));
+
+        self::assertSame('46116860184273879.03', $resultat->enTexte());
+    }
+
+    public function testUnProduitUnPeuAuDessusDeLaLimiteEstRefuse(): void
+    {
+        $this->expectException(\RangeException::class);
+
+        // 2^31 × 2^31 = 2^62, un de plus que la limite
+        Quantite::depuis('21474836.48')->proportion(Quantite::depuis('21474836.48'), Quantite::depuis('0.01'));
+    }
+
     public function testPlusGrandQueCompareStrictement(): void
     {
         self::assertTrue(Quantite::depuis('5.01')->plusGrandQue(Quantite::depuis('5')));
