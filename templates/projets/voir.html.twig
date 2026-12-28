@@ -42,9 +42,6 @@
     </details>
 {% endmacro %}
 
-{# Le JavaScript (Live Components) ne sert qu'à cette fiche ; son script inline passe par le nonce de la CSP. #}
-{% block javascripts %}{{ importmap('app', {nonce: csp_nonce()}) }}{% endblock %}
-
 {% block title %}{{ projet.nom }} · Pilotage de La Fabrique{% endblock %}
 
 {% block contenu %}

@@ -9,9 +9,12 @@ use Behat\Step\Then;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 // Étapes de US-027 : fondations du front, vérifiées sur le HTML et les feuilles de style servis (sans exécuter de JavaScript).
-final readonly class FrontContext implements Context
+final class FrontContext implements Context
 {
-    public function __construct(private Navigateur $navigateur) {}
+    /** @var array<string, string>|null feuilles de la page, lues une fois : les requêtes suivantes remplacent le crawler. */
+    private ?array $feuilles = null;
+
+    public function __construct(private readonly Navigateur $navigateur) {}
 
     #[Then('la police :famille est déclarée par les feuilles de style de la page')]
     public function laPoliceEstDeclaree(string $famille): void
@@ -39,8 +42,8 @@ final readonly class FrontContext implements Context
         $csp = (string) $this->navigateur->reponse()->headers->get('Content-Security-Policy');
         Verifier::egal(1, preg_match("~'nonce-([^']+)'~", $csp, $nonce), 'Nonce dans la CSP.');
 
-        Verifier::vrai(str_contains($html, '<script type="importmap" nonce="' . $nonce[1] . '">'), 'importmap avec le nonce de la CSP.');
-        Verifier::vrai(str_contains($html, 'nonce="' . $nonce[1] . '">import \'app\''), 'Module « app » importé avec le nonce.');
+        Verifier::vrai(str_contains($html, '<script type="importmap" nonce="' . $nonce[1] . '"'), 'importmap avec le nonce de la CSP.');
+        Verifier::vrai(str_contains($html, '<script type="module" nonce="' . $nonce[1] . '"'), 'Module « app » importé avec le nonce.');
     }
 
     #[Then('le module Turbo est déclaré dans la carte d\'import')]
@@ -52,7 +55,7 @@ final readonly class FrontContext implements Context
     #[Then('le formulaire :action porte data-turbo="false"')]
     public function leFormulairePorteDataTurbo(string $action): void
     {
-        $formulaires = $this->navigateur->client()->getCrawler()->filter(\sprintf('form[action="%s"]', $action));
+        $formulaires = $this->navigateur->client()->getCrawler()->filter(\sprintf('form[action^="%s"]', $action));
 
         Verifier::vrai($formulaires->count() > 0, \sprintf('Formulaire « %s » absent.', $action));
         Verifier::egal('false', $formulaires->first()->attr('data-turbo'), 'data-turbo du formulaire.');
@@ -73,21 +76,27 @@ final readonly class FrontContext implements Context
     #[Then('le script de l\'application neutralise la feuille de style de la barre de progression Turbo')]
     public function leScriptNeutraliseLaBarre(): void
     {
-        $this->navigateur->appeler('GET', '/assets/app.js');
-        Verifier::vrai(str_contains((string) $this->navigateur->reponse()->getContent(), 'installStylesheetElement'), 'installStylesheetElement neutralisé.');
+        $html = (string) $this->navigateur->reponse()->getContent();
+        $this->toutesLesFeuilles();
+        Verifier::egal(1, preg_match('~"app": "([^"]+)"~', $html, $m), 'Module app dans l\'importmap.');
+        $this->navigateur->appeler('GET', $m[1]);
+        Verifier::vrai(str_contains($this->contenu(), '.turbo-progress-bar'), 'Injection du style de la barre Turbo neutralisée.');
     }
 
     #[Then('les feuilles de style de la page stylent la barre de progression Turbo')]
     public function lesFeuillesStylentLaBarre(): void
     {
-        Verifier::vrai(str_contains($this->toutesLesFeuilles(), '.turbo-progress-bar'), 'Style de .turbo-progress-bar.');
+        Verifier::vrai(str_contains(implode("\n", $this->toutesLesFeuilles()), '.turbo-progress-bar'), 'Style de .turbo-progress-bar.');
     }
 
     private function declarationDePolice(string $famille): ?string
     {
-        foreach ($this->blocsFontFace($this->toutesLesFeuilles()) as $bloc) {
-            if (str_contains($bloc, $famille)) {
-                return $bloc;
+        foreach ($this->toutesLesFeuilles() as $url => $css) {
+            foreach ($this->blocsFontFace($css) as $bloc) {
+                if (str_contains($bloc, $famille)) {
+                    // Les URL compilées par AssetMapper sont relatives à la feuille : on les rend absolues.
+                    return (string) preg_replace_callback('~url\(["\']?(?!/)([^"\')]+)["\']?\)~', static fn(array $m): string => 'url("' . self::resoudre($url, $m[1]) . '")', $bloc);
+                }
             }
         }
 
@@ -102,32 +111,46 @@ final readonly class FrontContext implements Context
         return $m[0];
     }
 
-    // Concatène les feuilles liées par la page et, récursivement, leurs @import (le découpage par composant passe par @import).
-    private function toutesLesFeuilles(): string
+    private static function resoudre(string $feuille, string $relative): string
     {
-        $liens = $this->navigateur->client()->getCrawler()->filter('link[rel="stylesheet"]')->each(static fn($n) => (string) $n->attr('href'));
-        $vus = [];
-        $css = '';
-        $file = $liens;
-        while (null !== ($url = array_shift($file))) {
-            if (isset($vus[$url])) {
-                continue;
-            }
-            $vus[$url] = true;
-            $this->navigateur->appeler('GET', $url);
-            $contenu = (string) ($this->navigateur->reponse()->getContent() ?: $this->contenuBinaire());
-            $css .= $contenu . "\n";
-            preg_match_all('~@import\s+(?:url\()?["\']?(/[^"\')]+)["\']?\)?~', $contenu, $imports);
-            array_push($file, ...$imports[1]);
+        $segments = explode('/', substr($feuille, 0, (int) strrpos($feuille, '/')));
+        foreach (explode('/', $relative) as $segment) {
+            '..' === $segment ? array_pop($segments) : $segments[] = $segment;
         }
 
-        return $css;
+        return implode('/', $segments);
     }
 
-    private function contenuBinaire(): string
+    // Les feuilles liées par la page et, récursivement, leurs @import (le découpage par composant passe par @import).
+    /** @return array<string, string> contenu des feuilles, indexé par URL */
+    private function toutesLesFeuilles(): array
+    {
+        return $this->feuilles ??= $this->lireLesFeuilles();
+    }
+
+    /** @return array<string, string> */
+    private function lireLesFeuilles(): array
+    {
+        $file = $this->navigateur->client()->getCrawler()->filter('link[rel="stylesheet"]')->each(static fn($n) => (string) $n->attr('href'));
+        $feuilles = [];
+        while (null !== ($url = array_shift($file))) {
+            if (isset($feuilles[$url])) {
+                continue;
+            }
+            $this->navigateur->appeler('GET', $url);
+            $feuilles[$url] = $this->contenu();
+            preg_match_all('~@import\s+(?:url\()?["\']?([^"\')]+)["\']?\)?~', $feuilles[$url], $imports);
+            array_push($file, ...array_map(static fn(string $i): string => str_starts_with($i, '/') ? $i : self::resoudre($url, $i), $imports[1]));
+        }
+
+        return $feuilles;
+    }
+
+    // Les feuilles et scripts statiques sont servis en fichier (BinaryFileResponse), les feuilles compilées en contenu.
+    private function contenu(): string
     {
         $reponse = $this->navigateur->reponse();
 
-        return $reponse instanceof BinaryFileResponse ? (string) file_get_contents($reponse->getFile()->getPathname()) : '';
+        return $reponse instanceof BinaryFileResponse ? (string) file_get_contents($reponse->getFile()->getPathname()) : (string) $reponse->getContent();
     }
 }

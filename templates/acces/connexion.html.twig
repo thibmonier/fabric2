@@ -17,7 +17,7 @@
         <ul class="profils">
             {% for profil in profils %}
                 <li>
-                    <form method="post" action="{{ path('connexion') }}">
+                    <form method="post" action="{{ path('connexion') }}" data-turbo="false">
                         <input type="hidden" name="profil" value="{{ profil.code }}">
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('connexion') }}">
                         <button class="bouton bouton--principal" type="submit">{{ profil.nom }}</button>
