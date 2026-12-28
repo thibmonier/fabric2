@@ -18,7 +18,7 @@ use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
-// US-007 : composant SaisieResteAFaire de la fiche projet (CA-1, CA-2, CA-4, CA-5 à l'écran) et parité avec l'API (CA-3).
+// US-007 et US-033 : composant SaisieResteAFaire de la fiche projet (un tableau pour tous les lots) et parité avec l'API.
 final class ResteAFaireEcranTest extends WebTestCase
 {
     use Factories;
@@ -43,22 +43,22 @@ final class ResteAFaireEcranTest extends WebTestCase
         [$projet, $lot] = $this->projetDe98Jours();
         $this->ouvrir('camille-cp', $projet);
 
-        $this->saisir('12,5', 'Reprise du périmètre');
+        $this->saisir($lot, '12,5');
 
         self::assertResponseIsSuccessful();
         $ligne = $this->connexion->fetchAssociative('SELECT lot_id, jours, saisi_par, commentaire, saisi_le FROM reste_a_faire');
         self::assertIsArray($ligne);
-        self::assertSame([$lot, '12.50', 'camille-cp', 'Reprise du périmètre'], [$ligne['lot_id'], $ligne['jours'], $ligne['saisi_par'], $ligne['commentaire']]);
+        self::assertSame([$lot, '12.50', 'camille-cp', null], [$ligne['lot_id'], $ligne['jours'], $ligne['saisi_par'], $ligne['commentaire']]);
         $this->ouvrir('camille-cp', $projet);
         self::assertSame('110,50 j', trim($this->client->getCrawler()->filter('[data-indicateur=atterrissage]')->text()));
     }
 
     public function testLHistoriqueListeLesSaisiesLaPlusRecenteEnPremier(): void
     {
-        [$projet] = $this->projetDe98Jours();
+        [$projet, $lot] = $this->projetDe98Jours();
         $this->ouvrir('camille-cp', $projet);
         foreach (['30', '20', '12.5'] as $jours) {
-            $this->saisir($jours);
+            $this->saisir($lot, $jours);
             $this->ouvrir('camille-cp', $projet);
         }
 
@@ -70,15 +70,15 @@ final class ResteAFaireEcranTest extends WebTestCase
 
     public function testUneValeurNegativeOuNonNumeriqueAfficheUnMessageSurLeChampSansRienEnregistrer(): void
     {
-        [$projet] = $this->projetDe98Jours();
+        [$projet, $lot] = $this->projetDe98Jours();
         $this->ouvrir('camille-cp', $projet);
 
         foreach (['-3', 'beaucoup'] as $valeur) {
-            $this->saisir($valeur);
+            $this->saisir($lot, $valeur);
 
             self::assertResponseIsSuccessful();
             $page = $this->client->getCrawler();
-            $champ = $page->filter('input[name=jours]');
+            $champ = $page->filter('tr[data-lot=' . $lot . '] input[type=text]');
             self::assertSame('true', $champ->attr('aria-invalid'));
             $erreur = $page->filter('#' . $champ->attr('aria-describedby'));
             self::assertStringContainsString('jours', mb_strtolower($erreur->text()));
@@ -101,29 +101,31 @@ final class ResteAFaireEcranTest extends WebTestCase
         self::assertStringNotContainsString('unsafe-inline', $csp);
     }
 
-    public function testLeChampEtLeBoutonOntUnLibelleEtLeFormulaireEstNavigableAuClavier(): void
+    public function testLeChampEtLeBoutonOntUnLibelleEtLeBoutonEstDesactiveTantQueRienNeChange(): void
     {
-        [$projet] = $this->projetDe98Jours();
+        [$projet, $lot] = $this->projetDe98Jours();
+        $this->base->ajouterResteAFaire($lot, '28');
         $this->ouvrir('camille-cp', $projet);
 
-        $page = $this->client->getCrawler();
+        $ligne = $this->client->getCrawler()->filter('tr[data-lot=' . $lot . ']');
 
-        foreach (['jours', 'commentaire'] as $champ) {
-            $id = $page->filter('input[name=' . $champ . ']')->attr('id');
-            self::assertCount(1, $page->filter('label[for=' . $id . ']'), 'Libellé du champ ' . $champ);
-        }
-        self::assertSame('Enregistrer le reste à faire', trim($page->filter('[data-lot] form button[type=submit]')->text()));
+        self::assertSame('Nouveau reste à faire du lot Lot unique, en jours', $ligne->filter('input[type=text]')->attr('aria-label'));
+        self::assertSame('28', $ligne->filter('input[type=text]')->attr('value'));
+        self::assertSame('28', $ligne->filter('input[type=text]')->attr('data-raf-modifie-enregistre-param'));
+        self::assertSame('Enregistrer', trim($ligne->filter('button[data-enregistrer]')->text()));
+        self::assertNotNull($ligne->filter('button[data-enregistrer]')->attr('disabled'));
+        self::assertSame('raf-modifie', $this->client->getCrawler()->filter('[data-controller~=raf-modifie]')->first()->attr('data-controller'));
     }
 
-    public function testLeComposantRefuseLaSaisieSurUnLotDUnProjetQuiNEstPasCeluiDuChefDeProjet(): void
+    public function testLeComposantRefuseLaSaisieSurUnProjetQuiNEstPasCeluiDuChefDeProjet(): void
     {
-        [, $lotAutre] = $this->projetDe98Jours('alex-cp');
+        [$projetAutre, $lotAutre] = $this->projetDe98Jours('alex-cp');
 
         try {
-            $composant = $this->createLiveComponent('SaisieResteAFaire', ['lotId' => $lotAutre], $this->client)
+            $composant = $this->createLiveComponent('SaisieResteAFaire', ['projetId' => $projetAutre], $this->client)
                 ->actingAs(new UtilisateurSecurise(new Utilisateur('camille-cp', 'Camille', Role::ChefDeProjet)));
-            $composant->set('jours', '5')->call('saisir');
-            self::fail('La saisie sur le lot d\'un autre projet doit être refusée.');
+            $composant->set('valeurs', [$lotAutre => '5'])->call('saisir', ['lot' => $lotAutre]);
+            self::fail('La saisie sur le projet d\'un autre chef de projet doit être refusée.');
         } catch (\Throwable $erreur) {
             // Twig enveloppe l'exception du rendu ; le pare-feu parcourt la chaîne et répond 403.
             for ($cause = $erreur; null !== $cause && !$cause instanceof AccessDeniedException; $cause = $cause->getPrevious());
@@ -132,19 +134,31 @@ final class ResteAFaireEcranTest extends WebTestCase
         }
     }
 
-    public function testUnEtatFalsifieDuComposantEstRejeteSansRienEcrire(): void
+    public function testUnLotQuiNEstPasDuProjetAffichePasEstRefuseSansRienEcrire(): void
     {
         [$projet] = $this->projetDe98Jours();
         [, $lotAutre] = $this->projetDe98Jours('alex-cp');
+        $this->ouvrir('camille-cp', $projet);
+
+        // L'argument de l'action n'est pas protégé par la somme de contrôle : le composant vérifie lui-même l'appartenance du lot.
+        ComposantLive::appeler($this->client, $this->client->getCrawler(), 'saisir', ['valeurs.' . $lotAutre => '5'], 'SaisieResteAFaire', ['lot' => $lotAutre]);
+
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame(0, $this->base->nombreRestesAFaire());
+    }
+
+    public function testUnEtatFalsifieDuComposantEstRejeteSansRienEcrire(): void
+    {
+        [$projet] = $this->projetDe98Jours();
+        [$projetAutre, $lotAutre] = $this->projetDe98Jours('alex-cp');
         $this->ouvrir('camille-cp', $projet);
         $noeud = $this->client->getCrawler()->filter('[data-live-name-value=SaisieResteAFaire]');
         $props = json_decode((string) $noeud->attr('data-live-props-value'), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($props);
 
-        // Un état falsifié (lot d'un autre projet) est rejeté par la somme de contrôle du composant ; l'identifiant
-        // d'un lot étranger placé dans une page légitime ne passe donc pas, et rien n'est écrit.
-        $props['lotId'] = $lotAutre;
-        $this->client->request('POST', (string) $noeud->attr('data-live-url-value') . '/saisir', ['data' => json_encode(['props' => $props, 'updated' => ['jours' => '5']], JSON_THROW_ON_ERROR)], [], ['HTTPS' => 'on', 'HTTP_ACCEPT' => 'application/vnd.live-component+html']);
+        // Un état falsifié (projet d'un autre chef) est rejeté par la somme de contrôle du composant : rien n'est écrit.
+        $props['projetId'] = $projetAutre;
+        $this->client->request('POST', (string) $noeud->attr('data-live-url-value') . '/saisir', ['data' => json_encode(['props' => $props, 'updated' => ['valeurs.' . $lotAutre => '5'], 'args' => ['lot' => $lotAutre]], JSON_THROW_ON_ERROR)], [], ['HTTPS' => 'on', 'HTTP_ACCEPT' => 'application/vnd.live-component+html']);
 
         self::assertResponseStatusCodeSame(400);
         self::assertSame(0, $this->base->nombreRestesAFaire());
@@ -167,7 +181,8 @@ final class ResteAFaireEcranTest extends WebTestCase
         $this->ouvrir('dominique-dp', $projet);
 
         $page = $this->client->getCrawler();
-        self::assertCount(0, $page->filter('input[name=jours]'));
+        self::assertCount(0, $page->filter('tr[data-lot] input'));
+        self::assertCount(0, $page->filter('button[data-enregistrer]'));
         self::assertSame(['44,50 j'], $page->filter('[data-historique] [data-saisie-jours]')->each(static fn($n): string => trim($n->text())));
     }
 
@@ -175,8 +190,8 @@ final class ResteAFaireEcranTest extends WebTestCase
     {
         [$projet, $lot] = $this->projetDe98Jours();
         $this->ouvrir('camille-cp', $projet);
-        $this->saisir('12.5', 'Même note');
-        $this->client->jsonRequest('POST', '/api/v1/lots/' . $lot . '/restes-a-faire', ['jours' => '12.5', 'commentaire' => 'Même note'], ['HTTP_ACCEPT' => 'application/json']);
+        $this->saisir($lot, '12.5');
+        $this->client->jsonRequest('POST', '/api/v1/lots/' . $lot . '/restes-a-faire', ['jours' => '12.5'], ['HTTP_ACCEPT' => 'application/json']);
         self::assertResponseStatusCodeSame(201);
 
         $lignes = $this->connexion->fetchAllAssociative('SELECT lot_id, profil_code, jours, commentaire, saisi_par FROM reste_a_faire');
@@ -189,15 +204,15 @@ final class ResteAFaireEcranTest extends WebTestCase
     private function projetDe98Jours(string $chef = 'camille-cp'): array
     {
         $projet = $this->base->creerProjet($chef, '94500', '135');
-        $lot = $this->base->creerLot($projet, '135');
+        $lot = $this->base->creerLot($projet, '135', 'Lot unique');
         $this->base->ajouterTemps($projet, $lot, '2026-01-05', '98');
 
         return [$projet, $lot];
     }
 
-    private function saisir(string $jours, string $commentaire = ''): void
+    private function saisir(string $lot, string $jours): void
     {
-        ComposantLive::appeler($this->client, $this->client->getCrawler(), 'saisir', ['jours' => $jours, 'commentaire' => $commentaire]);
+        ComposantLive::appeler($this->client, $this->client->getCrawler(), 'saisir', ['valeurs.' . $lot => $jours], 'SaisieResteAFaire', ['lot' => $lot]);
     }
 
     private function ouvrir(string $profil, string $projet, int $statut = 200): void

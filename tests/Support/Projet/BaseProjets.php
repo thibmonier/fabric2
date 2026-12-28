@@ -38,13 +38,13 @@ final class BaseProjets
         return $id;
     }
 
-    public function creerLot(string $projetId, ?string $budgetJours): string
+    public function creerLot(string $projetId, ?string $budgetJours, ?string $libelle = null): string
     {
         $id = Uuid::v7()->toRfc4122();
         $this->connexion->insert('lot', [
             'id' => $id,
             'projet_id' => $projetId,
-            'libelle' => 'Lot ' . ++$this->sequence,
+            'libelle' => $libelle ?? 'Lot ' . ++$this->sequence,
             'budget_jours' => $budgetJours,
             'source_id' => $this->source(),
             'cle_source' => 'L' . $this->sequence,

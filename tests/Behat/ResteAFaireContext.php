@@ -13,7 +13,7 @@ use Behat\Step\When;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DomCrawler\Crawler;
 
-// Étapes de US-007 : saisie du reste à faire par le Live Component (protocole HTTP réel) et par l'API.
+// Étapes de US-007 et US-033 : saisie du reste à faire par le Live Component (protocole HTTP réel) et par l'API.
 final class ResteAFaireContext implements Context
 {
     private readonly BaseProjets $base;
@@ -21,7 +21,11 @@ final class ResteAFaireContext implements Context
     private array $projets = [];
     /** @var array<string, string> */
     private array $lots = [];
+    /** @var array<string, array<string, string>> identifiant des lots par libellé, par projet */
+    private array $lotsParLibelle = [];
     private ?Crawler $fiche = null;
+    /** La fiche telle qu'elle était avant la saisie (état du navigateur, avant le rafraîchissement par événement). */
+    private ?Crawler $ficheAvant = null;
 
     public function __construct(private readonly Navigateur $navigateur, private readonly Connection $connexion)
     {
@@ -32,16 +36,36 @@ final class ResteAFaireContext implements Context
     public function unProjetAvecUnLot(string $nom, string $chef, string $jours): void
     {
         $this->projets[$nom] = $this->base->creerProjet($chef, '94500', '135');
-        $this->lots[$nom] = $this->base->creerLot($this->projets[$nom], '135');
+        $this->lots[$nom] = $this->base->creerLot($this->projets[$nom], '135', 'Lot unique');
         $this->base->ajouterTemps($this->projets[$nom], $this->lots[$nom], '2026-01-05', $jours);
+    }
+
+    #[Given('un projet :nom de :chef avec les lots :a, :b et :c')]
+    public function unProjetAvecTroisLots(string $nom, string $chef, string $a, string $b, string $c): void
+    {
+        $this->projets[$nom] = $this->base->creerProjet($chef, '94500', '135');
+        foreach ([$a, $b, $c] as $libelle) {
+            $this->lotsParLibelle[$nom][$libelle] = $this->base->creerLot($this->projets[$nom], '45', $libelle);
+        }
+        $this->base->ajouterTemps($this->projets[$nom], $this->lotsParLibelle[$nom][$a], '2026-01-05', '98');
+    }
+
+    #[Given('le lot :libelle du projet :nom a un reste à faire de :jours j')]
+    public function unLotAUnResteAFaire(string $libelle, string $nom, string $jours): void
+    {
+        $this->base->ajouterResteAFaire($this->lotDe($nom, $libelle), $jours);
     }
 
     #[When('je saisis à l\'écran un reste à faire de :jours j sur le lot du projet :nom')]
     public function jeSaisisALEcran(string $jours, string $nom): void
     {
-        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom));
-        ComposantLive::appeler($this->navigateur->client(), $this->navigateur->client()->getCrawler(), 'saisir', ['jours' => $jours, 'commentaire' => '']);
-        $this->fiche = $this->navigateur->client()->getCrawler();
+        $this->saisirSur($this->lot($nom), $nom, $jours);
+    }
+
+    #[When('je saisis à l\'écran :jours j dans le champ du lot :libelle du projet :nom')]
+    public function jeSaisisDansLeChampDuLot(string $jours, string $libelle, string $nom): void
+    {
+        $this->saisirSur($this->lotDe($nom, $libelle), $nom, $jours);
     }
 
     #[When('j\'appelle l\'API de saisie du reste à faire du projet :nom avec :jours j')]
@@ -94,13 +118,76 @@ final class ResteAFaireContext implements Context
         Verifier::egal($lignes[0], $lignes[1], 'Saisie écran et saisie API.');
     }
 
-    #[Then('le champ :champ affiche un message d\'erreur')]
-    public function leChampAfficheUnMessage(string $champ): void
+    #[Then('le champ du lot :libelle affiche un message d\'erreur')]
+    public function leChampAfficheUnMessage(string $libelle): void
     {
-        $page = $this->fiche();
-        $entree = $page->filter('input[name=' . $champ . ']');
+        $entree = $this->fiche()->filter('input[data-lot-libelle="' . $libelle . '"]');
         Verifier::egal('true', $entree->attr('aria-invalid'), 'Champ invalide.');
-        Verifier::vrai(\count($page->filter('#' . $entree->attr('aria-describedby'))) > 0, 'Message lié au champ.');
+        Verifier::vrai(\count($this->fiche()->filter('#' . $entree->attr('aria-describedby'))) > 0, 'Message lié au champ.');
+    }
+
+    #[Then('le tableau de saisie montre :nombre lots, chacun avec sa dernière saisie, sa valeur enregistrée et un champ')]
+    public function leTableauMontreLesLots(int $nombre): void
+    {
+        $lignes = $this->fiche()->filter('tr[data-lot]');
+        Verifier::egal($nombre, \count($lignes), 'Lots du tableau de saisie.');
+        foreach ($lignes as $ligne) {
+            $ligne = new Crawler($ligne);
+            foreach (['[data-derniere-saisie]', '[data-enregistre]', 'input[type=text]'] as $selecteur) {
+                Verifier::vrai(1 === \count($ligne->filter($selecteur)), 'Chaque lot a ' . $selecteur . '.');
+            }
+        }
+    }
+
+    #[Then('les :nombre boutons « Enregistrer » sont désactivés')]
+    public function lesBoutonsSontDesactives(int $nombre): void
+    {
+        $boutons = $this->fiche()->filter('tr[data-lot] button[data-enregistrer]');
+        Verifier::egal($nombre, \count($boutons), 'Boutons Enregistrer.');
+        Verifier::egal($nombre, \count($boutons->reduce(static fn(Crawler $b): bool => null !== $b->attr('disabled'))), 'Boutons désactivés tant que rien ne change.');
+    }
+
+    #[Then('le bouton du lot :libelle est actif')]
+    public function leBoutonDuLotEstActif(string $libelle): void
+    {
+        $bouton = $this->fiche()->filter('tr[data-lot-libelle="' . $libelle . '"] button[data-enregistrer]');
+        Verifier::vrai(1 === \count($bouton) && null === $bouton->attr('disabled'), 'Le bouton du lot ' . $libelle . ' est actif.');
+    }
+
+    #[Then('le bandeau annonce :texte')]
+    public function leBandeauAnnonce(string $texte): void
+    {
+        $bandeau = $this->fiche()->filter('[role=status]');
+        Verifier::vrai(\count($bandeau) > 0 && str_contains(trim((string) preg_replace('/\s+/u', ' ', $bandeau->first()->text())), $texte), 'Le bandeau role=status annonce « ' . $texte . ' ».');
+    }
+
+    #[Then('le total retenu est :valeur')]
+    public function leTotalRetenuEst(string $valeur): void
+    {
+        Verifier::egal($valeur, trim($this->fiche()->filter('[data-total-retenu]')->text()), 'Total retenu.');
+    }
+
+    #[Then('les cartes KPI sont rafraîchies sans rechargement et affichent l\'atterrissage :valeur')]
+    public function lesCartesSontRafraichies(string $valeur): void
+    {
+        $evenements = (string) $this->fiche()->filter('[data-live-name-value=SaisieResteAFaire]')->attr('data-live-events-to-emit-value');
+        Verifier::vrai(str_contains($evenements, 'resteAFaireEnregistre'), 'La saisie émet l\'événement qui rafraîchit les cartes.');
+        $client = $this->navigateur->client();
+        ComposantLive::appeler($client, $this->ficheAvant ?? throw new \LogicException('Aucune saisie faite.'), 'rafraichir', [], 'FicheIndicateurs');
+        Verifier::egal($valeur, trim($client->getCrawler()->filter('[data-indicateur=atterrissage]')->text()), 'Atterrissage des cartes rafraîchies.');
+    }
+
+    private function saisirSur(string $lot, string $nom, string $jours): void
+    {
+        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom));
+        $this->ficheAvant = $this->navigateur->client()->getCrawler();
+        ComposantLive::appeler($this->navigateur->client(), $this->ficheAvant, 'saisir', ['valeurs.' . $lot => $jours], 'SaisieResteAFaire', ['lot' => $lot]);
+        $this->fiche = $this->navigateur->client()->getCrawler();
+    }
+
+    private function lotDe(string $nom, string $libelle): string
+    {
+        return $this->lotsParLibelle[$nom][$libelle] ?? throw new \LogicException(\sprintf('Lot « %s » du projet « %s » inconnu du scénario.', $libelle, $nom));
     }
 
     private function projet(string $nom): string
