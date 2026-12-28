@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-001
+// Story: US-001, US-021
 
 namespace App\Acces\Presentation\Api;
 
@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\Response;
+use App\Acces\Domain\Theme;
 use App\Acces\Domain\Utilisateur;
 
 /** Profil de la personne connectée (GET /api/v1/moi). */
@@ -31,10 +32,11 @@ final readonly class Moi
         public string $nom,
         public string $role,
         public string $libelleRole,
+        public string $theme,
     ) {}
 
-    public static function depuis(Utilisateur $utilisateur): self
+    public static function depuis(Utilisateur $utilisateur, Theme $theme): self
     {
-        return new self($utilisateur->code, $utilisateur->nom, $utilisateur->role->value, $utilisateur->role->libelle());
+        return new self($utilisateur->code, $utilisateur->nom, $utilisateur->role->value, $utilisateur->role->libelle(), $theme->value);
     }
 }
