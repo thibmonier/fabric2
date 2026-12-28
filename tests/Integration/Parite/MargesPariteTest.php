@@ -16,6 +16,10 @@ use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
 // API-01 / US-008 : la fiche et l'API disent la même chose des marges, masquage compris, pour chaque profil.
+/**
+ * @phpstan-type Marge array{pourcentage: ?string, statut: string, raison: ?string, formule: string, termes: array<string, ?string>}
+ * @phpstan-type Ecart array{points: ?string, statut: string, libelle: string}
+ * @phpstan-type Marges array{vendue: Marge, aTerminaison: Marge, ecart: Ecart} */
 final class MargesPariteTest extends WebTestCase
 {
     use Factories;
@@ -51,12 +55,13 @@ final class MargesPariteTest extends WebTestCase
             'deux' => $this->cas->avecPersonnes(2),
             'sans_montant' => $this->cas->avecPersonnes(6, montant: null),
             'rouge' => $this->cas->avecPersonnes(6, coutPrevu: '40000', achats: '30000'),
+            default => throw new \LogicException($cas),
         };
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => $profil]);
         $this->client->request('GET', '/projets/' . $projet);
         $page = $this->client->getCrawler();
         $this->client->request('GET', '/api/v1/projets/' . $projet . '/indicateurs', server: ['HTTP_ACCEPT' => 'application/json']);
-        /** @var array{marges: array<string, array<string, mixed>>} $api */
+        /** @var array{marges: Marges} $api */
         $api = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
 
         foreach (['vendue' => 'marge-vendue', 'aTerminaison' => 'marge-a-terminaison'] as $cle => $nom) {
@@ -66,9 +71,7 @@ final class MargesPariteTest extends WebTestCase
             self::assertSame($this->affiche($marge), preg_replace('/\s+/u', ' ', trim($indicateur->text())), $nom . ' : valeur');
             $detail = $page->filter('details[data-detail=' . $nom . ']');
             self::assertSame($marge['formule'], $detail->filter('[data-formule]')->text(), $nom . ' : formule');
-            /** @var array<string, ?string> $termes */
-            $termes = $marge['termes'];
-            foreach ($termes as $terme => $valeur) {
+            foreach ($marge['termes'] as $terme => $valeur) {
                 $attendu = null === $valeur ? ('masque' === $marge['statut'] ? 'masqué' : 'non renseigné') : number_format((float) $valeur, 2, ',', ' ') . ' €';
                 self::assertSame($attendu, preg_replace('/\s+/u', ' ', trim($detail->filter('[data-terme=' . $terme . ']')->text())), $nom . ' : terme ' . $terme);
             }
@@ -82,7 +85,7 @@ final class MargesPariteTest extends WebTestCase
         }
     }
 
-    /** @param array<string, mixed> $marge */
+    /** @param Marge $marge */
     private function affiche(array $marge): string
     {
         return match ($marge['statut']) {

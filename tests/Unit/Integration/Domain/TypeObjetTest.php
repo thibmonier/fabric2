@@ -48,9 +48,8 @@ final class TypeObjetTest extends TestCase
     // US-008 : coût par profil, coût prévu, achats et profil du collaborateur entrent par le format commun.
     public function testLesCoutsParProfilSontUnTypeDeFichier(): void
     {
-        self::assertSame(TypeObjet::CoutsProfil, TypeObjet::from('couts_profil'));
         self::assertSame(['cle_source', 'profil', 'cout_journalier', 'valable_du'], TypeObjet::CoutsProfil->entetes());
-        self::assertSame('Coûts par profil', TypeObjet::CoutsProfil->libelle());
+        self::assertSame('Coûts par profil', TypeObjet::from('couts_profil')->libelle());
     }
 
     public function testSeuleUneCleSourceDeReferenceRecoitUneCorrespondance(): void

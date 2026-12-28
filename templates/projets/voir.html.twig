@@ -1,4 +1,4 @@
-{# Story: US-003, US-006, US-007 #}
+{# Story: US-003, US-006, US-007, US-008 #}
 {% extends 'base.html.twig' %}
 
 {# Un nombre en français avec son unité, ou le libellé de son absence : jamais un zéro à la place d'une valeur inconnue. #}
@@ -13,6 +13,30 @@
             {% for terme, valeur in calcul.termes %}
                 <dt>{{ terme }}</dt>
                 <dd data-terme="{{ terme }}">{{ _self.nombre(valeur, unites[terme], absents[terme]) }}</dd>
+            {% endfor %}
+        </dl>
+    </details>
+{% endmacro %}
+
+{# Une marge : le pourcentage, ou la raison du masquage, ou « non calculable » ; le statut est dit en toutes lettres. #}
+{% macro marge(nom, marge) %}
+    <span data-indicateur="{{ nom }}" data-statut="{{ marge.statut.value }}">
+        {%- if marge.statut.value == 'masque' %}{{ marge.raisonMasquage }}
+        {%- elseif marge.valeur is null %}non calculable
+        {%- else %}{{ marge.valeur|number_format(2, ',', ' ') }} %{% endif -%}
+    </span>
+{% endmacro %}
+
+{# Détail d'une marge en euros ; un terme masqué est dit « masqué », jamais une valeur (le masquage est déjà fait en amont du gabarit). #}
+{% macro detailMarge(nom, titre, marge) %}
+    <details data-detail="{{ nom }}">
+        <summary>Détail de {{ titre }}</summary>
+        <p>Formule : <code data-formule>{{ marge.formule }}</code></p>
+        {% if marge.raisonMasquage is not null %}<p>{{ marge.raisonMasquage }}</p>{% endif %}
+        <dl class="details">
+            {% for terme, valeur in marge.termes %}
+                <dt>{{ terme }}</dt>
+                <dd data-terme="{{ terme }}">{{ _self.nombre(valeur, '€', marge.raisonMasquage is null ? 'non renseigné' : 'masqué') }}</dd>
             {% endfor %}
         </dl>
     </details>
@@ -43,7 +67,7 @@
 
     <section class="carte carte--large" aria-labelledby="titre-indicateurs" data-indicateurs>
         <h2 id="titre-indicateurs">Indicateurs</h2>
-        <p class="sous-titre">Au {{ indicateurs.au|date('d/m/Y') }}, en jours ; les euros sont ceux du contrat.</p>
+        <p class="sous-titre">Au {{ indicateurs.au|date('d/m/Y') }}, en jours ; les euros sont ceux du contrat, les marges sont en pourcentage du montant du contrat.</p>
         <dl class="details">
             <dt>Vendu</dt>
             <dd><span data-indicateur="vendu-jours">{{ _self.nombre(indicateurs.venduJours, 'j', 'non renseigné') }}</span>
@@ -59,10 +83,20 @@
                 (<span data-indicateur="derive-pourcentage">{{ _self.nombre(indicateurs.derivePourcentage, '%', 'non calculée') }}</span>)</dd>
             <dt>Avancement</dt>
             <dd data-indicateur="avancement">{{ _self.nombre(indicateurs.avancement.valeur, '%', 'non calculé') }}</dd>
+            <dt>Marge vendue</dt>
+            <dd>{{ _self.marge('marge-vendue', indicateurs.margeVendue) }}</dd>
+            <dt>Marge à terminaison</dt>
+            <dd>{{ _self.marge('marge-a-terminaison', indicateurs.margeATerminaison) }}</dd>
+            <dt>Écart de marge</dt>
+            <dd><span data-indicateur="ecart-marge" data-statut="{{ indicateurs.ecartMarge.statut }}">
+                {%- if indicateurs.ecartMarge.points is not null %}{{ indicateurs.ecartMarge.points|number_format(2, ',', ' ') }} points : {% endif -%}
+                <span class="statut{{ indicateurs.ecartMarge.statut == 'rouge' ? ' statut--rejete' : (indicateurs.ecartMarge.statut == 'normal' ? ' statut--applique' : '') }}">{{ indicateurs.ecartMarge.libelle }}</span></span></dd>
         </dl>
         {{ _self.detail('atterrissage', 'l\'atterrissage', indicateurs.atterrissage, {consomme: 'j', reste_a_faire: 'j'}, {consomme: 'non renseigné', reste_a_faire: 'non saisi'}) }}
         {{ _self.detail('derive', 'la dérive', indicateurs.derive, {atterrissage: 'j', budget_revise: 'j'}, {atterrissage: 'non calculé', budget_revise: 'non défini'}) }}
         {{ _self.detail('avancement', 'l\'avancement', indicateurs.avancement, {consomme: 'j', atterrissage: 'j'}, {consomme: 'non renseigné', atterrissage: 'non calculé'}) }}
+        {{ _self.detailMarge('marge-vendue', 'la marge vendue', indicateurs.margeVendue) }}
+        {{ _self.detailMarge('marge-a-terminaison', 'la marge à terminaison', indicateurs.margeATerminaison) }}
     </section>
 
     <section class="carte carte--large" aria-labelledby="titre-raf">

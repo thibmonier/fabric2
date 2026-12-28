@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002, US-006
+// Story: US-002, US-006, US-008
 
 namespace App\Projet\Domain;
 
@@ -11,6 +11,7 @@ namespace App\Projet\Domain;
  * c'est la clé de la liste des projets par chef de projet (US-003). Pas de clé étrangère : d'autres chefs de projet que
  * les profils simulés peuvent figurer dans un import.
  * `budgetJoursRevise` : budget en jours après révision (dérive de US-006) ; absent, la dérive se compare au vendu.
+ * `coutPrevu` et `achats` (euros, US-008) : base de la marge vendue et de la marge à terminaison.
  */
 final readonly class Projet
 {
@@ -27,5 +28,7 @@ final readonly class Projet
         public ?\DateTimeImmutable $finPrevue,
         public string $sourceId,
         public string $cleSource,
+        public ?string $coutPrevu = null,
+        public ?string $achats = null,
     ) {}
 }

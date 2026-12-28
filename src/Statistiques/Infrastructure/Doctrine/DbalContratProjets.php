@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-006
+// Story: US-006, US-008
 
 namespace App\Statistiques\Infrastructure\Doctrine;
 
@@ -22,7 +22,7 @@ final readonly class DbalContratProjets implements ContratProjets
             return null;
         }
         $ligne = $this->connexion->fetchAssociative(
-            'SELECT p.montant_contrat, p.budget_jours_revise, COALESCE((SELECT SUM(l.budget_jours) FROM lot l WHERE l.projet_id = p.id), 0) AS vendu FROM projet p WHERE p.id = :projet',
+            'SELECT p.montant_contrat, p.cout_prevu, p.achats, p.budget_jours_revise, COALESCE((SELECT SUM(l.budget_jours) FROM lot l WHERE l.projet_id = p.id), 0) AS vendu FROM projet p WHERE p.id = :projet',
             ['projet' => $projetId],
         );
         if (false === $ligne) {
@@ -33,6 +33,8 @@ final readonly class DbalContratProjets implements ContratProjets
             Quantite::depuis(self::texte($ligne['vendu'])),
             null === $ligne['montant_contrat'] ? null : self::texte($ligne['montant_contrat']),
             null === $ligne['budget_jours_revise'] ? null : Quantite::depuis(self::texte($ligne['budget_jours_revise'])),
+            null === $ligne['cout_prevu'] ? null : Quantite::depuis(self::texte($ligne['cout_prevu'])),
+            null === $ligne['achats'] ? null : Quantite::depuis(self::texte($ligne['achats'])),
         );
     }
 

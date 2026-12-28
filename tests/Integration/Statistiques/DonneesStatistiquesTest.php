@@ -200,9 +200,11 @@ final class DonneesStatistiquesTest extends KernelTestCase
         $contrat = self::getContainer()->get(ContratProjets::class)->contrat($avec);
         $vide = self::getContainer()->get(ContratProjets::class)->contrat($sans);
 
-        self::assertSame('70000.50', $contrat?->coutPrevu?->enTexte());
+        self::assertNotNull($contrat);
+        self::assertNotNull($vide);
+        self::assertSame('70000.50', $contrat->coutPrevu?->enTexte());
         self::assertSame('1500.00', $contrat->achats?->enTexte());
-        self::assertNull($vide?->coutPrevu);
+        self::assertNull($vide->coutPrevu);
         self::assertNull($vide->achats);
     }
 }

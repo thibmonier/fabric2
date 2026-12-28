@@ -49,6 +49,8 @@ final class JeuFictifFixturesTest extends KernelTestCase
         if ($sources) {
             (new SourcesFixtures())->load($manager);
         }
-        self::getContainer()->get(JeuFictifFixtures::class)->load($manager);
+        $jeu = self::getContainer()->get(JeuFictifFixtures::class);
+        self::assertInstanceOf(JeuFictifFixtures::class, $jeu);
+        $jeu->load($manager);
     }
 }

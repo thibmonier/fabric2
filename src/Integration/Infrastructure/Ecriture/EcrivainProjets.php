@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-008
 
 namespace App\Integration\Infrastructure\Ecriture;
 
@@ -23,7 +23,7 @@ final class EcrivainProjets extends EcrivainDbal
 
     protected function colonnes(): array
     {
-        return ['client_id', 'code', 'nom', 'type', 'chef_projet_code', 'montant_contrat', 'debut', 'fin_prevue'];
+        return ['client_id', 'code', 'nom', 'type', 'chef_projet_code', 'montant_contrat', 'cout_prevu', 'achats', 'debut', 'fin_prevue'];
     }
 
     protected function references(): array
@@ -41,6 +41,8 @@ final class EcrivainProjets extends EcrivainDbal
             // Clé de rattachement au profil Utilisateur.code (US-003).
             'chef_projet_code' => $ligne->valeur('chef_projet'),
             'montant_contrat' => self::nullSiVide($ligne->valeur('montant_contrat')),
+            'cout_prevu' => self::nullSiVide($ligne->valeur('cout_prevu')),
+            'achats' => self::nullSiVide($ligne->valeur('achats')),
             'debut' => self::nullSiVide($ligne->valeur('debut')),
             'fin_prevue' => self::nullSiVide($ligne->valeur('fin_prevue')),
         ];

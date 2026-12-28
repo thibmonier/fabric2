@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Behat;
 
+use App\Integration\Infrastructure\Fixtures\JeuFictifFixtures;
+use App\Integration\Infrastructure\Fixtures\SourcesFixtures;
 use App\Tests\Support\Projet\BaseProjets;
 use App\Tests\Support\Projet\CasMarges;
 use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use App\Integration\Infrastructure\Fixtures\JeuFictifFixtures;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DomCrawler\Crawler;
@@ -58,6 +59,7 @@ final class IndicateursContext implements Context
     #[Given('le jeu fictif de démonstration est chargé')]
     public function leJeuFictifDeDemonstrationEstCharge(): void
     {
+        (new SourcesFixtures())->load($this->entityManager);
         $this->jeuFictif->load($this->entityManager);
     }
 
@@ -66,7 +68,7 @@ final class IndicateursContext implements Context
     {
         $id = $this->connexion->fetchOne('SELECT id FROM projet WHERE code = :code', ['code' => $code]);
         Verifier::vrai(\is_string($id), 'Le projet ' . $code . ' existe dans le jeu fictif.');
-        $this->navigateur->appeler('GET', '/projets/' . $id);
+        $this->navigateur->appeler('GET', '/projets/' . (\is_string($id) ? $id : ''));
         $this->fiche = $this->navigateur->client()->getCrawler();
     }
 
@@ -214,7 +216,7 @@ final class IndicateursContext implements Context
         $marge = $this->marge($nom);
         Verifier::egal('masque', $marge['statut'] ?? null, 'Statut de la marge ' . $nom . '.');
         Verifier::egal($raison, $marge['raison'] ?? null, 'Raison du masquage.');
-        Verifier::egal(null, $marge['pourcentage'] ?? 'absent', 'Marge masquée : aucune valeur.');
+        Verifier::vrai(\array_key_exists('pourcentage', $marge) && null === $marge['pourcentage'], 'Marge masquée : aucune valeur.');
     }
 
     #[Then('l\'API donne la marge :nom non calculable')]

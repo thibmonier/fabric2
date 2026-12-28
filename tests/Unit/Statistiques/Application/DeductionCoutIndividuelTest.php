@@ -114,6 +114,7 @@ final class DeductionCoutIndividuelTest extends TestCase
     }
 
     /** L'attaque : la différence de deux marges à terminaison du même montant donne un coût individuel ; nul si une marge est masquée. */
+    /** @param \Closure(string): IndicateursProjet $lecteur */
     private function coutParDifference(\Closure $lecteur, string $petit, string $grand): ?int
     {
         $margePetit = $lecteur($petit)->margeATerminaison->valeur;
@@ -125,6 +126,7 @@ final class DeductionCoutIndividuelTest extends TestCase
         return (int) round((((float) $margePetit) - ((float) $margeGrand)) / 100 * self::MONTANT);
     }
 
+    /** @return \Closure(string): IndicateursProjet */
     private function lecteur(int $seuil, Role $role = Role::ChefDeProjet): \Closure
     {
         $handler = new IndicateursProjetHandler(

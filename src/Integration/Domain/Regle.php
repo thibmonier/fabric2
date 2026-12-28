@@ -21,6 +21,7 @@ enum Regle
     case Date;
     case DateOptionnelle;
     case Booleen;
+    case Montant;
     case MontantOptionnel;
     case TypeProjet;
 
@@ -43,7 +44,7 @@ enum Regle
             self::Date, self::DateOptionnelle => self::controlerDate($valeur),
             self::Booleen => self::controlerChoix($valeur, ['oui', 'non']),
             self::TypeProjet => self::controlerChoix($valeur, ['forfait', 'regie']),
-            self::MontantOptionnel => self::controlerMontant($valeur),
+            self::Montant, self::MontantOptionnel => self::controlerMontant($valeur),
         };
     }
 

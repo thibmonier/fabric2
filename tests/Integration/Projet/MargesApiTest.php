@@ -15,6 +15,10 @@ use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
 // US-008 : marges dans GET /api/v1/projets/{id}/indicateurs (CA-1 à CA-5), masquage appliqué avant sérialisation pour le CP.
+/**
+ * @phpstan-type Marge array{pourcentage: ?string, statut: string, raison: ?string, formule: string, termes: array<string, ?string>}
+ * @phpstan-type Ecart array{points: ?string, statut: string, libelle: string}
+ * @phpstan-type Marges array{vendue: Marge, aTerminaison: Marge, ecart: Ecart} */
 final class MargesApiTest extends WebTestCase
 {
     use Factories;
@@ -160,7 +164,7 @@ final class MargesApiTest extends WebTestCase
         self::assertStringNotContainsString('marges', (string) $this->client->getResponse()->getContent());
     }
 
-    /** @return array{vendue: array<string, mixed>, aTerminaison: array<string, mixed>, ecart: array<string, mixed>} */
+    /** @return Marges */
     private function marges(string $projet): array
     {
         $this->client->request('GET', '/api/v1/projets/' . $projet . '/indicateurs', server: ['HTTP_ACCEPT' => 'application/json']);
@@ -169,7 +173,7 @@ final class MargesApiTest extends WebTestCase
         self::assertIsArray($donnees);
         self::assertIsArray($donnees['marges'] ?? null);
 
-        /** @var array{vendue: array<string, mixed>, aTerminaison: array<string, mixed>, ecart: array<string, mixed>} */
+        /** @var Marges */
         return $donnees['marges'];
     }
 

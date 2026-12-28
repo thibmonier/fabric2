@@ -42,6 +42,30 @@ final readonly class Quantite
         return new self($this->centiemes - $autre->centiemes);
     }
 
+    /**
+     * Cette quantité × numérateur ÷ dénominateur, arrondie au centième en s'éloignant de zéro, sur des entiers (jamais un flottant).
+     *
+     * @throws \DivisionByZeroError si le dénominateur est nul
+     * @throws \RangeException      si le calcul dépasse la capacité d'un entier : jamais une valeur fausse
+     */
+    public function proportion(self $numerateur, self $denominateur): self
+    {
+        $diviseur = abs($denominateur->centiemes);
+        $produit = abs($this->centiemes) * abs($numerateur->centiemes);
+        if ($produit > intdiv(\PHP_INT_MAX - $diviseur, 2)) {
+            throw new \RangeException('Dépassement de capacité dans le calcul d\'une proportion.');
+        }
+        $arrondi = intdiv(2 * $produit + $diviseur, 2 * $diviseur);
+        $negatif = ($this->centiemes < 0) !== (($numerateur->centiemes < 0) !== ($denominateur->centiemes < 0));
+
+        return new self($negatif ? -$arrondi : $arrondi);
+    }
+
+    public function plusGrandQue(self $autre): bool
+    {
+        return $this->centiemes > $autre->centiemes;
+    }
+
     public function estNul(): bool
     {
         return 0 === $this->centiemes;

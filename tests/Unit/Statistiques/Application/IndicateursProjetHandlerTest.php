@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Statistiques\Application;
 
+use App\Acces\Domain\Role;
 use App\Statistiques\Application\IndicateursProjetHandler;
 use App\Statistiques\Application\RecalculerFaitsHandler;
-use App\Acces\Domain\Role;
 use App\Statistiques\Application\StatutIndicateur;
 use App\Statistiques\Domain\ContratProjet;
 use App\Statistiques\Domain\CoutConsomme;
-use App\Statistiques\Domain\StatutEcart;
 use App\Statistiques\Domain\ProjetIntrouvable;
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\SommesFaits;
+use App\Statistiques\Domain\StatutEcart;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Statistiques\ContratsEnMemoire;
 use App\Tests\Support\Statistiques\CoutsEnMemoire;
-use App\Tests\Support\Statistiques\MasquageEnMemoire;
 use App\Tests\Support\Statistiques\FaitsEnMemoire;
+use App\Tests\Support\Statistiques\MasquageEnMemoire;
 use App\Tests\Support\Statistiques\SourceFaitsEnMemoire;
 use PHPUnit\Framework\TestCase;
 

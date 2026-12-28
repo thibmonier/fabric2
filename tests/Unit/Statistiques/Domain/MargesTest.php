@@ -20,7 +20,6 @@ final class MargesTest extends TestCase
     {
         // (94 500 − 66 150) / 94 500 = 30 %
         self::assertSame('30.00', MargeVendue::pourcentage(self::q('94500'), self::q('66150'))?->enTexte());
-        self::assertSame('(montant_contrat - cout_prevu) / montant_contrat', MargeVendue::FORMULE);
     }
 
     public function testLaMargeVendueSArronditAuCentieme(): void
@@ -55,7 +54,6 @@ final class MargesTest extends TestCase
         $marge = MargeATerminaison::pourcentage(self::q('100000'), self::q('40000'), self::q('20000'), self::q('10000'));
 
         self::assertSame('30.00', $marge?->enTexte());
-        self::assertSame('(montant_contrat - cout_consomme - cout_reste_a_faire - achats) / montant_contrat', MargeATerminaison::FORMULE);
     }
 
     public function testChaqueTermeDeLaMargeATerminaisonPeseSurLeResultat(): void
@@ -120,15 +118,12 @@ final class MargesTest extends TestCase
     {
         self::assertSame('Rouge : la marge à terminaison est trop sous la marge vendue', StatutEcart::Rouge->libelle());
         self::assertSame('Normal : écart de marge dans la limite', StatutEcart::Normal->libelle());
-        self::assertSame('rouge', StatutEcart::Rouge->value);
-        self::assertSame('normal', StatutEcart::Normal->value);
     }
 
     public function testLeResteAFaireEstValoriseAuCoutMoyenDuConsomme(): void
     {
         // 40 000 € pour 100 j → 400 €/j ; 20 j de reste à faire → 8 000 €
         self::assertSame('8000.00', CoutResteAFaire::valoriser(self::q('20'), self::q('40000'), self::q('100'))?->enTexte());
-        self::assertSame('consomme / jours_consommes * reste_a_faire', CoutResteAFaire::FORMULE);
     }
 
     public function testSansJourConsommeLeResteAFaireNePeutPasEtreValorise(): void

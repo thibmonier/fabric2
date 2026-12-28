@@ -118,7 +118,6 @@ final class DbalCoutsConsommesTest extends KernelTestCase
     public function testUnCoutJournalierNegatifOuUnTarifEnDoubleEstRefuseEnBase(): void
     {
         $connexion = self::getContainer()->get(Connection::class);
-        self::assertInstanceOf(Connection::class, $connexion);
 
         try {
             $this->base->definirCoutProfil('dev', '-1', '2027-01-01');
@@ -132,6 +131,9 @@ final class DbalCoutsConsommesTest extends KernelTestCase
 
     private function couts(): CoutsConsommes
     {
-        return self::getContainer()->get(CoutsConsommes::class);
+        $couts = self::getContainer()->get(CoutsConsommes::class);
+        self::assertInstanceOf(CoutsConsommes::class, $couts);
+
+        return $couts;
     }
 }

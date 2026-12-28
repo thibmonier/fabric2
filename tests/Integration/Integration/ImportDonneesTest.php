@@ -303,9 +303,9 @@ final class ImportDonneesTest extends KernelTestCase
         self::assertSame(4, $this->connexion()->fetchOne('SELECT COUNT(DISTINCT chef_projet_code) FROM projet'));
         self::assertSame(96, $this->compter('temps'));
         // US-008 CA-3, CA-4, CA-5 : un projet de 6 personnes, un projet de 2 personnes, un projet sans montant de contrat.
-        $parProjet = $this->connexion()->fetchAllKeyValue('SELECT p.code, COUNT(DISTINCT t.collaborateur_id) FROM projet p JOIN temps t ON t.projet_id = p.id GROUP BY p.code');
-        self::assertContains(6, array_map('intval', $parProjet));
-        self::assertContains(2, array_map('intval', $parProjet));
+        $parProjet = $this->connexion()->fetchFirstColumn('SELECT COUNT(DISTINCT t.collaborateur_id) FROM projet p JOIN temps t ON t.projet_id = p.id GROUP BY p.code');
+        self::assertContains(6, $parProjet);
+        self::assertContains(2, $parProjet);
         self::assertSame(0, $this->compter('collaborateur WHERE profil_code IS NULL'));
         self::assertGreaterThan(0, $this->compter('projet WHERE montant_contrat IS NULL'));
         self::assertGreaterThan(0, $this->compter('projet WHERE cout_prevu IS NOT NULL AND montant_contrat IS NOT NULL'));
