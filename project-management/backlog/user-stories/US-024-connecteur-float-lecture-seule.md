@@ -3,7 +3,7 @@
 ## Métadonnées
 - **ID**: US-024
 - **EPIC**: EPIC-006
-- **Sprint**: sprint-5-bu_et_p1 (prévisionnel)
+- **Sprint**: sprint-6-bu_et_p1 (prévisionnel)
 - **Statut**: suivi dans .bmad/sprint-status.yaml
 - **Points**: 5
 - **Priorité (MoSCoW)**: Should

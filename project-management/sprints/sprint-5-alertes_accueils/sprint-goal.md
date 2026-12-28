@@ -1,4 +1,4 @@
-# Sprint 4 — alertes accueils
+# Sprint 5 — alertes accueils
 
 ## Objectif du sprint
 
@@ -9,7 +9,7 @@ Chaque profil arrive sur un accueil qui montre ses alertes expliquées ou ses d�
 | Champ | Valeur |
 |-------|--------|
 | Durée | 2 semaines |
-| Dates | à fixer par `/bear-workflow:start 4` |
+| Dates | à fixer par `/bear-workflow:start 5` |
 | Capacité | 30 points (hypothèse ; temps disponible par semaine inconnu, à recalibrer après le sprint 1) |
 | Engagement | 26 points, 4 stories |
 | Statut | prévisionnel tant que le sprint n'est pas démarré |
@@ -18,11 +18,11 @@ Chaque profil arrive sur un accueil qui montre ses alertes expliquées ou ses d�
 
 | Cérémonie | Format (une personne) |
 |-----------|-----------------------|
-| Planification | 1 h au démarrage : `/bear-workflow:start 4`, décomposition en tâches |
+| Planification | 1 h au démarrage : `/bear-workflow:start 5`, décomposition en tâches |
 | Point quotidien | 5 min écrites : fait, à faire, blocages |
 | Affinage | 30 min en milieu de sprint sur le sprint suivant |
 | Revue | démonstration sur l'environnement demo, `/bear-workflow:review` |
-| Rétrospective | format Starfish, `/bear-workflow:retro 4` |
+| Rétrospective | format Starfish, `/bear-workflow:retro 5` |
 
 ## Stories sélectionnées (ordre d'exécution)
 

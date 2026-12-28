@@ -3,7 +3,7 @@
 ## Métadonnées
 - **ID**: US-017
 - **EPIC**: EPIC-004
-- **Sprint**: sprint-4-alertes_accueils (prévisionnel)
+- **Sprint**: sprint-5-alertes_accueils (prévisionnel)
 - **Statut**: suivi dans .bmad/sprint-status.yaml
 - **Points**: 8
 - **Priorité (MoSCoW)**: Must

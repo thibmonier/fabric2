@@ -1,13 +1,13 @@
-# Dépendances — sprint 5
+# Dépendances — sprint 6
 
 | Story | Dépend de | Où | Traitement |
 |-------|-----------|----|------------|
 | US-020 | US-008 | sprint 2 | doit être done avant le démarrage |
-| US-020 | US-019 | sprint 4 | doit être done avant le démarrage |
+| US-020 | US-019 | sprint 5 | doit être done avant le démarrage |
 | US-023 | US-002 | sprint 1 | doit être done avant le démarrage |
 | US-024 | US-002 | sprint 1 | doit être done avant le démarrage |
 | US-024 | US-004 | sprint 1 | doit être done avant le démarrage |
-| US-025 | US-011 | sprint 3 | doit être done avant le démarrage |
+| US-025 | US-011 | sprint 4 | doit être done avant le démarrage |
 
 ## Dépendances externes
 

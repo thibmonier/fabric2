@@ -1,13 +1,12 @@
 # .bmad/sprint-status.yaml
 version: "1.0"
 metadata:
-  sprint_id: "sprint-2-fiche_projet"
-  name: "Fiche projet"
+  sprint_id: "sprint-3-alignement_maquettes"
+  name: "Alignement sur les maquettes"
   start_date: "2026-12-29"
   end_date: "2027-01-08"
-  goal: "L'import est fiable (correspondances, rejeu sans doublon) et le chef de projet lit sur la fiche l'atterrissage et les marges de son projet, et actualise son reste à faire, sur demo"
+  goal: "Chaque écran livré reprend la coque, les composants et la mise en page des maquettes, dans les deux thèmes, et les écrans sans maquette en ont une dans la charte"
   capacity_points: 30
-  closed_date: "2026-12-28"
 stories:
   US-009:
     title: "Échéancier et alerte de facturation"
@@ -345,6 +344,399 @@ stories:
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+  US-026:
+    title: "Compléter les maquettes manquantes dans la charte"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-3-alignement_maquettes"
+    story_points: 3
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: []
+    acceptance_criteria:
+      total: 4
+      validated: 0
+    tasks:
+      total: 4
+      completed: 0
+      list: ["TASK-068", "TASK-069", "TASK-070", "TASK-071"]
+      status:
+        TASK-068: "to-do"
+        TASK-069: "to-do"
+        TASK-070: "to-do"
+        TASK-071: "to-do"
+    history:
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 3 (alignement sur les maquettes)"
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-3-alignement_maquettes (/bear-workflow:start 3)"
+  US-027:
+    title: "Fondations du front : polices, CSS par composant, Turbo"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-3-alignement_maquettes"
+    story_points: 5
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: []
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 7
+      completed: 0
+      list: ["TASK-072", "TASK-073", "TASK-074", "TASK-075", "TASK-076", "TASK-077", "TASK-078"]
+      status:
+        TASK-072: "to-do"
+        TASK-073: "to-do"
+        TASK-074: "to-do"
+        TASK-075: "to-do"
+        TASK-076: "to-do"
+        TASK-077: "to-do"
+        TASK-078: "to-do"
+    history:
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 3 (alignement sur les maquettes)"
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-3-alignement_maquettes (/bear-workflow:start 3)"
+  US-028:
+    title: "Barre latérale conforme aux maquettes"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-3-alignement_maquettes"
+    story_points: 3
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: ["US-027"]
+    acceptance_criteria:
+      total: 4
+      validated: 0
+    tasks:
+      total: 4
+      completed: 0
+      list: ["TASK-079", "TASK-080", "TASK-081", "TASK-082"]
+      status:
+        TASK-079: "to-do"
+        TASK-080: "to-do"
+        TASK-081: "to-do"
+        TASK-082: "to-do"
+    history:
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 3 (alignement sur les maquettes)"
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-3-alignement_maquettes (/bear-workflow:start 3)"
+  US-029:
+    title: "En-tête et menu utilisateur"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-3-alignement_maquettes"
+    story_points: 3
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: ["US-026", "US-027"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 4
+      completed: 0
+      list: ["TASK-083", "TASK-084", "TASK-085", "TASK-086"]
+      status:
+        TASK-083: "to-do"
+        TASK-084: "to-do"
+        TASK-085: "to-do"
+        TASK-086: "to-do"
+    history:
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 3 (alignement sur les maquettes)"
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-3-alignement_maquettes (/bear-workflow:start 3)"
+  US-030:
+    title: "Composants de la charte"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-3-alignement_maquettes"
+    story_points: 5
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: ["US-027"]
+    acceptance_criteria:
+      total: 4
+      validated: 0
+    tasks:
+      total: 5
+      completed: 0
+      list: ["TASK-087", "TASK-088", "TASK-089", "TASK-090", "TASK-091"]
+      status:
+        TASK-087: "to-do"
+        TASK-088: "to-do"
+        TASK-089: "to-do"
+        TASK-090: "to-do"
+        TASK-091: "to-do"
+    history:
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 3 (alignement sur les maquettes)"
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-3-alignement_maquettes (/bear-workflow:start 3)"
+  US-031:
+    title: "Liste des projets conforme à la maquette"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-3-alignement_maquettes"
+    story_points: 8
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: ["US-029", "US-030"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 6
+      completed: 0
+      list: ["TASK-092", "TASK-093", "TASK-094", "TASK-095", "TASK-096", "TASK-097"]
+      status:
+        TASK-092: "to-do"
+        TASK-093: "to-do"
+        TASK-094: "to-do"
+        TASK-095: "to-do"
+        TASK-096: "to-do"
+        TASK-097: "to-do"
+    history:
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 3 (alignement sur les maquettes)"
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-3-alignement_maquettes (/bear-workflow:start 3)"
+  US-032:
+    title: "Fiche projet conforme à la maquette"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-3-alignement_maquettes"
+    story_points: 8
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: ["US-026", "US-030"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 6
+      completed: 0
+      list: ["TASK-098", "TASK-099", "TASK-100", "TASK-101", "TASK-102", "TASK-103"]
+      status:
+        TASK-098: "to-do"
+        TASK-099: "to-do"
+        TASK-100: "to-do"
+        TASK-101: "to-do"
+        TASK-102: "to-do"
+        TASK-103: "to-do"
+    history:
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 3 (alignement sur les maquettes)"
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-3-alignement_maquettes (/bear-workflow:start 3)"
+  US-033:
+    title: "Saisie du reste à faire en tableau unique"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-3-alignement_maquettes"
+    story_points: 5
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: ["US-032"]
+    acceptance_criteria:
+      total: 4
+      validated: 0
+    tasks:
+      total: 5
+      completed: 0
+      list: ["TASK-104", "TASK-105", "TASK-106", "TASK-107", "TASK-108"]
+      status:
+        TASK-104: "to-do"
+        TASK-105: "to-do"
+        TASK-106: "to-do"
+        TASK-107: "to-do"
+        TASK-108: "to-do"
+    history:
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 3 (alignement sur les maquettes)"
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-3-alignement_maquettes (/bear-workflow:start 3)"
+  US-034:
+    title: "Historique du reste à faire par lot"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-3-alignement_maquettes"
+    story_points: 3
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: ["US-033"]
+    acceptance_criteria:
+      total: 3
+      validated: 0
+    tasks:
+      total: 3
+      completed: 0
+      list: ["TASK-109", "TASK-110", "TASK-111"]
+      status:
+        TASK-109: "to-do"
+        TASK-110: "to-do"
+        TASK-111: "to-do"
+    history:
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 3 (alignement sur les maquettes)"
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-3-alignement_maquettes (/bear-workflow:start 3)"
+  US-035:
+    title: "Accueils chef de projet et directeur conformes aux maquettes"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-3-alignement_maquettes"
+    story_points: 5
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: ["US-030"]
+    acceptance_criteria:
+      total: 4
+      validated: 0
+    tasks:
+      total: 5
+      completed: 0
+      list: ["TASK-112", "TASK-113", "TASK-114", "TASK-115", "TASK-116"]
+      status:
+        TASK-112: "to-do"
+        TASK-113: "to-do"
+        TASK-114: "to-do"
+        TASK-115: "to-do"
+        TASK-116: "to-do"
+    history:
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 3 (alignement sur les maquettes)"
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-3-alignement_maquettes (/bear-workflow:start 3)"
+  US-036:
+    title: "Connexion, accueil administrateur, imports et correspondances dans la charte"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-3-alignement_maquettes"
+    story_points: 5
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: ["US-026", "US-030"]
+    acceptance_criteria:
+      total: 4
+      validated: 0
+    tasks:
+      total: 4
+      completed: 0
+      list: ["TASK-117", "TASK-118", "TASK-119", "TASK-120"]
+      status:
+        TASK-117: "to-do"
+        TASK-118: "to-do"
+        TASK-119: "to-do"
+        TASK-120: "to-do"
+    history:
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 3 (alignement sur les maquettes)"
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-3-alignement_maquettes (/bear-workflow:start 3)"
+  US-037:
+    title: "Mon compte"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-3-alignement_maquettes"
+    story_points: 3
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: ["US-026", "US-029"]
+    acceptance_criteria:
+      total: 4
+      validated: 0
+    tasks:
+      total: 4
+      completed: 0
+      list: ["TASK-121", "TASK-122", "TASK-123", "TASK-124"]
+      status:
+        TASK-121: "to-do"
+        TASK-122: "to-do"
+        TASK-123: "to-do"
+        TASK-124: "to-do"
+    history:
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 3 (alignement sur les maquettes)"
+      - timestamp: "2026-12-28T20:50:36Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-3-alignement_maquettes (/bear-workflow:start 3)"
 archived_sprints:
   sprint-1-walking_skeleton:
     name: "Walking skeleton"
