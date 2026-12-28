@@ -1,0 +1,15 @@
+{# Story: US-001 #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil du chef de projet · Pilotage de La Fabrique{% endblock %}
+
+{% block contenu %}
+    <div data-accueil="CP">
+        <h1>Accueil du chef de projet</h1>
+        <p class="sous-titre">Bonjour {{ app.user.utilisateur.nom }}.</p>
+        <section class="carte" aria-labelledby="titre-projets">
+            <h2 id="titre-projets">Vos projets</h2>
+            <p>Vos projets, vos alertes et la saisie du reste à faire arriveront dans les prochains sprints.</p>
+        </section>
+    </div>
+{% endblock %}

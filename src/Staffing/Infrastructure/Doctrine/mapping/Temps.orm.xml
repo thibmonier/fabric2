@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Staffing\Domain\Temps" table="temps">
+        <id name="id" type="guid"/>
+        <many-to-one field="collaborateur" target-entity="App\Staffing\Domain\Collaborateur">
+            <join-column name="collaborateur_id" nullable="false" on-delete="RESTRICT"/>
+        </many-to-one>
+        <field name="projetId" column="projet_id" type="guid"/>
+        <field name="lotId" column="lot_id" type="guid" nullable="true"/>
+        <field name="jour" type="date_immutable"/>
+        <field name="jours" type="decimal" precision="8" scale="2"/>
+        <field name="facturable" type="boolean"/>
+        <field name="sourceId" column="source_id" type="guid"/>
+        <field name="cleSource" column="cle_source" type="string" length="100"/>
+        <unique-constraints>
+            <unique-constraint name="temps_source_cle_uniq" columns="source_id,cle_source"/>
+        </unique-constraints>
+        <indexes>
+            <index name="temps_projet_jour_idx" columns="projet_id,jour"/>
+            <index name="temps_collaborateur_jour_idx" columns="collaborateur_id,jour"/>
+        </indexes>
+    </entity>
+</doctrine-mapping>

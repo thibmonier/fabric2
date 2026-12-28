@@ -1,0 +1,11 @@
+# Page de connexion de démonstration : enregistrée hors production uniquement (CA-4).
+# GET affiche le choix du profil ; POST est traité par ProfilSimuleAuthenticator (la route doit exister).
+when@dev: &connexion
+    connexion:
+        path: /connexion
+        controller: App\Acces\Presentation\Web\ConnexionController
+        methods: [GET, POST]
+
+when@demo: *connexion
+
+when@test: *connexion

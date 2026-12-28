@@ -22,7 +22,7 @@ Port `SourceAdapter` et adaptateur CSV au format commun (ADR-004) : séparateur 
 
 ## Critères de validation
 
-- [ ] CA-4 : en-têtes manquants ou > 10 Mo rejetés, rien d'écrit
+- [x] CA-4 : en-têtes manquants ou > 10 Mo rejetés, rien d'écrit
 
 ## Bloqueur
 

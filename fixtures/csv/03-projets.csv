@@ -1,0 +1,13 @@
+cle_source;code;nom;client;type;chef_projet;montant_contrat;debut;fin_prevue
+P001;PRJ-001;Refonte du portail;K01;regie;camille-cp;;2026-01-05;2026-06-22
+P002;PRJ-002;Migration vers le cloud;K02;forfait;camille-cp;68000;2026-01-26;2026-07-13
+P003;PRJ-003;Application mobile;K03;forfait;camille-cp;76000;2026-02-16;2026-08-03
+P004;PRJ-004;Entrepôt de données;K04;regie;alex-cp;;2026-03-09;2026-08-24
+P005;PRJ-005;Plateforme de réservation;K05;forfait;alex-cp;92000;2026-03-30;2026-09-14
+P006;PRJ-006;Outil de facturation;K06;forfait;alex-cp;100000;2026-04-20;2026-10-05
+P007;PRJ-007;Intranet RH;K01;regie;sasha-cp;;2026-05-11;2026-10-26
+P008;PRJ-008;API partenaires;K02;forfait;sasha-cp;116000;2026-06-01;2026-11-16
+P009;PRJ-009;Tableau de bord ventes;K03;forfait;sasha-cp;124000;2026-06-22;2026-12-07
+P010;PRJ-010;Moteur de recherche;K04;regie;robin-cp;;2026-07-13;2026-12-28
+P011;PRJ-011;Espace client;K05;forfait;robin-cp;140000;2026-08-03;2027-01-18
+P012;PRJ-012;Industrialisation des tests;K06;forfait;robin-cp;148000;2026-08-24;2027-02-08

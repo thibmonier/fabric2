@@ -1,0 +1,88 @@
+# Format commun d'import (version 1)
+
+Référence : [ADR-004](adr/ADR-004-format-commun-connecteurs.md), US-002. Toute source (export CSV, plus tard API) est ramenée à ce format
+avant d'être validée et écrite. Données fictives uniquement dans le dépôt.
+
+## Règles du fichier CSV
+
+| Règle | Valeur |
+|-------|--------|
+| Encodage | UTF-8 (un BOM est toléré) |
+| Séparateur | `;` seulement (pas la virgule) ; guillemets `"` pour une cellule qui contient `;` |
+| Décimales | point (`0.5`), deux décimales au plus |
+| Dates | `AAAA-MM-JJ` |
+| Booléens | `oui` ou `non` |
+| Taille | 10 Mo au plus |
+| Contenu | **un seul type d'objets par fichier** ; la première ligne contient les en-têtes |
+| Colonnes | l'ordre est libre ; une colonne en plus est ignorée ; une colonne attendue absente rejette le fichier (422) |
+| `cle_source` | obligatoire sur chaque ligne : l'identifiant de l'objet dans l'outil d'origine, unique par source |
+
+Une ligne dont une valeur est invalide n'arrête pas l'import : elle est écartée et devient une **anomalie** (type `format` :
+valeur absente ou mal écrite ; type `valeur` : valeur hors limites, par exemple des jours négatifs). Les autres lignes sont appliquées.
+
+Les objets sont écrits par **upsert sur (source, `cle_source`)** : redéposer une ligne met l'objet à jour sans le dupliquer.
+Les colonnes qui désignent un autre objet (`client`, `projet`, `collaborateur`, `lot`) contiennent la `cle_source` de cet objet
+**dans la même source** : importez donc dans l'ordre clients, collaborateurs, projets, lots, temps. Une référence introuvable
+donne une anomalie de type `valeur`.
+
+## Dépôt
+
+- Écran : menu **Imports** (administrateur) ; API : `POST /api/v1/imports` en `multipart/form-data` avec `source` (code de la source,
+  ex. `csv_everwin`), `type` (`clients`, `collaborateurs`, `projets`, `lots`, `temps`) et `fichier`. Réponse `202` puis suivi par
+  `GET /api/v1/imports/{id}` (statut `recu`, `valide`, `applique` ou `rejete`, nombre de lignes, anomalies).
+- Fichier invalide (en-têtes manquants, plus de 10 Mo, pas un CSV, source ou type inconnus) : `422` au format RFC 9457, rien n'est écrit.
+
+## Exemples, un par type
+
+Le jeu fictif complet est dans [`fixtures/csv/`](../fixtures/csv/) (à importer dans l'ordre des préfixes).
+
+### clients
+
+```csv
+cle_source;nom
+K01;Client Alpha
+```
+
+### collaborateurs
+
+`code` est un pseudonyme stable : aucun nom réel ni coût individuel.
+
+```csv
+cle_source;code;nom_affiche;facturable;capacite_hebdo_jours
+C001;COL001;Collaborateur 001;oui;5
+```
+
+### projets
+
+`client` : `cle_source` du client. `type` : `forfait` ou `regie`. `montant_contrat`, `debut` et `fin_prevue` sont facultatifs.
+
+```csv
+cle_source;code;nom;client;type;chef_projet;montant_contrat;debut;fin_prevue
+P002;PRJ-002;Migration vers le cloud;K02;forfait;camille-cp;68000;2026-01-26;2026-07-13
+```
+
+**`chef_projet` est le code du profil Utilisateur** du chef de projet (ex. `camille-cp`, `alex-cp`). Il est stocké dans
+`projet.chef_projet_code` ; la liste des projets d'un chef de projet (US-003) filtre sur `projet.chef_projet_code = utilisateur.code`.
+Pas de clé étrangère : un import peut citer un chef de projet qui n'a pas (encore) de profil.
+
+### lots
+
+`projet` : `cle_source` du projet. `budget_jours` est facultatif.
+
+```csv
+cle_source;projet;libelle;budget_jours
+L002-1;P002;Cadrage;15
+```
+
+### temps
+
+`collaborateur`, `projet` : `cle_source` des objets. `lot` est facultatif (`cle_source` du lot). `jours` : 0 à 99999.99.
+
+```csv
+cle_source;collaborateur;projet;lot;jour;jours;facturable
+T0001;C001;P001;L001-1;2026-01-05;0.5;oui
+```
+
+## Évolutions prévues (hors US-002)
+
+Correspondance des identifiants entre sources et anomalie `identifiant_inconnu` (US-004), empreinte du lot et rejeu sans doublon (US-005).

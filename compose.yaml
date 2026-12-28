@@ -1,0 +1,84 @@
+# Développement local. Toutes les commandes passent par Docker :
+#   docker compose run --rm web composer install
+services:
+  web:
+    build:
+      context: .
+      target: dev
+    ports:
+      - "8443:8443"
+    environment:
+      # Caddy sert en HTTPS (certificat interne) : le cookie de session est « Secure ».
+      SERVER_NAME: "localhost:8443"
+      CADDY_GLOBAL_OPTIONS: "http_port 8080"
+      # Valeurs factices de développement : aucun secret réel.
+      DATABASE_URL: "postgresql://app:app@db:5432/app?serverVersion=17&charset=utf8"
+      APP_SECRET: "dev-only-not-a-secret"
+      MESSENGER_DEFAULT_DSN: "doctrine://default?auto_setup=0"
+      DEFAULT_URI: "https://localhost:8443"
+    volumes:
+      - .:/app
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      target: dev
+    command: ["php", "bin/console", "messenger:consume", "async", "--time-limit=3600", "-vv"]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: "postgresql://app:app@db:5432/app?serverVersion=17&charset=utf8"
+      APP_SECRET: "dev-only-not-a-secret"
+      MESSENGER_DEFAULT_DSN: "doctrine://default?auto_setup=0"
+      DEFAULT_URI: "https://localhost:8443"
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+###> doctrine/doctrine-bundle ###
+  database:
+    image: postgres:${POSTGRES_VERSION:-16}-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      # You should definitely change the password in production
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-!ChangeMe!}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-d", "${POSTGRES_DB:-app}", "-U", "${POSTGRES_USER:-app}"]
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    volumes:
+      - database_data:/var/lib/postgresql/data:rw
+      # You may use a bind-mounted host directory instead, so that it is harder to accidentally remove the volume and lose all your data!
+      # - ./docker/db/data:/var/lib/postgresql/data:rw
+###< doctrine/doctrine-bundle ###
+
+volumes:
+  db_data:
+  caddy_data:
+  caddy_config:
+
+###> doctrine/doctrine-bundle ###
+  database_data:
+###< doctrine/doctrine-bundle ###

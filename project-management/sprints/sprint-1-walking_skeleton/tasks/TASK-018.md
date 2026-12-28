@@ -22,8 +22,8 @@
 
 ## Critères de validation
 
-- [ ] CA-3 à l'écran
-- [ ] axe-core sans erreur
+- [x] CA-3 à l'écran
+- [x] axe-core sans erreur
 
 ## Bloqueur
 

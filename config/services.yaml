@@ -1,0 +1,49 @@
+parameters:
+    # Connexion par profil simulé (CA-4) : active hors prod uniquement.
+    app.profil_simule_actif: true
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler:
+        factory: ['App\Shared\Infrastructure\Session\PdoSessionHandlerFactory', 'creer']
+
+    # Ports du Domain (exclu de l'autowiring) : une seule implémentation chacun.
+    App\Acces\Domain\UtilisateurRepository: '@App\Acces\Infrastructure\Doctrine\DoctrineUtilisateurRepository'
+    App\Acces\Domain\IdentityProvider: '@App\Acces\Infrastructure\ProfilSimuleIdentityProvider'
+
+    App\Integration\Domain\SourceRepository: '@App\Integration\Infrastructure\Doctrine\DoctrineSourceRepository'
+    App\Integration\Domain\ImportRepository: '@App\Integration\Infrastructure\Doctrine\DoctrineImportRepository'
+    App\Integration\Domain\SourceAdapter: '@App\Integration\Infrastructure\Csv\CsvSourceAdapter'
+    App\Integration\Domain\EcritureDonnees: '@App\Integration\Infrastructure\Ecriture\DbalEcritureDonnees'
+    App\Integration\Domain\StockageFichiers: '@App\Integration\Infrastructure\Storage\StockageFichiersLocal'
+    App\Integration\Application\PlanificateurImport: '@App\Integration\Infrastructure\Messenger\MessengerPlanificateurImport'
+    App\Projet\Domain\ProjetLecture: '@App\Projet\Infrastructure\Doctrine\DbalProjetLecture'
+    App\Shared\Application\PerimetreCourant: '@App\Acces\Infrastructure\Security\SecurityPerimetreCourant'
+    App\Shared\Domain\Horloge: '@App\Shared\Infrastructure\HorlogeSysteme'
+
+    App\Acces\Application\UtilisateurCourant: '@App\Acces\Infrastructure\Security\SecurityUtilisateurCourant'
+
+    # Le Domain est du PHP pur (entités, valeurs) : il n'est jamais un service.
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/*/Domain/'
+
+    # Le Domain n'est pas autowiré : ses services sans dépendance se déclarent à la main.
+    App\Integration\Domain\ValidateurLigne: ~
+
+    # Fichiers déposés : hors webroot, un dossier par environnement ; supprimés après traitement.
+    App\Integration\Infrastructure\Storage\StockageFichiersLocal:
+        arguments: ['%kernel.project_dir%/var/imports/%kernel.environment%']
+
+    # Handler Messenger déclaré ici pour garder l'Application sans dépendance à Symfony.
+    App\Integration\Application\ImporterLotHandler:
+        tags: [messenger.message_handler]
+
+when@prod:
+    parameters:
+        app.profil_simule_actif: false

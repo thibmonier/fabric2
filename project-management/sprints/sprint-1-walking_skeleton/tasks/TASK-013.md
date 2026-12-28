@@ -24,8 +24,8 @@ Entités Source, Import, Anomalie (Integration), Collaborateur, Temps (Staffing)
 
 ## Critères de validation
 
-- [ ] contraintes et index de l'ERD présents
-- [ ] migration réversible
+- [x] contraintes et index de l'ERD présents
+- [x] migration réversible
 
 ## Bloqueur
 

@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Unit\Acces\Infrastructure\Security;
+
+use App\Acces\Application\OuvrirSessionHandler;
+use App\Acces\Domain\Role;
+use App\Acces\Domain\Utilisateur;
+use App\Acces\Infrastructure\ProfilSimuleIdentityProvider;
+use App\Acces\Infrastructure\Security\ProfilSimuleAuthenticator;
+use App\Tests\Support\InMemoryUtilisateurRepository;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
+use Symfony\Component\Security\Http\Authenticator\Passport\Badge\CsrfTokenBadge;
+
+final class ProfilSimuleAuthenticatorTest extends TestCase
+{
+    private function authenticator(bool $actif = true): ProfilSimuleAuthenticator
+    {
+        $utilisateurs = new InMemoryUtilisateurRepository(new Utilisateur('camille-cp', 'Camille', Role::ChefDeProjet));
+
+        return new ProfilSimuleAuthenticator(new OuvrirSessionHandler(new ProfilSimuleIdentityProvider($utilisateurs)), $actif);
+    }
+
+    /** @return iterable<string, array{string, string, bool, bool}> */
+    public static function requetes(): iterable
+    {
+        yield 'formulaire de connexion' => ['POST', '/connexion', true, true];
+        yield 'API' => ['POST', '/api/v1/session', true, true];
+        yield 'lecture de la page' => ['GET', '/connexion', true, false];
+        yield 'autre chemin' => ['POST', '/accueil', true, false];
+        yield 'désactivé en production (formulaire)' => ['POST', '/connexion', false, false];
+        yield 'désactivé en production (API)' => ['POST', '/api/v1/session', false, false];
+    }
+
+    #[DataProvider('requetes')]
+    public function testSeulLesAppelsDeConnexionSontPrisEnCharge(string $methode, string $chemin, bool $actif, bool $attendu): void
+    {
+        self::assertSame($attendu, $this->authenticator($actif)->supports(Request::create($chemin, $methode)));
+    }
+
+    public function testLeFormulaireExigeUnJetonCsrfEtOuvreLeProfilChoisi(): void
+    {
+        $requete = Request::create('/connexion', 'POST', ['profil' => 'camille-cp', '_csrf_token' => 'jeton']);
+
+        $passport = $this->authenticator()->authenticate($requete);
+
+        self::assertTrue($passport->hasBadge(CsrfTokenBadge::class));
+        $badge = $passport->getBadge(CsrfTokenBadge::class);
+        self::assertInstanceOf(CsrfTokenBadge::class, $badge);
+        self::assertSame('connexion', $badge->getCsrfTokenId());
+        self::assertSame('jeton', $badge->getCsrfToken());
+    }
+
+    public function testLApiLitLeProfilDansLeCorpsJsonSansJetonCsrf(): void
+    {
+        $requete = Request::create('/api/v1/session', 'POST', content: '{"profil":"camille-cp"}');
+
+        $passport = $this->authenticator()->authenticate($requete);
+
+        self::assertFalse($passport->hasBadge(CsrfTokenBadge::class));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function corpsInvalides(): iterable
+    {
+        yield 'JSON invalide' => ['pas du json'];
+        yield 'profil absent' => ['{}'];
+        yield 'profil non textuel' => ['{"profil":12}'];
+        yield 'profil inconnu' => ['{"profil":"inconnu"}'];
+    }
+
+    #[DataProvider('corpsInvalides')]
+    public function testUnCorpsInvalideEstRefuse(string $corps): void
+    {
+        $this->expectException(CustomUserMessageAuthenticationException::class);
+
+        $this->authenticator()->authenticate(Request::create('/api/v1/session', 'POST', content: $corps));
+    }
+
+    public function testLeSuccesRedirigeVersLAccueilPourLEcranEtContinuePourLApi(): void
+    {
+        $authenticator = $this->authenticator();
+        $jeton = self::createStub(TokenInterface::class);
+
+        $ecran = $authenticator->onAuthenticationSuccess(Request::create('/connexion', 'POST'), $jeton, 'main');
+        $api = $authenticator->onAuthenticationSuccess(Request::create('/api/v1/session', 'POST'), $jeton, 'main');
+
+        self::assertNotNull($ecran);
+        self::assertSame('/accueil', $ecran->headers->get('Location'));
+        self::assertNull($api);
+    }
+
+    public function testLEchecRenvoieUn401ProblemJsonPourLApiEtUneRedirectionPourLEcran(): void
+    {
+        $authenticator = $this->authenticator();
+        $erreur = new AuthenticationException();
+
+        $api = $authenticator->onAuthenticationFailure(Request::create('/api/v1/session', 'POST'), $erreur);
+        $ecran = $authenticator->onAuthenticationFailure(Request::create('/connexion', 'POST'), $erreur);
+
+        self::assertSame(401, $api->getStatusCode());
+        self::assertSame('application/problem+json', $api->headers->get('Content-Type'));
+        self::assertSame('/connexion?erreur=1', $ecran->headers->get('Location'));
+    }
+}

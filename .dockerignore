@@ -1,0 +1,17 @@
+.git
+.github
+.claude
+.bmad
+.bear-craft
+project-management
+Tools
+design/maquettes
+var
+vendor
+node_modules
+*.zip
+Cahier*
+.env.local
+.env.*.local
+.env
+.env.test

@@ -22,7 +22,7 @@ Requêtes applicatives renvoyant les projets du périmètre et leur consommé en
 
 ## Critères de validation
 
-- [ ] CA-1 et CA-2 couverts en intégration
+- [x] CA-1 et CA-2 couverts en intégration
 
 ## Bloqueur
 
@@ -30,9 +30,9 @@ _Aucun bloqueur actuellement_
 
 ## Definition of Done
 
-- [ ] Code écrit et fonctionnel (TDD : test rouge d'abord)
-- [ ] Tests associés passent
-- [ ] Code reviewé
+- [x] Code écrit et fonctionnel (TDD : test rouge d'abord)
+- [x] Tests associés passent
+- [x] Code reviewé
 
 ---
 

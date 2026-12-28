@@ -1,0 +1,984 @@
+{
+    "openapi": "3.2.0",
+    "info": {
+        "title": "Pilotage de La Fabrique",
+        "description": "",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/",
+            "description": ""
+        }
+    ],
+    "paths": {
+        "/api/v1/imports": {
+            "post": {
+                "operationId": "api_imports_post",
+                "tags": [
+                    "Import"
+                ],
+                "responses": {
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "422": {
+                        "description": "Fichier invalide (en-t\u00eates manquants, plus de 10 Mo, pas un CSV) ou source inconnue : probl\u00e8me RFC 9457, rien n'est \u00e9crit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "202": {
+                        "description": "Import resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Import"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Import.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "D\u00e9pose un fichier CSV au format commun",
+                "description": "Trait\u00e9 en t\u00e2che de fond : suivre l'avancement avec GET /api/v1/imports/{id}.",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new Import resource",
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "source",
+                                    "type",
+                                    "fichier"
+                                ],
+                                "properties": {
+                                    "source": {
+                                        "type": "string",
+                                        "example": "csv_everwin"
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "clients",
+                                            "collaborateurs",
+                                            "projets",
+                                            "lots",
+                                            "temps"
+                                        ]
+                                    },
+                                    "fichier": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "description": "CSV UTF-8, s\u00e9parateur \u00ab ; \u00bb, 10 Mo au plus"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
+        },
+        "/api/v1/imports/{id}": {
+            "get": {
+                "operationId": "api_imports_id_get",
+                "tags": [
+                    "Import"
+                ],
+                "responses": {
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Import inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Import resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Import"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Import.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Suivi d'un import : statut, nombre de lignes et anomalies",
+                "description": "Suivi d'un import : statut, nombre de lignes et anomalies",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Import identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
+        "/api/v1/moi": {
+            "get": {
+                "operationId": "api_moi_get",
+                "tags": [
+                    "Moi"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "200": {
+                        "description": "Moi resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Moi"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Moi.jsonld"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Profil de la personne connect\u00e9e",
+                "description": "Profil de la personne connect\u00e9e",
+                "parameters": []
+            }
+        },
+        "/api/v1/projets": {
+            "get": {
+                "operationId": "api_projets_get_collection",
+                "tags": [
+                    "Projet"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Profil sans acc\u00e8s aux projets (administrateur) : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Projet collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Projet"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Projet.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Projet.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Mes projets avec leur consomm\u00e9, tri\u00e9s par nom (projets termin\u00e9s compris)",
+                "description": "Mes projets avec leur consomm\u00e9, tri\u00e9s par nom (projets termin\u00e9s compris)",
+                "parameters": []
+            }
+        },
+        "/api/v1/projets/{id}": {
+            "get": {
+                "operationId": "api_projets_id_get",
+                "tags": [
+                    "Projet"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Projet resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Projet"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Projet.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Un projet et son consomm\u00e9",
+                "description": "Un projet et son consomm\u00e9",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Projet identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
+        "/api/v1/session": {
+            "post": {
+                "operationId": "api_session_post",
+                "tags": [
+                    "Session"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Profil inconnu : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "404": {
+                        "description": "Environnement de production : l'op\u00e9ration n'existe pas."
+                    },
+                    "201": {
+                        "description": "Session resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Session.Moi"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Session.Moi.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Ouvre une session avec un profil simul\u00e9 (hors production)",
+                "description": "Ouvre une session avec un profil simul\u00e9 (hors production)",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new Session resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Session.ProfilChoisi"
+                            }
+                        },
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Session.ProfilChoisi"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            },
+            "delete": {
+                "operationId": "api_session_delete",
+                "tags": [
+                    "Session"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "204": {
+                        "description": "Session resource deleted"
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Ferme la session et invalide le cookie",
+                "description": "Ferme la session et invalide le cookie",
+                "parameters": []
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "ConstraintViolation": {
+                "type": "object",
+                "description": "Unprocessable entity",
+                "properties": {
+                    "status": {
+                        "default": 422,
+                        "type": "integer"
+                    },
+                    "violations": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "propertyPath": {
+                                    "type": "string",
+                                    "description": "The property path of the violation"
+                                },
+                                "message": {
+                                    "type": "string",
+                                    "description": "The message associated with the violation"
+                                },
+                                "code": {
+                                    "type": "string",
+                                    "description": "The code of the violation"
+                                },
+                                "hint": {
+                                    "type": "string",
+                                    "description": "An extra hint to understand the violation"
+                                },
+                                "payload": {
+                                    "type": "object",
+                                    "additionalProperties": true,
+                                    "description": "The serialized payload of the violation"
+                                }
+                            },
+                            "required": [
+                                "propertyPath",
+                                "message"
+                            ]
+                        }
+                    },
+                    "detail": {
+                        "readOnly": true,
+                        "type": "string"
+                    },
+                    "type": {
+                        "readOnly": true,
+                        "type": "string"
+                    },
+                    "title": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "instance": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "Error": {
+                "type": "object",
+                "description": "A representation of common errors.",
+                "properties": {
+                    "title": {
+                        "readOnly": true,
+                        "description": "A short, human-readable summary of the problem.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "detail": {
+                        "readOnly": true,
+                        "description": "A human-readable explanation specific to this occurrence of the problem.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "examples": [
+                            404
+                        ],
+                        "default": 400
+                    },
+                    "instance": {
+                        "readOnly": true,
+                        "description": "A URI reference that identifies the specific occurrence of the problem. It may or may not yield further information if dereferenced.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "type": {
+                        "readOnly": true,
+                        "description": "A URI reference that identifies the problem type",
+                        "type": "string"
+                    }
+                }
+            },
+            "HydraCollectionBaseSchema": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "view": {
+                                "type": "object",
+                                "properties": {
+                                    "@id": {
+                                        "type": "string",
+                                        "format": "iri-reference"
+                                    },
+                                    "@type": {
+                                        "type": "string"
+                                    },
+                                    "first": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "iri-reference"
+                                    },
+                                    "last": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "iri-reference"
+                                    },
+                                    "previous": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "iri-reference"
+                                    },
+                                    "next": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "iri-reference"
+                                    }
+                                },
+                                "example": {
+                                    "@id": "string",
+                                    "@type": "string",
+                                    "first": "string",
+                                    "last": "string",
+                                    "previous": "string",
+                                    "next": "string"
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            "HydraCollectionBaseSchemaNoPagination": {
+                "type": "object",
+                "properties": {
+                    "totalItems": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "search": {
+                        "type": "object",
+                        "properties": {
+                            "@type": {
+                                "type": "string"
+                            },
+                            "template": {
+                                "type": "string"
+                            },
+                            "variableRepresentation": {
+                                "type": "string"
+                            },
+                            "mapping": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "@type": {
+                                            "type": "string"
+                                        },
+                                        "variable": {
+                                            "type": "string"
+                                        },
+                                        "property": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "required": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "HydraItemBaseSchema": {
+                "type": "object",
+                "properties": {
+                    "@context": {
+                        "oneOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "@vocab": {
+                                        "type": "string"
+                                    },
+                                    "hydra": {
+                                        "type": "string",
+                                        "enum": [
+                                            "http://www.w3.org/ns/hydra/core#"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "@vocab",
+                                    "hydra"
+                                ],
+                                "additionalProperties": true
+                            }
+                        ]
+                    },
+                    "@id": {
+                        "type": "string"
+                    },
+                    "@type": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "@id",
+                    "@type"
+                ]
+            },
+            "Import": {
+                "type": "object",
+                "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "statut": {
+                        "type": "string"
+                    },
+                    "libelleStatut": {
+                        "type": "string"
+                    },
+                    "termine": {
+                        "type": "boolean"
+                    },
+                    "lignes": {
+                        "type": "integer"
+                    },
+                    "nombreAnomalies": {
+                        "type": "integer"
+                    },
+                    "anomalies": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "recuLe": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "appliqueLe": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "suivi": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Import.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "source": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "type": "string"
+                            },
+                            "statut": {
+                                "type": "string"
+                            },
+                            "libelleStatut": {
+                                "type": "string"
+                            },
+                            "termine": {
+                                "type": "boolean"
+                            },
+                            "lignes": {
+                                "type": "integer"
+                            },
+                            "nombreAnomalies": {
+                                "type": "integer"
+                            },
+                            "anomalies": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "recuLe": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "appliqueLe": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "suivi": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER."
+            },
+            "Moi": {
+                "type": "object",
+                "description": "Profil de la personne connect\u00e9e (GET /api/v1/moi).",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "nom": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string"
+                    },
+                    "libelleRole": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Moi.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "code": {
+                                "type": "string"
+                            },
+                            "nom": {
+                                "type": "string"
+                            },
+                            "role": {
+                                "type": "string"
+                            },
+                            "libelleRole": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "description": "Profil de la personne connect\u00e9e (GET /api/v1/moi)."
+            },
+            "Projet": {
+                "type": "object",
+                "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "nom": {
+                        "type": "string"
+                    },
+                    "client": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "chefProjet": {
+                        "type": "string"
+                    },
+                    "consomme": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Projet.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "nom": {
+                                "type": "string"
+                            },
+                            "client": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "type": "string"
+                            },
+                            "chefProjet": {
+                                "type": "string"
+                            },
+                            "consomme": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran."
+            },
+            "Session.Moi": {
+                "type": "object",
+                "description": "Session de la personne connect\u00e9e. L'ouverture par profil simul\u00e9 est r\u00e9serv\u00e9e aux environnements dev, demo et test :\nl'authenticator ne la traite pas en production, et le processeur r\u00e9pond alors 404 (CA-4).",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "nom": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string"
+                    },
+                    "libelleRole": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Session.Moi.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "code": {
+                                "type": "string"
+                            },
+                            "nom": {
+                                "type": "string"
+                            },
+                            "role": {
+                                "type": "string"
+                            },
+                            "libelleRole": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "description": "Session de la personne connect\u00e9e. L'ouverture par profil simul\u00e9 est r\u00e9serv\u00e9e aux environnements dev, demo et test :\nl'authenticator ne la traite pas en production, et le processeur r\u00e9pond alors 404 (CA-4)."
+            },
+            "Session.ProfilChoisi": {
+                "type": "object",
+                "description": "Session de la personne connect\u00e9e. L'ouverture par profil simul\u00e9 est r\u00e9serv\u00e9e aux environnements dev, demo et test :\nl'authenticator ne la traite pas en production, et le processeur r\u00e9pond alors 404 (CA-4).",
+                "required": [
+                    "profil"
+                ],
+                "properties": {
+                    "profil": {
+                        "default": "",
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "responses": {},
+        "parameters": {},
+        "examples": {},
+        "requestBodies": {},
+        "headers": {},
+        "securitySchemes": {}
+    },
+    "security": [],
+    "tags": [
+        {
+            "name": "Moi",
+            "description": "Profil de la personne connect\u00e9e (GET /api/v1/moi)."
+        },
+        {
+            "name": "Session",
+            "description": "Session de la personne connect\u00e9e. L'ouverture par profil simul\u00e9 est r\u00e9serv\u00e9e aux environnements dev, demo et test :\nl'authenticator ne la traite pas en production, et le processeur r\u00e9pond alors 404 (CA-4)."
+        },
+        {
+            "name": "Import",
+            "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER."
+        },
+        {
+            "name": "Projet",
+            "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran."
+        }
+    ],
+    "webhooks": {}
+}

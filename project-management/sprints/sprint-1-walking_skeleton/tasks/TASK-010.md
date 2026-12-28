@@ -25,8 +25,8 @@ Page de choix du profil, `base.html.twig` (navigation, nom de la personne connec
 
 ## Critères de validation
 
-- [ ] CA-1 et CA-2 à l'écran
-- [ ] axe-core sans erreur sur la coque
+- [x] CA-1 et CA-2 à l'écran
+- [x] axe-core sans erreur sur la coque
 
 ## Bloqueur
 

@@ -22,8 +22,8 @@ Tableau accessible et triable (projets, consommé en jours au format français),
 
 ## Critères de validation
 
-- [ ] CA-1, CA-2 et CA-4 à l'écran
-- [ ] axe-core sans erreur
+- [x] CA-1, CA-2 et CA-4 à l'écran
+- [x] axe-core sans erreur
 
 ## Bloqueur
 
@@ -31,9 +31,9 @@ _Aucun bloqueur actuellement_
 
 ## Definition of Done
 
-- [ ] Code écrit et fonctionnel (TDD : test rouge d'abord)
-- [ ] Tests associés passent
-- [ ] Code reviewé
+- [x] Code écrit et fonctionnel (TDD : test rouge d'abord)
+- [x] Tests associés passent
+- [x] Code reviewé
 
 ---
 

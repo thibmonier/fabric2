@@ -1,0 +1,51 @@
+{# Story: US-001 #}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Pilotage de La Fabrique{% endblock %}</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ asset('styles/theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+</head>
+<body{% block body_attr %}{% endblock %}>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+<div class="coque">
+    {% if app.user %}
+        <nav class="coque__nav" aria-label="Navigation principale">
+            <div class="coque__marque"><strong>Pilotage</strong><span>Projets et activité</span></div>
+            <ul>
+                {% set route = app.request.attributes.get('_route') %}
+                <li><a class="coque__lien" href="{{ path('accueil') }}"{% if route == 'accueil' %} aria-current="page"{% endif %}>Accueil</a></li>
+                {% if is_granted('PROJETS_LISTER') %}
+                    <li><a class="coque__lien" href="{{ path('projets') }}"{% if route starts with 'projet' %} aria-current="page"{% endif %}>Projets</a></li>
+                {% endif %}
+                {% if is_granted('IMPORTER') %}
+                    <li><a class="coque__lien" href="{{ path('imports') }}"{% if route starts with 'imports' %} aria-current="page"{% endif %}>Imports</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+    <div class="coque__colonne">
+        {% if app.user %}
+            <header class="coque__entete">
+                <span class="coque__donnees-fictives">Données fictives</span>
+                <span>
+                    <span class="coque__utilisateur" data-utilisateur>{{ app.user.utilisateur.nom }}</span>
+                    <span class="coque__role">· {{ app.user.utilisateur.role.libelle }}</span>
+                </span>
+                <form method="post" action="{{ logout_path() }}">
+                    <button class="bouton" type="submit">Se déconnecter</button>
+                </form>
+            </header>
+        {% endif %}
+        <main id="contenu" tabindex="-1">
+            {% block contenu %}{% endblock %}
+        </main>
+    </div>
+</div>
+{# Zone d'annonces pour les lecteurs d'écran (statuts, confirmations) : alimentée par les écrans suivants. #}
+<div id="annonces" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

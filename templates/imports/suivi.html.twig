@@ -1,0 +1,62 @@
+{# Story: US-002 #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Suivi d'import · Pilotage de La Fabrique{% endblock %}
+
+{% block contenu %}
+    <p><a href="{{ path('imports') }}">← Retour aux imports</a></p>
+    <h1>Suivi de l'import</h1>
+
+    <section class="carte carte--large" aria-labelledby="titre-etat" data-import="{{ suivi.id }}">
+        <h2 id="titre-etat">État</h2>
+        <dl class="details">
+            <dt>Statut</dt>
+            <dd data-statut="{{ suivi.statut }}"><span class="statut statut--{{ suivi.statut }}">{{ suivi.libelleStatut }}</span></dd>
+            <dt>Source</dt>
+            <dd>{{ suivi.source }}</dd>
+            <dt>Type d'objets</dt>
+            <dd>{{ suivi.type }}</dd>
+            <dt>Nombre de lignes</dt>
+            <dd data-lignes>{{ suivi.lignes }}</dd>
+            <dt>Reçu le</dt>
+            <dd>{{ suivi.recuLe|date('d/m/Y H:i', 'Europe/Paris') }}</dd>
+            {% if suivi.appliqueLe %}
+                <dt>Terminé le</dt>
+                <dd>{{ suivi.appliqueLe|date('d/m/Y H:i', 'Europe/Paris') }}</dd>
+            {% endif %}
+        </dl>
+        {% if not suivi.termine %}
+            <p>Le traitement est en cours. <a href="{{ path('imports_suivi', {id: suivi.id}) }}">Actualiser</a></p>
+        {% endif %}
+    </section>
+
+    <section class="carte carte--large" aria-labelledby="titre-anomalies">
+        <h2 id="titre-anomalies">Anomalies ({{ suivi.nombreAnomalies }})</h2>
+        {% if suivi.anomalies is empty %}
+            <p data-aucune-anomalie>Aucune anomalie.</p>
+        {% else %}
+            <table class="tableau">
+                <caption class="sr-only">Anomalies relevées pendant l'import</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Ligne</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for anomalie in suivi.anomalies %}
+                        <tr data-anomalie>
+                            <td>{{ anomalie.ligne }}</td>
+                            <td>{{ anomalie.type }}</td>
+                            <td>{{ anomalie.message }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if suivi.nombreAnomalies > suivi.anomalies|length %}
+                <p>Seules les {{ suivi.anomalies|length }} premières anomalies sont affichées.</p>
+            {% endif %}
+        {% endif %}
+    </section>
+{% endblock %}

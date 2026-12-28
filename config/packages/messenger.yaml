@@ -1,0 +1,21 @@
+framework:
+    messenger:
+        failure_transport: failed
+
+        transports:
+            # La table messenger_messages est créée par migration (auto_setup=0 dans le DSN).
+            async:
+                dsn: '%env(MESSENGER_DEFAULT_DSN)%'
+                retry_strategy:
+                    max_retries: 3
+            failed: 'doctrine://default?queue_name=failed&auto_setup=0'
+
+        routing:
+            # Un import peut durer : jamais dans la requête HTTP (le service « worker » de compose.yaml consomme « async »).
+            'App\Integration\Application\ImporterLot': async
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                async: 'in-memory://'

@@ -1,0 +1,92 @@
+# Frontières hexagonales (ADR-001). Domain ne dépend que de Shared\Domain, sans Symfony ni Doctrine.
+# Un module (Suivi, Finance…) s'ajoute en copiant les 4 couches d'Acces et leurs règles.
+deptrac:
+    paths:
+        - src
+    exclude_files:
+        - '#src/Kernel\.php#'
+    layers:
+        - name: SharedDomain
+          collectors:
+              - { type: classLike, value: '^App\\Shared\\Domain\\' }
+        - name: SharedApplication
+          collectors:
+              - { type: classLike, value: '^App\\Shared\\Application\\' }
+        - name: SharedInfrastructure
+          collectors:
+              - { type: classLike, value: '^App\\Shared\\Infrastructure\\' }
+        - name: SharedPresentation
+          collectors:
+              - { type: classLike, value: '^App\\Shared\\Presentation\\' }
+        - name: AccesDomain
+          collectors:
+              - { type: classLike, value: '^App\\Acces\\Domain\\' }
+        - name: AccesApplication
+          collectors:
+              - { type: classLike, value: '^App\\Acces\\Application\\' }
+        - name: AccesInfrastructure
+          collectors:
+              - { type: classLike, value: '^App\\Acces\\Infrastructure\\' }
+        - name: AccesPresentation
+          collectors:
+              - { type: classLike, value: '^App\\Acces\\Presentation\\' }
+        - name: IntegrationDomain
+          collectors:
+              - { type: classLike, value: '^App\\Integration\\Domain\\' }
+        - name: IntegrationApplication
+          collectors:
+              - { type: classLike, value: '^App\\Integration\\Application\\' }
+        - name: IntegrationInfrastructure
+          collectors:
+              - { type: classLike, value: '^App\\Integration\\Infrastructure\\' }
+        - name: IntegrationPresentation
+          collectors:
+              - { type: classLike, value: '^App\\Integration\\Presentation\\' }
+        - name: ProjetDomain
+          collectors:
+              - { type: classLike, value: '^App\\Projet\\Domain\\' }
+        - name: ProjetApplication
+          collectors:
+              - { type: classLike, value: '^App\\Projet\\Application\\' }
+        - name: ProjetInfrastructure
+          collectors:
+              - { type: classLike, value: '^App\\Projet\\Infrastructure\\' }
+        - name: ProjetPresentation
+          collectors:
+              - { type: classLike, value: '^App\\Projet\\Presentation\\' }
+        - name: StaffingDomain
+          collectors:
+              - { type: classLike, value: '^App\\Staffing\\Domain\\' }
+        - name: Symfony
+          collectors:
+              - { type: classLike, value: '^Symfony\\' }
+        - name: Doctrine
+          collectors:
+              - { type: classLike, value: '^Doctrine\\' }
+        - name: Twig
+          collectors:
+              - { type: classLike, value: '^Twig\\' }
+        - name: Foundry
+          collectors:
+              - { type: classLike, value: '^Zenstruck\\' }
+        - name: ApiPlatform
+          collectors:
+              - { type: classLike, value: '^ApiPlatform\\' }
+    ruleset:
+        SharedDomain: []
+        SharedApplication: [SharedDomain]
+        SharedInfrastructure: [SharedDomain, SharedApplication, Symfony, Doctrine]
+        SharedPresentation: [SharedDomain, SharedApplication, Symfony, Twig]
+        AccesDomain: [SharedDomain]
+        AccesApplication: [AccesDomain, SharedDomain, SharedApplication]
+        AccesInfrastructure: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine, Foundry]
+        AccesPresentation: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
+        IntegrationDomain: [SharedDomain]
+        IntegrationApplication: [IntegrationDomain, SharedDomain, SharedApplication]
+        IntegrationInfrastructure: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine]
+        IntegrationPresentation: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
+        ProjetDomain: [SharedDomain]
+        ProjetApplication: [ProjetDomain, SharedDomain, SharedApplication]
+        ProjetInfrastructure: [ProjetDomain, SharedDomain, Symfony, Doctrine]
+        ProjetPresentation: [ProjetDomain, ProjetApplication, SharedDomain, Symfony, ApiPlatform, Twig]
+        StaffingDomain: [SharedDomain]

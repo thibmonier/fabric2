@@ -22,7 +22,7 @@
 
 ## Critères de validation
 
-- [ ] 202 au dépôt, 422 fichier invalide, 403 hors admin
+- [x] 202 au dépôt, 422 fichier invalide, 403 hors admin
 
 ## Bloqueur
 

@@ -22,8 +22,8 @@ Message et handler `ImporterLot` (transport Doctrine) : validation, écriture pa
 
 ## Critères de validation
 
-- [ ] CA-1 : 1 000 lignes appliquées en tâche de fond
-- [ ] fichier supprimé
+- [x] CA-1 : 1 000 lignes appliquées en tâche de fond
+- [x] fichier supprimé
 
 ## Bloqueur
 

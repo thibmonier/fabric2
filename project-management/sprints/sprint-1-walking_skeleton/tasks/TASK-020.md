@@ -22,7 +22,7 @@
 
 ## Critères de validation
 
-- [ ] le jeu fictif s'importe sans anomalie
+- [x] le jeu fictif s'importe sans anomalie
 
 ## Bloqueur
 

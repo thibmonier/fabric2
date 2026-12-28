@@ -22,8 +22,8 @@ Scénarios CA-1 à CA-5 avec les profils CP et DP ; test de parité API-01 : l'�
 
 ## Critères de validation
 
-- [ ] 5 critères verts
-- [ ] parité verte
+- [x] 5 critères verts
+- [x] parité verte
 
 ## Bloqueur
 
@@ -31,9 +31,9 @@ _Aucun bloqueur actuellement_
 
 ## Definition of Done
 
-- [ ] Code écrit et fonctionnel (TDD : test rouge d'abord)
-- [ ] Tests associés passent
-- [ ] Code reviewé
+- [x] Code écrit et fonctionnel (TDD : test rouge d'abord)
+- [x] Tests associés passent
+- [x] Code reviewé
 
 ---
 

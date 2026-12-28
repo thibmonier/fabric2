@@ -1,0 +1,21 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+
+    # Derrière le proxy TLS de l'hébergeur : renseigner TRUSTED_PROXIES pour que « Secure » et HSTS soient corrects.
+    trusted_proxies: '%env(default::TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port']
+
+    session:
+        name: FABRIQUE_SESSION
+        handler_id: Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler
+        cookie_secure: true
+        cookie_httponly: true
+        cookie_samesite: lax
+        cookie_lifetime: 0
+        # Expiration après 30 minutes d'inactivité (architecture/security.md §1).
+        gc_maxlifetime: 1800
+        isolate_attributes: true
+
+when@test:
+    framework:
+        test: true

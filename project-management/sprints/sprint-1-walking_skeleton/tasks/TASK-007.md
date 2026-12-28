@@ -24,8 +24,8 @@ Entité Utilisateur (rôle CP, DP, ADMIN) dans `src/Acces`, migration versionné
 
 ## Critères de validation
 
-- [ ] `doctrine:migrations:migrate` puis `migrate prev` fonctionnent
-- [ ] fixtures chargées sur demo
+- [x] `doctrine:migrations:migrate` puis `migrate prev` fonctionnent
+- [x] fixtures chargées sur demo
 
 ## Bloqueur
 

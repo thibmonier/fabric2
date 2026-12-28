@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+// Story: US-002
+
+namespace App\Integration\Domain;
+
+/** Le fichier ne peut pas être importé du tout : rejet sans rien écrire (CA-4). Le message s'affiche tel quel. */
+final class FichierInvalide extends \DomainException
+{
+    public const int TAILLE_MAX_OCTETS = 10 * 1024 * 1024;
+
+    public static function tropVolumineux(): self
+    {
+        return new self('Le fichier dépasse la taille maximale de 10 Mo.');
+    }
+
+    public static function illisible(): self
+    {
+        return new self('Le fichier est illisible ou vide.');
+    }
+
+    public static function nonUtf8(): self
+    {
+        return new self('Le fichier doit être encodé en UTF-8.');
+    }
+
+    public static function enTetesManquants(string ...$manquants): self
+    {
+        return new self(\sprintf('En-têtes manquants : %s. Le séparateur attendu est « ; ».', implode(', ', $manquants)));
+    }
+
+    public static function pasUnCsv(): self
+    {
+        return new self('Seuls les fichiers CSV (.csv) sont acceptés.');
+    }
+
+    public static function typeInconnu(string $type): self
+    {
+        return new self(\sprintf('Type d\'objet inconnu : « %s ».', $type));
+    }
+
+    public static function absent(): self
+    {
+        return new self('Aucun fichier n\'a été reçu.');
+    }
+}

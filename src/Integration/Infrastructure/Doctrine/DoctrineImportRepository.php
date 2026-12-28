@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+// Story: US-002
+
+namespace App\Integration\Infrastructure\Doctrine;
+
+use App\Integration\Domain\Anomalie;
+use App\Integration\Domain\Import;
+use App\Integration\Domain\ImportRepository;
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Uid\Uuid;
+
+final readonly class DoctrineImportRepository implements ImportRepository
+{
+    public function __construct(private EntityManagerInterface $entityManager) {}
+
+    public function prochaineIdentite(): string
+    {
+        return Uuid::v7()->toRfc4122();
+    }
+
+    public function enregistrer(Import $import): void
+    {
+        $this->entityManager->persist($import);
+        $this->entityManager->flush();
+    }
+
+    public function parId(string $id): ?Import
+    {
+        return Uuid::isValid($id) ? $this->entityManager->find(Import::class, $id) : null;
+    }
+
+    public function derniers(int $nombre): array
+    {
+        return $this->entityManager->getRepository(Import::class)->findBy([], ['recuLe' => 'DESC'], $nombre);
+    }
+
+    // Insertion directe : des milliers d'anomalies ne doivent pas encombrer l'unité de travail de l'ORM.
+    public function ajouterAnomalies(Import $import, array $problemes): void
+    {
+        $connexion = $this->entityManager->getConnection();
+        $connexion->transactional(function () use ($connexion, $import, $problemes): void {
+            foreach ($problemes as $probleme) {
+                $connexion->insert('anomalie', [
+                    'id' => Uuid::v7()->toRfc4122(),
+                    'import_id' => $import->id,
+                    'ligne' => $probleme->ligne,
+                    'type' => $probleme->type->value,
+                    'message' => mb_substr($probleme->message, 0, 500),
+                    'resolue' => 0,
+                ], ['resolue' => \Doctrine\DBAL\ParameterType::BOOLEAN]);
+            }
+        });
+    }
+
+    public function anomaliesDe(Import $import, int $limite): array
+    {
+        return $this->entityManager->getRepository(Anomalie::class)->findBy(['import' => $import], ['ligne' => 'ASC'], $limite);
+    }
+
+    public function purgerAnomalies(Import $import): void
+    {
+        $this->entityManager->getConnection()->executeStatement('DELETE FROM anomalie WHERE import_id = :import', ['import' => $import->id]);
+    }
+
+    public function nombresAnomalies(array $imports): array
+    {
+        $nombres = array_fill_keys(array_map(static fn(Import $import): string => $import->id, $imports), 0);
+        if ([] === $nombres) {
+            return [];
+        }
+
+        $lignes = $this->entityManager->getConnection()->fetchAllKeyValue(
+            'SELECT import_id, COUNT(*) FROM anomalie WHERE import_id IN (:ids) GROUP BY import_id',
+            ['ids' => array_keys($nombres)],
+            ['ids' => ArrayParameterType::STRING],
+        );
+        foreach ($lignes as $id => $nombre) {
+            $nombres[(string) $id] = \is_numeric($nombre) ? (int) $nombre : 0;
+        }
+
+        return $nombres;
+    }
+}

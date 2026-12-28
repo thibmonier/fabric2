@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Unit\Integration\Application;
+
+use App\Integration\Application\DeposerFichier;
+use App\Integration\Application\DeposerFichierHandler;
+use App\Integration\Domain\FichierInvalide;
+use App\Integration\Domain\SourceInconnue;
+use App\Integration\Domain\StatutImport;
+use App\Integration\Domain\TypeObjet;
+use App\Tests\Support\Integration\AdaptateurFictif;
+use App\Tests\Support\Integration\HorlogeFixe;
+use App\Tests\Support\Integration\ImportsEnMemoire;
+use App\Tests\Support\Integration\PlanificateurEnMemoire;
+use App\Tests\Support\Integration\SourcesEnMemoire;
+use App\Tests\Support\Integration\StockageEnMemoire;
+use PHPUnit\Framework\TestCase;
+
+final class DeposerFichierHandlerTest extends TestCase
+{
+    private ImportsEnMemoire $imports;
+    private AdaptateurFictif $adaptateur;
+    private StockageEnMemoire $stockage;
+    private PlanificateurEnMemoire $planificateur;
+
+    protected function setUp(): void
+    {
+        $this->imports = new ImportsEnMemoire();
+        $this->adaptateur = new AdaptateurFictif();
+        $this->stockage = new StockageEnMemoire();
+        $this->planificateur = new PlanificateurEnMemoire();
+    }
+
+    public function testUnDepotValideCreeUnImportRecuEtPlanifieSonTraitement(): void
+    {
+        $id = $this->handler()(new DeposerFichier('csv_everwin', 'temps', '/tmp/php1'));
+
+        $import = $this->imports->parId($id);
+        self::assertNotNull($import);
+        self::assertSame(StatutImport::Recu, $import->statut);
+        self::assertSame(TypeObjet::Temps, $import->typeObjet);
+        self::assertSame('csv_everwin', $import->source->code);
+        self::assertCount(1, $this->planificateur->messages);
+        self::assertSame($id, $this->planificateur->messages[0]->importId);
+        self::assertSame('/stock/0.csv', $this->planificateur->messages[0]->emplacement);
+    }
+
+    public function testUnFichierInvalideNeLaisseAucuneTrace(): void
+    {
+        $this->adaptateur->erreur = FichierInvalide::enTetesManquants('nom');
+
+        try {
+            $this->handler()(new DeposerFichier('csv_everwin', 'clients', '/tmp/php1'));
+            self::fail('Un rejet est attendu.');
+        } catch (FichierInvalide) {
+            self::assertSame([], $this->imports->imports);
+            self::assertSame([], $this->stockage->conserves);
+            self::assertSame([], $this->planificateur->messages);
+        }
+    }
+
+    public function testUneSourceInconnueEstRefusee(): void
+    {
+        $this->expectException(SourceInconnue::class);
+
+        $this->handler()(new DeposerFichier('inconnue', 'clients', '/tmp/php1'));
+    }
+
+    public function testUnTypeInconnuEstRefuse(): void
+    {
+        $this->expectException(FichierInvalide::class);
+        $this->expectExceptionMessage('Type d\'objet inconnu');
+
+        $this->handler()(new DeposerFichier('csv_everwin', 'factures', '/tmp/php1'));
+    }
+
+    private function handler(): DeposerFichierHandler
+    {
+        return new DeposerFichierHandler(new SourcesEnMemoire(), $this->adaptateur, $this->stockage, $this->imports, $this->planificateur, new HorlogeFixe());
+    }
+}

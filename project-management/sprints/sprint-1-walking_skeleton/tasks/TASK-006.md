@@ -22,7 +22,7 @@ README : prérequis, démarrage Docker, tests, déploiement. CHANGELOG au format
 
 ## Critères de validation
 
-- [ ] un nouvel arrivant démarre le projet avec le seul README
+- [x] un nouvel arrivant démarre le projet avec le seul README
 
 ## Bloqueur
 

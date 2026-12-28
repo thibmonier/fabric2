@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Integration\Domain\Anomalie" table="anomalie">
+        <id name="id" type="guid"/>
+        <many-to-one field="import" target-entity="App\Integration\Domain\Import">
+            <join-column name="import_id" nullable="false" on-delete="CASCADE"/>
+        </many-to-one>
+        <field name="ligne" type="integer"/>
+        <field name="type" type="string" length="20" enum-type="App\Integration\Domain\TypeAnomalie"/>
+        <field name="message" type="string" length="500"/>
+        <field name="resolue" type="boolean"/>
+        <indexes>
+            <index name="anomalie_import_ligne_idx" columns="import_id,ligne"/>
+        </indexes>
+    </entity>
+</doctrine-mapping>

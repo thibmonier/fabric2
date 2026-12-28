@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Kernel;
+use App\Tests\Behat\ConnexionContext;
+use App\Tests\Behat\ImportContext;
+use App\Tests\Behat\NavigateurContext;
+use App\Tests\Behat\ProjetContext;
+use Behat\Config\Config;
+use Behat\Config\Extension;
+use Behat\Config\Profile;
+use Behat\Config\Suite;
+use FriendsOfBehat\SymfonyExtension\ServiceContainer\SymfonyExtension;
+
+return (new Config())
+    ->withProfile(
+        (new Profile('default'))
+            ->withExtension(new Extension(SymfonyExtension::class, [
+                'kernel' => ['class' => Kernel::class, 'environment' => 'test', 'debug' => true],
+                'bootstrap' => 'tests/bootstrap.php',
+            ]))
+            ->withSuite(
+                (new Suite('default'))
+                    ->withPaths('%paths.base%/features')
+                    ->withContexts(NavigateurContext::class, ConnexionContext::class, ImportContext::class, ProjetContext::class),
+            ),
+    )
+;

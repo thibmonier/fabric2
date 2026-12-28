@@ -22,8 +22,8 @@ Opérations API Platform appelant les mêmes handlers que l'écran. Erreurs RFC 
 
 ## Critères de validation
 
-- [ ] CA-4 : 404 en prod
-- [ ] CA-5 : 401 problem+json sans session
+- [x] CA-4 : 404 en prod
+- [x] CA-5 : 401 problem+json sans session
 
 ## Bloqueur
 

@@ -1,0 +1,115 @@
+# Pilotage de La Fabrique
+
+Prototype (lot 0) de pilotage des projets de La Fabrique : Symfony 8.2, PHP 8.6, FrankenPHP, API Platform 5,
+PostgreSQL 17. Interface Twig et API REST `/api/v1` partagent les mêmes règles ([ADR-002](docs/adr/ADR-002-interface-twig-live-components.md)).
+Données fictives uniquement.
+
+## Prérequis
+
+- Docker et Docker Compose v2. **Rien d'autre** : PHP, Composer et les outils tournent dans les conteneurs.
+
+## Démarrage
+
+```bash
+docker compose build web
+docker compose run --rm --no-deps web composer install
+docker compose up -d db
+docker compose run --rm web php bin/console doctrine:migrations:migrate --no-interaction
+docker compose run --rm web php bin/console doctrine:fixtures:load --no-interaction
+docker compose up -d web worker
+```
+
+L'application répond sur <https://localhost:8443> (certificat local de Caddy : acceptez l'avertissement du navigateur ;
+le cookie de session est `Secure`, donc HTTPS est nécessaire). La sonde est `https://localhost:8443/sante`.
+Choisissez un profil de démonstration sur `/connexion` (Camille, chef de projet ; Dominique, directeur ; un administrateur).
+
+## Tests et qualité
+
+Chaque commande s'exécute dans Docker. Préfixe utilisé ci-dessous : `docker compose run --rm web`.
+
+| Contrôle | Commande |
+|----------|----------|
+| Style (PER-CS 3.0) | `composer cs` (correction : `composer cs:fix`) |
+| Analyse statique (niveau max) | `php bin/console cache:warmup && composer stan` |
+| Frontières des modules | `composer deptrac` |
+| Tests unitaires et d'intégration | `composer test` |
+| Couverture (seuil 80 %) | `composer test:cov` |
+| Scénarios Behat | `composer behat` |
+| Tests de mutation (domaine) | `composer mutation` |
+| Tout d'un coup | `composer quality` |
+| Dockerfile | `docker run --rm -i hadolint/hadolint:v2.15.1 < Dockerfile` |
+
+Les tests ont besoin de PostgreSQL (`docker compose up -d db`) et de la base de test :
+
+```bash
+docker compose run --rm web php bin/console doctrine:database:create --env=test --if-not-exists
+docker compose run --rm web php bin/console doctrine:migrations:migrate --env=test --no-interaction
+```
+
+## Contrat OpenAPI
+
+```bash
+docker compose run --rm --no-deps web php bin/console api:openapi:export --output=docs/openapi.json
+```
+
+Le fichier `docs/openapi.json` est versionné ; la CI l'exporte aussi en artefact. Les erreurs de l'API suivent la
+RFC 9457 (`application/problem+json`).
+
+## Accessibilité (axe-core)
+
+Audit WCAG 2.2 AA de la connexion et des trois accueils, avec Chrome headless partagé avec le conteneur web
+(l'application doit tourner : `docker compose up -d web`) :
+
+```bash
+docker run -d --name chrome --network container:fabric2-web-1 --shm-size=1g chromedp/headless-shell:latest --ignore-certificate-errors "--remote-allow-origins=*"
+docker run --rm --network container:fabric2-web-1 -v "$PWD/Tools/axe-audit.mjs:/in/axe-audit.mjs:ro" node:24-bookworm-slim \
+  sh -c 'mkdir /w && cd /w && cp /in/axe-audit.mjs . && npm init -y >/dev/null && npm i --silent puppeteer-core axe-core && node axe-audit.mjs http://localhost:9222 https://localhost:8443'
+docker stop chrome && docker rm chrome
+```
+
+## Organisation du code
+
+`src/{Acces,Integration,Projet,Staffing,Shared}/{Domain,Application,Infrastructure,Presentation}` (architecture
+hexagonale, [ADR-001](docs/adr/ADR-001-monolithe-modulaire.md)). Au sprint 1 : `Acces`, `Integration` (import), `Projet` (liste des projets), `Shared`, et les
+entités `Staffing` (mapping seul, sans couche applicative encore).
+Le domaine est du PHP pur : Deptrac l'impose (`deptrac.yaml`).
+
+## Import de données (US-002)
+
+Un administrateur dépose un CSV au format commun ([docs/format-commun.md](docs/format-commun.md)) sur `/imports` ou par
+`POST /api/v1/imports`. Le fichier est conservé hors webroot (`var/imports/<env>/`, nom généré) et traité par le service
+`worker` (`messenger:consume async`), puis supprimé. Le jeu fictif `fixtures/csv/` s'importe dans l'ordre des préfixes
+(clients, collaborateurs, projets, lots, temps) avec la source `csv_everwin` (créée par `doctrine:fixtures:load`).
+Le worker doit voir le même dossier `var/` que le web : en production, un volume partagé ou un stockage objet sera nécessaire
+(voir ADR-005, déploiement à faire par un humain).
+
+## Projets (US-003)
+
+`/projets` liste les projets du périmètre de la personne connectée avec leur consommé (somme des temps, en jours) :
+un CP voit ses projets (`projet.chef_projet_code` = code de son profil), un DP tous, l'administrateur aucun (séparation des
+rôles). `GET /api/v1/projets` et `/api/v1/projets/{id}` appliquent les mêmes droits (`ProjetVoter`) et la même requête.
+Hors périmètre : 403 (écran) ou 403 problem+json (API).
+
+## Configuration
+
+Les valeurs par défaut sans secret sont dans `.env.dist`. Les secrets réels (`APP_SECRET`, `DATABASE_URL` de
+production) viennent des variables d'environnement ; `.env.local` est ignoré par Git.
+
+| Variable | Rôle |
+|----------|------|
+| `APP_ENV` | `dev`, `test`, `demo` ou `prod`. La connexion par profil simulé est absente en `prod` (404). |
+| `APP_SECRET` | secret Symfony, obligatoire |
+| `DATABASE_URL` | PostgreSQL (base, sessions, file Messenger) |
+
+## Déploiement
+
+L'image de production se construit avec `docker build --target prod -t fabric2 .` : FrankenPHP, utilisateur non-root
+(uid 10001), écoute sur le port `8080` en HTTP derrière le proxy TLS de l'hébergeur (variable `TRUSTED_PROXIES` à
+renseigner pour que le cookie `Secure` soit émis). Au démarrage de la démonstration :
+`php bin/console doctrine:migrations:migrate --no-interaction`, puis `doctrine:fixtures:load` avec `APP_ENV=demo`.
+Le worker utilise la même image avec la commande `php bin/console messenger:consume async`. Le déploiement sur
+Railway (service web, worker, PostgreSQL) reste à faire par un humain : voir [ADR-005](docs/adr/ADR-005-hebergement.md).
+
+## Documentation
+
+Backlog et sprints : `project-management/`. Décisions d'architecture : `docs/adr/`. Contrat OpenAPI : `docs/openapi.json`.

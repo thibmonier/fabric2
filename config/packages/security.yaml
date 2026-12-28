@@ -1,0 +1,27 @@
+security:
+    providers:
+        profils_simules:
+            id: App\Acces\Infrastructure\Security\UtilisateurSecuriseProvider
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
+            security: false
+        main:
+            lazy: true
+            provider: profils_simules
+            user_checker_on_refresh: true
+            custom_authenticators:
+                - App\Acces\Infrastructure\Security\ProfilSimuleAuthenticator
+            entry_point: App\Acces\Infrastructure\Security\EntreeAcces
+            logout:
+                path: /deconnexion
+                target: /connexion
+                enable_csrf: true
+
+    # Refus par défaut : tout exige une session, sauf la sonde, la connexion de démonstration et son appel API.
+    access_control:
+        - { path: ^/sante$, roles: PUBLIC_ACCESS }
+        - { path: ^/connexion$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/session$, roles: PUBLIC_ACCESS, methods: [POST] }
+        - { path: ^/, roles: ROLE_USER }
