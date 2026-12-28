@@ -58,3 +58,6 @@
 
 # Railway IaC (dépendances du fichier de configuration)
 /.railway/node_modules/
+
+# Worktrees des agents Claude Code
+.claude/worktrees/
