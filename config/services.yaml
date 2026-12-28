@@ -13,6 +13,7 @@ services:
     # Ports du Domain (exclu de l'autowiring) : une seule implémentation chacun.
     App\Acces\Domain\UtilisateurRepository: '@App\Acces\Infrastructure\Doctrine\DoctrineUtilisateurRepository'
     App\Acces\Domain\IdentityProvider: '@App\Acces\Infrastructure\ProfilSimuleIdentityProvider'
+    App\Acces\Domain\PreferenceRepository: '@App\Acces\Infrastructure\Doctrine\DoctrinePreferenceRepository'
 
     App\Integration\Domain\SourceRepository: '@App\Integration\Infrastructure\Doctrine\DoctrineSourceRepository'
     App\Integration\Domain\ImportRepository: '@App\Integration\Infrastructure\Doctrine\DoctrineImportRepository'

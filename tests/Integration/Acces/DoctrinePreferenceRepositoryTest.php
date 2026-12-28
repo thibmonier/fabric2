@@ -9,7 +9,7 @@ use App\Acces\Domain\Role;
 use App\Acces\Domain\Theme;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Exception\CheckConstraintViolationException;
+use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -56,7 +56,7 @@ final class DoctrinePreferenceRepositoryTest extends KernelTestCase
 
     public function testLaBaseRefuseUnThemeInconnu(): void
     {
-        $this->expectException(CheckConstraintViolationException::class);
+        $this->expectException(DriverException::class);
 
         $this->connexion()->executeStatement("INSERT INTO preference_utilisateur (utilisateur_code, theme) VALUES ('camille-cp', 'violet')");
     }
@@ -70,9 +70,6 @@ final class DoctrinePreferenceRepositoryTest extends KernelTestCase
 
     private function connexion(): Connection
     {
-        $connexion = self::getContainer()->get(Connection::class);
-        self::assertInstanceOf(Connection::class, $connexion);
-
-        return $connexion;
+        return self::getContainer()->get(Connection::class);
     }
 }

@@ -15,6 +15,8 @@ services:
     # Accès direct au port depuis les tests d'intégration.
     test.App\Acces\Domain\UtilisateurRepository:
         alias: App\Acces\Domain\UtilisateurRepository
+    test.App\Acces\Domain\PreferenceRepository:
+        alias: App\Acces\Domain\PreferenceRepository
 
     # Cas d'usage de l'import et leurs ports, appelés directement par les tests d'intégration et Behat.
     test.App\Integration\Application\ImporterLotHandler:
