@@ -41,5 +41,5 @@ phases:
   implementation:
     status: in-progress  # sprint-1-walking_skeleton clôturé le 2026-12-28 (18/18 pts) ; sprint-2-fiche_projet démarré le 2026-12-28 (29 pts)
 
-next_action: "Clôturer le sprint 2, puis démarrer le sprint 3 (alignement des écrans sur les maquettes)"
-next_command: "/bear-workflow:retro 2 --close"
+next_action: "Démarrer le sprint 3 : alignement des écrans sur les maquettes"
+next_command: "/bear-workflow:start 3"
