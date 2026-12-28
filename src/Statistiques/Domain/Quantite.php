@@ -56,7 +56,7 @@ final readonly class Quantite
             throw new \RangeException('Dépassement de capacité dans le calcul d\'une proportion.');
         }
         $arrondi = intdiv(2 * $produit + $diviseur, 2 * $diviseur);
-        $negatif = ($this->centiemes < 0) !== (($numerateur->centiemes < 0) !== ($denominateur->centiemes < 0));
+        $negatif = $this->estNegatif() !== ($numerateur->estNegatif() !== $denominateur->estNegatif());
 
         return new self($negatif ? -$arrondi : $arrondi);
     }
