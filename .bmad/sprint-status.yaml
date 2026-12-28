@@ -10,8 +10,9 @@ metadata:
 stories:
   US-004:
     title: "Correspondance des identifiants et traitement des anomalies"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "done"
     sprint_id: "sprint-2-fiche_projet"
     story_points: 5
     epic_id: "EPIC-001"
@@ -19,19 +20,19 @@ stories:
     dependencies: ["US-002"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 7
-      completed: 0
+      completed: 7
       list: ["TASK-031", "TASK-032", "TASK-033", "TASK-034", "TASK-035", "TASK-036", "TASK-037"]
       status:
-        TASK-031: "to-do"
-        TASK-032: "to-do"
-        TASK-033: "to-do"
-        TASK-034: "to-do"
-        TASK-035: "to-do"
-        TASK-036: "to-do"
-        TASK-037: "to-do"
+        TASK-031: "done"
+        TASK-032: "done"
+        TASK-033: "done"
+        TASK-034: "done"
+        TASK-035: "done"
+        TASK-036: "done"
+        TASK-037: "done"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
@@ -43,10 +44,21 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-2-fiche_projet (/bear-workflow:start 2)"
+      - timestamp: "2026-12-28T16:53:18Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 2 : worker 1 (transverses + US-004 + US-005)"
+      - timestamp: "2026-12-28T17:30:26Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "DoD validée : quality vert (290 tests, 34 scénarios), couverture 95,9 %, rouge d'abord vérifié"
   US-005:
     title: "Rejouer un import sans créer de doublon"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "done"
     sprint_id: "sprint-2-fiche_projet"
     story_points: 3
     epic_id: "EPIC-001"
@@ -54,18 +66,18 @@ stories:
     dependencies: ["US-002"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 6
-      completed: 0
+      completed: 6
       list: ["TASK-038", "TASK-039", "TASK-040", "TASK-041", "TASK-042", "TASK-043"]
       status:
-        TASK-038: "to-do"
-        TASK-039: "to-do"
-        TASK-040: "to-do"
-        TASK-041: "to-do"
-        TASK-042: "to-do"
-        TASK-043: "to-do"
+        TASK-038: "done"
+        TASK-039: "done"
+        TASK-040: "done"
+        TASK-041: "done"
+        TASK-042: "done"
+        TASK-043: "done"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
@@ -77,10 +89,21 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-2-fiche_projet (/bear-workflow:start 2)"
+      - timestamp: "2026-12-28T17:30:26Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 2 : worker 1, même ImporterLot que US-004"
+      - timestamp: "2026-12-28T17:30:26Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "DoD validée : quality vert, rejeu sur PostgreSQL réel, rouge d'abord vérifié"
   US-006:
     title: "Vendu, consommé, reste à faire et atterrissage sur la fiche projet"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "done"
     sprint_id: "sprint-2-fiche_projet"
     story_points: 5
     epic_id: "EPIC-002"
@@ -88,19 +111,19 @@ stories:
     dependencies: ["US-003"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 7
-      completed: 0
+      completed: 7
       list: ["TASK-049", "TASK-050", "TASK-051", "TASK-052", "TASK-053", "TASK-054", "TASK-055"]
       status:
-        TASK-049: "to-do"
-        TASK-050: "to-do"
-        TASK-051: "to-do"
-        TASK-052: "to-do"
-        TASK-053: "to-do"
-        TASK-054: "to-do"
-        TASK-055: "to-do"
+        TASK-049: "done"
+        TASK-050: "done"
+        TASK-051: "done"
+        TASK-052: "done"
+        TASK-053: "done"
+        TASK-054: "done"
+        TASK-055: "done"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
@@ -112,10 +135,21 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-2-fiche_projet (/bear-workflow:start 2)"
+      - timestamp: "2026-12-28T18:10:27Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 2 : worker 2, après US-021"
+      - timestamp: "2026-12-28T18:10:27Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "DoD validée : quality vert, formules 100 % et 0 mutant survivant, parité écran/API ; euros reportés à US-008"
   US-007:
     title: "Saisir le reste à faire par lot ou par profil"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "done"
     sprint_id: "sprint-2-fiche_projet"
     story_points: 5
     epic_id: "EPIC-002"
@@ -123,17 +157,17 @@ stories:
     dependencies: ["US-006"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 5
-      completed: 0
+      completed: 5
       list: ["TASK-056", "TASK-057", "TASK-058", "TASK-059", "TASK-060"]
       status:
-        TASK-056: "to-do"
-        TASK-057: "to-do"
-        TASK-058: "to-do"
-        TASK-059: "to-do"
-        TASK-060: "to-do"
+        TASK-056: "done"
+        TASK-057: "done"
+        TASK-058: "done"
+        TASK-059: "done"
+        TASK-060: "done"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
@@ -145,10 +179,21 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-2-fiche_projet (/bear-workflow:start 2)"
+      - timestamp: "2026-12-28T18:10:27Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 2 : worker 3 (US-007 puis US-008)"
+      - timestamp: "2026-12-28T18:58:52Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "DoD validée : quality vert (595 tests, 55 scénarios), même handler écran/API, rouge d'abord vérifié"
   US-008:
     title: "Marge vendue et marge à terminaison, avec masquage des coûts individuels"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "done"
     sprint_id: "sprint-2-fiche_projet"
     story_points: 8
     epic_id: "EPIC-002"
@@ -156,19 +201,19 @@ stories:
     dependencies: ["US-006"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 7
-      completed: 0
+      completed: 6
       list: ["TASK-061", "TASK-062", "TASK-063", "TASK-064", "TASK-065", "TASK-066", "TASK-067"]
       status:
-        TASK-061: "to-do"
-        TASK-062: "to-do"
-        TASK-063: "to-do"
-        TASK-064: "to-do"
-        TASK-065: "to-do"
-        TASK-066: "to-do"
-        TASK-067: "to-do"
+        TASK-061: "done"
+        TASK-062: "done"
+        TASK-063: "done"
+        TASK-064: "done"
+        TASK-065: "done"
+        TASK-066: "done"
+        TASK-067: "in-progress"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
@@ -180,6 +225,16 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-2-fiche_projet (/bear-workflow:start 2)"
+      - timestamp: "2026-12-28T18:58:52Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 2 : worker 3, après US-007"
+      - timestamp: "2026-12-28T18:58:52Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "DoD validée : quality vert, 0 mutant survivant sur marges et masquage ; démo sur demo (TASK-067) après merge"
   US-009:
     title: "Échéancier et alerte de facturation"
     status: "backlog"
@@ -434,8 +489,9 @@ stories:
         reason: "Story créée par /bear-workflow:plan --only=backlog"
   US-021:
     title: "Thème clair par défaut et thème sombre conservé"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "done"
     sprint_id: "sprint-2-fiche_projet"
     story_points: 3
     epic_id: "EPIC-005"
@@ -443,17 +499,17 @@ stories:
     dependencies: ["US-001"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 5
-      completed: 0
+      completed: 5
       list: ["TASK-044", "TASK-045", "TASK-046", "TASK-047", "TASK-048"]
       status:
-        TASK-044: "to-do"
-        TASK-045: "to-do"
-        TASK-046: "to-do"
-        TASK-047: "to-do"
-        TASK-048: "to-do"
+        TASK-044: "done"
+        TASK-045: "done"
+        TASK-046: "done"
+        TASK-047: "done"
+        TASK-048: "done"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
@@ -465,6 +521,16 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-2-fiche_projet (/bear-workflow:start 2)"
+      - timestamp: "2026-12-28T17:30:45Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 2 : worker 2 (US-021 puis US-006)"
+      - timestamp: "2026-12-28T18:10:27Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "DoD validée : quality vert (420 tests, 43 scénarios), axe 0 violation dans les deux thèmes, rouge d'abord vérifié"
   US-022:
     title: "Graphiques ECharts lisibles avec tableau de données"
     status: "backlog"
@@ -570,13 +636,13 @@ archived_sprints:
 cross_cutting_tasks:
   TASK-028:
     title: "Script de vérification avant push"
-    status: "to-do"
+    status: "done"
   TASK-029:
     title: "Consigne « rouge d'abord » pour les workers"
-    status: "to-do"
+    status: "done"
   TASK-030:
     title: "Mesure du temps réel par story"
-    status: "to-do"
+    status: "done"
 routing:
   auto_transitions:
     enabled: true
