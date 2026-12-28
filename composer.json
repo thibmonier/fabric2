@@ -73,7 +73,7 @@
         "deptrac": "deptrac analyse --no-progress --fail-on-uncovered --report-uncovered",
         "test": "phpunit",
         "behat": "behat --colors --strict",
-        "mutation": "infection --threads=4 --show-mutations --no-progress",
+        "mutation": "@php -d pcov.enabled=1 vendor/bin/infection --threads=4 --no-progress",
         "quality": [
             "@cs",
             "@stan",

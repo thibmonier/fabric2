@@ -10,3 +10,7 @@ services:
         tags: ['fob.context']
         bind:
             $client: '@test.client'
+
+    # Accès direct aux ports depuis les tests d'intégration.
+    App\Acces\Domain\UtilisateurRepository:
+        alias: App\Acces\Infrastructure\Doctrine\DoctrineUtilisateurRepository

@@ -16,7 +16,14 @@ doctrine:
         naming_strategy: doctrine.orm.naming_strategy.underscore
         identity_generation_preferences:
             Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
-        auto_mapping: true
+        auto_mapping: false
+        mappings:
+            # Le Domain reste du PHP pur : le mapping XML vit dans l'infrastructure.
+            Acces:
+                type: xml
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Acces/Infrastructure/Doctrine/mapping'
+                prefix: 'App\Acces\Domain'
 
 when@test:
     doctrine:

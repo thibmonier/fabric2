@@ -36,6 +36,9 @@ deptrac:
         - name: Doctrine
           collectors:
               - { type: classLike, value: '^Doctrine\\' }
+        - name: Foundry
+          collectors:
+              - { type: classLike, value: '^Zenstruck\\' }
         - name: ApiPlatform
           collectors:
               - { type: classLike, value: '^ApiPlatform\\' }
@@ -46,5 +49,5 @@ deptrac:
         SharedPresentation: [SharedDomain, SharedApplication, Symfony]
         AccesDomain: [SharedDomain]
         AccesApplication: [AccesDomain, SharedDomain, SharedApplication]
-        AccesInfrastructure: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine]
+        AccesInfrastructure: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine, Foundry]
         AccesPresentation: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform]
