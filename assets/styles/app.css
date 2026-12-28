@@ -299,3 +299,17 @@ h2 {
 .statut--rejete {
   background: var(--color-critical-soft);
 }
+
+/* Tableau des projets : en-têtes triables (liens) et nombres alignés à droite. */
+.tableau th[aria-sort] a::after {
+  content: " ↑";
+}
+
+.tableau th[aria-sort="descending"] a::after {
+  content: " ↓";
+}
+
+.tableau .nombre {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

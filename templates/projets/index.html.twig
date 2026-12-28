@@ -1,0 +1,46 @@
+{# Story: US-003 #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Projets · Pilotage de La Fabrique{% endblock %}
+
+{% macro entete(colonne, libelle, tri, ordre) %}
+    {% set sens = tri == colonne ? (ordre == 'asc' ? 'ascending' : 'descending') : 'none' %}
+    {% set prochain = tri == colonne and ordre == 'asc' ? 'desc' : 'asc' %}
+    <th scope="col"{% if sens != 'none' %} aria-sort="{{ sens }}"{% endif %}>
+        <a href="{{ path('projets', {tri: colonne, ordre: prochain}) }}">{{ libelle }}<span class="sr-only"> : trier par ordre {{ prochain == 'asc' ? 'croissant' : 'décroissant' }}</span></a>
+    </th>
+{% endmacro %}
+
+{% block contenu %}
+    <h1>Projets</h1>
+    <p class="sous-titre">Le consommé est la somme des temps imputés, en jours. Les projets terminés sont affichés.</p>
+
+    <section class="carte carte--large" aria-labelledby="titre-projets">
+        <h2 id="titre-projets">Liste des projets</h2>
+        {% if projets is empty %}
+            <p>Aucun projet pour le moment.</p>
+        {% else %}
+            <table class="tableau" data-projets>
+                <caption class="sr-only">Projets, {{ projets|length }} au total, triés par {{ {nom: 'nom', client: 'client', consomme: 'consommé'}[tri] }}</caption>
+                <thead>
+                    <tr>
+                        {{ _self.entete('nom', 'Projet', tri, ordre) }}
+                        {{ _self.entete('client', 'Client', tri, ordre) }}
+                        <th scope="col">Chef de projet</th>
+                        {{ _self.entete('consomme', 'Consommé (jours)', tri, ordre) }}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for projet in projets %}
+                        <tr data-projet="{{ projet.id }}">
+                            <th scope="row"><a href="{{ path('projet_voir', {id: projet.id}) }}">{{ projet.nom }}</a></th>
+                            <td>{{ projet.client }}</td>
+                            <td>{{ projet.chefProjet }}</td>
+                            <td data-consomme class="nombre">{{ projet.consomme|number_format(2, ',', ' ') }} j</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

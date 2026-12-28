@@ -18,6 +18,9 @@
             <ul>
                 {% set route = app.request.attributes.get('_route') %}
                 <li><a class="coque__lien" href="{{ path('accueil') }}"{% if route == 'accueil' %} aria-current="page"{% endif %}>Accueil</a></li>
+                {% if is_granted('PROJETS_LISTER') %}
+                    <li><a class="coque__lien" href="{{ path('projets') }}"{% if route starts with 'projet' %} aria-current="page"{% endif %}>Projets</a></li>
+                {% endif %}
                 {% if is_granted('IMPORTER') %}
                     <li><a class="coque__lien" href="{{ path('imports') }}"{% if route starts with 'imports' %} aria-current="page"{% endif %}>Imports</a></li>
                 {% endif %}

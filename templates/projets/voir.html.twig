@@ -1,0 +1,25 @@
+{# Story: US-003 #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ projet.nom }} · Pilotage de La Fabrique{% endblock %}
+
+{% block contenu %}
+    <p><a href="{{ path('projets') }}">← Retour aux projets</a></p>
+    <h1 data-projet="{{ projet.id }}">{{ projet.nom }}</h1>
+
+    <section class="carte carte--large" aria-labelledby="titre-fiche">
+        <h2 id="titre-fiche">Fiche du projet</h2>
+        <dl class="details">
+            <dt>Code</dt>
+            <dd>{{ projet.code }}</dd>
+            <dt>Client</dt>
+            <dd>{{ projet.client }}</dd>
+            <dt>Type</dt>
+            <dd>{{ projet.type }}</dd>
+            <dt>Chef de projet</dt>
+            <dd>{{ projet.chefProjet }}</dd>
+            <dt>Consommé</dt>
+            <dd data-consomme>{{ projet.consomme|number_format(2, ',', ' ') }} j</dd>
+        </dl>
+    </section>
+{% endblock %}
