@@ -116,6 +116,19 @@ final class ProjetsHttpTest extends WebTestCase
         self::assertSame(1, $compteur->requetes);
     }
 
+    public function testLaRechercheFiltreSurLeNomEtLeClientSansCasseNiJokers(): void
+    {
+        $lecture = new DbalProjetLecture($this->connexion(), new PerimetreExtension());
+        $noms = static fn(array $projets): array => array_map(static fn($projet): string => $projet->nom, $projets);
+
+        self::assertSame(['Refonte du portail'], $noms($lecture->lister(PerimetreProjets::tous(), ColonneTri::Nom, false, 'PORTAIL')));
+        self::assertSame(['Intranet RH', 'Refonte du portail'], $noms($lecture->lister(PerimetreProjets::tous(), ColonneTri::Nom, false, 'client alpha')));
+        self::assertSame([], $lecture->lister(PerimetreProjets::tous(), ColonneTri::Nom, false, '%'));
+        self::assertSame([], $lecture->lister(PerimetreProjets::tous(), ColonneTri::Nom, false, '_'));
+        self::assertCount(12, $lecture->lister(PerimetreProjets::tous(), ColonneTri::Nom, false, ''));
+        self::assertCount(3, $lecture->lister(PerimetreProjets::deChefDeProjet('camille-cp'), ColonneTri::Nom, false, 'e'));
+    }
+
     public function testUnPerimetreVideNeRenvoieAucunProjet(): void
     {
         $lecture = new DbalProjetLecture($this->connexion(), new PerimetreExtension());
