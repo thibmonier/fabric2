@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-004
 
 namespace App\Integration\Presentation\Web;
 
@@ -10,6 +10,7 @@ use App\Integration\Application\ConsulterImportHandler;
 use App\Integration\Application\DeposerFichierHandler;
 use App\Integration\Application\ListerImportsHandler;
 use App\Integration\Application\ListerSourcesHandler;
+use App\Integration\Application\ProposerObjetsHandler;
 use App\Integration\Domain\FichierInvalide;
 use App\Integration\Domain\ImportInconnu;
 use App\Integration\Domain\SourceInconnue;
@@ -40,6 +41,7 @@ final readonly class ImportsController
         private ConsulterImportHandler $consulter,
         private ListerImportsHandler $lister,
         private ListerSourcesHandler $sources,
+        private ProposerObjetsHandler $objets,
         private CsrfTokenManagerInterface $jetons,
     ) {}
 
@@ -74,7 +76,11 @@ final readonly class ImportsController
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
 
-        return new Response($this->twig->render('imports/suivi.html.twig', ['suivi' => $suivi]));
+        return new Response($this->twig->render('imports/suivi.html.twig', [
+            'suivi' => $suivi,
+            'objets' => ($this->objets)(),
+            'jeton' => $this->jetons->getToken(CorrespondancesController::JETON_CSRF)->getValue(),
+        ]));
     }
 
     private function afficherDepot(?string $erreur = null, int $statut = Response::HTTP_OK): Response

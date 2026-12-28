@@ -1,4 +1,4 @@
-{# Story: US-002 #}
+{# Story: US-002, US-004 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Suivi d'import · Pilotage de La Fabrique{% endblock %}
@@ -42,6 +42,8 @@
                         <th scope="col">Ligne</th>
                         <th scope="col">Type</th>
                         <th scope="col">Message</th>
+                        <th scope="col">État</th>
+                        <th scope="col">Correction</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -50,6 +52,25 @@
                             <td>{{ anomalie.ligne }}</td>
                             <td>{{ anomalie.type }}</td>
                             <td>{{ anomalie.message }}</td>
+                            <td>{{ anomalie.resolue ? 'Résolue' : 'Ouverte' }}</td>
+                            <td>
+                                {% if not anomalie.resolue and anomalie.typeObjetReference %}
+                                    <form method="post" action="{{ path('correspondances_enregistrer') }}" class="formulaire formulaire--en-ligne" data-relier>
+                                        <input type="hidden" name="_csrf_token" value="{{ jeton }}">
+                                        <input type="hidden" name="source" value="{{ suivi.codeSource }}">
+                                        <input type="hidden" name="type" value="{{ anomalie.typeObjetReference }}">
+                                        <input type="hidden" name="cle_source" value="{{ anomalie.cleReference }}">
+                                        <input type="hidden" name="retour" value="{{ suivi.id }}">
+                                        <label for="relier-{{ anomalie.ligne }}">Relier « {{ anomalie.cleReference }} » à</label>
+                                        <select id="relier-{{ anomalie.ligne }}" name="id_interne" required>
+                                            {% for objet in objets[anomalie.typeObjetReference] ?? [] %}
+                                                <option value="{{ objet.id }}">{{ objet.libelle }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button class="bouton" type="submit">Relier<span class="sr-only"> la clé « {{ anomalie.cleReference }} » (ligne {{ anomalie.ligne }})</span></button>
+                                    </form>
+                                {% endif %}
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>

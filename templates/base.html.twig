@@ -23,6 +23,7 @@
                 {% endif %}
                 {% if is_granted('IMPORTER') %}
                     <li><a class="coque__lien" href="{{ path('imports') }}"{% if route starts with 'imports' %} aria-current="page"{% endif %}>Imports</a></li>
+                    <li><a class="coque__lien" href="{{ path('correspondances') }}"{% if route starts with 'correspondances' %} aria-current="page"{% endif %}>Correspondances</a></li>
                 {% endif %}
             </ul>
         </nav>

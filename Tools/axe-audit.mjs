@@ -44,6 +44,10 @@ for (const profil of ['(connexion)', ...profils]) {
       // US-002 : écran Imports et suivi d'un import (au moins un import doit exister : voir README).
       await page.goto(`${urlApp}/imports`, { waitUntil: 'networkidle0' });
       await auditer(page, 'Écran Imports');
+      // US-004 : écran Correspondances.
+      await page.goto(`${urlApp}/correspondances`, { waitUntil: 'networkidle0' });
+      await auditer(page, 'Écran Correspondances');
+      await page.goto(`${urlApp}/imports`, { waitUntil: 'networkidle0' });
       const [suivi] = await page.$$('xpath/.//a[starts-with(normalize-space(), "Suivre")]');
       if (suivi) {
         await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), suivi.click()]);

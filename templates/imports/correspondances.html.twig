@@ -1,0 +1,97 @@
+{# Story: US-004 #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Correspondances · Pilotage de La Fabrique{% endblock %}
+
+{% block contenu %}
+    <h1>Correspondances</h1>
+    <p class="sous-titre">Reliez la clé d'un objet dans un outil source à l'objet correspondant de l'application, puis rejouez l'import : les lignes en anomalie « identifiant inconnu » sont alors appliquées.</p>
+
+    <section class="carte carte--large" aria-labelledby="titre-saisie">
+        <h2 id="titre-saisie">Relier une clé</h2>
+
+        {% if erreur %}
+            <p class="alerte" role="alert" id="erreur-correspondance">{{ erreur }}</p>
+        {% endif %}
+
+        <form method="post" action="{{ path('correspondances_enregistrer') }}" class="formulaire">
+            <input type="hidden" name="_csrf_token" value="{{ jeton }}">
+
+            <div class="champ">
+                <label for="champ-source">Source</label>
+                <select id="champ-source" name="source" required>
+                    {% for source in sources %}
+                        <option value="{{ source.code }}">{{ source.libelle }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="champ">
+                <label for="champ-type">Type d'objet</label>
+                <select id="champ-type" name="type" required>
+                    {% for type in types %}
+                        <option value="{{ type.value }}">{{ type.libelle }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="champ">
+                <label for="champ-cle">Clé dans la source</label>
+                <input id="champ-cle" type="text" name="cle_source" maxlength="100" required>
+            </div>
+
+            <div class="champ">
+                <label for="champ-interne">Objet de l'application</label>
+                <select id="champ-interne" name="id_interne" required aria-describedby="aide-interne">
+                    {% for type in types %}
+                        <optgroup label="{{ type.libelle }}">
+                            {% for objet in objets[type.value] %}
+                                <option value="{{ objet.id }}">{{ objet.libelle }}</option>
+                            {% endfor %}
+                        </optgroup>
+                    {% endfor %}
+                </select>
+                <span id="aide-interne" class="aide">Choisissez un objet du même type que celui indiqué ci-dessus.</span>
+            </div>
+
+            <button class="bouton bouton--principal" type="submit">Enregistrer</button>
+        </form>
+    </section>
+
+    <section class="carte carte--large" aria-labelledby="titre-liste">
+        <h2 id="titre-liste">Correspondances enregistrées ({{ correspondances|length }})</h2>
+        {% if correspondances is empty %}
+            <p>Aucune correspondance pour le moment.</p>
+        {% else %}
+            <table class="tableau">
+                <caption class="sr-only">Correspondances enregistrées, par type puis clé source</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Source</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Clé dans la source</th>
+                        <th scope="col">Objet de l'application</th>
+                        <th scope="col">Saisie par</th>
+                        <th scope="col">Le</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for correspondance in correspondances %}
+                        <tr data-correspondance>
+                            <td>{{ correspondance.source }}</td>
+                            <td>{{ correspondance.libelleType }}</td>
+                            <td>{{ correspondance.cleSource }}</td>
+                            <td>
+                                {% set libelle = null %}
+                                {% for objet in objets[correspondance.type] %}{% if objet.id == correspondance.idInterne %}{% set libelle = objet.libelle %}{% endif %}{% endfor %}
+                                {{ libelle ?? correspondance.idInterne }}
+                            </td>
+                            <td>{{ correspondance.creePar }}</td>
+                            <td>{{ correspondance.creeLe|date('d/m/Y H:i', 'Europe/Paris') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

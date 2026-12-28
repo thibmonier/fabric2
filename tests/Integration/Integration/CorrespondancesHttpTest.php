@@ -13,6 +13,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\Uid\Uuid;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -212,7 +213,10 @@ final class CorrespondancesHttpTest extends WebTestCase
         $this->ouvrirSession('admin');
         $this->client->request('GET', '/correspondances');
         $formulaire = $this->client->getCrawler()->selectButton('Enregistrer')->form(['source' => 'csv_everwin', 'type' => 'collaborateurs', 'cle_source' => 'C999']);
-        $formulaire->get('id_interne')->disableValidation()->setValue(Uuid::v7()->toRfc4122());
+        $champ = $formulaire->get('id_interne');
+        \assert($champ instanceof ChoiceFormField);
+        $champ->disableValidation();
+        $champ->setValue(Uuid::v7()->toRfc4122());
 
         $this->client->submit($formulaire);
 

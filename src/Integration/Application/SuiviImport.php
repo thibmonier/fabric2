@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-004
 
 namespace App\Integration\Application;
 
@@ -22,5 +22,7 @@ final readonly class SuiviImport
         public array $anomalies,
         public \DateTimeImmutable $recuLe,
         public ?\DateTimeImmutable $appliqueLe,
+        public string $codeSource = '',
+        public bool $rejouable = false,
     ) {}
 }

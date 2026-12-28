@@ -313,3 +313,15 @@ h2 {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* Correction d'une anomalie depuis le suivi (US-004) : formulaire compact dans le tableau. */
+.formulaire--en-ligne {
+  max-width: none;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.formulaire--en-ligne select {
+  min-height: var(--target-min);
+  max-width: 100%;
+}

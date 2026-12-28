@@ -51,6 +51,8 @@ final readonly class ConsulterImportHandler
             $anomalies,
             $import->recuLe,
             $import->appliqueLe,
+            $import->source->code,
+            $import->statut->estTermine() && null !== $import->emplacement,
         );
     }
 }
