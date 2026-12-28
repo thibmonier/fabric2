@@ -7,6 +7,15 @@ services:
         autowire: true
         autoconfigure: true
 
+    Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler:
+        factory: ['App\Shared\Infrastructure\Session\PdoSessionHandlerFactory', 'creer']
+
+    # Ports du Domain (exclu de l'autowiring) : une seule implémentation chacun.
+    App\Acces\Domain\UtilisateurRepository: '@App\Acces\Infrastructure\Doctrine\DoctrineUtilisateurRepository'
+    App\Acces\Domain\IdentityProvider: '@App\Acces\Infrastructure\ProfilSimuleIdentityProvider'
+
+    App\Acces\Application\UtilisateurCourant: '@App\Acces\Infrastructure\Security\SecurityUtilisateurCourant'
+
     # Le Domain est du PHP pur (entités, valeurs) : il n'est jamais un service.
     App\:
         resource: '../src/'

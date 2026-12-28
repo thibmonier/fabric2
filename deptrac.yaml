@@ -36,6 +36,9 @@ deptrac:
         - name: Doctrine
           collectors:
               - { type: classLike, value: '^Doctrine\\' }
+        - name: Twig
+          collectors:
+              - { type: classLike, value: '^Twig\\' }
         - name: Foundry
           collectors:
               - { type: classLike, value: '^Zenstruck\\' }
@@ -46,8 +49,8 @@ deptrac:
         SharedDomain: []
         SharedApplication: [SharedDomain]
         SharedInfrastructure: [SharedDomain, SharedApplication, Symfony, Doctrine]
-        SharedPresentation: [SharedDomain, SharedApplication, Symfony]
+        SharedPresentation: [SharedDomain, SharedApplication, Symfony, Twig]
         AccesDomain: [SharedDomain]
         AccesApplication: [AccesDomain, SharedDomain, SharedApplication]
         AccesInfrastructure: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine, Foundry]
-        AccesPresentation: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform]
+        AccesPresentation: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]

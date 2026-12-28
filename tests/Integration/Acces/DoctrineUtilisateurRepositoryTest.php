@@ -20,7 +20,7 @@ final class DoctrineUtilisateurRepositoryTest extends KernelTestCase
 
     protected function setUp(): void
     {
-        $repository = self::getContainer()->get(UtilisateurRepository::class);
+        $repository = self::getContainer()->get('test.' . UtilisateurRepository::class);
         self::assertInstanceOf(UtilisateurRepository::class, $repository);
         $this->repository = $repository;
     }

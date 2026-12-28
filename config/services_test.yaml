@@ -9,8 +9,8 @@ services:
         resource: '../tests/Behat/'
         tags: ['fob.context']
         bind:
-            $client: '@test.client'
+            Symfony\Bundle\FrameworkBundle\KernelBrowser $client: '@test.client'
 
-    # Accès direct aux ports depuis les tests d'intégration.
-    App\Acces\Domain\UtilisateurRepository:
-        alias: App\Acces\Infrastructure\Doctrine\DoctrineUtilisateurRepository
+    # Accès direct au port depuis les tests d'intégration.
+    test.App\Acces\Domain\UtilisateurRepository:
+        alias: App\Acces\Domain\UtilisateurRepository
