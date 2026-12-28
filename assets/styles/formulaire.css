@@ -16,11 +16,12 @@
 }
 
 .champ select,
+.champ input[type='text'],
 .champ input[type='file'] {
-  padding: 8px;
+  padding: 8px 12px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  background: var(--color-surface);
+  background: var(--color-surface-alt);
   color: var(--color-text);
   font: inherit;
   min-height: var(--target-min);
@@ -41,4 +42,64 @@
 .formulaire--en-ligne select {
   min-height: var(--target-min);
   max-width: 100%;
+}
+
+/* Formulaire en ligne des maquettes (dépôt d'un import, correspondances) : les champs se répartissent et passent à la ligne. */
+.formulaire--ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 18px;
+  max-width: none;
+}
+
+.champ--souple {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.champ--large {
+  flex: 1.4 1 280px;
+  min-width: 0;
+}
+
+.champ input,
+.champ select {
+  max-width: 100%;
+}
+
+.champ label {
+  font-size: 13px;
+}
+
+.formulaire__aide {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.vide {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.retour {
+  margin: 0;
+}
+
+/* Neutralise le dernier espace du bandeau d'erreur à l'intérieur d'un panneau. */
+.panneau > .bandeau {
+  margin-bottom: 14px;
+}
+
+/* Bouton « Parcourir » du champ fichier, aux couleurs de la charte. */
+.champ input[type='file']::file-selector-button {
+  min-height: 32px;
+  margin-right: 12px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-chip);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 600 13px var(--font-sans);
+  cursor: pointer;
 }

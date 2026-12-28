@@ -1,94 +1,98 @@
-{# Story: US-002, US-004 #}
+{# Story: US-002, US-004, US-036 — le suivi est un cadre Turbo : seul lui se met à jour (actualisation, rejeu, import terminé). #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Suivi d'import · Pilotage de La Fabrique{% endblock %}
 
 {% block contenu %}
-    <p><a href="{{ path('imports') }}">← Retour aux imports</a></p>
-    <h1>Suivi de l'import</h1>
+    <div class="page">
+        <p class="retour"><a href="{{ path('imports') }}">← Retour aux imports</a></p>
+        <twig:TitrePage titre="Suivi de l'import" />
 
-    {% if erreur %}
-        <p class="alerte" role="alert">{{ erreur }}</p>
-    {% endif %}
+        <turbo-frame id="suivi-import" class="page"{% if not suivi.termine %} data-controller="suivi-import" data-suivi-import-url-value="{{ path('imports_suivi', {id: suivi.id}) }}"{% endif %}>
+            <span data-suivi-termine="{{ suivi.termine ? 'oui' : 'non' }}" hidden></span>
 
-    <section class="carte carte--large" aria-labelledby="titre-etat" data-import="{{ suivi.id }}">
-        <h2 id="titre-etat">État</h2>
-        <dl class="details">
-            <dt>Statut</dt>
-            <dd data-statut="{{ suivi.statut }}"><span class="statut statut--{{ suivi.statut }}">{{ suivi.libelleStatut }}</span></dd>
-            <dt>Source</dt>
-            <dd>{{ suivi.source }}</dd>
-            <dt>Type d'objets</dt>
-            <dd>{{ suivi.type }}</dd>
-            <dt>Nombre de lignes</dt>
-            <dd data-lignes>{{ suivi.lignes }}</dd>
-            <dt>Reçu le</dt>
-            <dd>{{ suivi.recuLe|date('d/m/Y H:i', 'Europe/Paris') }}</dd>
-            {% if suivi.appliqueLe %}
-                <dt>Terminé le</dt>
-                <dd>{{ suivi.appliqueLe|date('d/m/Y H:i', 'Europe/Paris') }}</dd>
+            {% if erreur %}
+                <twig:Bandeau etat="erreur" role="alert">{{ erreur }}</twig:Bandeau>
             {% endif %}
-        </dl>
-        {% if suivi.rejouable %}
-            <form method="post" action="{{ path('imports_rejouer', {id: suivi.id}) }}" class="formulaire">
-                <input type="hidden" name="_csrf_token" value="{{ jetonRejeu }}">
-                <button class="bouton" type="submit">Rejouer</button>
-                <span class="aide">Retraite le fichier conservé : après une correspondance, les lignes reliées sont ajoutées sans dupliquer les autres.</span>
-            </form>
-        {% endif %}
-        {% if not suivi.termine %}
-            <p>Le traitement est en cours. <a href="{{ path('imports_suivi', {id: suivi.id}) }}">Actualiser</a></p>
-        {% endif %}
-    </section>
 
-    <section class="carte carte--large" aria-labelledby="titre-anomalies">
-        <h2 id="titre-anomalies">Anomalies ({{ suivi.nombreAnomalies }})</h2>
-        {% if suivi.anomalies is empty %}
-            <p data-aucune-anomalie>Aucune anomalie.</p>
-        {% else %}
-            <table class="tableau">
-                <caption class="sr-only">Anomalies relevées pendant l'import</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Ligne</th>
-                        <th scope="col">Type</th>
-                        <th scope="col">Message</th>
-                        <th scope="col">État</th>
-                        <th scope="col">Correction</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for anomalie in suivi.anomalies %}
-                        <tr data-anomalie>
-                            <td>{{ anomalie.ligne }}</td>
-                            <td>{{ anomalie.type }}</td>
-                            <td>{{ anomalie.message }}</td>
-                            <td>{{ anomalie.resolue ? 'Résolue' : 'Ouverte' }}</td>
-                            <td>
-                                {% if not anomalie.resolue and anomalie.typeObjetReference %}
-                                    <form method="post" action="{{ path('correspondances_enregistrer') }}" class="formulaire formulaire--en-ligne" data-relier>
-                                        <input type="hidden" name="_csrf_token" value="{{ jeton }}">
-                                        <input type="hidden" name="source" value="{{ suivi.codeSource }}">
-                                        <input type="hidden" name="type" value="{{ anomalie.typeObjetReference }}">
-                                        <input type="hidden" name="cle_source" value="{{ anomalie.cleReference }}">
-                                        <input type="hidden" name="retour" value="{{ suivi.id }}">
-                                        <label for="relier-{{ anomalie.ligne }}">Relier « {{ anomalie.cleReference }} » à</label>
-                                        <select id="relier-{{ anomalie.ligne }}" name="id_interne" required>
-                                            {% for objet in objets[anomalie.typeObjetReference] ?? [] %}
-                                                <option value="{{ objet.id }}">{{ objet.libelle }}</option>
-                                            {% endfor %}
-                                        </select>
-                                        <button class="bouton" type="submit">Relier<span class="sr-only"> la clé « {{ anomalie.cleReference }} » (ligne {{ anomalie.ligne }})</span></button>
-                                    </form>
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% if suivi.nombreAnomalies > suivi.anomalies|length %}
-                <p>Seules les {{ suivi.anomalies|length }} premières anomalies sont affichées.</p>
-            {% endif %}
-        {% endif %}
-    </section>
+            <twig:Carte titre="État" idTitre="titre-etat" :data-import="suivi.id">
+                <dl class="details">
+                    <dt>Statut</dt>
+                    <dd data-statut="{{ suivi.statut }}"><twig:BadgeImport :statut="suivi.statut" :libelle="suivi.libelleStatut" /></dd>
+                    <dt>Source</dt>
+                    <dd>{{ suivi.source }}</dd>
+                    <dt>Type d'objets</dt>
+                    <dd>{{ suivi.type }}</dd>
+                    <dt>Nombre de lignes</dt>
+                    <dd data-lignes>{{ suivi.lignes }}</dd>
+                    <dt>Reçu le</dt>
+                    <dd>{{ suivi.recuLe|date('d/m/Y H:i', 'Europe/Paris') }}</dd>
+                    {% if suivi.appliqueLe %}
+                        <dt>Terminé le</dt>
+                        <dd>{{ suivi.appliqueLe|date('d/m/Y H:i', 'Europe/Paris') }}</dd>
+                    {% endif %}
+                </dl>
+                {% if suivi.rejouable %}
+                    <form method="post" action="{{ path('imports_rejouer', {id: suivi.id}) }}" class="formulaire">
+                        <input type="hidden" name="_csrf_token" value="{{ jetonRejeu }}">
+                        <button class="bouton" type="submit">Rejouer</button>
+                        <span class="aide">Retraite le fichier conservé : après une correspondance, les lignes reliées sont ajoutées sans dupliquer les autres.</span>
+                    </form>
+                {% endif %}
+                {% if not suivi.termine %}
+                    <p>Le traitement est en cours. <a href="{{ path('imports_suivi', {id: suivi.id}) }}">Actualiser</a></p>
+                {% endif %}
+            </twig:Carte>
+
+            <twig:Carte :titre="'Anomalies (' ~ suivi.nombreAnomalies ~ ')'" idTitre="titre-anomalies">
+                {% if suivi.anomalies is empty %}
+                    <p class="vide" data-aucune-anomalie>Aucune anomalie.</p>
+                {% else %}
+                    <twig:Tableau legende="Anomalies relevées pendant l'import">
+                        <thead>
+                            <tr>
+                                <th scope="col">Ligne</th>
+                                <th scope="col">Type</th>
+                                <th scope="col">Message</th>
+                                <th scope="col">État</th>
+                                <th scope="col">Correction</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for anomalie in suivi.anomalies %}
+                                <tr data-anomalie>
+                                    <td>{{ anomalie.ligne }}</td>
+                                    <td>{{ anomalie.type }}</td>
+                                    <td>{{ anomalie.message }}</td>
+                                    <td>{{ anomalie.resolue ? 'Résolue' : 'Ouverte' }}</td>
+                                    <td>
+                                        {% if not anomalie.resolue and anomalie.typeObjetReference %}
+                                            {# _top : l'enregistrement d'une correspondance sort du cadre (sa réponse d'erreur est une autre page). #}
+                                            <form method="post" action="{{ path('correspondances_enregistrer') }}" class="formulaire formulaire--en-ligne" data-relier data-turbo-frame="_top">
+                                                <input type="hidden" name="_csrf_token" value="{{ jeton }}">
+                                                <input type="hidden" name="source" value="{{ suivi.codeSource }}">
+                                                <input type="hidden" name="type" value="{{ anomalie.typeObjetReference }}">
+                                                <input type="hidden" name="cle_source" value="{{ anomalie.cleReference }}">
+                                                <input type="hidden" name="retour" value="{{ suivi.id }}">
+                                                <label for="relier-{{ anomalie.ligne }}">Relier « {{ anomalie.cleReference }} » à</label>
+                                                <select id="relier-{{ anomalie.ligne }}" name="id_interne" required>
+                                                    {% for objet in objets[anomalie.typeObjetReference] ?? [] %}
+                                                        <option value="{{ objet.id }}">{{ objet.libelle }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                                <button class="bouton" type="submit">Relier<span class="sr-only"> la clé « {{ anomalie.cleReference }} » (ligne {{ anomalie.ligne }})</span></button>
+                                            </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </twig:Tableau>
+                    {% if suivi.nombreAnomalies > suivi.anomalies|length %}
+                        <p>Seules les {{ suivi.anomalies|length }} premières anomalies sont affichées.</p>
+                    {% endif %}
+                {% endif %}
+            </twig:Carte>
+        </turbo-frame>
+    </div>
 {% endblock %}

@@ -27,6 +27,9 @@
 ## Écarts admis avec la maquette
 
 - Pas de gestion de mot de passe ni d'e-mail : les profils sont simulés ; elle viendra avec le vrai fournisseur d'identité.
+- La ligne « Initiales » de la carte Identité est omise : l'avatar de 56 px les montre déjà, et la répéter n'apprend rien.
+- La ligne Thème nomme le thème courant en toutes lettres (« Thème : Clair ») en plus du sélecteur segmenté, pour qu'il ne soit pas porté par le seul contraste du segment actif.
+- Le rôle affiche le libellé de l'application (« Chef de projet »), pas celui de la maquette (« Cheffe de projet »).
 
 ## Critères d'Acceptation
 
