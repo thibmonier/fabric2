@@ -3,7 +3,7 @@
 ## Métadonnées
 - **ID**: US-006
 - **EPIC**: EPIC-002
-- **Sprint**: sprint-2-fiche_projet (prévisionnel)
+- **Sprint**: sprint-2-fiche_projet
 - **Statut**: suivi dans .bmad/sprint-status.yaml
 - **Points**: 5
 - **Priorité (MoSCoW)**: Must

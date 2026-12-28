@@ -2,7 +2,7 @@
 project: fabric2  # Pilotage de La Fabrique
 track: enterprise
 initialized_at: 2026-12-28T08:27:52Z
-updated_at: 2026-12-28T16:17:18Z
+updated_at: 2026-12-28T16:48:48Z
 current_phase: implementation
 
 scope:
@@ -39,7 +39,7 @@ phases:
       architecture: done  # architecture/ : c4-context, c4-container, c4-component, erd, api, security
       adr: done  # docs/adr/ADR-001 à ADR-004 acceptés, ADR-005 proposé (D3)
   implementation:
-    status: in-progress  # sprint-1-walking_skeleton démarré le 2026-12-28
+    status: in-progress  # sprint-1-walking_skeleton clôturé le 2026-12-28 (18/18 pts) ; sprint-2-fiche_projet démarré le 2026-12-28 (29 pts)
 
-next_action: "Déployer demo (TASK-005), faire la démonstration (TASK-027), puis clôturer le sprint 1"
-next_command: "/bear-workflow:retro 1 --close"
+next_action: "Valider la préparation du sprint 2, puis implémenter (US-004 et US-021 en premier)"
+next_command: "/bear-gate:check sprint 2"

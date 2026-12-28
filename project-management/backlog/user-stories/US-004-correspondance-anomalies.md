@@ -3,7 +3,7 @@
 ## Métadonnées
 - **ID**: US-004
 - **EPIC**: EPIC-001
-- **Sprint**: sprint-1-walking_skeleton (prévisionnel)
+- **Sprint**: sprint-2-fiche_projet
 - **Statut**: suivi dans .bmad/sprint-status.yaml
 - **Points**: 5
 - **Priorité (MoSCoW)**: Must
