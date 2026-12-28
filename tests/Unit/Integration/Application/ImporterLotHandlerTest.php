@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Unit\Integration\Application;
+
+use App\Integration\Application\ImporterLot;
+use App\Integration\Application\ImporterLotHandler;
+use App\Integration\Domain\FichierInvalide;
+use App\Integration\Domain\Import;
+use App\Integration\Domain\ImportInconnu;
+use App\Integration\Domain\LigneImport;
+use App\Integration\Domain\ProblemeLigne;
+use App\Integration\Domain\StatutImport;
+use App\Integration\Domain\TypeAnomalie;
+use App\Integration\Domain\TypeObjet;
+use App\Integration\Domain\ValidateurLigne;
+use App\Tests\Support\Integration\AdaptateurFictif;
+use App\Tests\Support\Integration\EcritureEnregistree;
+use App\Tests\Support\Integration\HorlogeFixe;
+use App\Tests\Support\Integration\ImportsEnMemoire;
+use App\Tests\Support\Integration\SourcesEnMemoire;
+use App\Tests\Support\Integration\StockageEnMemoire;
+use PHPUnit\Framework\TestCase;
+
+final class ImporterLotHandlerTest extends TestCase
+{
+    private ImportsEnMemoire $imports;
+    private AdaptateurFictif $adaptateur;
+    private EcritureEnregistree $ecriture;
+    private StockageEnMemoire $stockage;
+    private HorlogeFixe $horloge;
+    private Import $import;
+
+    protected function setUp(): void
+    {
+        $this->imports = new ImportsEnMemoire();
+        $this->adaptateur = new AdaptateurFictif();
+        $this->ecriture = new EcritureEnregistree();
+        $this->stockage = new StockageEnMemoire();
+        $this->horloge = new HorlogeFixe(new \DateTimeImmutable('2026-12-28T10:05:00+01:00'));
+        $this->import = Import::recevoir('imp-9', (new SourcesEnMemoire())->source, TypeObjet::Clients, new \DateTimeImmutable('2026-12-28T10:00:00+01:00'));
+        $this->imports->enregistrer($this->import);
+    }
+
+    public function testMilleLignesSontEcritesParPaquetsDe500EtLImportDevientApplique(): void
+    {
+        $this->adaptateur->lignes = $this->clients(1000);
+
+        $this->traiter();
+
+        self::assertSame([500, 500], array_map('count', $this->ecriture->paquets));
+        self::assertSame(StatutImport::Applique, $this->import->statut);
+        self::assertSame(1000, $this->import->lignes);
+        self::assertEquals($this->horloge->instant, $this->import->appliqueLe);
+        self::assertSame([], $this->imports->anomalies);
+    }
+
+    public function testLeFichierEstSupprimeApresTraitement(): void
+    {
+        $this->adaptateur->lignes = $this->clients(1);
+
+        $this->traiter();
+
+        self::assertSame(['/stock/x.csv'], $this->stockage->supprimes);
+    }
+
+    public function testUneLigneInvalideDevientUneAnomalieEtLesAutresSontEcrites(): void
+    {
+        $lignes = $this->clients(3);
+        $lignes[1] = new LigneImport(3, ['cle_source' => 'K2', 'nom' => '']);
+        $this->adaptateur->lignes = array_values($lignes);
+
+        $this->traiter();
+
+        self::assertCount(1, $this->ecriture->paquets);
+        self::assertSame([2, 4], array_map(static fn(LigneImport $l): int => $l->numero, $this->ecriture->paquets[0]));
+        $anomalies = $this->imports->anomalies['imp-9'];
+        self::assertCount(1, $anomalies);
+        self::assertSame(3, $anomalies[0]->ligne);
+        self::assertSame(TypeAnomalie::Format, $anomalies[0]->type);
+        self::assertSame(3, $this->import->lignes);
+        self::assertSame(StatutImport::Applique, $this->import->statut);
+    }
+
+    public function testLesLignesNonEcritesParLEcritureDeviennentDesAnomalies(): void
+    {
+        $this->adaptateur->lignes = $this->clients(1);
+        $this->ecriture->problemes = [new ProblemeLigne(2, TypeAnomalie::Valeur, 'client inconnu')];
+
+        $this->traiter();
+
+        self::assertSame('client inconnu', $this->imports->anomalies['imp-9'][0]->message);
+    }
+
+    public function testUnFichierIllisibleRejetteLImportEtEstSupprime(): void
+    {
+        $this->adaptateur->erreur = FichierInvalide::nonUtf8();
+
+        $this->traiter();
+
+        self::assertSame(StatutImport::Rejete, $this->import->statut);
+        self::assertSame([], $this->ecriture->paquets);
+        self::assertSame(['/stock/x.csv'], $this->stockage->supprimes);
+    }
+
+    public function testUnImportDejaTermineNEstPasRetraiteMaisSonFichierEstSupprime(): void
+    {
+        $this->import->rejeter();
+        $this->adaptateur->lignes = $this->clients(1);
+
+        $this->traiter();
+
+        self::assertSame([], $this->ecriture->paquets);
+        self::assertSame(['/stock/x.csv'], $this->stockage->supprimes);
+    }
+
+    public function testUnImportInconnuEstSignale(): void
+    {
+        $this->expectException(ImportInconnu::class);
+
+        $this->handler()(new ImporterLot('absent', '/stock/x.csv'));
+    }
+
+    public function testLesAnomaliesDUneTentativePrecedenteSontEffaceesAvantUnRejeu(): void
+    {
+        $this->imports->ajouterAnomalies($this->import, [new ProblemeLigne(9, TypeAnomalie::Format, 'ancienne')]);
+        $this->adaptateur->lignes = $this->clients(1);
+
+        $this->traiter();
+
+        self::assertSame([], $this->imports->anomalies);
+    }
+
+    private function traiter(): void
+    {
+        $this->handler()(new ImporterLot('imp-9', '/stock/x.csv'));
+    }
+
+    private function handler(): ImporterLotHandler
+    {
+        return new ImporterLotHandler($this->imports, $this->adaptateur, new ValidateurLigne(), $this->ecriture, $this->stockage, $this->horloge);
+    }
+
+    /** @return list<LigneImport> */
+    private function clients(int $nombre): array
+    {
+        $lignes = [];
+        for ($i = 1; $i <= $nombre; ++$i) {
+            $lignes[] = new LigneImport($i + 1, ['cle_source' => 'K' . $i, 'nom' => 'Client ' . $i]);
+        }
+
+        return $lignes;
+    }
+}

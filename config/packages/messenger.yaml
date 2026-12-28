@@ -10,6 +10,10 @@ framework:
                     max_retries: 3
             failed: 'doctrine://default?queue_name=failed&auto_setup=0'
 
+        routing:
+            # Un import peut durer : jamais dans la requête HTTP (le service « worker » de compose.yaml consomme « async »).
+            'App\Integration\Application\ImporterLot': async
+
 when@test:
     framework:
         messenger:

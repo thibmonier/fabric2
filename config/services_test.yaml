@@ -14,3 +14,23 @@ services:
     # Accès direct au port depuis les tests d'intégration.
     test.App\Acces\Domain\UtilisateurRepository:
         alias: App\Acces\Domain\UtilisateurRepository
+
+    # Cas d'usage de l'import et leurs ports, appelés directement par les tests d'intégration et Behat.
+    test.App\Integration\Application\ImporterLotHandler:
+        alias: App\Integration\Application\ImporterLotHandler
+    test.App\Integration\Application\DeposerFichierHandler:
+        alias: App\Integration\Application\DeposerFichierHandler
+    test.App\Integration\Application\ConsulterImportHandler:
+        alias: App\Integration\Application\ConsulterImportHandler
+    test.App\Integration\Domain\ImportRepository:
+        alias: App\Integration\Domain\ImportRepository
+    test.App\Integration\Domain\EcritureDonnees:
+        alias: App\Integration\Domain\EcritureDonnees
+    test.App\Integration\Domain\SourceAdapter:
+        alias: App\Integration\Domain\SourceAdapter
+    test.App\Integration\Domain\StockageFichiers:
+        alias: App\Integration\Domain\StockageFichiers
+    test.messenger.transport.async:
+        alias: messenger.transport.async
+    test.App\Integration\Infrastructure\Ecriture\DbalEcritureDonnees:
+        alias: App\Integration\Infrastructure\Ecriture\DbalEcritureDonnees

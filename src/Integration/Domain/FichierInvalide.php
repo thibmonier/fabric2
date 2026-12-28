@@ -36,6 +36,11 @@ final class FichierInvalide extends \DomainException
         return new self('Seuls les fichiers CSV (.csv) sont acceptés.');
     }
 
+    public static function typeInconnu(string $type): self
+    {
+        return new self(\sprintf('Type d\'objet inconnu : « %s ».', $type));
+    }
+
     public static function absent(): self
     {
         return new self('Aucun fichier n\'a été reçu.');
