@@ -1,4 +1,4 @@
-{# Story: US-003, US-006 #}
+{# Story: US-003, US-006, US-007 #}
 {% extends 'base.html.twig' %}
 
 {# Un nombre en français avec son unité, ou le libellé de son absence : jamais un zéro à la place d'une valeur inconnue. #}
@@ -60,5 +60,14 @@
         {{ _self.detail('atterrissage', 'l\'atterrissage', indicateurs.atterrissage, {consomme: 'j', reste_a_faire: 'j'}, {consomme: 'non renseigné', reste_a_faire: 'non saisi'}) }}
         {{ _self.detail('derive', 'la dérive', indicateurs.derive, {atterrissage: 'j', budget_revise: 'j'}, {atterrissage: 'non calculé', budget_revise: 'non défini'}) }}
         {{ _self.detail('avancement', 'l\'avancement', indicateurs.avancement, {consomme: 'j', atterrissage: 'j'}, {consomme: 'non renseigné', atterrissage: 'non calculé'}) }}
+    </section>
+
+    <section class="carte carte--large" aria-labelledby="titre-raf">
+        <h2 id="titre-raf">Reste à faire par lot</h2>
+        {% for lot in lots %}
+            {{ component('SaisieResteAFaire', {lotId: lot.id, libelle: lot.libelle}) }}
+        {% else %}
+            <p>Aucun lot pour ce projet.</p>
+        {% endfor %}
     </section>
 {% endblock %}
