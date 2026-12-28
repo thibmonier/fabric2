@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-004
 
 namespace App\Integration\Infrastructure\Ecriture;
 
 use App\Integration\Domain\LigneImport;
 use App\Integration\Domain\ProblemeLigne;
 use App\Integration\Domain\TypeAnomalie;
+use App\Integration\Domain\TypeObjet;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
@@ -16,7 +17,8 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Upsert sur (source_id, cle_source) ; les clés des objets référencés sont résolues en une requête par paquet (pas de N+1).
- * Une référence introuvable écarte la ligne (anomalie) ; la correspondance d'identifiants entre sources vient avec US-004.
+ * Une clé absente de la source est cherchée parmi les correspondances saisies (US-004) ; sans elle, la ligne est écartée
+ * en anomalie « identifiant_inconnu ».
  */
 abstract class EcrivainDbal implements EcrivainObjets
 {
@@ -28,7 +30,7 @@ abstract class EcrivainDbal implements EcrivainObjets
     /** @return non-empty-list<string> colonnes propres, hors id, source_id et cle_source */
     abstract protected function colonnes(): array;
 
-    /** @return array<string, string> champ du fichier => table référencée (clé de ligne = cle_source de la même source) */
+    /** @return array<string, TypeObjet> champ du fichier => type de l'objet référencé (clé de ligne = cle_source dans la même source) */
     protected function references(): array
     {
         return [];
@@ -51,7 +53,7 @@ abstract class EcrivainDbal implements EcrivainObjets
             try {
                 $this->upsert($sourceId, $ligne, $this->valeurs($ligne, $ids));
             } catch (ReferenceIntrouvable $erreur) {
-                $problemes[] = new ProblemeLigne($ligne->numero, TypeAnomalie::Valeur, $erreur->getMessage());
+                $problemes[] = new ProblemeLigne($ligne->numero, TypeAnomalie::IdentifiantInconnu, $erreur->getMessage(), $erreur->reference);
             }
         }
 
@@ -63,7 +65,7 @@ abstract class EcrivainDbal implements EcrivainObjets
     {
         $cle = $ligne->valeur($champ);
 
-        return $ids[$champ][$cle] ?? throw ReferenceIntrouvable::pour($champ, $cle);
+        return $ids[$champ][$cle] ?? throw ReferenceIntrouvable::pour($champ, $this->references()[$champ], $cle);
     }
 
     /** @param array<string, array<string, string>> $ids */
@@ -80,9 +82,9 @@ abstract class EcrivainDbal implements EcrivainObjets
     private function resoudre(string $sourceId, array $lignes): array
     {
         $ids = [];
-        foreach ($this->references() as $champ => $table) {
+        foreach ($this->references() as $champ => $type) {
             $cles = array_values(array_unique(array_filter(array_map(static fn(LigneImport $l): string => $l->valeur($champ), $lignes))));
-            $ids[$champ] = [] === $cles ? [] : $this->idsParCle($table, $sourceId, $cles);
+            $ids[$champ] = [] === $cles ? [] : $this->idsParCle($type, $sourceId, $cles);
         }
 
         return $ids;
@@ -91,18 +93,38 @@ abstract class EcrivainDbal implements EcrivainObjets
     /**
      * @param list<string> $cles
      *
-     * @return array<string, string>
+     * @return array<string, string> cle_source => id ; les correspondances ne servent que pour les clés absentes de la source
      */
-    private function idsParCle(string $table, string $sourceId, array $cles): array
+    private function idsParCle(TypeObjet $type, string $sourceId, array $cles): array
     {
+        $parametres = ['source' => $sourceId, 'cles' => $cles];
+        $types = ['cles' => ArrayParameterType::STRING];
         /** @var array<string, string> $ids */
         $ids = $this->connexion->fetchAllKeyValue(
-            \sprintf('SELECT cle_source, id FROM %s WHERE source_id = :source AND cle_source IN (:cles)', $table),
-            ['source' => $sourceId, 'cles' => $cles],
-            ['cles' => ArrayParameterType::STRING],
+            \sprintf('SELECT cle_source, id FROM %s WHERE source_id = :source AND cle_source IN (:cles)', self::tableDe($type)),
+            $parametres,
+            $types,
+        );
+        /** @var array<string, string> $reliees */
+        $reliees = $this->connexion->fetchAllKeyValue(
+            'SELECT cle_source, id_interne FROM correspondance WHERE source_id = :source AND type_objet = :type AND cle_source IN (:cles)',
+            $parametres + ['type' => $type->value],
+            $types,
         );
 
-        return $ids;
+        return $ids + $reliees;
+    }
+
+    /** @return non-empty-string */
+    private static function tableDe(TypeObjet $type): string
+    {
+        return match ($type) {
+            TypeObjet::Clients => 'client',
+            TypeObjet::Collaborateurs => 'collaborateur',
+            TypeObjet::Projets => 'projet',
+            TypeObjet::Lots => 'lot',
+            TypeObjet::Temps => throw new \LogicException('Aucun objet ne référence des temps.'),
+        };
     }
 
     /** @param array<string, scalar|null> $valeurs */

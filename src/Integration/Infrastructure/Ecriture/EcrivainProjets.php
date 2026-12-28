@@ -28,7 +28,7 @@ final class EcrivainProjets extends EcrivainDbal
 
     protected function references(): array
     {
-        return ['client' => 'client'];
+        return ['client' => TypeObjet::Clients];
     }
 
     protected function valeurs(LigneImport $ligne, array $ids): array

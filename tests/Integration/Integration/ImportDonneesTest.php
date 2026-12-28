@@ -121,7 +121,7 @@ final class ImportDonneesTest extends KernelTestCase
         $lignes = JeuDeDonnees::temps(2);
         $lignes[1] = new LigneImport(3, array_replace($lignes[1]->valeurs, ['collaborateur' => 'C999']));
 
-        $this->charger($source, TypeObjet::Temps, $lignes);
+        $this->charger($source, TypeObjet::Temps, array_values($lignes));
 
         self::assertSame(1, $this->compter('temps'));
         $anomalie = $this->connexion()->fetchAssociative('SELECT ligne, type, type_objet_reference, cle_reference FROM anomalie');

@@ -11,6 +11,8 @@
         <field name="type" type="string" length="20" enum-type="App\Integration\Domain\TypeAnomalie"/>
         <field name="message" type="string" length="500"/>
         <field name="resolue" type="boolean"/>
+        <field name="typeReference" column="type_objet_reference" type="string" length="20" nullable="true" enum-type="App\Integration\Domain\TypeObjet"/>
+        <field name="cleReference" column="cle_reference" type="string" length="100" nullable="true"/>
         <indexes>
             <index name="anomalie_import_ligne_idx" columns="import_id,ligne"/>
         </indexes>

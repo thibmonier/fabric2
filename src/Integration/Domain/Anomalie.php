@@ -15,5 +15,7 @@ final class Anomalie
         public readonly TypeAnomalie $type,
         public readonly string $message,
         public bool $resolue = false,
+        public readonly ?TypeObjet $typeReference = null,
+        public readonly ?string $cleReference = null,
     ) {}
 }

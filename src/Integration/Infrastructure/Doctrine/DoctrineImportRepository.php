@@ -10,6 +10,7 @@ use App\Integration\Domain\Anomalie;
 use App\Integration\Domain\Import;
 use App\Integration\Domain\ImportRepository;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -51,7 +52,9 @@ final readonly class DoctrineImportRepository implements ImportRepository
                     'type' => $probleme->type->value,
                     'message' => mb_substr($probleme->message, 0, 500),
                     'resolue' => 0,
-                ], ['resolue' => \Doctrine\DBAL\ParameterType::BOOLEAN]);
+                    'type_objet_reference' => $probleme->reference?->type->value,
+                    'cle_reference' => null === $probleme->reference ? null : mb_substr($probleme->reference->cle, 0, 100),
+                ], ['resolue' => ParameterType::BOOLEAN]);
             }
         });
     }

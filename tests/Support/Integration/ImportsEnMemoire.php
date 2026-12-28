@@ -39,7 +39,7 @@ final class ImportsEnMemoire implements ImportRepository
     public function ajouterAnomalies(Import $import, array $problemes): void
     {
         foreach ($problemes as $probleme) {
-            $this->anomalies[$import->id][] = new Anomalie('a' . \count($this->anomalies[$import->id] ?? []), $import, $probleme->ligne, $probleme->type, $probleme->message);
+            $this->anomalies[$import->id][] = new Anomalie('a' . \count($this->anomalies[$import->id] ?? []), $import, $probleme->ligne, $probleme->type, $probleme->message, false, $probleme->reference?->type, $probleme->reference?->cle);
         }
     }
 

@@ -29,7 +29,7 @@ final class EcrivainLots extends EcrivainDbal
 
     protected function references(): array
     {
-        return ['projet' => 'projet'];
+        return ['projet' => TypeObjet::Projets];
     }
 
     protected function valeurs(LigneImport $ligne, array $ids): array
