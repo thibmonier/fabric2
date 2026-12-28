@@ -8,6 +8,7 @@ namespace App\Integration\Application;
 
 use App\Integration\Domain\FichierInvalide;
 use App\Integration\Domain\Import;
+use App\Integration\Domain\ImportEnCours;
 use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\Source;
 use App\Integration\Domain\SourceAdapter;
@@ -36,12 +37,16 @@ final readonly class DeposerFichierHandler
      *
      * @throws SourceInconnue
      * @throws FichierInvalide
+     * @throws ImportEnCours
      */
     public function __invoke(DeposerFichier $commande): string
     {
         $source = $this->sources->parCode($commande->source) ?? throw SourceInconnue::pourCode($commande->source);
         $type = TypeObjet::tryFrom($commande->type) ?? throw FichierInvalide::typeInconnu($commande->type);
         $this->adaptateur->verifier($commande->cheminTemporaire, $type);
+        if ($this->imports->enCoursPour($source)) {
+            throw ImportEnCours::pourSource($source->code);
+        }
 
         $empreinte = $this->stockage->empreinte($commande->cheminTemporaire);
         $existant = $this->imports->parEmpreinte($source, $empreinte);

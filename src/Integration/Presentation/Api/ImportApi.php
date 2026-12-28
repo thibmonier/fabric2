@@ -29,7 +29,7 @@ use App\Integration\Application\SuiviImport;
             processor: DeposerImportProcessor::class,
             openapi: new Operation(
                 summary: 'Dépose un fichier CSV au format commun',
-                description: 'Traité en tâche de fond : suivre l\'avancement avec GET /api/v1/imports/{id}.',
+                description: 'Traité en tâche de fond : suivre l\'avancement avec GET /api/v1/imports/{id}. Redéposer le même fichier rejoue l\'import : appliqué sans anomalie ouverte, il passe « deja_applique » sans rien écrire ; sinon il est retraité (anomalies corrigées par une correspondance).',
                 requestBody: new RequestBody(content: new \ArrayObject(['multipart/form-data' => ['schema' => [
                     'type' => 'object',
                     'required' => ['source', 'type', 'fichier'],
@@ -41,6 +41,7 @@ use App\Integration\Application\SuiviImport;
                 ]]])),
                 responses: [
                     '403' => new Response('Réservé à l\'administrateur : problème RFC 9457 (application/problem+json).'),
+                    '409' => new Response('Un import est déjà en cours pour cette source : problème RFC 9457, rien n\'est écrit.'),
                     '422' => new Response('Fichier invalide (en-têtes manquants, plus de 10 Mo, pas un CSV) ou source inconnue : problème RFC 9457, rien n\'est écrit.'),
                 ],
             ),

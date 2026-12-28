@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Integration\Application;
 
+use App\Integration\Domain\ImportEnCours;
 use App\Integration\Domain\ImportInconnu;
 use App\Integration\Domain\ImportNonRejouable;
 use App\Integration\Domain\ImportRepository;
@@ -18,6 +19,7 @@ final readonly class RejouerImportHandler
     /**
      * @throws ImportInconnu
      * @throws ImportNonRejouable
+     * @throws ImportEnCours
      */
     public function __invoke(string $importId): void
     {
@@ -26,6 +28,9 @@ final readonly class RejouerImportHandler
             throw ImportNonRejouable::enCours($importId);
         }
         $emplacement = $import->emplacement ?? throw ImportNonRejouable::sansFichier($importId);
+        if ($this->imports->enCoursPour($import->source)) {
+            throw ImportEnCours::pourSource($import->source->code);
+        }
 
         $import->rejouer();
         $this->imports->enregistrer($import);

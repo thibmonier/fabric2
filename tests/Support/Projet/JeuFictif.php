@@ -13,6 +13,7 @@ use App\Integration\Domain\Source;
 use App\Integration\Domain\SourceAdapter;
 use App\Integration\Domain\TypeObjet;
 use App\Integration\Domain\ValidateurLigne;
+use App\Integration\Infrastructure\Doctrine\DoctrineTransaction;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Integration\StockageEnMemoire;
 use Doctrine\ORM\EntityManagerInterface;
@@ -46,7 +47,7 @@ final class JeuFictif
         $import = Import::recevoir($this->imports->prochaineIdentite(), $source, $type, new \DateTimeImmutable());
         $this->imports->enregistrer($import);
 
-        $handler = new ImporterLotHandler($this->imports, $this->adaptateur, new ValidateurLigne(), $this->ecriture, new StockageEnMemoire(), new HorlogeFixe());
+        $handler = new ImporterLotHandler($this->imports, $this->adaptateur, new ValidateurLigne(), $this->ecriture, new StockageEnMemoire(), new HorlogeFixe(), new DoctrineTransaction($this->entityManager->getConnection()));
         $handler(new ImporterLot($import->id, $chemin));
     }
 }

@@ -8,10 +8,12 @@ namespace App\Integration\Infrastructure\Doctrine;
 
 use App\Integration\Domain\Anomalie;
 use App\Integration\Domain\Import;
+use App\Integration\Domain\ImportEnCours;
 use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\Source;
 use App\Integration\Domain\StatutImport;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
@@ -28,7 +30,13 @@ final readonly class DoctrineImportRepository implements ImportRepository
     public function enregistrer(Import $import): void
     {
         $this->entityManager->persist($import);
-        $this->entityManager->flush();
+
+        try {
+            $this->entityManager->flush();
+        } catch (UniqueConstraintViolationException $erreur) {
+            // Deux dépôts simultanés pour une source (index « un seul import en cours ») ou le même lot déposé deux fois en même temps.
+            throw ImportEnCours::pourSource($import->source->code);
+        }
     }
 
     public function parId(string $id): ?Import

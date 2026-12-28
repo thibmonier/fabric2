@@ -12,6 +12,7 @@ use App\Integration\Application\ListerImportsHandler;
 use App\Integration\Application\ListerSourcesHandler;
 use App\Integration\Application\ProposerObjetsHandler;
 use App\Integration\Domain\FichierInvalide;
+use App\Integration\Domain\ImportEnCours;
 use App\Integration\Domain\ImportInconnu;
 use App\Integration\Domain\SourceInconnue;
 use App\Integration\Domain\TypeObjet;
@@ -62,6 +63,8 @@ final readonly class ImportsController
             $id = ($this->deposer)($this->depot->commande($requete));
         } catch (FichierInvalide|SourceInconnue $erreur) {
             return $this->afficherDepot($erreur->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY);
+        } catch (ImportEnCours $erreur) {
+            return $this->afficherDepot($erreur->getMessage(), Response::HTTP_CONFLICT);
         }
 
         return new RedirectResponse('/imports/' . $id, Response::HTTP_SEE_OTHER);

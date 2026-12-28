@@ -273,6 +273,9 @@
                     "403": {
                         "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
+                    "409": {
+                        "description": "Un import est d\u00e9j\u00e0 en cours pour cette source : probl\u00e8me RFC 9457, rien n'est \u00e9crit."
+                    },
                     "422": {
                         "description": "Fichier invalide (en-t\u00eates manquants, plus de 10 Mo, pas un CSV) ou source inconnue : probl\u00e8me RFC 9457, rien n'est \u00e9crit.",
                         "content": {
@@ -323,7 +326,7 @@
                     }
                 },
                 "summary": "D\u00e9pose un fichier CSV au format commun",
-                "description": "Trait\u00e9 en t\u00e2che de fond : suivre l'avancement avec GET /api/v1/imports/{id}.",
+                "description": "Trait\u00e9 en t\u00e2che de fond : suivre l'avancement avec GET /api/v1/imports/{id}. Red\u00e9poser le m\u00eame fichier rejoue l'import : appliqu\u00e9 sans anomalie ouverte, il passe \u00ab deja_applique \u00bb sans rien \u00e9crire ; sinon il est retrait\u00e9 (anomalies corrig\u00e9es par une correspondance).",
                 "parameters": [],
                 "requestBody": {
                     "description": "The new Import resource",

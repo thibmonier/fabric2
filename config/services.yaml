@@ -16,6 +16,7 @@ services:
 
     App\Integration\Domain\SourceRepository: '@App\Integration\Infrastructure\Doctrine\DoctrineSourceRepository'
     App\Integration\Domain\ImportRepository: '@App\Integration\Infrastructure\Doctrine\DoctrineImportRepository'
+    App\Integration\Domain\Transaction: '@App\Integration\Infrastructure\Doctrine\DoctrineTransaction'
     App\Integration\Domain\CorrespondanceRepository: '@App\Integration\Infrastructure\Doctrine\DoctrineCorrespondanceRepository'
     App\Integration\Domain\ReferentielInterne: '@App\Integration\Infrastructure\Doctrine\DbalReferentielInterne'
     App\Integration\Domain\SourceAdapter: '@App\Integration\Infrastructure\Csv\CsvSourceAdapter'
