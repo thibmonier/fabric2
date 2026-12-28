@@ -10,10 +10,17 @@ metadata:
 stories:
   US-001:
     title: "Connexion par profil simulé et coque d'accueil"
-    status: "review"
-    previous_status: "in-progress"
+    status: "done"
+    previous_status: "review"
     tdd_phase: "done"
     sprint_id: "sprint-1-walking_skeleton"
+    merged_at: "2026-12-28T16:16:17Z"
+    merge_sha: "1dc4e28af6b1a8bf2d744ddf5d51fea7f899f14e"
+    review:
+      pr: 1
+      approved: true
+      approved_by: merge
+      approved_at: "2026-12-28T16:16:17Z"
     story_points: 5
     epic_id: "EPIC-001"
     priority: "must"
@@ -53,12 +60,24 @@ stories:
         to: "review"
         by: "auto-sprint"
         reason: "DoD worker validée : 64 tests PHPUnit, 8 scénarios Behat, couverture 92 %, PHPStan max, Deptrac OK ; reste PR, CI et démo"
+      - timestamp: "2026-12-28T16:17:04Z"
+        from: "review"
+        to: "done"
+        by: "sync"
+        reason: "PR #1 merged"
   US-002:
     title: "Import CSV au format commun (projets et temps)"
-    status: "review"
-    previous_status: "in-progress"
+    status: "done"
+    previous_status: "review"
     tdd_phase: "done"
     sprint_id: "sprint-1-walking_skeleton"
+    merged_at: "2026-12-28T16:16:17Z"
+    merge_sha: "1dc4e28af6b1a8bf2d744ddf5d51fea7f899f14e"
+    review:
+      pr: 1
+      approved: true
+      approved_by: merge
+      approved_at: "2026-12-28T16:16:17Z"
     story_points: 8
     epic_id: "EPIC-001"
     priority: "must"
@@ -101,12 +120,24 @@ stories:
         to: "review"
         by: "auto-sprint"
         reason: "DoD worker validée : 179 tests PHPUnit, 18 scénarios Behat, couverture 94,8 %, MSI 92 %, PHPStan max, Deptrac OK"
+      - timestamp: "2026-12-28T16:17:04Z"
+        from: "review"
+        to: "done"
+        by: "sync"
+        reason: "PR #1 merged"
   US-003:
     title: "Liste de mes projets avec consommé, mêmes droits à l'écran et dans l'API"
-    status: "review"
-    previous_status: "in-progress"
+    status: "done"
+    previous_status: "review"
     tdd_phase: "done"
     sprint_id: "sprint-1-walking_skeleton"
+    merged_at: "2026-12-28T16:16:17Z"
+    merge_sha: "1dc4e28af6b1a8bf2d744ddf5d51fea7f899f14e"
+    review:
+      pr: 1
+      approved: true
+      approved_by: merge
+      approved_at: "2026-12-28T16:16:17Z"
     story_points: 5
     epic_id: "EPIC-001"
     priority: "must"
@@ -146,6 +177,11 @@ stories:
         to: "review"
         by: "auto-sprint"
         reason: "DoD worker validée : 215 tests PHPUnit, 24 scénarios Behat, couverture 95,5 %, MSI 97 % ; démo demo (TASK-027) bloquée par TASK-005"
+      - timestamp: "2026-12-28T16:17:04Z"
+        from: "review"
+        to: "done"
+        by: "sync"
+        reason: "PR #1 merged"
   US-004:
     title: "Correspondance des identifiants et traitement des anomalies"
     status: "backlog"

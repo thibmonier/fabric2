@@ -107,8 +107,15 @@ L'image de production se construit avec `docker build --target prod -t fabric2 .
 (uid 10001), écoute sur le port `8080` en HTTP derrière le proxy TLS de l'hébergeur (variable `TRUSTED_PROXIES` à
 renseigner pour que le cookie `Secure` soit émis). Au démarrage de la démonstration :
 `php bin/console doctrine:migrations:migrate --no-interaction`, puis `doctrine:fixtures:load` avec `APP_ENV=demo`.
-Le worker utilise la même image avec la commande `php bin/console messenger:consume async`. Le déploiement sur
-Railway (service web, worker, PostgreSQL) reste à faire par un humain : voir [ADR-005](docs/adr/ADR-005-hebergement.md).
+Le worker utilise la même image avec la commande `php bin/console messenger:consume async`.
+
+**Demo sur Railway** (données fictives, voir [ADR-005](docs/adr/ADR-005-hebergement.md)) : projet `fabric2`, service
+`web` construit depuis le `Dockerfile` (`railway.json`) avec PostgreSQL. Les migrations s'exécutent avant chaque
+déploiement ; `docker/demarrer-demo.sh` lance FrankenPHP et le consommateur Messenger dans le même conteneur, car le
+dépôt CSV (`var/imports`) doit être lisible par les deux (un worker séparé exigera un stockage objet). Variables :
+`APP_ENV=demo`, `APP_SECRET`, `DATABASE_URL` (référence au service PostgreSQL), `TRUSTED_PROXIES`, `DEFAULT_URI`.
+Données de démonstration, une fois après le premier déploiement :
+`railway ssh --service web -- php bin/console doctrine:fixtures:load --no-interaction` (vide la base).
 
 ## Documentation
 
