@@ -155,6 +155,26 @@ final class ImportDonneesTest extends KernelTestCase
         self::assertNotSame('', $this->empreinteDesTemps($parCsv));
     }
 
+    // TASK-020 : le jeu fictif de fixtures/csv s'importe tel quel, dans l'ordre des fichiers, sans anomalie.
+    public function testLeJeuFictifSImporteSansAnomalie(): void
+    {
+        $source = $this->source('csv_everwin');
+        $fichiers = ['01-clients' => TypeObjet::Clients, '02-collaborateurs' => TypeObjet::Collaborateurs, '03-projets' => TypeObjet::Projets, '04-lots' => TypeObjet::Lots, '05-temps' => TypeObjet::Temps];
+
+        foreach ($fichiers as $nom => $type) {
+            $contenu = file_get_contents(\dirname(__DIR__, 3) . '/fixtures/csv/' . $nom . '.csv');
+            self::assertIsString($contenu);
+            $import = $this->importerFichier($source, $type, $contenu);
+            self::assertSame(StatutImport::Applique, $import->statut, $nom);
+        }
+
+        self::assertSame(0, $this->compter('anomalie'));
+        self::assertSame(12, $this->compter('projet'));
+        self::assertSame(3, $this->connexion()->fetchOne("SELECT COUNT(*) FROM projet WHERE chef_projet_code = 'camille-cp'"));
+        self::assertSame(4, $this->connexion()->fetchOne('SELECT COUNT(DISTINCT chef_projet_code) FROM projet'));
+        self::assertSame(96, $this->compter('temps'));
+    }
+
     private function empreinteDesTemps(Source $source): string
     {
         return (string) json_encode($this->connexion()->fetchAllAssociative(
