@@ -52,7 +52,7 @@ final class ProjetsHttpTest extends WebTestCase
     {
         $this->ouvrirSession('camille-cp');
 
-        $this->client->request('GET', '/projets');
+        $this->client->request('GET', '/projets?tri=nom');
 
         self::assertResponseIsSuccessful();
         $lignes = $this->client->getCrawler()->filter('[data-projet]');
@@ -87,11 +87,12 @@ final class ProjetsHttpTest extends WebTestCase
         self::assertSame('ascending', $this->enteteTrie('/projets?tri=client'));
     }
 
-    public function testUnTriInconnuRetombeSurLeNom(): void
+    public function testUnTriInconnuRetombeSurLaDeriveDecroissante(): void
     {
         $this->ouvrirSession('dominique-dp');
 
-        self::assertSame('ascending', $this->enteteTrie('/projets?tri=n-importe-quoi'));
+        self::assertSame('descending', $this->enteteTrie('/projets?tri=n-importe-quoi'));
+        self::assertSame('descending', $this->enteteTrie('/projets'));
     }
 
     // Le profileur n'est pas disponible en test : une connexion jumelle compte les requêtes SQL de la lecture partagée par l'écran et l'API.
