@@ -22,7 +22,7 @@ valeur absente ou mal écrite ; type `valeur` : valeur hors limites, par exemple
 
 Les objets sont écrits par **upsert sur (source, `cle_source`)** : redéposer une ligne met l'objet à jour sans le dupliquer.
 Les colonnes qui désignent un autre objet (`client`, `projet`, `collaborateur`, `lot`) contiennent la `cle_source` de cet objet
-**dans la même source** : importez donc dans l'ordre clients, collaborateurs, projets, lots, temps (les coûts par profil sont indépendants ; les échéances ne demandent que les projets). Une référence introuvable
+**dans la même source** : importez donc dans l'ordre clients, collaborateurs, projets, lots, temps (les coûts par profil sont indépendants ; les échéances ne demandent que les projets ; affectations et absences demandent collaborateurs et projets). Une référence introuvable
 (ni dans la source, ni parmi les correspondances saisies) donne une anomalie de type `identifiant_inconnu` : la ligne n'est pas appliquée.
 
 ## Rejeu, doublons et concurrence (US-005)
@@ -46,7 +46,7 @@ sont ajoutées, les autres ne sont pas dupliquées, et l'anomalie corrigée pass
 ## Dépôt
 
 - Écran : menu **Imports** (administrateur) ; API : `POST /api/v1/imports` en `multipart/form-data` avec `source` (code de la source,
-  ex. `csv_everwin`), `type` (`clients`, `collaborateurs`, `projets`, `lots`, `temps`, `couts_profil`, `echeances`) et `fichier`. Réponse `202` puis suivi par
+  ex. `csv_everwin`), `type` (`clients`, `collaborateurs`, `projets`, `lots`, `temps`, `couts_profil`, `echeances`, `affectations`, `absences`) et `fichier`. Réponse `202` puis suivi par
   `GET /api/v1/imports/{id}` (statut `recu`, `valide`, `applique` ou `rejete`, nombre de lignes, anomalies).
 - Fichier invalide (en-têtes manquants, plus de 10 Mo, pas un CSV, source ou type inconnus) : `422` au format RFC 9457, rien n'est écrit.
 
@@ -123,6 +123,26 @@ Une échéance dépassée et non facturée déclenche l'alerte « échéance non
 ```csv
 cle_source;projet;libelle;date_prevue;montant;statut;date_facturation
 E002-1;P002;Commande;2026-02-02;20400;encaissee;2026-02-03
+```
+
+### affectations
+
+Type ajouté par US-010 : jours prévus d'une personne sur un projet pour une semaine. `collaborateur`, `projet` : `cle_source` des objets. `semaine` : le **lundi** de la semaine
+(`AAAA-MM-JJ`, un autre jour est une anomalie de type `valeur`). `jours` : 0 à 99999.99. `nature` : `ferme` (confirmé) ou `provisoire` (à confirmer). Un projet inconnu donne une anomalie `identifiant_inconnu`. Redéposer une ligne met l'affectation à jour sans la dupliquer.
+
+```csv
+cle_source;collaborateur;projet;semaine;jours;nature
+A001;C001;P003;2026-12-28;5;ferme
+```
+
+### absences
+
+Type ajouté par US-010 : jours d'absence d'une personne sur une semaine, **sans motif** (aucune colonne de motif n'existe, une colonne en plus est ignorée et jamais stockée).
+`collaborateur` : `cle_source` de la personne ; `semaine` : le lundi ; `jours` : 0 à 99999.99. La fiche d'un projet n'indique l'absence que des personnes affectées à ce projet.
+
+```csv
+cle_source;collaborateur;semaine;jours
+B001;C001;2027-01-11;5
 ```
 
 ## Évolutions prévues (hors US-002)
