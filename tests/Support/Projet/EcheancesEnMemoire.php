@@ -39,7 +39,7 @@ final class EcheancesEnMemoire implements EcheanceRepository, AlerteRepository, 
 
     public function ouvertesDuProjet(string $projetId): array
     {
-        return array_values(array_filter($this->alertes, static fn(Alerte $a): bool => $a->projetId === $projetId && !\in_array($a->id, [], true)));
+        return array_values(array_filter($this->alertes, static fn(Alerte $a): bool => $a->projetId === $projetId));
     }
 
     public function identifiantSuivant(): string
