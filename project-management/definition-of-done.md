@@ -19,6 +19,8 @@ API Platform, Doctrine / PostgreSQL, Twig + Live Components (voir [tech-spec.md]
 - [ ] Parcours E2E Behat/Panther mis à jour si la story change un parcours principal
 - [ ] Infection sur le domaine touché : MSI ≥ 80 %
 - [ ] CI verte ; aucun test instable (horloge injectée, pas de `sleep`)
+- [ ] Phrases Behat préfixées par l'écran (« Sur la fiche projet, … », « sur le point hebdomadaire, … ») pour éviter les `Ambiguous step` entre contextes ; `composer etapes-behat` (dans `composer quality`) échoue si deux définitions ont la même phrase
+- [ ] Écran : comparé à sa maquette (clair et sombre) sur l'aperçu HTTP du worker (`Tools/lancer-apercu.sh <projet> <port>`, voir README) ; les écarts observés sont listés dans la fiche, section « Écarts admis avec la maquette »
 
 ## Critères par couche
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-031, US-032
+// Story: US-031, US-032, US-038
 
 namespace App\Acces\Infrastructure;
 
@@ -16,6 +16,17 @@ final readonly class NomsAffichageUtilisateurs implements NomsAffichage
 
     public function nom(string $code): string
     {
-        return $this->utilisateurs->parCode($code)->nom ?? $code;
+        return $this->utilisateurs->parCode($code)->nom ?? self::depuisLeCode($code);
+    }
+
+    // shortcut : sans profil simulé, le nom est déduit du code (« sasha-cp » devient « Sasha »), à remplacer par le nom de l'outil source quand il sera importé.
+    private static function depuisLeCode(string $code): string
+    {
+        $mots = explode('-', $code);
+        if (\count($mots) > 1 && \in_array(end($mots), ['cp', 'dp', 'admin'], true)) {
+            array_pop($mots);
+        }
+
+        return implode(' ', array_map(ucfirst(...), $mots));
     }
 }

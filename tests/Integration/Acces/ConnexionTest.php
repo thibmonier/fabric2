@@ -88,7 +88,7 @@ final class ConnexionTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertJsonStringEqualsJsonString(
-            '{"code":"camille-cp","nom":"Camille","role":"CP","libelleRole":"Chef de projet","theme":"clair"}',
+            '{"code":"camille-cp","nom":"Camille","role":"CP","libelleRole":"Chef de projet","theme":"clair","theme_graphiques":"clair"}',
             (string) $this->client->getResponse()->getContent(),
         );
     }

@@ -90,3 +90,19 @@
   margin-left: 4px;
   font-size: 9px;
 }
+
+/* Correspondances (US-038) : sélecteur d'objet à largeur pleine de sa cellule, bouton aligné à droite. */
+.table-donnees--inconnus select {
+  width: 100%;
+  min-height: var(--target-min);
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font: 500 14px var(--font-sans);
+}
+
+.table-donnees__cellule--droite {
+  text-align: right;
+}

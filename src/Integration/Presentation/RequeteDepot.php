@@ -33,7 +33,16 @@ final readonly class RequeteDepot
             $requete->request->getString('source'),
             $requete->request->getString('type'),
             $fichier->getPathname(),
+            $this->nomAffichable($fichier),
         );
+    }
+
+    // Nom pour l'affichage seulement : sans chemin ni caractère de contrôle, borné à la taille de la colonne.
+    private function nomAffichable(UploadedFile $fichier): ?string
+    {
+        $nom = trim((string) preg_replace('/[[:cntrl:]]+/u', '', basename(str_replace('\\', '/', $fichier->getClientOriginalName()))));
+
+        return '' === $nom ? null : mb_substr($nom, 0, 255);
     }
 
     private function controler(UploadedFile $fichier): void

@@ -73,6 +73,18 @@ THEN la réponse est 403 à l'écran et dans l'API
 | API (API Platform) | GET/POST /api/v1/projets/{id}/notes?q=&type= ; mêmes voters et mêmes handlers que l'écran, erreurs RFC 9457 |
 | Persistance (Doctrine / PostgreSQL) | note (tsvector recherche, index GIN) ; migration versionnée et réversible |
 
+## Réponses par défaut appliquées (sprint-goal.md)
+
+- Une note n'est plus modifiable après publication ; une action a un responsable et une échéance facultative.
+
+## Écarts admis avec la maquette
+
+- Le bloc « Notes et décisions » reste dans la rangée de la fiche (demi-largeur) : le formulaire et le fil s'empilent au lieu d'être côte à côte comme sur la page de la maquette.
+- Pastille « Note » et « Action » en `--color-border` (la maquette utilise un gris légèrement plus clair, sans jeton équivalent).
+- Responsable : le chef de projet du projet et la personne connectée seulement (le module Projet ne lit pas la liste des profils) ; `shortcut` commenté dans `FilNotes::responsables()`.
+- Échéance saisie en texte `jj/mm/aaaa` (comme la maquette) ; l'API prend `aaaa-mm-jj`.
+- Comparaison faite en clair sur l'application (capture) ; le thème sombre n'a pas été comparé côte à côte (mêmes jetons, vérifiés par `ThemeTest`).
+
 ## Notes techniques
 
 Contenu des notes jamais journalisé.
@@ -81,7 +93,13 @@ Contenu des notes jamais journalisé.
 
 | ID | Type | Description | Estimation |
 |----|------|-------------|------------|
-| - | - | Décomposition faite par `/bear-workflow:start 3` | - |
+| TASK-171 | [DES] | Maquette du fil de notes | - |
+| TASK-172 | [DB] | Table note et index plein texte | 1,5h |
+| TASK-173 | [BE] | Ajout de note, recherche et filtre | 2,5h |
+| TASK-174 | [BE] | API des notes | 1,5h |
+| TASK-175 | [FE-WEB] | Live Component FilNotes | 3h |
+| TASK-176 | [TEST] | Behat fil de notes et parité écran/API | 2h |
+| TASK-177 | [REV] | Revue DoD et fidélité US-014 | 1h |
 
 _Les statuts des tasks sont suivis dans `.bmad/sprint-status.yaml`._
 
@@ -93,8 +111,8 @@ _Les statuts des tasks sont suivis dans `.bmad/sprint-status.yaml`._
 
 Voir [definition-of-done.md](../../definition-of-done.md).
 
-- [ ] Tous les critères d'acceptation validés (tests Behat ou PHPUnit par CA)
+- [x] Tous les critères d'acceptation validés (tests Behat ou PHPUnit par CA)
 - [ ] Code reviewé
-- [ ] Tests unitaires passent
-- [ ] Tests d'intégration passent (dont droits écran et API)
-- [ ] Documentation mise à jour (OpenAPI exporté)
+- [x] Tests unitaires passent
+- [x] Tests d'intégration passent (dont droits écran et API)
+- [x] Documentation mise à jour (OpenAPI exporté)

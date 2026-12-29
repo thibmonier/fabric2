@@ -1,14 +1,23 @@
 #!/usr/bin/env bash
-# Reproduit les conditions de la CI avant un push (TASK-028) :
+# Reproduit les conditions de la CI avant un push (TASK-028, TASK-128) :
 #  1. KERNEL_CLASS est déclaré dans phpunit.dist.xml (la CI n'a pas de .env.test) ;
 #  2. les fichiers requis par les tests sont versionnés et non ignorés par Git ;
-#  3. la suite de tests passe sans .env.test (déplacé le temps du test, toujours restauré).
-# Variables de test : VERIFIER_RACINE, VERIFIER_COMMANDE_TESTS, VERIFIER_FICHIERS_REQUIS.
+#  3. les assets sont prêts (importmap:install puis asset-map:compile), comme dans la CI et le Dockerfile ;
+#  4. la base de test est migrée, puis la suite complète passe (composer quality) ;
+#  5. le YAML de statut du sprint, s'il existe, reste valide après une écriture scriptée.
+# Le script s'exécute sur l'hôte (il lance Docker). Commandes remplaçables pour les tests :
+# VERIFIER_RACINE, VERIFIER_FICHIERS_REQUIS, VERIFIER_COMMANDE_{IMPORTMAP,ASSETS,MIGRATIONS,TESTS,STATUT}.
 set -euo pipefail
 
 racine="${VERIFIER_RACINE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-commande_tests="${VERIFIER_COMMANDE_TESTS:-docker compose run --rm web composer test}"
 fichiers_requis="${VERIFIER_FICHIERS_REQUIS:-phpunit.dist.xml behat.dist.php tests/bootstrap.php .env.dist fixtures/csv}"
+web="docker compose run --rm web"
+sans_db="docker compose run --rm --no-deps web"
+commande_importmap="${VERIFIER_COMMANDE_IMPORTMAP:-$sans_db php bin/console importmap:install}"
+commande_assets="${VERIFIER_COMMANDE_ASSETS:-$sans_db php bin/console asset-map:compile}"
+commande_migrations="${VERIFIER_COMMANDE_MIGRATIONS:-docker compose up -d --wait db && $web php bin/console doctrine:database:create --env=test --if-not-exists && $web php bin/console doctrine:migrations:migrate --env=test --no-interaction}"
+commande_tests="${VERIFIER_COMMANDE_TESTS:-$web composer quality}"
+commande_statut="${VERIFIER_COMMANDE_STATUT:-if [ -f .bmad/sprint-status.yaml ]; then $sans_db php bin/console lint:yaml .bmad/sprint-status.yaml; fi}"
 cd "$racine"
 
 erreurs=0
@@ -28,20 +37,14 @@ done
 
 [ "$erreurs" -eq 0 ] || exit 1
 
-deplace=""
-restaurer() {
-    if [ -n "$deplace" ] && [ -f "$deplace" ]; then
-        mv "$deplace" .env.test
-    fi
+etape() { # $1 libellé, $2 commande
+    echo "== $1"
+    bash -c "$2" || { echo "ECHEC : $1." >&2; exit 1; }
 }
-trap restaurer EXIT INT TERM
 
-if [ -f .env.test ]; then
-    deplace=".env.test.verifier-avant-push"
-    mv .env.test "$deplace"
-fi
-
-echo "Tests sans .env.test (comme la CI) : $commande_tests"
-# shellcheck disable=SC2086 # la commande est un texte à découper en mots
-$commande_tests || { echo "ECHEC : les tests échouent sans .env.test." >&2; exit 1; }
+etape "importmap:install" "$commande_importmap"
+etape "asset-map:compile" "$commande_assets"
+etape "base de test" "$commande_migrations"
+etape "suite de tests (comme la CI)" "$commande_tests"
+etape "YAML de statut" "$commande_statut"
 echo "OK : prêt à pousser."

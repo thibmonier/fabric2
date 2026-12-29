@@ -1,0 +1,83 @@
+{# Story: US-010 — bloc Staffing de la fiche projet (maquette staffing-projet) : jours par semaine, par personne puis par profil. Variable : staffing (même lecture que l'API). #}
+{% if staffing.estVide %}
+    <p class="etat-vide" data-staffing-vide>Aucune affectation sur les {{ staffing.semaines|length }} prochaines semaines. Elles apparaîtront ici dès qu'un fichier d'affectations sera importé.</p>
+{% else %}
+    <div class="staffing">
+        <p class="staffing__legende">Jours par semaine, du lundi {{ staffing.debut|date('d/m/Y', false) }} au lundi {{ staffing.fin|date('d/m/Y', false) }}. <strong>Ferme</strong> : confirmé. <strong>Provisoire</strong> : à confirmer. <strong>Absence</strong> : nombre de jours seulement. Case sans jours : « Aucune affectation ».</p>
+
+        <twig:Tableau legende="Staffing du projet par personne et par semaine, en jours" data-staffing>
+            <thead>
+            <tr>
+                <th scope="col">Personne</th>
+                {% for semaine in staffing.semaines %}
+                    <th scope="col" data-semaine="{{ semaine.numero }}">S{{ semaine.numero }}<br><span class="staffing__date">{{ semaine.debut|date('d/m', false) }}</span></th>
+                {% endfor %}
+                <th scope="col" class="table-donnees__entete--droite">Affecté</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for personne in staffing.personnes %}
+                <tr data-personne>
+                    <th scope="row">{{ personne.nom }}<br><span class="staffing__profil">{{ personne.profil ?? 'Sans profil' }}</span></th>
+                    {% for cellule in personne.cellules %}
+                        <td data-cellule>
+                            {%- if cellule.estVide -%}
+                                <span class="staffing__vide" data-aucune-affectation>Aucune affectation</span>
+                            {%- else -%}
+                                {%- if cellule.ferme != '0.00' %}<span class="staffing__jours staffing__jours--ferme" data-ferme>{{ cellule.ferme|jours }} j <span class="staffing__nature">ferme</span></span> {% endif -%}
+                                {%- if cellule.provisoire != '0.00' %}<span class="staffing__jours staffing__jours--provisoire" data-provisoire>{{ cellule.provisoire|jours }} j <span class="staffing__nature">provisoire</span></span> {% endif -%}
+                                {%- if cellule.absence != '0.00' %}<span class="staffing__jours staffing__jours--absence" data-absence>{{ cellule.absence|jours }} j <span class="staffing__nature">absence</span></span>{% endif -%}
+                            {%- endif -%}
+                        </td>
+                    {% endfor %}
+                    <td class="nombre" data-total-personne>{{ personne.totalAffecte|jours }} j</td>
+                </tr>
+            {% endfor %}
+            <tr data-total-semaines class="staffing__total">
+                <th scope="row">Total du projet</th>
+                {% for semaine in staffing.semaines %}
+                    <td>
+                        {%- if semaine.aucuneAffectation -%}
+                            <span class="staffing__vide" data-aucune-affectation>Aucune affectation</span>
+                        {%- else -%}
+                            {{ semaine.total|jours }} j
+                        {%- endif -%}
+                    </td>
+                {% endfor %}
+                <td></td>
+            </tr>
+            </tbody>
+        </twig:Tableau>
+
+        <twig:Tableau legende="Staffing du projet par profil et par semaine, en jours" data-staffing-profils>
+            <thead>
+            <tr>
+                <th scope="col">Profil</th>
+                {% for semaine in staffing.semaines %}
+                    <th scope="col">S{{ semaine.numero }}<br><span class="staffing__date">{{ semaine.debut|date('d/m', false) }}</span></th>
+                {% endfor %}
+                <th scope="col" class="table-donnees__entete--droite">Affecté</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for profil in staffing.profils %}
+                <tr data-profil>
+                    <th scope="row">{{ profil.profil }}</th>
+                    {% for cellule in profil.cellules %}
+                        <td>
+                            {%- if not cellule.aUneAffectation -%}
+                                <span class="staffing__vide"><span aria-hidden="true">–</span><span class="sr-only">Aucune affectation</span></span>
+                            {%- else -%}
+                                {%- if cellule.ferme != '0.00' %}{{ cellule.ferme|jours }} j ferme{% endif -%}
+                                {%- if cellule.ferme != '0.00' and cellule.provisoire != '0.00' %} · {% endif -%}
+                                {%- if cellule.provisoire != '0.00' %}{{ cellule.provisoire|jours }} j provisoire{% endif -%}
+                            {%- endif -%}
+                        </td>
+                    {% endfor %}
+                    <td class="nombre" data-total-profil>{{ profil.total|jours }} j</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </twig:Tableau>
+    </div>
+{% endif %}

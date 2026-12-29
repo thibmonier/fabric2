@@ -33,12 +33,18 @@
                     </select>
                 </div>
 
-                <div class="champ champ--large">
-                    <label for="champ-fichier">Fichier CSV</label>
-                    <input id="champ-fichier" type="file" name="fichier" accept=".csv,text/csv" required aria-describedby="aide-fichier{% if erreur %} erreur-depot{% endif %}">
+                {# Le champ natif reste dans le DOM (clavier, lecteurs d'écran) ; « Parcourir » et le nom choisi sont en français (contrôleur « fichier »). #}
+                <div class="champ champ--large" data-controller="fichier">
+                    <span class="champ__etiquette" id="etiquette-fichier">Fichier CSV</span>
+                    <label class="fichier" for="champ-fichier">
+                        <twig:IconeTeleverser />
+                        <span class="fichier__nom" data-fichier-target="nom">Aucun fichier choisi</span>
+                        <span class="fichier__parcourir">Parcourir</span>
+                        <input id="champ-fichier" class="sr-only" type="file" name="fichier" accept=".csv,text/csv" required data-fichier-target="entree" data-action="change->fichier#choisir" aria-labelledby="etiquette-fichier" aria-describedby="aide-fichier{% if erreur %} erreur-depot{% endif %}">
+                    </label>
                 </div>
 
-                <button class="bouton bouton--principal" type="submit">Déposer l’import</button>
+                <button class="bouton bouton--principal bouton--icone" type="submit"><twig:IconeTeleverser :taille="16" />Déposer l’import</button>
                 <span id="aide-fichier" class="aide formulaire__aide">UTF-8, séparateur « ; », 10 Mo au plus, un seul type d'objets par fichier. Format : docs/format-commun.md.</span>
             </form>
         </twig:Carte>
@@ -53,6 +59,7 @@
                             <th scope="col">Reçu le</th>
                             <th scope="col">Source</th>
                             <th scope="col">Type</th>
+                            <th scope="col">Fichier</th>
                             <th scope="col">Statut</th>
                             <th scope="col" class="table-donnees__entete--droite">Lignes</th>
                             <th scope="col">Anomalies</th>
@@ -65,6 +72,7 @@
                                 <th scope="row">{{ import.recuLe|date('d/m · H:i', 'Europe/Paris') }}</th>
                                 <td>{{ import.source }}</td>
                                 <td>{{ import.type }}</td>
+                                <td data-fichier>{{ import.nomFichier ?? '—' }}</td>
                                 <td class="import-statut"><twig:BadgeImport :statut="import.statut" :libelle="import.libelleStatut" /></td>
                                 <td class="nombre">{{ import.termine ? import.lignes : '—' }}</td>
                                 <td>{{ import.termine ? import.nombreAnomalies : '—' }}</td>

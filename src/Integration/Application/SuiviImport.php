@@ -24,5 +24,6 @@ final readonly class SuiviImport
         public ?\DateTimeImmutable $appliqueLe,
         public string $codeSource = '',
         public bool $rejouable = false,
+        public ?string $nomFichier = null,
     ) {}
 }

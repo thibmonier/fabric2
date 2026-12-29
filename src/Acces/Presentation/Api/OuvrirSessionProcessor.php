@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-// Story: US-001, US-021
+// Story: US-001, US-021, US-022
 
 namespace App\Acces\Presentation\Api;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Acces\Application\ThemeCourantHandler;
+use App\Acces\Application\ThemeGraphiquesCourantHandler;
 use App\Acces\Application\UtilisateurCourant;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -25,6 +26,7 @@ final readonly class OuvrirSessionProcessor implements ProcessorInterface
     public function __construct(
         private UtilisateurCourant $utilisateurCourant,
         private ThemeCourantHandler $themeCourant,
+        private ThemeGraphiquesCourantHandler $themeGraphiques,
         #[Autowire('%app.profil_simule_actif%')]
         private bool $actif,
     ) {}
@@ -37,6 +39,6 @@ final readonly class OuvrirSessionProcessor implements ProcessorInterface
 
         $utilisateur = $this->utilisateurCourant->obtenir() ?? throw new AccessDeniedException();
 
-        return Moi::depuis($utilisateur, ($this->themeCourant)());
+        return Moi::depuis($utilisateur, ($this->themeCourant)(), ($this->themeGraphiques)());
     }
 }

@@ -12,6 +12,7 @@
         <field name="lignes" type="integer"/>
         <field name="recuLe" column="recu_le" type="datetimetz_immutable"/>
         <field name="emplacement" type="string" length="255" nullable="true"/>
+        <field name="nomFichier" column="nom_fichier" type="string" length="255" nullable="true"/>
         <field name="empreinte" type="string" length="64" nullable="true"/>
         <field name="appliqueLe" column="applique_le" type="datetimetz_immutable" nullable="true"/>
         <unique-constraints>

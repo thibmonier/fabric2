@@ -1,4 +1,4 @@
-{# Story: US-003, US-006, US-007, US-008, US-032 #}
+{# Story: US-003, US-006, US-007, US-008, US-009, US-010, US-013, US-014, US-015, US-022, US-032 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}{{ projet.nom }} · Pilotage de La Fabrique{% endblock %}
@@ -7,12 +7,15 @@
     <div class="fiche">
         <p class="fiche__retour"><a href="{{ path('projets') }}">← Retour aux projets</a></p>
 
-        <twig:TitrePage :titre="projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code ~ ' · prochain jalon : non renseigné'" :data-projet="projet.id">
+        <twig:TitrePage :titre="projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code ~ ' · prochain jalon : ' ~ (prochainJalon ? prochainJalon.libelle ~ ' ' ~ prochainJalon.datePrevue|date('d/m') : 'non renseigné')" :data-projet="projet.id">
             <twig:block name="badge"><twig:Badge etat="neutre" libelle="Santé non calculée" /></twig:block>
             <twig:block name="actions">
-                {# shortcut: le point hebdomadaire n'existe pas encore, l'action reste visible mais désactivée ; à brancher avec le point hebdomadaire. #}
-                <button class="bouton bouton--principal" type="button" aria-disabled="true" aria-describedby="aide-point-hebdomadaire" data-action-point-hebdomadaire>Remplir le point hebdomadaire</button>
-                <span class="sr-only" id="aide-point-hebdomadaire">Indisponible : le point hebdomadaire n'est pas encore en place.</span>
+                {% if peutRemplirPoint %}
+                    <a class="bouton bouton--principal bouton--lien" href="{{ path('projet_point_hebdo', {id: projet.id}) }}" data-action-point-hebdomadaire>Remplir le point hebdomadaire</a>
+                {% else %}
+                    <button class="bouton bouton--principal" type="button" aria-disabled="true" aria-describedby="aide-point-hebdomadaire" data-action-point-hebdomadaire>Remplir le point hebdomadaire</button>
+                    <span class="sr-only" id="aide-point-hebdomadaire">Indisponible : seul le chef de projet du projet remplit son point hebdomadaire.</span>
+                {% endif %}
             </twig:block>
         </twig:TitrePage>
 
@@ -29,21 +32,21 @@
         {% endif %}
 
         <div class="fiche__rangee">
-            <twig:Carte titre="Atterrissage dans le temps" idTitre="titre-graphique-atterrissage">
-                <p class="etat-vide">Graphique indisponible : l'historique des atterrissages n'est pas encore alimenté.</p>
-            </twig:Carte>
+            {{ component('GraphiqueAtterrissage', {projetId: projet.id}) }}
             <twig:Carte titre="Staffing sur 8 semaines" idTitre="titre-graphique-staffing">
-                <p class="etat-vide">Graphique indisponible : le staffing du projet n'est pas encore alimenté.</p>
+                {% include 'projets/_staffing.html.twig' with {staffing: staffing} only %}
             </twig:Carte>
         </div>
 
         <div class="fiche__rangee">
             <twig:Carte titre="Échéancier" idTitre="titre-echeancier">
-                <p class="etat-vide">Aucune échéance : l'échéancier n'est pas encore disponible.</p>
+                {% include 'projets/_echeancier.html.twig' with {echeancier: echeancier} only %}
             </twig:Carte>
-            <twig:Carte titre="Notes et décisions" idTitre="titre-notes">
-                <p class="etat-vide">Aucune note pour l'instant.</p>
+            <twig:Carte titre="Notes et décisions" sousTitre="Partagées entre le chef de projet et le directeur" idTitre="titre-notes">
+                {{ component('FilNotes', {projetId: projet.id}) }}
             </twig:Carte>
         </div>
+
+        {{ component('DemandeArbitrage', {projetId: projet.id}) }}
     </div>
 {% endblock %}

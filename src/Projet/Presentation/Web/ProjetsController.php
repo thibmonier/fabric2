@@ -2,21 +2,24 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-006, US-007, US-031, US-033, US-034
+// Story: US-003, US-006, US-007, US-009, US-010, US-011, US-013, US-031, US-033, US-034
 
 namespace App\Projet\Presentation\Web;
 
 use App\Projet\Application\ListerProjets\ListerProjets;
 use App\Projet\Application\ListerProjets\ListerProjetsHandler;
+use App\Projet\Application\ProchainJalon\ProchainJalonHandler;
 use App\Projet\Application\ResteAFaire\HistoriqueResteAFaireHandler;
 use App\Projet\Application\ResteAFaire\LignesHistorique;
 use App\Projet\Application\ResteAFaire\LotsDuProjetHandler;
+use App\Projet\Application\Staffing\ConsulterStaffingHandler;
 use App\Projet\Application\VoirProjet\VoirProjetHandler;
 use App\Projet\Domain\ColonneTri;
 use App\Projet\Domain\LotResume;
 use App\Projet\Domain\ProjetConsomme;
 use App\Projet\Domain\ProjetInconnu;
 use App\Projet\Presentation\DroitProjets;
+use App\Projet\Presentation\EcheancierProjet;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -35,6 +38,9 @@ final readonly class ProjetsController
         private VoirProjetHandler $voir,
         private LotsDuProjetHandler $lots,
         private HistoriqueResteAFaireHandler $historique,
+        private EcheancierProjet $echeancier,
+        private ConsulterStaffingHandler $staffing,
+        private ProchainJalonHandler $prochainJalon,
     ) {}
 
     #[Route('/projets', name: 'projets', methods: ['GET'])]
@@ -63,10 +69,24 @@ final readonly class ProjetsController
 
         return new Response($this->twig->render('projets/voir.html.twig', [
             'projet' => $projet,
+            'peutRemplirPoint' => $this->droit->peutSaisirPointHebdo($projet),
             'lots' => $lots,
             'lotHistorique' => $lots[0] ?? null,
             'lignes' => [] === $lots ? [] : LignesHistorique::depuis(($this->historique)($lots[0]->id)),
+            'echeancier' => ($this->echeancier)($projet),
+            'staffing' => ($this->staffing)($projet->id),
+            'prochainJalon' => ($this->prochainJalon)($projet->id),
         ]));
+    }
+
+    /** Point hebdomadaire : réservé au chef de projet du projet (mêmes droits que l'API) ; le composant revérifie à chaque action. */
+    #[Route('/projets/{id}/point-hebdomadaire', name: 'projet_point_hebdo', methods: ['GET'])]
+    public function pointHebdo(string $id): Response
+    {
+        $projet = $this->projet($id);
+        $this->droit->exigerSaisirPointHebdo($projet);
+
+        return new Response($this->twig->render('projets/point_hebdo.html.twig', ['projet' => $projet]));
     }
 
     /** Route partielle du cadre Turbo `historique-lot` : l'historique du lot choisi, sans le reste de la page. */

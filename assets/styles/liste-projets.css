@@ -15,11 +15,11 @@
 }
 
 .table-donnees--projets th:nth-child(2) {
-  width: 13%;
+  width: 11%;
 }
 
 .table-donnees--projets th:nth-child(3) {
-  width: 11.5%;
+  width: 11%;
 }
 
 .table-donnees--projets th:nth-child(4) {
@@ -47,7 +47,7 @@
 }
 
 .table-donnees--projets th:nth-child(10) {
-  width: 8%;
+  width: 10.5%;
 }
 
 .table-donnees--projets th:nth-child(11) {
@@ -65,6 +65,15 @@
 
 .derive {
   font-weight: 600;
+}
+
+/* Marge finale sur une ligne : la valeur et « vendue … » ne se coupent pas (US-038). */
+.marge {
+  white-space: nowrap;
+}
+
+.marge .sous-ligne {
+  display: block;
 }
 
 .derive--absente,

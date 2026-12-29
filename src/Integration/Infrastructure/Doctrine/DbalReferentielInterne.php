@@ -55,7 +55,7 @@ final readonly class DbalReferentielInterne implements ReferentielInterne
             TypeObjet::Collaborateurs => 'collaborateur',
             TypeObjet::Projets => 'projet',
             TypeObjet::Lots => 'lot',
-            TypeObjet::Temps, TypeObjet::CoutsProfil => throw new \LogicException('Ce type ne se relie pas.'),
+            TypeObjet::Temps, TypeObjet::CoutsProfil, TypeObjet::Echeances, TypeObjet::Affectations, TypeObjet::Absences => throw new \LogicException('Ce type ne se relie pas.'),
         };
     }
 
@@ -66,7 +66,7 @@ final readonly class DbalReferentielInterne implements ReferentielInterne
             TypeObjet::Collaborateurs => "code || ' · ' || nom_affiche",
             TypeObjet::Projets => "code || ' · ' || nom",
             TypeObjet::Lots => 'libelle',
-            TypeObjet::Temps, TypeObjet::CoutsProfil => throw new \LogicException('Ce type ne se relie pas.'),
+            TypeObjet::Temps, TypeObjet::CoutsProfil, TypeObjet::Echeances, TypeObjet::Affectations, TypeObjet::Absences => throw new \LogicException('Ce type ne se relie pas.'),
         };
     }
 }

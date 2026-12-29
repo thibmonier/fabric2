@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-021
+// Story: US-021, US-022
 
 namespace App\Acces\Infrastructure\Doctrine;
 
@@ -22,11 +22,27 @@ final readonly class DoctrinePreferenceRepository implements PreferenceRepositor
 
     public function definirTheme(string $utilisateurCode, Theme $theme): void
     {
+        $this->modifier($utilisateurCode, static fn(PreferenceUtilisateur $preference) => $preference->changerTheme($theme), new PreferenceUtilisateur($utilisateurCode, $theme));
+    }
+
+    public function themeGraphiquesDe(string $utilisateurCode): Theme
+    {
+        return $this->entityManager->find(PreferenceUtilisateur::class, $utilisateurCode)?->themeGraphiques() ?? Theme::parDefaut();
+    }
+
+    public function definirThemeGraphiques(string $utilisateurCode, Theme $theme): void
+    {
+        $this->modifier($utilisateurCode, static fn(PreferenceUtilisateur $preference) => $preference->changerThemeGraphiques($theme), new PreferenceUtilisateur($utilisateurCode, Theme::parDefaut(), $theme));
+    }
+
+    /** Modifie la préférence existante, ou enregistre `$nouvelle` si la personne n'a encore rien choisi. */
+    private function modifier(string $utilisateurCode, \Closure $changer, PreferenceUtilisateur $nouvelle): void
+    {
         $preference = $this->entityManager->find(PreferenceUtilisateur::class, $utilisateurCode);
         if (null === $preference) {
-            $this->entityManager->persist(new PreferenceUtilisateur($utilisateurCode, $theme));
+            $this->entityManager->persist($nouvelle);
         } else {
-            $preference->changerTheme($theme);
+            $changer($preference);
         }
         $this->entityManager->flush();
     }

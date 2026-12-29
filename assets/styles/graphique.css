@@ -1,0 +1,97 @@
+/* Carte de graphique et tableau de données (US-022). Aucune couleur en dur : tout vient des jetons --chart-* de theme.css.
+   La carte reste sur la surface claire des graphiques même en thème sombre (DES-03), sauf option « graphiques sombres ». */
+
+.panneau--graphique {
+  background: var(--chart-surface);
+  border-color: var(--chart-border);
+  color: var(--chart-text);
+}
+
+.panneau--graphique .panneau__sous-titre,
+.panneau--graphique .graphique__note,
+.panneau--graphique .etat-vide {
+  color: var(--chart-text-muted);
+}
+
+.panneau--graphique .table-donnees th,
+.panneau--graphique .table-donnees td {
+  border-bottom-color: var(--chart-border);
+}
+
+.panneau--graphique .table-donnees thead th {
+  color: var(--chart-text-muted);
+}
+
+.graphique {
+  margin: 0;
+}
+
+/* Sans JavaScript la zone reste vide et sans hauteur : seul le tableau de données est affiché. */
+.graphique__zone {
+  width: 100%;
+}
+
+.graphique--actif .graphique__zone {
+  height: 320px;
+}
+
+.graphique__legende {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--chart-text-muted);
+}
+
+.graphique__note {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.graphique__donnees summary {
+  color: var(--chart-text);
+}
+
+.graphique__donnees:focus-within summary,
+.graphique__donnees summary:focus-visible {
+  outline-offset: 2px;
+}
+
+/* Option « graphiques sombres » : un interrupteur à deux états, libellé et état dits en toutes lettres (jamais la seule couleur). */
+.graphique__bascule {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--chart-text);
+  font: 600 13px var(--font-sans);
+  cursor: pointer;
+}
+
+.graphique__piste {
+  display: flex;
+  align-items: center;
+  width: 36px;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 2px;
+  border: 1px solid var(--chart-axis);
+  border-radius: 10px;
+}
+
+.graphique__curseur {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--chart-axis);
+}
+
+.graphique__bascule[aria-checked='true'] .graphique__piste {
+  justify-content: flex-end;
+}
+
+.graphique__bascule:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+}

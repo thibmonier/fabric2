@@ -85,6 +85,415 @@
                 ]
             }
         },
+        "/api/v1/arbitrages/{id}/reponse": {
+            "post": {
+                "operationId": "api_arbitrages_idreponse_post",
+                "tags": [
+                    "Arbitrage"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Profil autre que le directeur (chef de projet compris) : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Demande inconnue : probl\u00e8me RFC 9457."
+                    },
+                    "409": {
+                        "description": "Demande d\u00e9j\u00e0 tranch\u00e9e ou retir\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Option absente ou hors des options de la demande : probl\u00e8me RFC 9457 qui d\u00e9signe le champ.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "200": {
+                        "description": "Arbitrage resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Arbitrage"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Arbitrage.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Tranche une demande : option retenue, commentaire facultatif (directeur seulement)",
+                "description": "La demande passe \u00ab tranch\u00e9e \u00bb avec la r\u00e9ponse, son auteur et la date.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Arbitrage identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Arbitrage resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "option"
+                                ],
+                                "properties": {
+                                    "option": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "example": 1,
+                                        "description": "Rang de l'option retenue, \u00e0 partir de 1."
+                                    },
+                                    "commentaire": {
+                                        "type": "string",
+                                        "maxLength": 1000
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
+        },
+        "/api/v1/arbitrages/{id}/retrait": {
+            "post": {
+                "operationId": "api_arbitrages_idretrait_post",
+                "tags": [
+                    "Arbitrage"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Demande d'un projet qui n'est pas celui de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Demande inconnue : probl\u00e8me RFC 9457."
+                    },
+                    "409": {
+                        "description": "Demande d\u00e9j\u00e0 tranch\u00e9e ou retir\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Arbitrage resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Arbitrage"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Arbitrage.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retire une demande non tranch\u00e9e (chef de projet du projet seulement)",
+                "description": "Retire une demande non tranch\u00e9e (chef de projet du projet seulement)",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Arbitrage identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Arbitrage resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Arbitrage"
+                            }
+                        },
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Arbitrage"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/v1/projets/{projetId}/arbitrages": {
+            "get": {
+                "operationId": "api_projets_projetIdarbitrages_get_collection",
+                "tags": [
+                    "Arbitrage"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Arbitrage collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Arbitrage"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Arbitrage.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Arbitrage.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Demandes d'arbitrage du projet (les retir\u00e9es n'y figurent plus), les ouvertes d'abord",
+                "description": "Demandes d'arbitrage du projet (les retir\u00e9es n'y figurent plus), les ouvertes d'abord",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "Arbitrage identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_projets_projetIdarbitrages_post",
+                "tags": [
+                    "Arbitrage"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de demande : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Cause, options (au moins deux) ou \u00e9ch\u00e9ance manquantes : probl\u00e8me RFC 9457 dont le d\u00e9tail nomme chaque champ manquant ; rien n'est \u00e9crit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "201": {
+                        "description": "Arbitrage resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Arbitrage"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Arbitrage.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Demande un arbitrage au directeur (chef de projet du projet seulement)",
+                "description": "La demande est enregistr\u00e9e \u00ab ouverte \u00bb et appara\u00eet sur l'accueil du directeur.",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "Arbitrage identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Arbitrage resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "cause",
+                                    "options",
+                                    "echeance"
+                                ],
+                                "properties": {
+                                    "cause": {
+                                        "type": "string",
+                                        "maxLength": 1000,
+                                        "description": "La question pos\u00e9e au directeur."
+                                    },
+                                    "options": {
+                                        "type": "array",
+                                        "minItems": 2,
+                                        "items": {
+                                            "type": "string",
+                                            "maxLength": 500
+                                        },
+                                        "example": [
+                                            "R\u00e9duire le p\u00e9rim\u00e8tre",
+                                            "Ajouter 40 jours"
+                                        ]
+                                    },
+                                    "echeance": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2027-02-05",
+                                        "description": "\u00c9ch\u00e9ance souhait\u00e9e de la d\u00e9cision."
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
+        },
         "/api/v1/correspondances": {
             "get": {
                 "operationId": "api_correspondances_get_collection",
@@ -261,6 +670,56 @@
                     },
                     "required": false
                 }
+            }
+        },
+        "/api/v1/projets/{id}/echeances": {
+            "get": {
+                "operationId": "api_projets_idecheances_get",
+                "tags": [
+                    "Echeancier"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Echeancier resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Echeancier"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Echeancier.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "\u00c9ch\u00e9ancier de facturation d'un projet : \u00e9ch\u00e9ances tri\u00e9es par date pr\u00e9vue, alerte la plus grave et totaux",
+                "description": "\u00c9ch\u00e9ancier de facturation d'un projet : \u00e9ch\u00e9ances tri\u00e9es par date pr\u00e9vue, alerte la plus grave et totaux",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Echeancier identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
             }
         },
         "/api/v1/imports": {
@@ -511,6 +970,526 @@
                 "parameters": []
             }
         },
+        "/api/v1/projets/{projetId}/notes": {
+            "get": {
+                "operationId": "api_projets_projetIdnotes_get_collection",
+                "tags": [
+                    "Note"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Type de filtre inconnu : probl\u00e8me RFC 9457 qui d\u00e9signe le champ."
+                    },
+                    "200": {
+                        "description": "Note collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Note"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Note.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Note.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Fil de notes du projet, la plus r\u00e9cente en premier",
+                "description": "Fil de notes du projet, la plus r\u00e9cente en premier",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Mots \u00e0 trouver dans le contenu (recherche plein texte fran\u00e7aise, sans casse).",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Ne liste que ce type de note.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "note",
+                                "decision",
+                                "action"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "Note identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_projets_projetIdnotes_post",
+                "tags": [
+                    "Note"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Projet qui n'est pas dans le p\u00e9rim\u00e8tre de la personne connect\u00e9e (chef de projet d'un autre projet, administrateur) : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Contenu vide ou trop long, type ou \u00e9ch\u00e9ance invalide, corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe chaque champ, rien n'est \u00e9crit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "201": {
+                        "description": "Note resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Note"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Note.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Publie une note, une d\u00e9cision ou une action (non modifiable ensuite)",
+                "description": "Le contenu n'est jamais journalis\u00e9. Le responsable et l'\u00e9ch\u00e9ance ne valent que pour une action.",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "Note identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Note resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "type",
+                                    "contenu"
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "note",
+                                            "decision",
+                                            "action"
+                                        ]
+                                    },
+                                    "contenu": {
+                                        "type": "string",
+                                        "maxLength": 2000
+                                    },
+                                    "responsable": {
+                                        "type": "string",
+                                        "example": "camille-cp",
+                                        "description": "Code de la personne responsable (action seulement)."
+                                    },
+                                    "echeance": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2027-01-14",
+                                        "description": "\u00c9ch\u00e9ance facultative (action seulement)."
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
+        },
+        "/api/v1/projets/{projetId}/points-hebdo": {
+            "get": {
+                "operationId": "api_projets_projetIdpoints-hebdo_get_collection",
+                "tags": [
+                    "PointHebdo"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "PointHebdo collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PointHebdo"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "PointHebdo.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/PointHebdo.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Points hebdomadaires du projet, le plus r\u00e9cent en premier",
+                "description": "Points hebdomadaires du projet, le plus r\u00e9cent en premier",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "PointHebdo identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_projets_projetIdpoints-hebdo_post",
+                "tags": [
+                    "PointHebdo"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "409": {
+                        "description": "Un point existe d\u00e9j\u00e0 pour la semaine : probl\u00e8me RFC 9457 qui cite le point existant, rien n'est \u00e9crit."
+                    },
+                    "422": {
+                        "description": "Champ invalide ou corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe le champ, rien n'est \u00e9crit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "201": {
+                        "description": "PointHebdo resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PointHebdo"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PointHebdo.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Enregistre le point de la semaine du projet (chiffres import\u00e9s fig\u00e9s \u00e0 l'enregistrement)",
+                "description": "Les chiffres (consomm\u00e9, reste \u00e0 faire, atterrissage) sont relus c\u00f4t\u00e9 serveur, jamais re\u00e7us. Un second point de la m\u00eame semaine est refus\u00e9 (409) : le point existant est cit\u00e9. Le statut affich\u00e9 (`statutAffiche`) vaut rouge quand le seuil critique (consomm\u00e9 > budget r\u00e9vis\u00e9) est franchi, quel que soit le statut saisi (`statutGlobal`).",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "PointHebdo identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new PointHebdo resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "statutGlobal",
+                                    "cotations"
+                                ],
+                                "properties": {
+                                    "synthese": {
+                                        "type": "string",
+                                        "maxLength": 2000,
+                                        "description": "Note de la semaine."
+                                    },
+                                    "statutGlobal": {
+                                        "type": "string",
+                                        "enum": [
+                                            "vert",
+                                            "orange",
+                                            "rouge"
+                                        ]
+                                    },
+                                    "justification": {
+                                        "type": "string",
+                                        "maxLength": 2000,
+                                        "description": "Obligatoire quand le statut global est plus favorable que le pire axe (ou que le seuil critique)."
+                                    },
+                                    "confianceJalon": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 5,
+                                        "description": "Confiance dans le prochain jalon, de 1 (tr\u00e8s faible) \u00e0 5 (tr\u00e8s forte). Obligatoire s'il y a un jalon \u00e0 venir, refus\u00e9e sinon."
+                                    },
+                                    "dateJalon": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "Nouvelle date du prochain jalon (AAAA-MM-JJ) : le d\u00e9cale ; absente, le jalon reste o\u00f9 il est."
+                                    },
+                                    "cotations": {
+                                        "type": "array",
+                                        "minItems": 4,
+                                        "maxItems": 4,
+                                        "description": "Une cotation par axe, quatre au total.",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "axe",
+                                                "niveau",
+                                                "tendance"
+                                            ],
+                                            "properties": {
+                                                "axe": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "delais",
+                                                        "perimetre_qualite",
+                                                        "budget",
+                                                        "relation_client"
+                                                    ]
+                                                },
+                                                "niveau": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "vert",
+                                                        "orange",
+                                                        "rouge"
+                                                    ]
+                                                },
+                                                "tendance": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "hausse",
+                                                        "stable",
+                                                        "baisse"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
+        },
+        "/api/v1/projets/{id}/points-hebdo/nouveau": {
+            "get": {
+                "operationId": "api_projets_idpoints-hebdonouveau_get",
+                "tags": [
+                    "PointHebdoNouveau"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "PointHebdoNouveau resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PointHebdoNouveau"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PointHebdoNouveau.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Point hebdomadaire \u00e0 ouvrir : chiffres import\u00e9s et valeurs de la semaine pr\u00e9c\u00e9dente reprises",
+                "description": "Point hebdomadaire \u00e0 ouvrir : chiffres import\u00e9s et valeurs de la semaine pr\u00e9c\u00e9dente reprises",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "PointHebdoNouveau identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
         "/api/v1/moi/preferences": {
             "put": {
                 "operationId": "api_moipreferences_put",
@@ -522,7 +1501,7 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
                     "422": {
-                        "description": "Th\u00e8me inconnu ou absent : probl\u00e8me RFC 9457, rien n'est \u00e9crit.",
+                        "description": "Aucun choix, th\u00e8me ou th\u00e8me des graphiques inconnu : probl\u00e8me RFC 9457, rien n'est \u00e9crit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -586,8 +1565,8 @@
                         "links": {}
                     }
                 },
-                "summary": "Choisit le th\u00e8me de l'application (conserv\u00e9 d'une session \u00e0 l'autre)",
-                "description": "Choisit le th\u00e8me de l'application (conserv\u00e9 d'une session \u00e0 l'autre)",
+                "summary": "Choisit le th\u00e8me de l'application et/ou celui des graphiques (conserv\u00e9s d'une session \u00e0 l'autre)",
+                "description": "Choisit le th\u00e8me de l'application et/ou celui des graphiques (conserv\u00e9s d'une session \u00e0 l'autre)",
                 "parameters": [],
                 "requestBody": {
                     "description": "The updated Preferences resource",
@@ -595,9 +1574,7 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": [
-                                    "theme"
-                                ],
+                                "minProperties": 1,
                                 "properties": {
                                     "theme": {
                                         "type": "string",
@@ -605,6 +1582,14 @@
                                             "clair",
                                             "sombre"
                                         ]
+                                    },
+                                    "theme_graphiques": {
+                                        "type": "string",
+                                        "enum": [
+                                            "clair",
+                                            "sombre"
+                                        ],
+                                        "description": "Graphiques sombres : sans effet tant que le th\u00e8me est clair."
                                     }
                                 }
                             }
@@ -1015,6 +2000,74 @@
                 "description": "Ferme la session et invalide le cookie",
                 "parameters": []
             }
+        },
+        "/api/v1/projets/{id}/staffing": {
+            "get": {
+                "operationId": "api_projets_idstaffing_get",
+                "tags": [
+                    "StaffingProjet"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Nombre de semaines hors de 1 \u00e0 12 ou non num\u00e9rique : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "StaffingProjet resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StaffingProjet"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StaffingProjet.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Staffing pr\u00e9vu d'un projet par semaine, par personne et par profil",
+                "description": "Staffing pr\u00e9vu d'un projet par semaine, par personne et par profil",
+                "parameters": [
+                    {
+                        "name": "semaines",
+                        "in": "query",
+                        "description": "Nombre de semaines \u00e0 partir du lundi de la semaine courante, de 1 \u00e0 12 (8 par d\u00e9faut).",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 12,
+                            "default": 8
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "StaffingProjet identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -1091,6 +2144,133 @@
                     }
                 ],
                 "description": "Les anomalies d'un import (r\u00e9solues comprises) : ce qu'il faut relier pour les corriger. Droit IMPORTER."
+            },
+            "Arbitrage": {
+                "type": "object",
+                "description": "Demande d'arbitrage d'un chef de projet au directeur : une question, au moins deux options, une \u00e9ch\u00e9ance souhait\u00e9e ; le directeur\nchoisit une option et r\u00e9pond. M\u00eames handlers et m\u00eames droits (ProjetVoter) que les composants DemandeArbitrage et ReponseArbitrage.\nUne demande dont l'\u00e9ch\u00e9ance passe reste ouverte et porte `enRetard`.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "projetId": {
+                        "type": "string"
+                    },
+                    "cause": {
+                        "type": "string"
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "echeance": {
+                        "type": "string"
+                    },
+                    "statut": {
+                        "type": "string"
+                    },
+                    "enRetard": {
+                        "type": "boolean"
+                    },
+                    "demandePar": {
+                        "type": "string"
+                    },
+                    "demandeLe": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "optionRetenue": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "reponse": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reponduPar": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reponduLe": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                }
+            },
+            "Arbitrage.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "projetId": {
+                                "type": "string"
+                            },
+                            "cause": {
+                                "type": "string"
+                            },
+                            "options": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "echeance": {
+                                "type": "string"
+                            },
+                            "statut": {
+                                "type": "string"
+                            },
+                            "enRetard": {
+                                "type": "boolean"
+                            },
+                            "demandePar": {
+                                "type": "string"
+                            },
+                            "demandeLe": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "optionRetenue": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "reponse": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "reponduPar": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "reponduLe": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                ],
+                "description": "Demande d'arbitrage d'un chef de projet au directeur : une question, au moins deux options, une \u00e9ch\u00e9ance souhait\u00e9e ; le directeur\nchoisit une option et r\u00e9pond. M\u00eames handlers et m\u00eames droits (ProjetVoter) que les composants DemandeArbitrage et ReponseArbitrage.\nUne demande dont l'\u00e9ch\u00e9ance passe reste ouverte et porte `enRetard`."
             },
             "ConstraintViolation": {
                 "type": "object",
@@ -1219,6 +2399,73 @@
                     }
                 ],
                 "description": "Correspondances saisies \u00e0 la main entre la cl\u00e9 d'un outil source et l'identifiant interne. Droit IMPORTER (administrateur)."
+            },
+            "Echeancier": {
+                "type": "object",
+                "description": "\u00c9ch\u00e9ancier de facturation d'un projet (date, montant, statut, retard) et alerte \u00ab \u00e9ch\u00e9ance non factur\u00e9e \u00bb la plus grave :\n\u00e0 surveiller \u00e0 5 jours de retard, critique \u00e0 15. M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc de la fiche projet.\nLes montants sont d\u00e9cimaux en texte ; masqu\u00e9s (`null`, avec `raisonMasquage`) quand la marge du projet l'est (US-008).",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "echeances": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "alerte": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "totaux": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "raisonMasquage": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "Echeancier.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "echeances": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "alerte": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "totaux": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "raisonMasquage": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "\u00c9ch\u00e9ancier de facturation d'un projet (date, montant, statut, retard) et alerte \u00ab \u00e9ch\u00e9ance non factur\u00e9e \u00bb la plus grave :\n\u00e0 surveiller \u00e0 5 jours de retard, critique \u00e0 15. M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc de la fiche projet.\nLes montants sont d\u00e9cimaux en texte ; masqu\u00e9s (`null`, avec `raisonMasquage`) quand la marge du projet l'est (US-008)."
             },
             "Error": {
                 "type": "object",
@@ -1622,6 +2869,9 @@
                     },
                     "theme": {
                         "type": "string"
+                    },
+                    "theme_graphiques": {
+                        "type": "string"
                     }
                 }
             },
@@ -1647,17 +2897,352 @@
                             },
                             "theme": {
                                 "type": "string"
+                            },
+                            "theme_graphiques": {
+                                "type": "string"
                             }
                         }
                     }
                 ],
                 "description": "Profil de la personne connect\u00e9e (GET /api/v1/moi)."
             },
+            "Note": {
+                "type": "object",
+                "description": "Fil de notes d'un projet : note, d\u00e9cision ou action, dat\u00e9e et attribu\u00e9e, non modifiable apr\u00e8s publication. M\u00eames handlers et\nm\u00eames droits (ProjetVoter) que le composant FilNotes de la fiche projet : le chef de projet sur ses projets, le directeur sur tous.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "projetId": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "contenu": {
+                        "type": "string"
+                    },
+                    "auteur": {
+                        "type": "string"
+                    },
+                    "creeLe": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "responsable": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "echeance": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "echueDepuisJours": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "Note.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "projetId": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "type": "string"
+                            },
+                            "contenu": {
+                                "type": "string"
+                            },
+                            "auteur": {
+                                "type": "string"
+                            },
+                            "creeLe": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "responsable": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "echeance": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "echueDepuisJours": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "Fil de notes d'un projet : note, d\u00e9cision ou action, dat\u00e9e et attribu\u00e9e, non modifiable apr\u00e8s publication. M\u00eames handlers et\nm\u00eames droits (ProjetVoter) que le composant FilNotes de la fiche projet : le chef de projet sur ses projets, le directeur sur tous."
+            },
+            "PointHebdo": {
+                "type": "object",
+                "description": "Points hebdomadaires d'un projet, le plus r\u00e9cent en premier. Un seul point par projet et par semaine (le lundi la d\u00e9signe).\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : lecture pour qui voit le projet, saisie pour son chef de projet seul.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "projetId": {
+                        "type": "string"
+                    },
+                    "semaine": {
+                        "type": "string"
+                    },
+                    "synthese": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "statutGlobal": {
+                        "type": "string"
+                    },
+                    "statutAffiche": {
+                        "type": "string"
+                    },
+                    "justification": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cotations": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "jalon": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "chiffres": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "saisiPar": {
+                        "type": "string"
+                    },
+                    "saisiLe": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "PointHebdo.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "projetId": {
+                                "type": "string"
+                            },
+                            "semaine": {
+                                "type": "string"
+                            },
+                            "synthese": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "statutGlobal": {
+                                "type": "string"
+                            },
+                            "statutAffiche": {
+                                "type": "string"
+                            },
+                            "justification": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "cotations": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "jalon": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "chiffres": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "saisiPar": {
+                                "type": "string"
+                            },
+                            "saisiLe": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                ],
+                "description": "Points hebdomadaires d'un projet, le plus r\u00e9cent en premier. Un seul point par projet et par semaine (le lundi la d\u00e9signe).\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : lecture pour qui voit le projet, saisie pour son chef de projet seul."
+            },
+            "PointHebdoNouveau": {
+                "type": "object",
+                "description": "Le point \u00e0 ouvrir cette semaine : chiffres import\u00e9s du jour, point de la semaine pr\u00e9c\u00e9dente (absent au premier point),\npoint d\u00e9j\u00e0 enregistr\u00e9 cette semaine (\u00e0 proposer \u00e0 la place d'un doublon) et valeurs reprises dans le formulaire.\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : saisie r\u00e9serv\u00e9e au chef de projet du projet.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "semaine": {
+                        "type": "string"
+                    },
+                    "chiffres": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "precedent": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "pointExistant": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "valeurs": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "statutImpose": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "jalon": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "confianceActive": {
+                        "type": "boolean"
+                    },
+                    "confianceMotif": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "PointHebdoNouveau.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "semaine": {
+                                "type": "string"
+                            },
+                            "chiffres": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "precedent": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "pointExistant": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "valeurs": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "statutImpose": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "jalon": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "confianceActive": {
+                                "type": "boolean"
+                            },
+                            "confianceMotif": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "Le point \u00e0 ouvrir cette semaine : chiffres import\u00e9s du jour, point de la semaine pr\u00e9c\u00e9dente (absent au premier point),\npoint d\u00e9j\u00e0 enregistr\u00e9 cette semaine (\u00e0 proposer \u00e0 la place d'un doublon) et valeurs reprises dans le formulaire.\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : saisie r\u00e9serv\u00e9e au chef de projet du projet."
+            },
             "Preferences": {
                 "type": "object",
                 "description": "Pr\u00e9f\u00e9rences de la personne connect\u00e9e (PUT /api/v1/moi/preferences).",
                 "properties": {
                     "theme": {
+                        "type": "string"
+                    },
+                    "theme_graphiques": {
                         "type": "string"
                     }
                 }
@@ -1671,6 +3256,9 @@
                         "type": "object",
                         "properties": {
                             "theme": {
+                                "type": "string"
+                            },
+                            "theme_graphiques": {
                                 "type": "string"
                             }
                         }
@@ -1834,6 +3422,9 @@
                     },
                     "theme": {
                         "type": "string"
+                    },
+                    "theme_graphiques": {
+                        "type": "string"
                     }
                 }
             },
@@ -1859,6 +3450,9 @@
                             },
                             "theme": {
                                 "type": "string"
+                            },
+                            "theme_graphiques": {
+                                "type": "string"
                             }
                         }
                     }
@@ -1877,6 +3471,67 @@
                         "type": "string"
                     }
                 }
+            },
+            "StaffingProjet": {
+                "type": "object",
+                "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "debut": {
+                        "type": "string"
+                    },
+                    "fin": {
+                        "type": "string"
+                    },
+                    "semaines": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "personnes": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "profils": {
+                        "type": "array",
+                        "items": {}
+                    }
+                }
+            },
+            "StaffingProjet.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "debut": {
+                                "type": "string"
+                            },
+                            "fin": {
+                                "type": "string"
+                            },
+                            "semaines": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "personnes": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "profils": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        }
+                    }
+                ],
+                "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi."
             }
         },
         "responses": {},
@@ -1913,8 +3568,28 @@
             "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER."
         },
         {
+            "name": "Arbitrage",
+            "description": "Demande d'arbitrage d'un chef de projet au directeur : une question, au moins deux options, une \u00e9ch\u00e9ance souhait\u00e9e ; le directeur\nchoisit une option et r\u00e9pond. M\u00eames handlers et m\u00eames droits (ProjetVoter) que les composants DemandeArbitrage et ReponseArbitrage.\nUne demande dont l'\u00e9ch\u00e9ance passe reste ouverte et porte `enRetard`."
+        },
+        {
+            "name": "Echeancier",
+            "description": "\u00c9ch\u00e9ancier de facturation d'un projet (date, montant, statut, retard) et alerte \u00ab \u00e9ch\u00e9ance non factur\u00e9e \u00bb la plus grave :\n\u00e0 surveiller \u00e0 5 jours de retard, critique \u00e0 15. M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc de la fiche projet.\nLes montants sont d\u00e9cimaux en texte ; masqu\u00e9s (`null`, avec `raisonMasquage`) quand la marge du projet l'est (US-008)."
+        },
+        {
             "name": "IndicateursProjet",
             "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive, avancement et marges d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur.\nMarges (US-008) : `statut` vaut calcule, non_calculable ou masque ; masqu\u00e9e, une marge n'a ni valeur ni terme et dit `raison` (le masquage a lieu\ndans la requ\u00eate des indicateurs, avant cette s\u00e9rialisation)."
+        },
+        {
+            "name": "Note",
+            "description": "Fil de notes d'un projet : note, d\u00e9cision ou action, dat\u00e9e et attribu\u00e9e, non modifiable apr\u00e8s publication. M\u00eames handlers et\nm\u00eames droits (ProjetVoter) que le composant FilNotes de la fiche projet : le chef de projet sur ses projets, le directeur sur tous."
+        },
+        {
+            "name": "PointHebdo",
+            "description": "Points hebdomadaires d'un projet, le plus r\u00e9cent en premier. Un seul point par projet et par semaine (le lundi la d\u00e9signe).\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : lecture pour qui voit le projet, saisie pour son chef de projet seul."
+        },
+        {
+            "name": "PointHebdoNouveau",
+            "description": "Le point \u00e0 ouvrir cette semaine : chiffres import\u00e9s du jour, point de la semaine pr\u00e9c\u00e9dente (absent au premier point),\npoint d\u00e9j\u00e0 enregistr\u00e9 cette semaine (\u00e0 proposer \u00e0 la place d'un doublon) et valeurs reprises dans le formulaire.\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : saisie r\u00e9serv\u00e9e au chef de projet du projet."
         },
         {
             "name": "Projet",
@@ -1923,6 +3598,10 @@
         {
             "name": "ResteAFaire",
             "description": "Reste \u00e0 faire d'un lot, en jours : historique en ajout seul (la derni\u00e8re saisie fait foi). M\u00eames handlers et m\u00eames droits\n(ProjetVoter) que le composant SaisieResteAFaire de la fiche projet. Saisie r\u00e9serv\u00e9e au chef de projet du projet."
+        },
+        {
+            "name": "StaffingProjet",
+            "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi."
         }
     ],
     "webhooks": {}

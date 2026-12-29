@@ -73,6 +73,7 @@
   --chart-3: #0F9D8A; /* provisoire */
   --chart-4: #9A7BE0; /* pondéré */
   --chart-neutral: #C9CDDC; /* congés */
+  --chart-border: #DDE0EB; /* bordure d'une carte de graphique */
   --chart-critical: #C5362C;
   --chart-warning: #C98500;
   --chart-good: #2E8B5B;
@@ -95,8 +96,11 @@
   --mark-absence: #4A5079;
 }
 
-/* Option « graphiques sombres », active seulement avec le thème sombre */
-:root[data-theme='dark'][data-charts='dark'] {
+/* Option « graphiques sombres », active seulement avec le thème sombre : la carte du graphique porte data-charts="dark"
+   (le serveur ne la pose qu'en thème sombre) et ses jetons --chart-* redeviennent ceux de la surface sombre. */
+:root[data-theme='dark'][data-charts='dark'],
+:root[data-theme='dark'] [data-charts='dark'] {
+  --chart-border: #2A2F52;
   --chart-surface: #10132B;
   --chart-text: #EEF0FA;
   --chart-text-muted: #A9AECB;

@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-// Story: US-004
+// Story: US-004, US-038
 
 namespace App\Integration\Presentation\Web;
 
 use App\Integration\Application\EnregistrerCorrespondance;
 use App\Integration\Application\EnregistrerCorrespondanceHandler;
 use App\Integration\Application\ListerCorrespondancesHandler;
+use App\Integration\Application\ListerIdentifiantsInconnusHandler;
 use App\Integration\Application\ListerSourcesHandler;
 use App\Integration\Application\ProposerObjetsHandler;
 use App\Integration\Domain\CorrespondanceInvalide;
@@ -36,6 +37,7 @@ final readonly class CorrespondancesController
     public function __construct(
         private Environment $twig,
         private ListerCorrespondancesHandler $lister,
+        private ListerIdentifiantsInconnusHandler $inconnus,
         private ListerSourcesHandler $sources,
         private ProposerObjetsHandler $objets,
         private EnregistrerCorrespondanceHandler $enregistrer,
@@ -84,6 +86,7 @@ final readonly class CorrespondancesController
             'sources' => ($this->sources)(),
             'types' => array_filter(TypeObjet::cases(), static fn(TypeObjet $type): bool => $type->estReference()),
             'objets' => ($this->objets)(),
+            'inconnus' => ($this->inconnus)(),
             'correspondances' => ($this->lister)(),
             'jeton' => $this->jetons->getToken(self::JETON_CSRF)->getValue(),
         ]), $statut);

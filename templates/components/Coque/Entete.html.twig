@@ -7,6 +7,7 @@
 } %}
 {% macro icone(trace, taille = 18) %}<svg class="coque__icone" aria-hidden="true" width="{{ taille }}" height="{{ taille }}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{{ trace|raw }}</svg>{% endmacro %}
 <header class="coque__entete">
+    {% if this.avecRecherche %}
     <form class="coque__recherche" role="search" method="get" action="{{ path('projets') }}">
         <label class="coque__champ-recherche">
             {{ _self.icone(icones.recherche) }}
@@ -14,8 +15,9 @@
             <input type="search" name="q" value="{{ this.recherche }}" placeholder="Projet ou client" autocomplete="off">
         </label>
     </form>
+    {% endif %}
     <div class="coque__droite">
-        <span class="coque__donnees-fictives">Données fictives</span>
+        <span class="coque__donnees-fictives">Données fictives{% if this.dernierImport %} · import du {{ this.dernierImport|date('d/m', 'Europe/Paris') }} à {{ this.dernierImport|date('H:i', 'Europe/Paris') }}{% endif %}</span>
         <twig:Coque:SelecteurTheme :theme="this.theme" :retour="this.retour" />
         <details class="coque__menu-utilisateur" data-controller="menu-utilisateur" data-action="keydown->menu-utilisateur#toucheEnfoncee click@window->menu-utilisateur#cliqueAilleurs turbo:before-cache@document->menu-utilisateur#replier">
             <summary class="coque__utilisateur-bouton">

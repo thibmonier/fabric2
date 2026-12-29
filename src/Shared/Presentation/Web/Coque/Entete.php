@@ -22,4 +22,10 @@ final class Entete
 
     /** Terme de recherche à réafficher (liste des projets filtrée). */
     public string $recherche = '';
+
+    /** Heure du dernier import appliqué (mention de fraîcheur) ; `null` tant qu'aucun n'a abouti. */
+    public ?\DateTimeImmutable $dernierImport = null;
+
+    /** La recherche de projets sert aux profils qui consultent des projets ; l'administrateur ne l'a pas. */
+    public bool $avecRecherche = true;
 }
