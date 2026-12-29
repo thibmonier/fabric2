@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-008, US-009, US-010
+// Story: US-008, US-009, US-010, US-013
 
 namespace App\Integration\Infrastructure\Fixtures;
 
@@ -29,6 +29,7 @@ use Symfony\Component\Uid\Uuid;
  * elles sortent de la fenêtre avec le temps, l'écran dit alors « Aucune affectation ».
  * Les échéances (US-009) sont à dates fixes : en décembre 2026, PRJ-002 a une échéance non facturée à surveiller, PRJ-003 une critique ; elles ne
  * font que s'aggraver avec le temps (seuils de 5 et 15 jours), ce qui reste une démonstration valable de l'alerte.
+ * Les jalons (US-013) sont à dates fixes, au 5 février 2027 : un par projet suivi, pour que le point hebdomadaire propose la confiance dans le jalon.
  * Le jeu contient volontairement un projet dont le consommé porte sur 2 personnes (PRJ-002), un sur 6 (PRJ-003) et des projets en régie sans montant.
  */
 final class JeuFictifFixtures extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
@@ -78,6 +79,7 @@ final class JeuFictifFixtures extends Fixture implements DependentFixtureInterfa
             ($this->importer)(new ImporterLot($import->id, $this->stockage->conserver($this->copier($nom))));
         }
         $this->saisirQuelquesRestesAFaire();
+        $this->poserQuelquesJalons();
     }
 
     private function copier(string $nom): string
@@ -107,6 +109,27 @@ final class JeuFictifFixtures extends Fixture implements DependentFixtureInterfa
                 'commentaire' => 'Reste à faire de démonstration',
                 'saisi_par' => $lot['chef_projet_code'],
                 'saisi_le' => $this->horloge->maintenant()->format('Y-m-d H:i:sP'),
+            ]);
+        }
+    }
+
+    /** Un prochain jalon par projet suivi ; une seule fois. */
+    private function poserQuelquesJalons(): void
+    {
+        if (0 !== $this->connexion->fetchOne('SELECT COUNT(*) FROM jalon')) {
+            return;
+        }
+        $projets = $this->connexion->fetchFirstColumn(
+            'SELECT id FROM projet WHERE code IN (:codes)',
+            ['codes' => self::PROJETS_AVEC_RESTE_A_FAIRE],
+            ['codes' => \Doctrine\DBAL\ArrayParameterType::STRING],
+        );
+        foreach ($projets as $projet) {
+            $this->connexion->insert('jalon', [
+                'id' => Uuid::v7()->toRfc4122(),
+                'projet_id' => $projet,
+                'libelle' => 'Recette usager',
+                'date_prevue' => '2027-02-05',
             ]);
         }
     }
