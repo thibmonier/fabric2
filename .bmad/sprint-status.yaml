@@ -402,7 +402,7 @@ archived_sprints:
 cross_cutting_tasks:
   TASK-124:
     title: "Démonstration du sprint 3 sur demo (reportée de US-037)"
-    status: "in-progress"
+    status: "done"
     epic_id: "EPIC-005"
 routing:
   auto_transitions:

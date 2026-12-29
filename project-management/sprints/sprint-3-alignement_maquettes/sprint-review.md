@@ -6,11 +6,24 @@ Revue préparée le 2026-12-28, avant le merge de la PR #9 (brouillon) et avant 
 
 > « Chaque écran livré reprend la coque, les composants et la mise en page des maquettes, dans les deux thèmes, et les écrans sans maquette en ont une dans la charte. »
 
-**Atteint : ⚠️ atteint sous réserve de la démonstration sur demo.** Les 12 stories (56 points) sont en `review`, `composer quality` est vert et les maquettes complémentaires sont validées par le PO. La démonstration sur demo ne peut se faire qu'après le merge (TASK-124 en cours) : tant qu'elle n'est pas faite, l'objectif n'est pas déclaré atteint. La comparaison visuelle n'a pas couvert tous les écrans (voir « Non vérifié »).
+**Atteint : ✅ (démonstration faite sur demo le 2026-12-28, après le merge de la PR #9).** Les 12 stories (56 points) sont mergées et archivées. Les écarts relevés à la démonstration sont mineurs et listés ci-dessous ; aucun ne bloque l'objectif.
 
 ## Démonstration
 
-À faire sur demo après le merge de la PR #9 (TASK-124 en cours). Rien n'a encore été démontré aux parties prenantes.
+Faite le 2026-12-28 sur https://web-production-3a8342bf.up.railway.app (commit `f625b93`, données fictives du sprint 2, non rechargées), dans Chrome, avec les trois profils simulés.
+
+- **Camille (CP)** : accueil (KPI dérive et marge, projet masqué exclu), liste (tri par dérive, marge masquée en libellé court), fiche (cartes KPI, calcul de la marge), saisie du reste à faire (le bouton « Enregistrer » ne s'active que si la valeur change ; rien n'a été enregistré), historique par lot en Turbo Frame, thème sombre, menu utilisateur, Mon compte, déconnexion.
+- **Dominique (DP)** : accueil du portefeuille (12 projets), recherche « Bêta » depuis l'en-tête (2 projets). La marge masquée pour le CP est visible pour le DP, conformément à US-008 CA-4.
+- **Administrateur** : accueil, imports (suivi des 7 lots), correspondances.
+- **CSP** : écouteur `securitypolicyviolation` posé dans la page, puis navigation Turbo sur la fiche, Mon compte, la recherche, les imports et les correspondances : 0 violation, 0 attribut `style` dans le DOM.
+
+Écarts relevés à la démonstration (à reprendre au sprint 4, aucun bloquant) :
+
+1. Imports : le champ fichier est le contrôle natif du navigateur (« Choose File / No file chosen », en anglais) au lieu du bouton « Parcourir » de la maquette ; la colonne « Fichier » de la maquette est absente.
+2. Correspondances : formulaire de saisie libre au lieu de la liste des identifiants inconnus avec « Rattacher » par ligne (écart déjà admis, voir plus bas) ; le libellé « Objet de l'application » est décalé par son texte d'aide.
+3. En-tête : la mention de fraîcheur affiche « Données fictives » sans l'heure du dernier import ; l'administrateur voit une recherche de projets qui ne lui sert pas.
+4. Liste des projets : la colonne « Marge finale » passe sur trois lignes (« vendue 28,00 % ») ; un chef de projet sans profil simulé s'affiche par son code (`sasha-cp`).
+5. Accueil administrateur : « Anomalies à traiter » au lieu de « Identifiants à rattacher », sans badge de statut ni flèche sur les boutons.
 
 | US | Parcours à montrer | Comparaison navigateur faite |
 |----|--------------------|------------------------------|
@@ -85,9 +98,9 @@ Détail dans la section « Écarts admis avec la maquette » de chaque fiche. Pr
 
 ## Non vérifié
 
-- Démonstration sur demo (après merge, TASK-124 en cours).
-- Comparaison visuelle de Mon compte, des imports, des correspondances, de l'accueil DP et de la saisie du reste à faire (axe-core : 0 violation sur les écrans de la lane A seulement).
-- Absence de violation CSP dans la console du navigateur.
+- Comparaison côte à côte avec la maquette de Mon compte, de l'accueil DP et de la saisie du reste à faire : écrans vus sur demo, maquettes non rouvertes à côté (imports, correspondances et accueil administrateur l'ont été).
+- axe-core : 0 violation sur les écrans de la lane A seulement.
+- Enregistrement d'un reste à faire et dépôt d'un import sur demo : non faits, pour ne pas modifier les données de démonstration.
 - Chiffres de tests et de couverture : rapportés par l'orchestrateur, non rejoués ici.
 
 ## Retours à collecter à la démo (non encore recueillis)
@@ -101,7 +114,7 @@ Aucun retour de partie prenante à ce jour : rien n'est consigné comme reçu. L
 
 ## Décisions et suite
 
-- Merge de la PR #9 après GO humain, puis démonstration sur demo (TASK-124) et consignation ici ; l'objectif passe alors à ✅ ou ⚠️.
-- Compléter les comparaisons visuelles manquantes et la vérification de la CSP dans la console.
+- PR #9 mergée (`f625b93`), sprint clôturé (PR #10), démonstration faite et consignée ici (TASK-124).
+- Reprendre les 5 écarts de la démonstration au sprint 4, avant les stories métier.
 - Backlog : les stories métier (US-009 à US-015, US-022) passent au sprint 4 « suivi hebdo ».
 - Suite : `/bear-workflow:retro` (dépassement de capacité, worktrees des workers).
