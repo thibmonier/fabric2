@@ -19,7 +19,7 @@ final readonly class RegleEcheanceNonFacturee
         if ($echeance->statut->estFacture()) {
             return 0;
         }
-        $jour = new \DateTimeImmutable($maintenant->format('Y-m-d'));
+        $jour = new \DateTimeImmutable($maintenant->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
         $ecart = $echeance->datePrevue->diff($jour);
 
         return $ecart->invert ? 0 : (int) $ecart->days;

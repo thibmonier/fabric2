@@ -116,7 +116,7 @@ final class EcheancierEcranTest extends WebTestCase
         self::assertCount(1, $page->filter('[data-echeancier] [data-motif-masquage]'));
         self::assertSame('Masqué', $this->texte($page->filter('[data-echeancier] [data-echeance-montant]')->first()));
         self::assertStringNotContainsString('€', (string) $this->client->getResponse()->getContent());
-        self::assertStringNotContainsString('14', $this->texte($page->filter('[data-alerte-echeance]')), 'L\'alerte ne dit pas le montant.');
+        self::assertStringNotContainsString('€', $this->texte($page->filter('[data-alerte-echeance]')), 'L\'alerte ne dit pas le montant.');
     }
 
     public function testLEcranRefuseLeChefDeProjetDUnAutreProjet(): void

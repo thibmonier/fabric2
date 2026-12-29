@@ -1,4 +1,4 @@
-{# Story: US-003, US-006, US-007, US-008, US-032 #}
+{# Story: US-003, US-006, US-007, US-008, US-009, US-032 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}{{ projet.nom }} · Pilotage de La Fabrique{% endblock %}
@@ -39,7 +39,7 @@
 
         <div class="fiche__rangee">
             <twig:Carte titre="Échéancier" idTitre="titre-echeancier">
-                <p class="etat-vide">Aucune échéance : l'échéancier n'est pas encore disponible.</p>
+                {% include 'projets/_echeancier.html.twig' with {echeancier: echeancier} only %}
             </twig:Carte>
             <twig:Carte titre="Notes et décisions" idTitre="titre-notes">
                 <p class="etat-vide">Aucune note pour l'instant.</p>

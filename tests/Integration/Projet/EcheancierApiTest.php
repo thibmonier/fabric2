@@ -126,7 +126,8 @@ final class EcheancierApiTest extends WebTestCase
         $echeancier = $this->echeancier($projet);
 
         self::assertNull($echeancier['echeances'][0]['montant']);
-        self::assertNull($echeancier['alerte']['montant'] ?? 'x');
+        self::assertIsArray($echeancier['alerte']);
+        self::assertNull($echeancier['alerte']['montant']);
         self::assertSame(['montantTotal' => null, 'montantFacture' => null, 'montantEncaisse' => null], $echeancier['totaux']);
         self::assertSame('Masqué : moins de 3 personnes dans le consommé, le coût révélerait celui d\'une personne.', $echeancier['raisonMasquage']);
         self::assertSame('orange', $echeancier['alerte']['niveau'] ?? null, 'L\'alerte reste visible, sans euro.');

@@ -263,6 +263,56 @@
                 }
             }
         },
+        "/api/v1/projets/{id}/echeances": {
+            "get": {
+                "operationId": "api_projets_idecheances_get",
+                "tags": [
+                    "Echeancier"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Echeancier resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Echeancier"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Echeancier.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "\u00c9ch\u00e9ancier de facturation d'un projet : \u00e9ch\u00e9ances tri\u00e9es par date pr\u00e9vue, alerte la plus grave et totaux",
+                "description": "\u00c9ch\u00e9ancier de facturation d'un projet : \u00e9ch\u00e9ances tri\u00e9es par date pr\u00e9vue, alerte la plus grave et totaux",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Echeancier identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
         "/api/v1/imports": {
             "post": {
                 "operationId": "api_imports_post",
@@ -1220,6 +1270,73 @@
                 ],
                 "description": "Correspondances saisies \u00e0 la main entre la cl\u00e9 d'un outil source et l'identifiant interne. Droit IMPORTER (administrateur)."
             },
+            "Echeancier": {
+                "type": "object",
+                "description": "\u00c9ch\u00e9ancier de facturation d'un projet (date, montant, statut, retard) et alerte \u00ab \u00e9ch\u00e9ance non factur\u00e9e \u00bb la plus grave :\n\u00e0 surveiller \u00e0 5 jours de retard, critique \u00e0 15. M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc de la fiche projet.\nLes montants sont d\u00e9cimaux en texte ; masqu\u00e9s (`null`, avec `raisonMasquage`) quand la marge du projet l'est (US-008).",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "echeances": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "alerte": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "totaux": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "raisonMasquage": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "Echeancier.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "echeances": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "alerte": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "totaux": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "raisonMasquage": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "\u00c9ch\u00e9ancier de facturation d'un projet (date, montant, statut, retard) et alerte \u00ab \u00e9ch\u00e9ance non factur\u00e9e \u00bb la plus grave :\n\u00e0 surveiller \u00e0 5 jours de retard, critique \u00e0 15. M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc de la fiche projet.\nLes montants sont d\u00e9cimaux en texte ; masqu\u00e9s (`null`, avec `raisonMasquage`) quand la marge du projet l'est (US-008)."
+            },
             "Error": {
                 "type": "object",
                 "description": "A representation of common errors.",
@@ -1911,6 +2028,10 @@
         {
             "name": "Import",
             "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER."
+        },
+        {
+            "name": "Echeancier",
+            "description": "\u00c9ch\u00e9ancier de facturation d'un projet (date, montant, statut, retard) et alerte \u00ab \u00e9ch\u00e9ance non factur\u00e9e \u00bb la plus grave :\n\u00e0 surveiller \u00e0 5 jours de retard, critique \u00e0 15. M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc de la fiche projet.\nLes montants sont d\u00e9cimaux en texte ; masqu\u00e9s (`null`, avec `raisonMasquage`) quand la marge du projet l'est (US-008)."
         },
         {
             "name": "IndicateursProjet",
