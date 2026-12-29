@@ -24,10 +24,12 @@ final class PointHebdoJalonHandlerTest extends TestCase
     private const string JALON = '0194f1c2-0005-7000-8000-000000000001';
 
     private PointsHebdoEnMemoire $points;
+    private \App\Tests\Support\Projet\ProjetsModifiesEnMemoire $modifies;
     private JalonsEnMemoire $jalons;
 
     protected function setUp(): void
     {
+        $this->modifies = new \App\Tests\Support\Projet\ProjetsModifiesEnMemoire();
         $this->points = new PointsHebdoEnMemoire();
         $this->jalons = (new JalonsEnMemoire())->avec(new Jalon(self::JALON, self::PROJET, 'Recette usager', new \DateTimeImmutable('2027-01-15'), null));
     }
@@ -142,13 +144,13 @@ final class PointHebdoJalonHandlerTest extends TestCase
 
     private function nouveau(string $jour): \App\Projet\Application\PointHebdoNouveau\PointHebdoPreRempli
     {
-        return (new PointHebdoNouveauHandler($this->points, new ChiffresFixes(), new HorlogeFixe(new \DateTimeImmutable($jour . 'T10:00:00+01:00')), $this->jalons))(new PointHebdoNouveau(self::PROJET));
+        return (new PointHebdoNouveauHandler($this->points, new ChiffresFixes(), new HorlogeFixe(new \DateTimeImmutable($jour . 'T10:00:00+01:00')), $this->jalons, new \App\Tests\Support\Projet\StatutCalculeDepuisChiffres(new ChiffresFixes())))(new PointHebdoNouveau(self::PROJET));
     }
 
     private function enregistrer(string $jour, ?int $confiance, ?string $dateJalon = null): PointHebdo
     {
         $commande = PointHebdoHandlersTest::commande(null, $confiance, $dateJalon);
 
-        return (new EnregistrerPointHebdoHandler($this->points, new ChiffresFixes(), new HorlogeFixe(new \DateTimeImmutable($jour . 'T10:00:00+01:00')), $this->jalons))($commande);
+        return (new EnregistrerPointHebdoHandler($this->points, new ChiffresFixes(), new HorlogeFixe(new \DateTimeImmutable($jour . 'T10:00:00+01:00')), $this->jalons, new \App\Tests\Support\Projet\StatutCalculeDepuisChiffres(new ChiffresFixes()), $this->modifies))($commande);
     }
 }

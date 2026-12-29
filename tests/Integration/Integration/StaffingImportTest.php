@@ -115,6 +115,7 @@ final class StaffingImportTest extends KernelTestCase
             new StockageFichiersLocal($this->dossier),
             new HorlogeFixe(),
             self::getContainer()->get(Transaction::class),
+            new \App\Tests\Support\Projet\ProjetsModifiesEnMemoire(),
         );
         $handler(new ImporterLot($import->id, 'inutile'));
 

@@ -130,6 +130,7 @@ final class ImportAtomiqueTest extends KernelTestCase
             new StockageFichiersLocal($this->dossier),
             new \App\Tests\Support\Integration\HorlogeFixe(),
             self::getContainer()->get(\App\Integration\Domain\Transaction::class),
+            new \App\Tests\Support\Projet\ProjetsModifiesEnMemoire(),
         );
         $handler(new ImporterLot($import->id, (string) $import->emplacement));
     }
