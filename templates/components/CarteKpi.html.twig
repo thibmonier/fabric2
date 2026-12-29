@@ -1,5 +1,5 @@
 {# Story: US-030 — carte KPI : libellé, valeur, puce de variation, note. Sans valeur : libellé d'absence, jamais « 0 ». #}
-{% props libelle, valeur = null, absence = 'Non calculé', note = null, variation = null, etat = null %}
+{% props libelle, valeur = null, absence = 'Non calculé', note = null, variation = null, etat = null, lien = null, libelleLien = null %}
 {% set absent = valeur is null or valeur is same as('') %}
 <section {{ attributes.defaults({class: 'kpi' ~ (absent ? ' kpi--absent' : '')}) }}>
     <p class="kpi__libelle">{{ libelle }}</p>
@@ -12,4 +12,5 @@
         {% endif %}
     </div>
     {% if note %}<p class="kpi__note">{{ note }}</p>{% endif %}
+    {% if lien and libelleLien %}<a class="kpi__lien" href="{{ lien }}">{{ libelleLien }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11M11 6l4 4-4 4"/></svg></a>{% endif %}
 </section>

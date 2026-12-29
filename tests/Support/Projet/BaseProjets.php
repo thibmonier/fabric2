@@ -172,6 +172,25 @@ final class BaseProjets
         return $id;
     }
 
+    /** Alerte « échéance non facturée » ouverte, comme le recalcul de l'échéancier la crée (US-009). */
+    public function ouvrirAlerteEcheance(string $projetId, string $echeanceId, string $niveau = 'orange'): void
+    {
+        $this->connexion->insert('alerte', [
+            'id' => Uuid::v7()->toRfc4122(),
+            'projet_id' => $projetId,
+            'echeance_id' => $echeanceId,
+            'regle' => 'echeance_non_facturee',
+            'niveau' => $niveau,
+            'ouverte_le' => (new \DateTimeImmutable())->format('Y-m-d H:i:sP'),
+        ]);
+    }
+
+    /** L'échéance vient d'être facturée, son alerte n'a pas encore été recalculée. */
+    public function marquerFacturee(string $echeanceId): void
+    {
+        $this->connexion->update('echeance', ['statut' => 'facturee', 'date_facturation' => (new \DateTimeImmutable())->format('Y-m-d')], ['id' => $echeanceId]);
+    }
+
     /** Une affectation (US-010) : `$semaine` est le lundi de la semaine. */
     public function ajouterAffectation(string $projetId, string $collaborateurId, string $semaine, string $jours, string $nature = 'ferme'): void
     {

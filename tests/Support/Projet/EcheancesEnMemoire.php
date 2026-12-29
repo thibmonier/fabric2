@@ -7,8 +7,10 @@ namespace App\Tests\Support\Projet;
 use App\Projet\Domain\Alerte;
 use App\Projet\Domain\AlerteRepository;
 use App\Projet\Domain\Echeance;
+use App\Projet\Domain\EcheanceEnRetard;
 use App\Projet\Domain\EcheanceRepository;
 use App\Projet\Domain\NiveauAlerte;
+use App\Projet\Domain\RegleEcheanceNonFacturee;
 use App\Projet\Domain\SeuilsEcheance;
 use App\Projet\Domain\SeuilsRepository;
 
@@ -21,6 +23,9 @@ final class EcheancesEnMemoire implements EcheanceRepository, AlerteRepository, 
     public array $alertes = [];
     /** @var list<string> */
     public array $closes = [];
+
+    /** @var array<string, string> nom de projet par identifiant (l'identifiant sinon) */
+    public array $noms = [];
 
     public function avec(Echeance ...$echeances): self
     {
@@ -35,6 +40,21 @@ final class EcheancesEnMemoire implements EcheanceRepository, AlerteRepository, 
         usort($lignes, static fn(Echeance $a, Echeance $b): int => $a->datePrevue <=> $b->datePrevue);
 
         return $lignes;
+    }
+
+    public function enRetardAvecAlerte(): array
+    {
+        $retards = [];
+        foreach ($this->echeances as $echeance) {
+            foreach ($this->alertes as $alerte) {
+                if ($alerte->echeanceId === $echeance->id && RegleEcheanceNonFacturee::CODE === $alerte->regle && !$echeance->statut->estFacture()) {
+                    $retards[] = new EcheanceEnRetard($echeance, $this->noms[$echeance->projetId] ?? $echeance->projetId, $alerte->niveau);
+                }
+            }
+        }
+        usort($retards, static fn(EcheanceEnRetard $a, EcheanceEnRetard $b): int => $a->echeance->datePrevue <=> $b->echeance->datePrevue);
+
+        return $retards;
     }
 
     public function ouvertesDuProjet(string $projetId): array
