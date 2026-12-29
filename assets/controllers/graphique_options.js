@@ -1,9 +1,12 @@
-// Options ECharts d'un graphique en lignes, construites à partir des données du serveur et des couleurs des jetons CSS (US-022).
+// Options ECharts d'un graphique en lignes (US-022) ou en barres empilées horizontales (US-019), construites à partir des données du serveur et des couleurs des jetons CSS (US-022).
 // Fonction pure, sans ECharts ni DOM : testée par node --test tests/Js. Une valeur absente (null) reste un trou, jamais un zéro.
 
 const SYMBOLES = ['circle', 'diamond', 'rect', 'triangle'];
 
 export function construireOptions(donnees, couleurs) {
+  if ('barres' === donnees.type) {
+    return construireOptionsBarres(donnees, couleurs);
+  }
   const unite = donnees.unite;
   const texteMuet = couleurs['--chart-text-muted'];
   const nombre = (valeur) => (null === valeur || undefined === valeur ? 'non calculé' : `${valeur} ${unite}`);
@@ -63,4 +66,65 @@ function decrire(donnees) {
   const fin = donnees.categories[donnees.categories.length - 1];
 
   return `${donnees.titre} : ${noms}, en ${donnees.unite}, du ${debut} au ${fin}. Le tableau de données sous le graphique donne toutes les valeurs.`;
+}
+
+// Barres empilées horizontales : une ligne par catégorie (une semaine), un segment par série (ferme, provisoire…). Une série d'annotations
+// sans largeur, empilée en dernier, écrit à la fin de chaque ligne un texte du serveur (taux et état en toutes lettres, jamais la seule couleur).
+function construireOptionsBarres(donnees, couleurs) {
+  const texte = couleurs['--chart-text'];
+  const texteMuet = couleurs['--chart-text-muted'];
+  const noms = donnees.series.map((serie) => serie.nom);
+  const annotations = donnees.annotations || [];
+
+  return {
+    animation: false,
+    backgroundColor: couleurs['--chart-surface'],
+    textStyle: { color: texte, fontFamily: 'inherit' },
+    aria: { enabled: true, label: { description: decrire(donnees) } },
+    grid: { left: 8, right: 8, top: 8, bottom: 40, containLabel: true },
+    legend: { data: noms, bottom: 0, textStyle: { color: texte }, itemWidth: 14, itemHeight: 10 },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      confine: true,
+      valueFormatter: (valeur) => `${valeur} ${donnees.unite}`,
+      backgroundColor: couleurs['--chart-surface'],
+      borderColor: couleurs['--chart-grid'],
+      textStyle: { color: texte },
+    },
+    xAxis: { type: 'value', min: 0, axisLabel: { color: texteMuet }, splitLine: { lineStyle: { color: couleurs['--chart-grid'] } } },
+    yAxis: {
+      type: 'category',
+      inverse: true,
+      data: donnees.categories,
+      axisLabel: { color: texte, fontWeight: 600 },
+      axisLine: { lineStyle: { color: couleurs['--chart-axis'] } },
+      axisTick: { show: false },
+    },
+    series: [
+      ...donnees.series.map((serie) => construireBarre(serie, couleurs)),
+      {
+        name: '',
+        type: 'bar',
+        stack: 'effectif',
+        silent: true,
+        data: donnees.categories.map(() => 0),
+        label: { show: true, position: 'right', color: texte, fontWeight: 700, formatter: (point) => annotations[point.dataIndex] || '' },
+      },
+    ],
+  };
+}
+
+// `etiquette` (facultatif) : jeton de la couleur du chiffre dans le segment, pour rester lisible sur un fond foncé.
+// `contour` (facultatif) : un segment trop pâle pour tenir 3:1 sur la surface est cerné par la couleur des axes.
+function construireBarre(serie, couleurs) {
+  return {
+    name: serie.nom,
+    type: 'bar',
+    stack: 'effectif',
+    data: serie.valeurs,
+    barMaxWidth: 34,
+    itemStyle: { color: couleurs[serie.jeton], borderRadius: 3, borderColor: couleurs['--chart-axis'], borderWidth: serie.contour ? 1 : 0 },
+    label: { show: true, position: 'inside', color: couleurs[serie.etiquette] || couleurs['--chart-text'], fontWeight: 600, formatter: (point) => (point.value ? String(point.value) : '') },
+  };
 }

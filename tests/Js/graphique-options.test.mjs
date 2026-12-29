@@ -126,3 +126,17 @@ test('barres : la légende ne liste pas la série d\'annotations et la descripti
   assert.match(options.aria.label.description, /ferme, sans mission/);
   assert.match(options.aria.label.description, /personnes/);
 });
+
+test('barres : le chiffre d\'un segment prend la couleur du jeton « etiquette » quand il est donné', () => {
+  const options = construireOptions({ ...barres, series: [{ nom: 'Ferme', jeton: '--chart-1', etiquette: '--chart-surface', valeurs: [21, 0] }] }, couleurs);
+
+  assert.equal(options.series[0].label.color, '#FFFFFF');
+});
+
+test('barres : un segment pâle (« contour ») est cerné par la couleur des axes pour tenir le contraste 3:1', () => {
+  const options = construireOptions({ ...barres, series: [{ nom: 'Congés', jeton: '--chart-neutral', contour: true, valeurs: [2, 6] }, { nom: 'Ferme', jeton: '--chart-1', valeurs: [1, 1] }] }, { ...couleurs, '--chart-neutral': '#C9CDDC' });
+
+  assert.equal(options.series[0].itemStyle.borderColor, '#8A8FA8');
+  assert.equal(options.series[0].itemStyle.borderWidth, 1);
+  assert.equal(options.series[1].itemStyle.borderWidth, 0);
+});

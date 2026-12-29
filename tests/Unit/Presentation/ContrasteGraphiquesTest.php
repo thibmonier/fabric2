@@ -9,14 +9,15 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 // US-022 CA-4 : le tracé d'un graphique tient 3:1 sur la surface du graphique (WCAG 1.4.11) dans chaque thème,
-// graphiques clairs (par défaut, même en thème sombre) et graphiques sombres. Calcul sur les jetons de theme.css.
+// graphiques clairs (par défaut, même en thème sombre) et graphiques sombres. US-019 : le segment « congés » (--chart-neutral) est cerné
+// par --chart-axis (voir graphique_options.js), qui tient ce 3:1 : le segment lui-même est trop pâle. Calcul sur les jetons de theme.css.
 final class ContrasteGraphiquesTest extends TestCase
 {
     /** @return iterable<string, array{string, string}> */
     public static function traces(): iterable
     {
         foreach (['clair' => 'graphiques clairs', 'sombre' => 'graphiques sombres'] as $surface => $libelle) {
-            foreach (['--chart-1', '--chart-2', '--chart-text-muted', '--chart-axis'] as $jeton) {
+            foreach (['--chart-1', '--chart-2', '--chart-3', '--chart-text-muted', '--chart-axis'] as $jeton) {
                 yield "$libelle $jeton" => [$surface, $jeton];
             }
         }
