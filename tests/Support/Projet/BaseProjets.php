@@ -145,6 +145,25 @@ final class BaseProjets
         return [$projet, $lot];
     }
 
+    /** Une échéance de facturation (US-009), insérée en SQL ; la date de facturation est exigée par la base pour une échéance facturée. */
+    public function ajouterEcheance(string $projetId, string $libelle, string $datePrevue, string $montant, string $statut = 'a_facturer', ?string $dateFacturation = null): string
+    {
+        $id = Uuid::v7()->toRfc4122();
+        $this->connexion->insert('echeance', [
+            'id' => $id,
+            'projet_id' => $projetId,
+            'libelle' => $libelle,
+            'date_prevue' => $datePrevue,
+            'montant' => $montant,
+            'statut' => $statut,
+            'date_facturation' => $dateFacturation,
+            'source_id' => $this->source(),
+            'cle_source' => 'E' . ++$this->sequence,
+        ]);
+
+        return $id;
+    }
+
     public function nombreRestesAFaire(): int
     {
         $nombre = $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire');
