@@ -1,0 +1,177 @@
+/* Demande d'arbitrage (US-015) : formulaire et cartes de la fiche projet, demandes ouvertes de l'accueil du directeur. Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.arbitrage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-cards);
+}
+
+.arbitrage__colonnes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-cards);
+  align-items: flex-start;
+}
+
+.arbitrage__demande {
+  flex: 1 1 320px;
+}
+
+.arbitrage__liste {
+  flex: 1.2 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-cards);
+  min-width: 0;
+}
+
+.arbitrage__formulaire,
+.demande__formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.arbitrage__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.arbitrage .champ textarea,
+.demande .champ textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 400 14px/1.55 var(--font-sans);
+  resize: vertical;
+}
+
+.arbitrage [aria-invalid='true'] {
+  border-color: var(--color-critical);
+  border-width: 2px;
+}
+
+.arbitrage .alerte,
+.demande .alerte {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.arbitrage__validation,
+.arbitrage__retrait {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.arbitrage__etat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arbitrage__cause {
+  margin: 12px 0 6px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.arbitrage__choix {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+
+.arbitrage__reponse {
+  margin: 0 0 6px;
+}
+
+/* Accueil du directeur : une demande par ligne, la première dépliée. */
+.demandes {
+  display: flex;
+  flex-direction: column;
+}
+
+.demande {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.demande:first-child {
+  padding-top: 0;
+}
+
+.demande:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.demande__entete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.demande__titre {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.demande__titre a {
+  font-weight: 700;
+}
+
+.demande__cause {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.demande__titre .aide {
+  margin: 0;
+}
+
+.demande__echeance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.demande__formulaire {
+  margin-top: 14px;
+}
+
+.demande__options {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.demande__options legend {
+  padding: 0;
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.demande__puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.puce--large {
+  flex: 1 1 240px;
+  justify-content: flex-start;
+  padding: 8px 12px;
+  white-space: normal;
+  text-align: left;
+}

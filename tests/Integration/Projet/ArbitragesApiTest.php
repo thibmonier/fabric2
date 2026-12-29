@@ -179,7 +179,9 @@ final class ArbitragesApiTest extends WebTestCase
 
         $this->client->request('GET', '/api/v1/projets/' . $projet . '/arbitrages', server: ['HTTP_ACCEPT' => 'application/json']);
         self::assertResponseIsSuccessful();
-        self::assertCount(1, json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR));
+        $liste = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($liste);
+        self::assertCount(1, $liste);
 
         $autre = $this->base->creerProjet('alex-cp');
         $this->ouvrirSession('camille-cp');

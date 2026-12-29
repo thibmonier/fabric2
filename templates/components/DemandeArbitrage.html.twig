@@ -1,0 +1,99 @@
+{# Story: US-015 — formulaire de demande (chef de projet du projet) et demandes du projet, ouvertes d'abord (maquette arbitrage). #}
+{% set arbitrages = this.arbitrages %}
+{% set peutDemander = this.peutDemander %}
+{% set erreurs = this.erreurs %}
+{% set confirmation = this.confirmation %}
+{% set cause = this.cause %}
+{% set optionA = this.optionA %}
+{% set optionB = this.optionB %}
+{% set echeance = this.echeance %}
+{# Dans le contenu d'un <twig:Carte>, `this` désigne la carte : tout ce dont le contenu a besoin est posé ici. #}
+<div {{ attributes.defaults({class: 'arbitrage'}) }}>
+    {% if confirmation is not empty %}
+        <twig:Bandeau data-arbitrage-confirmation>{{ confirmation }}</twig:Bandeau>
+    {% endif %}
+    {% if erreurs.retrait is defined %}
+        <twig:Bandeau etat="attention" data-arbitrage-retrait-refuse>{{ erreurs.retrait }}</twig:Bandeau>
+    {% endif %}
+
+    <div class="arbitrage__colonnes">
+        {% if peutDemander %}
+            <twig:Carte titre="Demander un arbitrage" sousTitre="Tous les champs sont obligatoires" idTitre="titre-demande-arbitrage" class="arbitrage__demande">
+                <form class="arbitrage__formulaire" data-demande-arbitrage data-action="live#action:prevent" data-live-action-param="envoyer" novalidate>
+                    <div class="champ">
+                        <label for="cause-arbitrage">Question posée au directeur</label>
+                        <textarea id="cause-arbitrage" rows="3" maxlength="1000" placeholder="Quelle décision attendez-vous, et pourquoi maintenant ?" data-model="norender|cause" data-champ-cause
+                                  {% if erreurs.cause is defined %}aria-invalid="true" aria-describedby="erreur-cause-arbitrage"{% endif %}>{{ cause }}</textarea>
+                        {% if erreurs.cause is defined %}<p class="alerte" id="erreur-cause-arbitrage" role="alert">{{ erreurs.cause }}</p>{% endif %}
+                    </div>
+                    <div class="arbitrage__options">
+                        <div class="champ champ--souple">
+                            <label for="option-a-arbitrage">Option A</label>
+                            <input type="text" id="option-a-arbitrage" maxlength="500" autocomplete="off" placeholder="Première option" value="{{ optionA }}" data-model="norender|optionA" data-champ-option-a
+                                   {% if erreurs.options is defined %}aria-invalid="true" aria-describedby="erreur-options-arbitrage"{% endif %}>
+                        </div>
+                        <div class="champ champ--souple">
+                            <label for="option-b-arbitrage">Option B</label>
+                            <input type="text" id="option-b-arbitrage" maxlength="500" autocomplete="off" placeholder="Seconde option" value="{{ optionB }}" data-model="norender|optionB" data-champ-option-b
+                                   {% if erreurs.options is defined %}aria-invalid="true" aria-describedby="erreur-options-arbitrage"{% endif %}>
+                        </div>
+                    </div>
+                    {% if erreurs.options is defined %}<p class="alerte" id="erreur-options-arbitrage" role="alert">{{ erreurs.options }}</p>{% endif %}
+                    <div class="champ">
+                        <label for="echeance-arbitrage">Échéance souhaitée</label>
+                        <input type="text" id="echeance-arbitrage" inputmode="numeric" autocomplete="off" placeholder="jj/mm/aaaa" value="{{ echeance }}" data-model="norender|echeance" data-champ-echeance
+                               aria-describedby="{{ erreurs.echeance is defined ? 'erreur-echeance-arbitrage' : 'aide-echeance-arbitrage' }}"{% if erreurs.echeance is defined %} aria-invalid="true"{% endif %}>
+                        <span class="aide" id="aide-echeance-arbitrage">Le directeur voit la date et la mention « en retard » si elle passe</span>
+                        {% if erreurs.echeance is defined %}<p class="alerte" id="erreur-echeance-arbitrage" role="alert">{{ erreurs.echeance }}</p>{% endif %}
+                    </div>
+                    <div class="arbitrage__validation">
+                        <button class="bouton bouton--principal bouton--icone" type="submit">
+                            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 14-6-5 14-2-6z"/></svg>Envoyer la demande
+                        </button>
+                    </div>
+                </form>
+            </twig:Carte>
+        {% endif %}
+
+        <div class="arbitrage__liste">
+            {% if arbitrages is empty %}
+                <twig:Carte titre="Arbitrages" idTitre="titre-arbitrages-vide">
+                    <p class="etat-vide" data-arbitrage-vide>Aucune demande d'arbitrage pour ce projet.</p>
+                </twig:Carte>
+            {% endif %}
+            {% for vue in arbitrages %}
+                {% set a = vue.arbitrage %}
+                {% set ouverte = a.statut.value == 'ouverte' %}
+                <twig:Carte :titre="ouverte ? 'Arbitrage demandé' : 'Arbitrage tranché'" :sousTitre="ouverte ? 'Ouvert · en attente de la réponse du directeur' : 'Réponse reçue'" :idTitre="'titre-arbitrage-' ~ a.id" :data-arbitrage="a.statut.value">
+                    <div class="arbitrage__etat">
+                        {% if ouverte %}
+                            <twig:Badge etat="a_surveiller" libelle="En attente" />
+                            {% if vue.enRetard %}<twig:Badge etat="critique" :libelle="'En retard depuis le ' ~ a.echeance|date('d/m', false)" />{% endif %}
+                            <twig:Badge etat="neutre" :libelle="'Échéance souhaitée : ' ~ a.echeance|date('d/m', false)" />
+                        {% else %}
+                            <twig:Badge etat="sous_controle" libelle="Tranché" />
+                        {% endif %}
+                    </div>
+                    <p class="arbitrage__cause">{{ a.cause }}</p>
+                    <ul class="arbitrage__choix">
+                        {% for texte in a.options %}
+                            <li>Option {{ ['A', 'B', 'C', 'D', 'E', 'F'][loop.index0] ?? loop.index }} : {{ texte }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% if ouverte %}
+                        <p class="aide">Demandé le {{ a.demandeLe|date('d/m', 'Europe/Paris') }} par {{ a.demandePar|nom_affichage }} · le directeur est notifié sur son accueil</p>
+                        {% if peutDemander %}
+                            <div class="arbitrage__retrait">
+                                <button class="bouton bouton--icone" type="button" data-retirer-arbitrage data-action="live#action" data-live-action-param="retirer" data-live-arbitrage-param="{{ a.id }}">Retirer la demande</button>
+                                <span class="aide">Possible tant que le directeur n'a pas tranché.</span>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="arbitrage__reponse">Option retenue : <strong>{{ a.optionRetenueTexte }}</strong>{% if a.reponse %}. « {{ a.reponse }} »{% endif %}</p>
+                        <p class="aide">{{ a.reponduPar|nom_affichage }} · {{ a.reponduLe|date('d/m', 'Europe/Paris') }}</p>
+                    {% endif %}
+                </twig:Carte>
+            {% endfor %}
+        </div>
+    </div>
+</div>

@@ -1,4 +1,4 @@
-{# Story: US-003, US-006, US-007, US-008, US-014, US-032 #}
+{# Story: US-003, US-006, US-007, US-008, US-014, US-015, US-032 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}{{ projet.nom }} · Pilotage de La Fabrique{% endblock %}
@@ -45,5 +45,7 @@
                 {{ component('FilNotes', {projetId: projet.id}) }}
             </twig:Carte>
         </div>
+
+        {{ component('DemandeArbitrage', {projetId: projet.id}) }}
     </div>
 {% endblock %}

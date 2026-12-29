@@ -102,7 +102,7 @@ final readonly class Arbitrage
         }
         $manquantes = array_keys(array_filter(array_slice(array_pad($options, 2, ''), 0, 2), static fn(string $o): bool => '' === $o));
         if ([] !== $manquantes || \count(array_filter($options, static fn(string $o): bool => '' !== $o)) < 2) {
-            $erreurs['options'] = 'Il faut deux options : ' . ([] === $manquantes ? 'les options ne peuvent pas être vides.' : 'il manque l\'option ' . implode(' et l\'option ', array_map(static fn(int $i): string => chr(65 + $i), $manquantes)) . '.');
+            $erreurs['options'] = 'Il faut deux options : ' . ([] === $manquantes ? 'les options ne peuvent pas être vides.' : 'il manque l\'option ' . implode(' et l\'option ', array_map(static fn(int $i): string => ['A', 'B'][$i], $manquantes)) . '.');
         } elseif ([] !== array_filter($options, static fn(string $o): bool => mb_strlen($o) > self::OPTION_MAX)) {
             $erreurs['options'] = \sprintf('Une option ne dépasse pas %d caractères.', self::OPTION_MAX);
         }
