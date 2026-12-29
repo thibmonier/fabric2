@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-008
+// Story: US-008, US-009
 
 namespace App\Integration\Infrastructure\Fixtures;
 
@@ -25,6 +25,8 @@ use Symfony\Component\Uid\Uuid;
  * Jeu fictif de démonstration : importe fixtures/csv (même chemin qu'un import réel, donc mêmes contrôles) puis saisit quelques restes à faire
  * pour que la fiche d'un projet montre un atterrissage et des marges. Rechargeable : l'import est un upsert et les restes à faire ne sont
  * saisis qu'une fois (l'historique est en ajout seul).
+ * Les échéances (US-009) sont à dates fixes : en décembre 2026, PRJ-002 a une échéance non facturée à surveiller, PRJ-003 une critique ; elles ne
+ * font que s'aggraver avec le temps (seuils de 5 et 15 jours), ce qui reste une démonstration valable de l'alerte.
  * Le jeu contient volontairement un projet dont le consommé porte sur 2 personnes (PRJ-002), un sur 6 (PRJ-003) et des projets en régie sans montant.
  */
 final class JeuFictifFixtures extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
@@ -36,6 +38,7 @@ final class JeuFictifFixtures extends Fixture implements DependentFixtureInterfa
         '04-lots' => TypeObjet::Lots,
         '05-temps' => TypeObjet::Temps,
         '06-couts-profil' => TypeObjet::CoutsProfil,
+        '07-echeances' => TypeObjet::Echeances,
     ];
     private const array PROJETS_AVEC_RESTE_A_FAIRE = ['PRJ-002', 'PRJ-003', 'PRJ-005', 'PRJ-006', 'PRJ-008'];
 

@@ -1,0 +1,13 @@
+cle_source;projet;libelle;date_prevue;montant;statut;date_facturation
+E002-1;P002;Commande;2026-02-02;20400;encaissee;2026-02-03
+E002-2;P002;Avancement;2026-05-04;27200;facturee;2026-05-05
+E002-3;P002;Livraison;2026-12-18;20400;a_facturer;
+E003-1;P003;Commande;2026-02-23;22800;encaissee;2026-02-24
+E003-2;P003;Recette;2026-12-04;30400;a_facturer;
+E003-3;P003;Solde;2027-02-15;22800;prevue;
+E005-1;P005;Commande;2026-04-06;27600;encaissee;2026-04-07
+E005-2;P005;Avancement;2026-07-06;36800;facturee;2026-07-07
+E005-3;P005;Solde;2027-01-25;27600;prevue;
+E006-1;P006;Commande;2026-04-27;30000;facturee;2026-04-28
+E006-2;P006;Jalon de recette;2026-12-28;40000;a_facturer;
+E006-3;P006;Solde;2027-03-01;30000;prevue;
