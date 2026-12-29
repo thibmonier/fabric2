@@ -1,0 +1,60 @@
+{# Story: US-015 — une demande ouverte sur l'accueil du directeur : projet, question, échéance et formulaire de réponse (maquette accueil-directeur-arbitrage). #}
+{% set a = this.arbitrage %}
+{% set projet = this.projet(a) %}
+{% set enRetard = this.enRetard %}
+{% set enregistree = this.enregistree %}
+{% set erreurs = this.erreurs %}
+{% set ouvert = this.ouvert %}
+{% set option = this.option %}
+{% set commentaire = this.commentaire %}
+<div {{ attributes.defaults({class: 'demande', 'data-demande': a.id}) }}>
+    <div class="demande__entete">
+        <div class="demande__titre">
+            <a href="{{ path('projet_voir', {id: projet.id}) }}">{{ projet.nom }}</a><span class="aide"> · {{ projet.client }}</span>
+            <p class="demande__cause">{{ a.cause }}</p>
+            <p class="aide">Demandé par {{ a.demandePar|nom_affichage }} le {{ a.demandeLe|date('d/m', 'Europe/Paris') }}{{ enRetard ? ' · échéance souhaitée dépassée' : '' }}</p>
+        </div>
+        <div class="demande__echeance">
+            {% if enregistree is not null %}
+                <twig:Badge etat="sous_controle" libelle="Tranché" />
+            {% elseif enRetard %}
+                <twig:Badge etat="critique" :libelle="'En retard depuis le ' ~ a.echeance|date('d/m', false)" />
+            {% else %}
+                <twig:Badge etat="a_surveiller" :libelle="'Avant le ' ~ a.echeance|date('d/m', false)" />
+            {% endif %}
+            {% if enregistree is null and not ouvert %}
+                <button class="bouton" type="button" data-action="live#action" data-live-action-param="deplier" data-demande-repondre>Répondre</button>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if enregistree is not null %}
+        <twig:Bandeau data-reponse-enregistree><strong>Réponse enregistrée.</strong> Option retenue : {{ enregistree.optionRetenueTexte }}, par {{ enregistree.reponduPar|nom_affichage }} le {{ enregistree.reponduLe|date('d/m', 'Europe/Paris') }}. La demande est « tranchée ».</twig:Bandeau>
+    {% elseif ouvert %}
+        <form class="demande__formulaire" data-action="live#action:prevent" data-live-action-param="repondre" novalidate>
+            <fieldset class="demande__options">
+                <legend>Option retenue</legend>
+                <div class="demande__puces">
+                    {% for texte in a.options %}
+                        <label class="puce puce--large{{ option == loop.index ? ' puce--actif' : '' }}">
+                            <input type="radio" name="option-{{ a.id }}" value="{{ loop.index }}" data-model="option"{{ option == loop.index ? ' checked' : '' }}>
+                            <span><strong>Option {{ ['A', 'B', 'C', 'D', 'E', 'F'][loop.index0] ?? loop.index }}</strong><br><span class="aide">{{ texte }}</span></span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {% if erreurs.option is defined %}<p class="alerte" role="alert">{{ erreurs.option }}</p>{% endif %}
+            </fieldset>
+            <div class="champ">
+                <label for="commentaire-{{ a.id }}">Commentaire pour le chef de projet</label>
+                <textarea id="commentaire-{{ a.id }}" rows="3" maxlength="1000" placeholder="Raisons de ce choix, conditions éventuelles" data-model="norender|commentaire">{{ commentaire }}</textarea>
+                <span class="aide">Facultatif · il sera daté et attribué avec votre réponse</span>
+            </div>
+            <div class="arbitrage__validation">
+                <button class="bouton bouton--principal bouton--icone" type="submit">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.5 4 4 8-9"/></svg>Enregistrer la réponse
+                </button>
+                <span class="aide">La demande passe « tranchée », avec votre nom et la date.</span>
+            </div>
+        </form>
+    {% endif %}
+</div>

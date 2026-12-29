@@ -119,7 +119,7 @@ final class AccueilEcranTest extends WebTestCase
 
         self::assertSelectorTextContains('[data-accueil=DP] h1', '3 projets');
         self::assertStringContainsString('+3,33 %', $this->texte('[data-kpi=derive]'));
-        foreach (['decisions', 'marge-perdue', 'intercontrat', 'facturation-retard'] as $kpi) {
+        foreach (['marge-perdue', 'intercontrat', 'facturation-retard'] as $kpi) {
             self::assertStringContainsString('Pas encore de données', $this->texte('[data-kpi=' . $kpi . ']'));
         }
         self::assertCount(3, $this->client->getCrawler()->filter('[data-projets-directeur] tbody tr'));

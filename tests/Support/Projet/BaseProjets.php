@@ -197,6 +197,18 @@ final class BaseProjets
             'source_id' => $this->source(),
             'cle_source' => 'AB' . ++$this->sequence,
         ]);
+    public function nombreNotes(): int
+    {
+        $nombre = $this->connexion->fetchOne('SELECT COUNT(*) FROM note');
+
+        return \is_int($nombre) ? $nombre : throw new \UnexpectedValueException('Entier attendu.');
+    }
+
+    public function nombreArbitrages(): int
+    {
+        $nombre = $this->connexion->fetchOne('SELECT COUNT(*) FROM arbitrage');
+
+        return \is_int($nombre) ? $nombre : throw new \UnexpectedValueException('Entier attendu.');
     }
 
     public function nombreRestesAFaire(): int

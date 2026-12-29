@@ -44,6 +44,17 @@ final class ProjetVoterTest extends TestCase
         yield 'CP ne saisit pas le point d\'un autre' => [Role::ChefDeProjet, 'PROJET_SAISIR_POINT_HEBDO', 'autre-cp', $refuse];
         yield 'DP ne saisit pas le point hebdomadaire' => [Role::Directeur, 'PROJET_SAISIR_POINT_HEBDO', 'u', $refuse];
         yield 'administrateur ne saisit pas le point hebdomadaire' => [Role::Administrateur, 'PROJET_SAISIR_POINT_HEBDO', 'u', $refuse];
+        yield 'CP note sur son projet' => [Role::ChefDeProjet, 'PROJET_NOTER', 'u', $accorde];
+        yield 'CP ne note pas sur le projet d\'un autre' => [Role::ChefDeProjet, 'PROJET_NOTER', 'autre-cp', $refuse];
+        yield 'DP note sur tous les projets' => [Role::Directeur, 'PROJET_NOTER', 'autre-cp', $accorde];
+        yield 'administrateur ne note pas' => [Role::Administrateur, 'PROJET_NOTER', 'u', $refuse];
+        yield 'CP demande un arbitrage sur son projet' => [Role::ChefDeProjet, 'PROJET_DEMANDER_ARBITRAGE', 'u', $accorde];
+        yield 'CP ne demande pas sur le projet d\'un autre' => [Role::ChefDeProjet, 'PROJET_DEMANDER_ARBITRAGE', 'autre-cp', $refuse];
+        yield 'DP ne demande pas d\'arbitrage' => [Role::Directeur, 'PROJET_DEMANDER_ARBITRAGE', 'u', $refuse];
+        yield 'administrateur ne demande pas d\'arbitrage' => [Role::Administrateur, 'PROJET_DEMANDER_ARBITRAGE', 'u', $refuse];
+        yield 'DP répond sur tous les projets' => [Role::Directeur, 'PROJET_REPONDRE_ARBITRAGE', 'autre-cp', $accorde];
+        yield 'CP ne répond pas, même sur son projet' => [Role::ChefDeProjet, 'PROJET_REPONDRE_ARBITRAGE', 'u', $refuse];
+        yield 'administrateur ne répond pas' => [Role::Administrateur, 'PROJET_REPONDRE_ARBITRAGE', 'u', $refuse];
         yield 'CP liste' => [Role::ChefDeProjet, 'PROJETS_LISTER', null, $accorde];
         yield 'DP liste' => [Role::Directeur, 'PROJETS_LISTER', null, $accorde];
         yield 'administrateur ne liste pas' => [Role::Administrateur, 'PROJETS_LISTER', null, $refuse];

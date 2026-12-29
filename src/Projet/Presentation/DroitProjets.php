@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-007, US-011
+// Story: US-003, US-007, US-011, US-014, US-015
 
 namespace App\Projet\Presentation;
 
@@ -57,5 +57,46 @@ final readonly class DroitProjets
     public function peutSaisirResteAFaire(ProjetAvecResponsable $projet): bool
     {
         return $this->autorisations->isGranted('PROJET_SAISIR_RESTE_A_FAIRE', $projet);
+    }
+
+    /** @throws AccessDeniedException */
+    public function exigerNoter(ProjetAvecResponsable $projet): void
+    {
+        if (!$this->peutNoter($projet)) {
+            throw new AccessDeniedException();
+        }
+    }
+
+    /** Sans lever d'exception : l'écran n'affiche le formulaire de saisie qu'à qui peut noter. */
+    public function peutNoter(ProjetAvecResponsable $projet): bool
+    {
+        return $this->autorisations->isGranted('PROJET_NOTER', $projet);
+    }
+
+    /** @throws AccessDeniedException */
+    public function exigerDemanderArbitrage(ProjetAvecResponsable $projet): void
+    {
+        if (!$this->peutDemanderArbitrage($projet)) {
+            throw new AccessDeniedException();
+        }
+    }
+
+    /** Aussi le droit de retirer une demande non tranchée. */
+    public function peutDemanderArbitrage(ProjetAvecResponsable $projet): bool
+    {
+        return $this->autorisations->isGranted('PROJET_DEMANDER_ARBITRAGE', $projet);
+    }
+
+    /** @throws AccessDeniedException */
+    public function exigerRepondreArbitrage(ProjetAvecResponsable $projet): void
+    {
+        if (!$this->peutRepondreArbitrage($projet)) {
+            throw new AccessDeniedException();
+        }
+    }
+
+    public function peutRepondreArbitrage(ProjetAvecResponsable $projet): bool
+    {
+        return $this->autorisations->isGranted('PROJET_REPONDRE_ARBITRAGE', $projet);
     }
 }

@@ -1,4 +1,4 @@
-{# Story: US-001, US-035 #}
+{# Story: US-001, US-015, US-035 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Accueil du directeur de projets · Pilotage de La Fabrique{% endblock %}
@@ -10,7 +10,10 @@
         <twig:TitrePage :titre="n == 0 ? 'Aucun projet dans le portefeuille' : (n == 1 ? '1 projet dans le portefeuille' : n ~ ' projets dans le portefeuille')" :sousTitre="'Bonjour ' ~ app.user.utilisateur.nom ~ '.'" />
 
         <div class="accueil__kpis">
-            <twig:CarteKpi data-kpi="decisions" libelle="Décisions attendues" absence="Pas encore de données" note="Les arbitrages à rendre arriveront dans un prochain sprint." />
+            {% set decisions = arbitrages.arbitrages|length %}
+            <twig:CarteKpi data-kpi="decisions" libelle="Décisions attendues" :valeur="decisions" note="Demandes des chefs de projet, notifiées sur l'accueil"
+                :variation="arbitrages.enRetard > 0 ? (arbitrages.enRetard == 1 ? '1 en retard' : arbitrages.enRetard ~ ' en retard') : (arbitrages.prochaineEcheance is not null ? 'Avant le ' ~ arbitrages.prochaineEcheance|date('d/m', false) : null)"
+                :etat="arbitrages.enRetard > 0 ? 'critique' : 'a_surveiller'" />
             {% include 'accueil/_kpi_derive_marge.html.twig' with {agregats: agregats, libelleDerive: 'Dérive du portefeuille'} only %}
             {# « Marge perdue » est un coût : elle n'existe que pour qui a le droit de voir les coûts (US-008). #}
             {% if coutsVisibles %}
@@ -19,6 +22,18 @@
             <twig:CarteKpi data-kpi="intercontrat" libelle="Intercontrat" absence="Pas encore de données" note="Le staffing arrivera dans un prochain sprint." />
             <twig:CarteKpi data-kpi="facturation-retard" libelle="Facturation en retard" absence="Pas encore de données" note="L'échéancier arrivera dans un prochain sprint." />
         </div>
+
+        <twig:Carte titre="Décisions attendues" :sousTitre="decisions == 0 ? 'Aucune demande ouverte' : (decisions == 1 ? '1 demande ouverte, la plus proche en premier' : decisions ~ ' demandes ouvertes, la plus proche en premier')" idTitre="titre-arbitrages" data-section="arbitrages">
+            {% if arbitrages.arbitrages is empty %}
+                <p class="etat-vide">Aucune demande d'arbitrage ouverte pour le moment.</p>
+            {% else %}
+                <div class="demandes">
+                    {% for vue in arbitrages.arbitrages %}
+                        {{ component('ReponseArbitrage', {arbitrageId: vue.arbitrage.id, ouvert: loop.first}) }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </twig:Carte>
 
         <twig:Carte titre="Projets" sousTitre="Triés par dérive décroissante · le nom ouvre la fiche du projet" idTitre="titre-projets">
             {% if synthese.projets is empty %}

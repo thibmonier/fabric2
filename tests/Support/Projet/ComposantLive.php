@@ -14,6 +14,8 @@ use Symfony\Component\DomCrawler\Crawler;
 final class ComposantLive
 {
     /**
+     * Une action vide rend à nouveau le composant avec les champs modifiés (recherche, filtre), sans action.
+     *
      * @param array<string, string> $modifies  champs saisis (propriétés écrivables du composant, `valeurs.<lot>` pour un élément de tableau)
      * @param array<string, string> $arguments arguments de l'action (#[LiveArg])
      */
@@ -26,7 +28,7 @@ final class ComposantLive
 
         $client->request(
             'POST',
-            (string) $noeud->attr('data-live-url-value') . '/' . $action,
+            (string) $noeud->attr('data-live-url-value') . ('' === $action ? '' : '/' . $action),
             ['data' => json_encode(['props' => json_decode((string) $noeud->attr('data-live-props-value'), true, flags: JSON_THROW_ON_ERROR), 'updated' => $modifies, 'args' => $arguments], JSON_THROW_ON_ERROR)],
             [],
             ['HTTPS' => 'on', 'HTTP_ACCEPT' => 'application/vnd.live-component+html'],

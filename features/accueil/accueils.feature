@@ -52,7 +52,7 @@ Fonctionnalité: Accueils du chef de projet et du directeur conformes aux maquet
     Alors le titre de l'accueil est "2 projets dans le portefeuille"
     Et la carte "derive" affiche "+7,50 %"
     Et la carte "marge-perdue" n'affiche aucune valeur
-    Et la carte "decisions" n'affiche aucune valeur
+    Et la carte "decisions" affiche "0"
     Et le tableau "projets-directeur" compte 2 projets
     Et la partie "staffing" de l'accueil dit "Aucune donnée de staffing"
     Et la partie "finance" de l'accueil dit "Aucune donnée de finance"

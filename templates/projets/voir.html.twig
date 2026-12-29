@@ -1,4 +1,4 @@
-{# Story: US-003, US-006, US-007, US-008, US-009, US-010, US-032 #}
+{# Story: US-003, US-006, US-007, US-008, US-009, US-010, US-014, US-015, US-032 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}{{ projet.nom }} · Pilotage de La Fabrique{% endblock %}
@@ -44,9 +44,11 @@
             <twig:Carte titre="Échéancier" idTitre="titre-echeancier">
                 {% include 'projets/_echeancier.html.twig' with {echeancier: echeancier} only %}
             </twig:Carte>
-            <twig:Carte titre="Notes et décisions" idTitre="titre-notes">
-                <p class="etat-vide">Aucune note pour l'instant.</p>
+            <twig:Carte titre="Notes et décisions" sousTitre="Partagées entre le chef de projet et le directeur" idTitre="titre-notes">
+                {{ component('FilNotes', {projetId: projet.id}) }}
             </twig:Carte>
         </div>
+
+        {{ component('DemandeArbitrage', {projetId: projet.id}) }}
     </div>
 {% endblock %}
