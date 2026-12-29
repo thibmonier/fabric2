@@ -197,6 +197,8 @@ final class BaseProjets
             'source_id' => $this->source(),
             'cle_source' => 'AB' . ++$this->sequence,
         ]);
+    }
+
     public function nombreNotes(): int
     {
         $nombre = $this->connexion->fetchOne('SELECT COUNT(*) FROM note');
