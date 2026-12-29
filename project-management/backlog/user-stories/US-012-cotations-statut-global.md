@@ -83,6 +83,10 @@ THEN le statut affiché reste rouge (imposé par le calcul)
 
 Le rouge imposé utilise StatutCalcule (US-016) ; avant le sprint 4, le seuil « consommé > budget révisé » est évalué directement.
 
+## Écarts admis avec la maquette (écran, sprint 4)
+
+Voir la section de même nom de US-011 (même écran). Spécifique aux cotations : l'échelle s'affiche en libellés « Sous contrôle, À surveiller, Critique » avec icône (cercle, triangle, losange) et bordure épaisse sur le choix coché, jamais par la couleur seule ; l'axe Budget n'est pas verrouillé par la dérive (la maquette indique « imposé par la dérive »), c'est le statut global affiché qui est imposé rouge au franchissement du seuil, avec un bandeau explicatif.
+
 ## Tasks
 
 | ID | Type | Description | Estimation |

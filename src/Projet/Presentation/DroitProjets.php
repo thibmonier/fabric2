@@ -47,6 +47,12 @@ final readonly class DroitProjets
         }
     }
 
+    /** Sans lever d'exception : la fiche n'active « Remplir le point hebdomadaire » que pour qui peut le saisir. */
+    public function peutSaisirPointHebdo(ProjetAvecResponsable $projet): bool
+    {
+        return $this->autorisations->isGranted('PROJET_SAISIR_POINT_HEBDO', $projet);
+    }
+
     /** Sans lever d'exception : l'écran n'affiche le formulaire de saisie qu'à qui peut saisir. */
     public function peutSaisirResteAFaire(ProjetAvecResponsable $projet): bool
     {

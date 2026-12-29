@@ -10,9 +10,12 @@
         <twig:TitrePage :titre="projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code ~ ' · prochain jalon : non renseigné'" :data-projet="projet.id">
             <twig:block name="badge"><twig:Badge etat="neutre" libelle="Santé non calculée" /></twig:block>
             <twig:block name="actions">
-                {# shortcut: le point hebdomadaire n'existe pas encore, l'action reste visible mais désactivée ; à brancher avec le point hebdomadaire. #}
-                <button class="bouton bouton--principal" type="button" aria-disabled="true" aria-describedby="aide-point-hebdomadaire" data-action-point-hebdomadaire>Remplir le point hebdomadaire</button>
-                <span class="sr-only" id="aide-point-hebdomadaire">Indisponible : le point hebdomadaire n'est pas encore en place.</span>
+                {% if peutRemplirPoint %}
+                    <a class="bouton bouton--principal bouton--lien" href="{{ path('projet_point_hebdo', {id: projet.id}) }}" data-action-point-hebdomadaire>Remplir le point hebdomadaire</a>
+                {% else %}
+                    <button class="bouton bouton--principal" type="button" aria-disabled="true" aria-describedby="aide-point-hebdomadaire" data-action-point-hebdomadaire>Remplir le point hebdomadaire</button>
+                    <span class="sr-only" id="aide-point-hebdomadaire">Indisponible : seul le chef de projet du projet remplit son point hebdomadaire.</span>
+                {% endif %}
             </twig:block>
         </twig:TitrePage>
 

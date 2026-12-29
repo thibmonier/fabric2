@@ -83,6 +83,10 @@ THEN le champ confiance est désactivé avec l'explication « aucun jalon à ven
 
 Le décalage du jalon suit l'enregistrement du point sans transaction commune (`shortcut:` dans le handler).
 
+## Écarts admis avec la maquette (écran, sprint 4)
+
+Voir la section de même nom de US-011 (même écran). Spécifique au jalon : la confiance est une échelle de cinq choix radio de 44 px ; la dérive s'affiche en jours (« 0 jour, date inchangée ») et se met à jour à la saisie de la date ; sans jalon à venir, le groupe est désactivé avec « aucun jalon à venir ».
+
 ## Tasks
 
 | ID | Type | Description | Estimation |
