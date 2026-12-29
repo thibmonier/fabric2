@@ -10,8 +10,8 @@ use App\Projet\Domain\Echeance;
 use App\Projet\Domain\EcheanceEnRetard;
 use App\Projet\Domain\EcheanceRepository;
 use App\Projet\Domain\NiveauAlerte;
-use App\Projet\Domain\SeuilsEcheance;
 use App\Projet\Domain\RegleEcheanceNonFacturee;
+use App\Projet\Domain\SeuilsEcheance;
 use App\Projet\Domain\SeuilsRepository;
 
 /** Les trois ports de l'échéancier (échéances, alertes, seuils) en mémoire. */

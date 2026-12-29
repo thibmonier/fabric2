@@ -46,6 +46,7 @@ final readonly class DbalEcheanceRepository implements EcheanceRepository
 
     public function enRetardAvecAlerte(): array
     {
+        // shortcut: lit les alertes déjà ouvertes (échéancier consulté), à fiabiliser quand le moteur d'alertes (US-016) les rafraîchit sans lecture.
         // Le statut est relu ici : une échéance qui vient d'être facturée ne compte plus avant même que son alerte soit close.
         $lignes = $this->connexion->fetchAllAssociative(
             'SELECT e.id, e.projet_id, e.libelle, e.date_prevue, e.montant::text AS montant, e.statut, e.date_facturation, p.nom AS projet_nom, a.niveau

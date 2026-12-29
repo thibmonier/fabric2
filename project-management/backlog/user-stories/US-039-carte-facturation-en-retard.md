@@ -28,6 +28,10 @@
 
 - Le jeu fictif de l'accueil du directeur reste celui du sprint 4 : le montant de la maquette (14 400 €) dépend de l'échéance « TMA catalogue » du jeu fictif.
 - La carte « Finance » (CA produit, marge, carnet) de la maquette reste hors périmètre (US-020).
+- CA-1 : la carte dit « N échéance(s) · X jours de retard » et nomme le projet de la plus ancienne en note (« TMA catalogue, la plus ancienne »), comme la maquette ; le lien « Voir l'échéancier » ouvre la fiche de ce projet à son bloc Échéancier.
+- CA-4 : la carte n'existe que sur l'accueil du directeur (bloc absent pour le chef de projet) ; il n'y a pas de point d'API dédié, la carte n'est pas une ressource.
+- Le montant n'est jamais masqué : seul le directeur voit cette carte et il voit les coûts (US-008).
+- Les alertes lues sont celles déjà ouvertes (échéancier, puis moteur d'alertes US-016) ; le statut de l'échéance est relu, une échéance facturée ne compte plus avant la clôture de son alerte.
 
 ## Critères d'Acceptation
 
