@@ -118,6 +118,30 @@ final class ConsulterActiviteHandlerTest extends TestCase
         self::assertSame(0, $activite->personnes);
     }
 
+    public function testSansAucuneAffectationSurLaFenetreLeStaffingEstInconnuEtAucunTauxNEstInvente(): void
+    {
+        // Personne n'est affecté nulle part : le staffing n'est sans doute pas importé, ce n'est pas 100 % d'intercontrat.
+        $this->lecture->personne('2027-01-04')->personne('2027-01-04', conges: '5')->personne('2027-01-11');
+
+        $activite = $this->handler()();
+
+        self::assertFalse($activite->staffingConnu());
+        self::assertSame([null, null, null, null], array_map(static fn($s) => $s->taux, $activite->semaines));
+        self::assertSame([], $activite->alertes());
+        self::assertNull($activite->moyenne());
+        self::assertSame(2, $activite->semaines[0]->sansMission + $activite->semaines[0]->conges, 'Les effectifs restent dits.');
+    }
+
+    public function testUneSeuleAffectationSuffitAConnaitreLeStaffing(): void
+    {
+        $this->lecture->personne('2027-01-25', provisoire: '1')->personne('2027-01-04');
+
+        $activite = $this->handler()();
+
+        self::assertTrue($activite->staffingConnu());
+        self::assertSame('100.00', $activite->semaines[0]->taux?->pourcentage->enTexte());
+    }
+
     public function testLesCongesVontDuMinimumAuMaximumParSemaine(): void
     {
         $this->lecture->personne('2027-01-04', conges: '5')->personne('2027-01-11', conges: '5')->personne('2027-01-11', conges: '5')->personne('2027-01-18');
