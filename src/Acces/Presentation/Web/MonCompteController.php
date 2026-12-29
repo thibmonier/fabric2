@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Acces\Presentation\Web;
 
 use App\Acces\Application\ThemeCourantHandler;
+use App\Acces\Application\ThemeGraphiquesCourantHandler;
 use App\Acces\Application\UtilisateurCourant;
 use App\Acces\Domain\Theme;
 use App\Acces\Presentation\Api\Moi;
@@ -27,6 +28,7 @@ final readonly class MonCompteController
         private Environment $twig,
         private UtilisateurCourant $utilisateurCourant,
         private ThemeCourantHandler $themeCourant,
+        private ThemeGraphiquesCourantHandler $themeGraphiques,
     ) {}
 
     #[Route('/mon-compte', name: 'mon_compte', methods: ['GET'])]
@@ -36,7 +38,7 @@ final readonly class MonCompteController
         $theme = ($this->themeCourant)();
 
         return new Response($this->twig->render('acces/mon_compte.html.twig', [
-            'moi' => Moi::depuis($utilisateur, $theme),
+            'moi' => Moi::depuis($utilisateur, $theme, ($this->themeGraphiques)()),
             'libelleTheme' => Theme::Clair === $theme ? 'Clair' : 'Sombre',
         ]));
     }

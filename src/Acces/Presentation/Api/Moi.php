@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-001, US-021
+// Story: US-001, US-021, US-022
 
 namespace App\Acces\Presentation\Api;
 
@@ -12,6 +12,7 @@ use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\Response;
 use App\Acces\Domain\Theme;
 use App\Acces\Domain\Utilisateur;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 
 /** Profil de la personne connectée (GET /api/v1/moi). */
 #[ApiResource(
@@ -33,10 +34,12 @@ final readonly class Moi
         public string $role,
         public string $libelleRole,
         public string $theme,
+        #[SerializedName('theme_graphiques')]
+        public string $themeGraphiques,
     ) {}
 
-    public static function depuis(Utilisateur $utilisateur, Theme $theme): self
+    public static function depuis(Utilisateur $utilisateur, Theme $theme, Theme $themeGraphiques): self
     {
-        return new self($utilisateur->code, $utilisateur->nom, $utilisateur->role->value, $utilisateur->role->libelle(), $theme->value);
+        return new self($utilisateur->code, $utilisateur->nom, $utilisateur->role->value, $utilisateur->role->libelle(), $theme->value, $themeGraphiques->value);
     }
 }
