@@ -1,18 +1,18 @@
 # .bmad/sprint-status.yaml
 version: "1.0"
 metadata:
-  sprint_id: "sprint-4-suivi_hebdo"
-  name: "Suivi hebdomadaire"
+  sprint_id: "sprint-5-alertes_accueils"
+  name: "Alertes et accueils"
   start_date: "2026-12-29"
   end_date: "2027-01-08"
-  goal: "Le chef de projet remplit son point hebdomadaire prérempli, tient son fil de notes et demande un arbitrage ; l'échéancier, le staffing et les graphiques complètent la fiche projet ; les écarts de la démonstration du sprint 3 sont corrigés"
+  goal: "Chaque profil arrive sur un accueil qui montre ses alertes expliquées ou ses décisions à prendre, avec le rouge automatique, l'activité des 4 semaines et la facturation en retard ; les fichiers d'agrégation sont découpés par module et la suite de qualité tient sous 5 minutes"
   capacity_points: 40
-  closed_date: "2026-12-29"
 stories:
   US-016:
     title: "Moteur d'alertes et rouge automatique"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-5-alertes_accueils"
     story_points: 8
     epic_id: "EPIC-004"
     priority: "must"
@@ -21,19 +21,39 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 0
+      total: 13
       completed: 0
-      list: []
+      list: ["TASK-206", "TASK-207", "TASK-208", "TASK-209", "TASK-210", "TASK-211", "TASK-212", "TASK-213", "TASK-214", "TASK-215", "TASK-216", "TASK-217", "TASK-218"]
+      status:
+        TASK-206: "to-do"
+        TASK-207: "to-do"
+        TASK-208: "to-do"
+        TASK-209: "to-do"
+        TASK-210: "to-do"
+        TASK-211: "to-do"
+        TASK-212: "to-do"
+        TASK-213: "to-do"
+        TASK-214: "to-do"
+        TASK-215: "to-do"
+        TASK-216: "to-do"
+        TASK-217: "to-do"
+        TASK-218: "to-do"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-29T17:32:33Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-5-alertes_accueils (/bear-workflow:start 5)"
   US-017:
     title: "Accueil du chef de projet : alertes classées et expliquées"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-5-alertes_accueils"
     story_points: 8
     epic_id: "EPIC-004"
     priority: "must"
@@ -42,19 +62,36 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 0
+      total: 10
       completed: 0
-      list: []
+      list: ["TASK-219", "TASK-220", "TASK-221", "TASK-222", "TASK-223", "TASK-224", "TASK-225", "TASK-226", "TASK-227", "TASK-228"]
+      status:
+        TASK-219: "to-do"
+        TASK-220: "to-do"
+        TASK-221: "to-do"
+        TASK-222: "to-do"
+        TASK-223: "to-do"
+        TASK-224: "to-do"
+        TASK-225: "to-do"
+        TASK-226: "to-do"
+        TASK-227: "to-do"
+        TASK-228: "to-do"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-29T17:32:33Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-5-alertes_accueils (/bear-workflow:start 5)"
   US-018:
     title: "Accueil du directeur : décisions à prendre"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-5-alertes_accueils"
     story_points: 5
     epic_id: "EPIC-004"
     priority: "must"
@@ -63,19 +100,33 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 0
+      total: 7
       completed: 0
-      list: []
+      list: ["TASK-229", "TASK-230", "TASK-231", "TASK-232", "TASK-233", "TASK-234", "TASK-235"]
+      status:
+        TASK-229: "to-do"
+        TASK-230: "to-do"
+        TASK-231: "to-do"
+        TASK-232: "to-do"
+        TASK-233: "to-do"
+        TASK-234: "to-do"
+        TASK-235: "to-do"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-29T17:32:33Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-5-alertes_accueils (/bear-workflow:start 5)"
   US-019:
     title: "Activité des 4 semaines suivantes et alertes de staffing"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-5-alertes_accueils"
     story_points: 5
     epic_id: "EPIC-004"
     priority: "must"
@@ -84,15 +135,29 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 0
+      total: 8
       completed: 0
-      list: []
+      list: ["TASK-236", "TASK-237", "TASK-238", "TASK-239", "TASK-240", "TASK-241", "TASK-242", "TASK-243"]
+      status:
+        TASK-236: "to-do"
+        TASK-237: "to-do"
+        TASK-238: "to-do"
+        TASK-239: "to-do"
+        TASK-240: "to-do"
+        TASK-241: "to-do"
+        TASK-242: "to-do"
+        TASK-243: "to-do"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-29T17:32:33Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-5-alertes_accueils (/bear-workflow:start 5)"
   US-020:
     title: "Chiffres de pilotage de la BU"
     status: "backlog"
@@ -178,6 +243,39 @@ stories:
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
 
+  US-039:
+    title: "Alimenter la carte « Facturation en retard » de l'accueil du directeur"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-5-alertes_accueils"
+    story_points: 2
+    epic_id: "EPIC-004"
+    priority: "must"
+    dependencies: ["US-009"]
+    acceptance_criteria:
+      total: 4
+      validated: 0
+    tasks:
+      total: 5
+      completed: 0
+      list: ["TASK-201", "TASK-202", "TASK-203", "TASK-204", "TASK-205"]
+      status:
+        TASK-201: "to-do"
+        TASK-202: "to-do"
+        TASK-203: "to-do"
+        TASK-204: "to-do"
+        TASK-205: "to-do"
+    history:
+      - timestamp: "2026-12-29T17:32:33Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 5 (écart reporté de la revue du sprint 4)"
+      - timestamp: "2026-12-29T17:32:33Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-5-alertes_accueils (/bear-workflow:start 5)"
 archived_sprints:
   sprint-1-walking_skeleton:
     name: "Walking skeleton"
@@ -249,6 +347,30 @@ archived_sprints:
       US-038: { status: "done", points: 3, merged_at: "2026-12-29T16:52:24Z", merge_sha: "f17220c849e6dbd7e034f70affc4b8cb03176371", pr: 13 }
 
 cross_cutting_tasks:
+  TASK-193:
+    title: "Contextes Behat chargés par motif"
+    status: "to-do"
+  TASK-194:
+    title: "Alias des dépôts par #[AsAlias]"
+    status: "to-do"
+  TASK-195:
+    title: "schema_filter généré depuis les tables DBAL des modules"
+    status: "to-do"
+  TASK-196:
+    title: "Plages d'horodatage de migrations par lane et php -l après fusion"
+    status: "to-do"
+  TASK-197:
+    title: "Mesurer la durée de chaque étape de composer quality"
+    status: "to-do"
+  TASK-198:
+    title: "Paralléliser PHPUnit et Behat"
+    status: "to-do"
+  TASK-199:
+    title: "composer quality sous 5 minutes et process-timeout sous 600 s"
+    status: "to-do"
+  TASK-200:
+    title: "Revue des 3 actions de la rétro du sprint 4"
+    status: "to-do"
   TASK-125:
     title: "Worktrees des lanes créés depuis la branche du sprint"
     status: "done"
