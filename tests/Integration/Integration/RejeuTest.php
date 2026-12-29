@@ -151,7 +151,7 @@ final class RejeuTest extends KernelTestCase
 
     private function dossier(): string
     {
-        return \dirname(__DIR__, 3) . '/var/imports/test';
+        return \dirname(__DIR__, 3) . '/var/imports/test' . (getenv('TEST_TOKEN') ?: '');
     }
 
     private function nettoyerLeStockage(): void

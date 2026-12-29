@@ -367,7 +367,7 @@ final class ImportsHttpTest extends WebTestCase
 
     private function dossier(): string
     {
-        return self::getContainer()->getParameter('kernel.project_dir') . '/var/imports/test';
+        return self::getContainer()->getParameter('kernel.project_dir') . '/var/imports/test' . (getenv('TEST_TOKEN') ?: '');
     }
 
     private function nettoyerLeStockage(): void

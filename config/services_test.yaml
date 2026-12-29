@@ -1,3 +1,8 @@
+# Un dossier de dépôts par processus parallèle (TEST_TOKEN de ParaTest, ou de Tools/behat-parallele.sh) : sans lui,
+# les processus se videraient mutuellement leurs fichiers.
+parameters:
+    app.dossier_depots_test: '%kernel.project_dir%/var/imports/test%env(default::TEST_TOKEN)%'
+
 # Contextes Behat : services publics tagués, instanciés par l'extension Symfony.
 services:
     _defaults:
@@ -10,7 +15,10 @@ services:
         tags: ['fob.context']
         bind:
             Symfony\Bundle\FrameworkBundle\KernelBrowser $client: '@test.client'
-            string $dossierDepots: '%kernel.project_dir%/var/imports/%kernel.environment%'
+            string $dossierDepots: '%app.dossier_depots_test%'
+
+    App\Integration\Infrastructure\Storage\StockageFichiersLocal:
+        arguments: ['%app.dossier_depots_test%']
 
     # Accès direct au port depuis les tests d'intégration.
     test.App\Acces\Domain\UtilisateurRepository:

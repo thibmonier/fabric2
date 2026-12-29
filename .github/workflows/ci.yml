@@ -69,16 +69,13 @@ jobs:
       - name: Aucun style= dans les gabarits
         run: docker compose run --rm --no-deps web composer styles-inline
 
-      - name: Préparer la base de test
-        run: |
-          docker compose run --rm web php bin/console doctrine:database:create --env=test --if-not-exists
-          docker compose run --rm web php bin/console doctrine:migrations:migrate --env=test --no-interaction
-
-      - name: PHPUnit avec couverture (seuil 80 %)
+      # 4 processus : une base de test par processus (app_test1 à app_test4, créées et migrées par test:prepare).
+      - name: PHPUnit parallèle avec couverture (seuil 80 %)
         run: docker compose run --rm web composer test:cov
 
-      - name: Behat
-        run: docker compose run --rm web composer behat
+      # Les bases test:prepare sont déjà prêtes : Behat se répartit sur les mêmes quatre processus.
+      - name: Behat parallèle
+        run: docker compose run --rm web composer behat:run
 
       - name: Exporter le contrat OpenAPI
         run: docker compose run --rm --no-deps web php bin/console api:openapi:export --output=var/openapi.json
