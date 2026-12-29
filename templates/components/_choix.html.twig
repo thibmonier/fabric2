@@ -1,0 +1,6 @@
+{# Story: US-012 — un choix segmenté (bouton radio) du point hebdomadaire : l'état coché est dit par la bordure, l'icône et le libellé. #}
+<label class="choix{% if courant %} choix--coche{% endif %}">
+    <input type="radio" name="{{ nom }}" value="{{ valeur }}" data-model="{{ modele }}"{% if courant %} checked{% endif %}>
+    {% if icone %}<svg class="choix__icone choix__icone--{{ etat }}" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="currentColor">{{ icone|raw }}</svg>{% endif %}
+    <span>{{ libelle }}</span>
+</label>

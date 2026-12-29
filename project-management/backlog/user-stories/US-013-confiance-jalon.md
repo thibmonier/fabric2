@@ -73,9 +73,19 @@ THEN le champ confiance est désactivé avec l'explication « aucun jalon à ven
 | API (API Platform) | POST /api/v1/projets/{id}/points-hebdo ; mêmes voters et mêmes handlers que l'écran, erreurs RFC 9457 |
 | Persistance (Doctrine / PostgreSQL) | jalon (date_prevue, date_precedente), point_hebdo.confiance_jalon CHECK 1..5 ; migration versionnée et réversible |
 
+## Réponses par défaut appliquées (sprint 4, à confirmer par le PO)
+
+- Le chef de projet modifie la date du prochain jalon depuis le point (`dateJalon`) ; pas d'alerte sur une confiance ≤ 2 (moteur d'alertes au sprint 5).
+- Prochain jalon = le premier jalon du projet à la date du lundi de la semaine ou après. La dérive se mesure depuis le point précédent s'il suivait le même jalon (0 sinon), positive quand le jalon recule.
+- Aucune story du sprint ne crée de jalons : la table `jalon` est alimentée par les tests et le jeu de démonstration (l'import des jalons n'est pas planifié).
+
 ## Notes techniques
 
-Aucune note supplémentaire.
+Le décalage du jalon suit l'enregistrement du point sans transaction commune (`shortcut:` dans le handler).
+
+## Écarts admis avec la maquette (écran, sprint 4)
+
+Voir la section de même nom de US-011 (même écran). Spécifique au jalon : la confiance est une échelle de cinq choix radio de 44 px ; la dérive s'affiche en jours (« 0 jour, date inchangée ») et se met à jour à la saisie de la date ; sans jalon à venir, le groupe est désactivé avec « aucun jalon à venir ».
 
 ## Tasks
 

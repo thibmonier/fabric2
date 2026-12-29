@@ -38,6 +38,14 @@ final class BaseProjets
         return $id;
     }
 
+    public function creerJalon(string $projetId, string $datePrevue, string $libelle = 'Recette usager'): string
+    {
+        $id = Uuid::v7()->toRfc4122();
+        $this->connexion->insert('jalon', ['id' => $id, 'projet_id' => $projetId, 'libelle' => $libelle, 'date_prevue' => $datePrevue]);
+
+        return $id;
+    }
+
     public function creerLot(string $projetId, ?string $budgetJours, ?string $libelle = null): string
     {
         $id = Uuid::v7()->toRfc4122();

@@ -1,0 +1,11 @@
+{# Story: US-011 — le composant PointHebdo porte tout l'écran (titre, sections, action « Publier le point »). #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Point hebdomadaire · {{ projet.nom }} · Pilotage{% endblock %}
+
+{% block contenu %}
+    <div class="fiche">
+        <p class="fiche__retour"><a href="{{ path('projet_voir', {id: projet.id}) }}">← Retour au projet</a></p>
+        {{ component('PointHebdo', {projetId: projet.id}) }}
+    </div>
+{% endblock %}

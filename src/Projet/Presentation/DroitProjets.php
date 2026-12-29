@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-007
+// Story: US-003, US-007, US-011
 
 namespace App\Projet\Presentation;
 
@@ -37,6 +37,20 @@ final readonly class DroitProjets
         if (!$this->autorisations->isGranted('PROJET_SAISIR_RESTE_A_FAIRE', $projet)) {
             throw new AccessDeniedException();
         }
+    }
+
+    /** @throws AccessDeniedException */
+    public function exigerSaisirPointHebdo(ProjetAvecResponsable $projet): void
+    {
+        if (!$this->autorisations->isGranted('PROJET_SAISIR_POINT_HEBDO', $projet)) {
+            throw new AccessDeniedException();
+        }
+    }
+
+    /** Sans lever d'exception : la fiche n'active « Remplir le point hebdomadaire » que pour qui peut le saisir. */
+    public function peutSaisirPointHebdo(ProjetAvecResponsable $projet): bool
+    {
+        return $this->autorisations->isGranted('PROJET_SAISIR_POINT_HEBDO', $projet);
     }
 
     /** Sans lever d'exception : l'écran n'affiche le formulaire de saisie qu'à qui peut saisir. */

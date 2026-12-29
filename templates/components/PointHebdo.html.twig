@@ -1,0 +1,155 @@
+{# Story: US-011, US-012, US-013 — point hebdomadaire : sections numérotées de la maquette (sombre et mobile font foi), mêmes handlers que l'API. #}
+{% set projet = this.projet %}
+{% set niveaux = this.niveaux %}
+{% set tendances = this.tendances %}
+{% set confiance = this.confiance %}
+{% set statutGlobal = this.statutGlobal %}
+{% set dateJalon = this.dateJalon %}
+{% set deriveJalon = this.deriveJalon %}
+{% set pireAxe = this.pireAxe %}
+{% set justificationRequise = this.justificationRequise %}
+{% set justification = this.justification %}
+{% set synthese = this.synthese %}
+{% set publie = this.publie %}
+{% set nouveau = this.preRempli %}
+{% set point = this.pointDeLaSemaine %}
+{% set erreurs = this.erreurs %}
+{% set badge = {vert: 'sous_controle', orange: 'a_surveiller', rouge: 'critique'} %}
+{% set libellesNiveau = {vert: 'Sous contrôle', orange: 'À surveiller', rouge: 'Critique'} %}
+{% set libellesTendance = {hausse: 'En hausse', stable: 'Stable', baisse: 'En baisse'} %}
+{% set icones = {vert: '<circle cx="6" cy="6" r="4.5"/>', orange: '<path d="M6 1 11.2 10.4H.8z"/>', rouge: '<path d="M6 .4 11.6 6 6 11.6.4 6z"/>'} %}
+{% set axes = {delais: 'Délais', perimetre_qualite: 'Périmètre et qualité', budget: 'Budget', relation_client: 'Relation client'} %}
+
+
+<div {{ attributes.defaults({class: 'point-hebdo', 'data-point-hebdo': ''}) }}>
+    <twig:TitrePage :titre="'Point hebdomadaire, semaine ' ~ nouveau.semaine|date('W')" :sousTitre="projet.nom ~ ' · ' ~ projet.client ~ ' · semaine du ' ~ nouveau.semaine|date('d/m/Y')">
+        <twig:block name="actions">
+            {% if point is null %}
+                <button class="bouton bouton--principal" type="button" data-action="live#action" data-live-action-param="publier" data-publier>Publier le point</button>
+            {% endif %}
+        </twig:block>
+    </twig:TitrePage>
+
+    {% if point is not null %}
+        <twig:Bandeau :etat="publie ? 'succes' : 'attention'" :titre="publie ? 'Point publié.' : 'Un point existe déjà pour cette semaine.'">
+            <span data-point-existant>{% if publie %}Le point de la semaine du {{ point.semaine|date('d/m/Y') }} est enregistré par {{ point.saisiPar|nom_affichage }}.{% else %}Le voici : un seul point par projet et par semaine, il n'est pas recréé.{% endif %}</span>
+        </twig:Bandeau>
+        <twig:Carte titre="Point de la semaine du {{ point.semaine|date('d/m/Y') }}" sousTitre="Saisi par {{ point.saisiPar|nom_affichage }} le {{ point.saisiLe|date('d/m/Y', 'Europe/Paris') }}" idTitre="titre-point-existant">
+            <p>
+                Statut global :
+                <twig:Badge :etat="badge[point.statutGlobal.affiche.value]" data-statut-affiche="{{ point.statutGlobal.affiche.value }}" />
+                {% if point.statutGlobal.affiche != point.statutGlobal.saisi %}<span class="aide">saisi : {{ libellesNiveau[point.statutGlobal.saisi.value] }}, rouge imposé par le seuil critique</span>{% endif %}
+            </p>
+            {% if point.statutGlobal.justification %}<p>Justification : {{ point.statutGlobal.justification }}</p>{% endif %}
+            <ul class="point-hebdo__resume">
+                {% for cotation in point.cotations.toutes %}
+                    <li data-axe="{{ cotation.axe.value }}">{{ axes[cotation.axe.value] }} : <twig:Badge :etat="badge[cotation.niveau.value]" />, {{ libellesTendance[cotation.tendance.value]|lower }}</li>
+                {% endfor %}
+            </ul>
+            {% if point.jalon %}<p data-jalon-existant>Jalon « {{ point.jalon.libelle }} » au {{ point.jalon.date|date('d/m/Y') }} : confiance {{ point.jalon.confiance }} sur 5, dérive de {{ point.jalon.deriveJours }} jour{{ point.jalon.deriveJours is same as(1) or point.jalon.deriveJours is same as(-1) ? '' : 's' }}.</p>{% endif %}
+            {% if point.synthese %}<p>Note : {{ point.synthese }}</p>{% endif %}
+        </twig:Carte>
+    {% else %}
+        <div class="point-hebdo__colonnes">
+            <div class="point-hebdo__principal">
+                <twig:Carte titre="1. Reste à faire" sousTitre="En jours, un champ par lot ; chaque lot s'enregistre seul" idTitre="titre-point-raf">
+                    {{ component('SaisieResteAFaire', {projetId: projet.id}) }}
+                    <p class="point-hebdo__total" data-total-point>
+                        {% if nouveau.chiffres.atterrissage is null %}Atterrissage non calculable : un lot n'a aucune saisie.{% else %}Reste à faire <strong>{{ nouveau.chiffres.resteAFaire|number_format(2, ',', ' ') }} j</strong>, soit un atterrissage à <strong>{{ nouveau.chiffres.atterrissage|number_format(2, ',', ' ') }} j</strong>.{% endif %}
+                    </p>
+                </twig:Carte>
+
+                <twig:Carte titre="2. Santé du projet" sousTitre="Chaque axe est coté avec sa tendance ; le statut global ne peut pas être meilleur que le pire axe" idTitre="titre-point-sante">
+                    {% if erreurs.cotations is defined %}<p class="alerte" role="alert" data-erreur="cotations">Cotations : {{ erreurs.cotations }}</p>{% endif %}
+                    <div class="point-hebdo__axes">
+                        {% for axe, libelle in axes %}
+                            {% set precedente = nouveau.precedent ? nouveau.precedent.cotations.de(enum('App\\Projet\\Domain\\Axe').from(axe)) : null %}
+                            <fieldset class="point-hebdo__axe" data-axe="{{ axe }}">
+                                <legend>{{ libelle }}{% if precedente %} <span class="aide">semaine précédente : {{ libellesNiveau[precedente.niveau.value]|lower }}, {{ libellesTendance[precedente.tendance.value]|lower }}</span>{% endif %}</legend>
+                                <div class="choix-groupe">
+                                    {% for niveau, texte in libellesNiveau %}
+                                        {% include 'components/_choix.html.twig' with {nom: 'niveau-' ~ axe, valeur: niveau, libelle: texte, modele: 'niveaux[' ~ axe ~ ']', courant: niveaux[axe] == niveau, icone: icones[niveau], etat: niveau} only %}
+                                    {% endfor %}
+                                </div>
+                                <div class="champ point-hebdo__tendance">
+                                    <label for="tendance-{{ axe }}">Tendance : {{ libelle }}</label>
+                                    <select id="tendance-{{ axe }}" data-model="tendances[{{ axe }}]">
+                                        {% for valeur, texte in libellesTendance %}<option value="{{ valeur }}"{% if tendances[axe] == valeur %} selected{% endif %}>{{ texte }}</option>{% endfor %}
+                                    </select>
+                                </div>
+                            </fieldset>
+                        {% endfor %}
+                    </div>
+
+                    <div class="point-hebdo__jalon" data-jalon>
+                        {% if nouveau.jalon %}
+                            <div class="champ">
+                                <label for="date-jalon">Prochain jalon : {{ nouveau.jalon.libelle }}</label>
+                                <input type="date" id="date-jalon" data-model="dateJalon" value="{{ dateJalon }}"{% if erreurs.dateJalon is defined %} aria-invalid="true" aria-describedby="erreur-date-jalon"{% endif %}>
+                                <span class="aide">Modifiable par le chef de projet</span>
+                                {% if erreurs.dateJalon is defined %}<p class="alerte" id="erreur-date-jalon" role="alert">Date du jalon : {{ erreurs.dateJalon }}</p>{% endif %}
+                            </div>
+                            <p data-derive-jalon>Dérive depuis la semaine précédente : <strong>{{ deriveJalon }} jour{{ deriveJalon is same as(1) or deriveJalon is same as(-1) ? '' : 's' }}</strong>{% if deriveJalon == 0 %}, date inchangée{% endif %}</p>
+                        {% else %}
+                            <p class="aide" data-aucun-jalon>Aucun jalon à venir : la confiance dans le prochain jalon est désactivée.</p>
+                        {% endif %}
+                        <fieldset class="point-hebdo__confiance" data-confiance{% if not nouveau.jalon %} disabled aria-describedby="aide-confiance"{% endif %}>
+                            <legend>Confiance dans le prochain jalon <span class="aide" id="aide-confiance">{% if nouveau.jalon %}de 1, très faible, à 5, très forte{% else %}désactivée : aucun jalon à venir{% endif %}</span></legend>
+                            <div class="choix-groupe choix-groupe--compact">
+                                {% for n in 1..5 %}
+                                    {% include 'components/_choix.html.twig' with {nom: 'confiance', valeur: n, libelle: n, modele: 'confiance', courant: confiance == (n ~ ''), icone: null, etat: ''} only %}
+                                {% endfor %}
+                            </div>
+                            {% if erreurs.confianceJalon is defined %}<p class="alerte" role="alert" data-erreur="confianceJalon">Confiance : {{ erreurs.confianceJalon }}</p>{% endif %}
+                        </fieldset>
+                    </div>
+                </twig:Carte>
+
+                <twig:Carte titre="3. Statut global" :sousTitre="'Pire axe : ' ~ libellesNiveau[pireAxe.value] ~ '. Un statut plus favorable demande une justification'" idTitre="titre-point-statut">
+                    {% if nouveau.seuilCritique %}
+                        <twig:Bandeau etat="attention" titre="Seuil critique franchi.">
+                            <span data-seuil-critique>Le consommé dépasse le budget révisé : le statut affiché sera Critique, quel que soit le statut saisi.</span>
+                        </twig:Bandeau>
+                    {% endif %}
+                    <fieldset class="point-hebdo__statut">
+                        <legend>Statut global</legend>
+                        <div class="choix-groupe">
+                            {% for niveau, texte in libellesNiveau %}
+                                {% include 'components/_choix.html.twig' with {nom: 'statut-global', valeur: niveau, libelle: texte, modele: 'statutGlobal', courant: statutGlobal == niveau, icone: icones[niveau], etat: niveau} only %}
+                            {% endfor %}
+                        </div>
+                        {% if erreurs.statutGlobal is defined %}<p class="alerte" role="alert" data-erreur="statutGlobal">Statut global : {{ erreurs.statutGlobal }}</p>{% endif %}
+                    </fieldset>
+                    <div class="champ">
+                        <label for="justification">Justification{% if justificationRequise %} (obligatoire){% endif %}</label>
+                        <textarea id="justification" rows="3" data-model="justification" aria-describedby="aide-justification{% if erreurs.justification is defined %} erreur-justification{% endif %}"{% if erreurs.justification is defined %} aria-invalid="true"{% endif %}>{{ justification }}</textarea>
+                        <span class="aide" id="aide-justification">Obligatoire pour retenir un statut plus favorable que le pire axe.</span>
+                        {% if erreurs.justification is defined %}<p class="alerte" id="erreur-justification" role="alert" data-erreur="justification">Justification : {{ erreurs.justification }}</p>{% endif %}
+                    </div>
+                </twig:Carte>
+
+                <twig:Carte titre="4. Note pour le directeur de projet" sousTitre="Facultative · des faits, pas de jugement sur les personnes" idTitre="titre-point-note">
+                    <div class="champ">
+                        <label for="synthese" class="sr-only">Note pour le directeur de projet</label>
+                        <textarea id="synthese" rows="3" data-model="synthese"{% if erreurs.synthese is defined %} aria-invalid="true" aria-describedby="erreur-synthese"{% endif %}>{{ synthese }}</textarea>
+                        {% if erreurs.synthese is defined %}<p class="alerte" id="erreur-synthese" role="alert" data-erreur="synthese">Note : {{ erreurs.synthese }}</p>{% endif %}
+                    </div>
+                </twig:Carte>
+            </div>
+
+            <aside class="point-hebdo__aside" aria-label="Chiffres importés">
+                <twig:Carte titre="Importé cette semaine" idTitre="titre-point-importe">
+                    <dl class="point-hebdo__importe">
+                        <div><dt>Consommé</dt><dd data-importe="consomme">{{ nouveau.chiffres.consomme|number_format(2, ',', ' ') }} j</dd></div>
+                        <div><dt>Reste à faire</dt><dd data-importe="reste-a-faire">{{ nouveau.chiffres.resteAFaire is null ? 'non saisi' : (nouveau.chiffres.resteAFaire|number_format(2, ',', ' ') ~ ' j') }}</dd></div>
+                        <div><dt>Atterrissage</dt><dd data-importe="atterrissage">{{ nouveau.chiffres.atterrissage is null ? 'non calculable' : (nouveau.chiffres.atterrissage|number_format(2, ',', ' ') ~ ' j') }}</dd></div>
+                        <div><dt>Staffing prévu</dt><dd class="etat-vide">Non alimenté</dd></div>
+                        <div><dt>Facturé</dt><dd class="etat-vide">Non alimenté</dd></div>
+                        <div><dt>Actions échues</dt><dd class="etat-vide">Non alimenté</dd></div>
+                    </dl>
+                </twig:Carte>
+            </aside>
+        </div>
+        <p class="aide">« Publier le point » enregistre le point de la semaine ; les chiffres importés sont relus par l'application, jamais envoyés par le navigateur.</p>
+    {% endif %}
+</div>

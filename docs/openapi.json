@@ -511,6 +511,300 @@
                 "parameters": []
             }
         },
+        "/api/v1/projets/{projetId}/points-hebdo": {
+            "get": {
+                "operationId": "api_projets_projetIdpoints-hebdo_get_collection",
+                "tags": [
+                    "PointHebdo"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "PointHebdo collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PointHebdo"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "PointHebdo.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/PointHebdo.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Points hebdomadaires du projet, le plus r\u00e9cent en premier",
+                "description": "Points hebdomadaires du projet, le plus r\u00e9cent en premier",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "PointHebdo identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_projets_projetIdpoints-hebdo_post",
+                "tags": [
+                    "PointHebdo"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "409": {
+                        "description": "Un point existe d\u00e9j\u00e0 pour la semaine : probl\u00e8me RFC 9457 qui cite le point existant, rien n'est \u00e9crit."
+                    },
+                    "422": {
+                        "description": "Champ invalide ou corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe le champ, rien n'est \u00e9crit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "201": {
+                        "description": "PointHebdo resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PointHebdo"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PointHebdo.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Enregistre le point de la semaine du projet (chiffres import\u00e9s fig\u00e9s \u00e0 l'enregistrement)",
+                "description": "Les chiffres (consomm\u00e9, reste \u00e0 faire, atterrissage) sont relus c\u00f4t\u00e9 serveur, jamais re\u00e7us. Un second point de la m\u00eame semaine est refus\u00e9 (409) : le point existant est cit\u00e9. Le statut affich\u00e9 (`statutAffiche`) vaut rouge quand le seuil critique (consomm\u00e9 > budget r\u00e9vis\u00e9) est franchi, quel que soit le statut saisi (`statutGlobal`).",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "PointHebdo identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new PointHebdo resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "statutGlobal",
+                                    "cotations"
+                                ],
+                                "properties": {
+                                    "synthese": {
+                                        "type": "string",
+                                        "maxLength": 2000,
+                                        "description": "Note de la semaine."
+                                    },
+                                    "statutGlobal": {
+                                        "type": "string",
+                                        "enum": [
+                                            "vert",
+                                            "orange",
+                                            "rouge"
+                                        ]
+                                    },
+                                    "justification": {
+                                        "type": "string",
+                                        "maxLength": 2000,
+                                        "description": "Obligatoire quand le statut global est plus favorable que le pire axe (ou que le seuil critique)."
+                                    },
+                                    "confianceJalon": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 5,
+                                        "description": "Confiance dans le prochain jalon, de 1 (tr\u00e8s faible) \u00e0 5 (tr\u00e8s forte). Obligatoire s'il y a un jalon \u00e0 venir, refus\u00e9e sinon."
+                                    },
+                                    "dateJalon": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "Nouvelle date du prochain jalon (AAAA-MM-JJ) : le d\u00e9cale ; absente, le jalon reste o\u00f9 il est."
+                                    },
+                                    "cotations": {
+                                        "type": "array",
+                                        "minItems": 4,
+                                        "maxItems": 4,
+                                        "description": "Une cotation par axe, quatre au total.",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "axe",
+                                                "niveau",
+                                                "tendance"
+                                            ],
+                                            "properties": {
+                                                "axe": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "delais",
+                                                        "perimetre_qualite",
+                                                        "budget",
+                                                        "relation_client"
+                                                    ]
+                                                },
+                                                "niveau": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "vert",
+                                                        "orange",
+                                                        "rouge"
+                                                    ]
+                                                },
+                                                "tendance": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "hausse",
+                                                        "stable",
+                                                        "baisse"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
+        },
+        "/api/v1/projets/{id}/points-hebdo/nouveau": {
+            "get": {
+                "operationId": "api_projets_idpoints-hebdonouveau_get",
+                "tags": [
+                    "PointHebdoNouveau"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "PointHebdoNouveau resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PointHebdoNouveau"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PointHebdoNouveau.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Point hebdomadaire \u00e0 ouvrir : chiffres import\u00e9s et valeurs de la semaine pr\u00e9c\u00e9dente reprises",
+                "description": "Point hebdomadaire \u00e0 ouvrir : chiffres import\u00e9s et valeurs de la semaine pr\u00e9c\u00e9dente reprises",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "PointHebdoNouveau identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
         "/api/v1/moi/preferences": {
             "put": {
                 "operationId": "api_moipreferences_put",
@@ -1653,6 +1947,242 @@
                 ],
                 "description": "Profil de la personne connect\u00e9e (GET /api/v1/moi)."
             },
+            "PointHebdo": {
+                "type": "object",
+                "description": "Points hebdomadaires d'un projet, le plus r\u00e9cent en premier. Un seul point par projet et par semaine (le lundi la d\u00e9signe).\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : lecture pour qui voit le projet, saisie pour son chef de projet seul.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "projetId": {
+                        "type": "string"
+                    },
+                    "semaine": {
+                        "type": "string"
+                    },
+                    "synthese": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "statutGlobal": {
+                        "type": "string"
+                    },
+                    "statutAffiche": {
+                        "type": "string"
+                    },
+                    "justification": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cotations": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "jalon": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "chiffres": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "saisiPar": {
+                        "type": "string"
+                    },
+                    "saisiLe": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "PointHebdo.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "projetId": {
+                                "type": "string"
+                            },
+                            "semaine": {
+                                "type": "string"
+                            },
+                            "synthese": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "statutGlobal": {
+                                "type": "string"
+                            },
+                            "statutAffiche": {
+                                "type": "string"
+                            },
+                            "justification": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "cotations": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "jalon": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "chiffres": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "saisiPar": {
+                                "type": "string"
+                            },
+                            "saisiLe": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                ],
+                "description": "Points hebdomadaires d'un projet, le plus r\u00e9cent en premier. Un seul point par projet et par semaine (le lundi la d\u00e9signe).\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : lecture pour qui voit le projet, saisie pour son chef de projet seul."
+            },
+            "PointHebdoNouveau": {
+                "type": "object",
+                "description": "Le point \u00e0 ouvrir cette semaine : chiffres import\u00e9s du jour, point de la semaine pr\u00e9c\u00e9dente (absent au premier point),\npoint d\u00e9j\u00e0 enregistr\u00e9 cette semaine (\u00e0 proposer \u00e0 la place d'un doublon) et valeurs reprises dans le formulaire.\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : saisie r\u00e9serv\u00e9e au chef de projet du projet.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "semaine": {
+                        "type": "string"
+                    },
+                    "chiffres": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "precedent": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "pointExistant": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "valeurs": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "statutImpose": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "jalon": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "confianceActive": {
+                        "type": "boolean"
+                    },
+                    "confianceMotif": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "PointHebdoNouveau.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "semaine": {
+                                "type": "string"
+                            },
+                            "chiffres": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "precedent": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "pointExistant": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "valeurs": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "statutImpose": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "jalon": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "confianceActive": {
+                                "type": "boolean"
+                            },
+                            "confianceMotif": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "Le point \u00e0 ouvrir cette semaine : chiffres import\u00e9s du jour, point de la semaine pr\u00e9c\u00e9dente (absent au premier point),\npoint d\u00e9j\u00e0 enregistr\u00e9 cette semaine (\u00e0 proposer \u00e0 la place d'un doublon) et valeurs reprises dans le formulaire.\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : saisie r\u00e9serv\u00e9e au chef de projet du projet."
+            },
             "Preferences": {
                 "type": "object",
                 "description": "Pr\u00e9f\u00e9rences de la personne connect\u00e9e (PUT /api/v1/moi/preferences).",
@@ -1915,6 +2445,14 @@
         {
             "name": "IndicateursProjet",
             "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive, avancement et marges d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur.\nMarges (US-008) : `statut` vaut calcule, non_calculable ou masque ; masqu\u00e9e, une marge n'a ni valeur ni terme et dit `raison` (le masquage a lieu\ndans la requ\u00eate des indicateurs, avant cette s\u00e9rialisation)."
+        },
+        {
+            "name": "PointHebdo",
+            "description": "Points hebdomadaires d'un projet, le plus r\u00e9cent en premier. Un seul point par projet et par semaine (le lundi la d\u00e9signe).\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : lecture pour qui voit le projet, saisie pour son chef de projet seul."
+        },
+        {
+            "name": "PointHebdoNouveau",
+            "description": "Le point \u00e0 ouvrir cette semaine : chiffres import\u00e9s du jour, point de la semaine pr\u00e9c\u00e9dente (absent au premier point),\npoint d\u00e9j\u00e0 enregistr\u00e9 cette semaine (\u00e0 proposer \u00e0 la place d'un doublon) et valeurs reprises dans le formulaire.\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : saisie r\u00e9serv\u00e9e au chef de projet du projet."
         },
         {
             "name": "Projet",

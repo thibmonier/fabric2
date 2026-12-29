@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-006, US-007, US-031, US-033, US-034
+// Story: US-003, US-006, US-007, US-031, US-033, US-034, US-011
 
 namespace App\Projet\Presentation\Web;
 
@@ -63,10 +63,21 @@ final readonly class ProjetsController
 
         return new Response($this->twig->render('projets/voir.html.twig', [
             'projet' => $projet,
+            'peutRemplirPoint' => $this->droit->peutSaisirPointHebdo($projet),
             'lots' => $lots,
             'lotHistorique' => $lots[0] ?? null,
             'lignes' => [] === $lots ? [] : LignesHistorique::depuis(($this->historique)($lots[0]->id)),
         ]));
+    }
+
+    /** Point hebdomadaire : réservé au chef de projet du projet (mêmes droits que l'API) ; le composant revérifie à chaque action. */
+    #[Route('/projets/{id}/point-hebdomadaire', name: 'projet_point_hebdo', methods: ['GET'])]
+    public function pointHebdo(string $id): Response
+    {
+        $projet = $this->projet($id);
+        $this->droit->exigerSaisirPointHebdo($projet);
+
+        return new Response($this->twig->render('projets/point_hebdo.html.twig', ['projet' => $projet]));
     }
 
     /** Route partielle du cadre Turbo `historique-lot` : l'historique du lot choisi, sans le reste de la page. */
