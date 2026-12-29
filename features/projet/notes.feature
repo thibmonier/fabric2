@@ -20,13 +20,13 @@ Fonctionnalité: Fil de notes partagé entre le chef de projet et le directeur
   @ecran
   Scénario: CA-2 La recherche ne liste que les notes contenant le mot
     Soit sur le fil de notes, 18 notes de constat
-    Et sur le fil de notes, une note "La recette usager est décalée"
+    Et sur le fil de notes, une "note" "La recette usager est décalée"
     Quand sur le fil de notes, je cherche "recette"
     Alors sur le fil de notes, seules les notes suivantes sont listées : "La recette usager est décalée"
 
   @ecran
   Scénario: CA-3 Le filtre par type ne liste que ce type
-    Soit sur le fil de notes, une note "Constat"
+    Soit sur le fil de notes, une "note" "Constat"
     Et sur le fil de notes, une "action" "Livrer le plan"
     Et sur le fil de notes, une "decision" "Choix"
     Quand sur le fil de notes, je filtre sur "action"

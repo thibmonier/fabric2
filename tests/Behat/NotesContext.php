@@ -44,12 +44,6 @@ final class NotesContext implements Context
         }
     }
 
-    #[Given('sur le fil de notes, une note :contenu')]
-    public function uneNote(string $contenu): void
-    {
-        $this->inserer('note', $contenu);
-    }
-
     #[Given('sur le fil de notes, une :type :contenu')]
     public function uneNoteDeType(string $type, string $contenu): void
     {
@@ -127,7 +121,7 @@ final class NotesContext implements Context
         $champ = $this->navigateur->client()->getCrawler()->filter('textarea');
         Verifier::egal('true', $champ->attr('aria-invalid'), 'Champ invalide.');
         Verifier::vrai(\count($this->navigateur->client()->getCrawler()->filter('#' . $champ->attr('aria-describedby') . '[role=alert]')) > 0, 'Message lié au champ.');
-        Verifier::egal(0, (int) $this->connexion->fetchOne('SELECT count(*) FROM note'), 'Aucune note enregistrée.');
+        Verifier::egal(0, $this->base->nombreNotes(), 'Aucune note enregistrée.');
     }
 
     #[Then('sur le fil de notes, les :nombre notes enregistrées sont identiques')]

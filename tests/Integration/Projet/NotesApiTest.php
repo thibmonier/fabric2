@@ -46,7 +46,7 @@ final class NotesApiTest extends WebTestCase
         self::assertSame('Recette maintenue au 05/02', $note['contenu']);
         self::assertSame('camille-cp', $note['auteur']);
         self::assertSame($projet, $note['projetId']);
-        self::assertEqualsWithDelta(time(), (new \DateTimeImmutable((string) $note['creeLe']))->getTimestamp(), 30);
+        self::assertEqualsWithDelta(time(), (new \DateTimeImmutable(self::texte($note['creeLe'])))->getTimestamp(), 30);
         self::assertSame(1, $this->nombreDeNotes());
     }
 
@@ -107,7 +107,7 @@ final class NotesApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(422);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
-        self::assertStringContainsString('contenu', (string) $this->corps()['detail']);
+        self::assertStringContainsString('contenu', self::texte($this->corps()['detail']));
         self::assertSame(0, $this->nombreDeNotes());
     }
 
@@ -119,8 +119,8 @@ final class NotesApiTest extends WebTestCase
         $this->poster($projet, []);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertStringContainsString('type', (string) $this->corps()['detail']);
-        self::assertStringContainsString('contenu', (string) $this->corps()['detail']);
+        self::assertStringContainsString('type', self::texte($this->corps()['detail']));
+        self::assertStringContainsString('contenu', self::texte($this->corps()['detail']));
     }
 
     public function testLeChefDeProjetEstRefuseSurLeProjetDUnAutre(): void
@@ -188,9 +188,14 @@ final class NotesApiTest extends WebTestCase
         return array_values(array_map(static fn(mixed $n): string => \is_array($n) && \is_string($n['contenu']) ? $n['contenu'] : '', $notes));
     }
 
+    private static function texte(mixed $valeur): string
+    {
+        return \is_string($valeur) ? $valeur : throw new \UnexpectedValueException('Texte attendu.');
+    }
+
     private function nombreDeNotes(): int
     {
-        return (int) $this->connexion->fetchOne('SELECT count(*) FROM note');
+        return $this->base->nombreNotes();
     }
 
     /** @return array<string, mixed> */

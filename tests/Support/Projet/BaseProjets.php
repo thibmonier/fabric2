@@ -145,6 +145,13 @@ final class BaseProjets
         return [$projet, $lot];
     }
 
+    public function nombreNotes(): int
+    {
+        $nombre = $this->connexion->fetchOne('SELECT COUNT(*) FROM note');
+
+        return \is_int($nombre) ? $nombre : throw new \UnexpectedValueException('Entier attendu.');
+    }
+
     public function nombreRestesAFaire(): int
     {
         $nombre = $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire');

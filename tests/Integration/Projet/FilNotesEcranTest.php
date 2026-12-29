@@ -90,7 +90,7 @@ final class FilNotesEcranTest extends WebTestCase
         $message = $this->client->getCrawler()->filter('#' . $champ->attr('aria-describedby'));
         self::assertSame('alert', $message->attr('role'));
         self::assertStringContainsString('obligatoire', $message->text());
-        self::assertSame(0, (int) $this->connexion->fetchOne('SELECT count(*) FROM note'));
+        self::assertSame(0, $this->base->nombreNotes());
     }
 
     public function testUneEcheanceIllisibleAfficheUnMessageSurLeChamp(): void
@@ -101,7 +101,7 @@ final class FilNotesEcranTest extends WebTestCase
         $this->appeler('publier', ['nouveauType' => 'action', 'contenu' => 'Livrer', 'echeance' => 'bientôt']);
 
         self::assertSame('true', $this->client->getCrawler()->filter('input[data-champ-echeance]')->attr('aria-invalid'));
-        self::assertSame(0, (int) $this->connexion->fetchOne('SELECT count(*) FROM note'));
+        self::assertSame(0, $this->base->nombreNotes());
     }
 
     public function testLaRechercheNeListeQueLesNotesContenantLeMot(): void
@@ -169,7 +169,7 @@ final class FilNotesEcranTest extends WebTestCase
         ComposantLive::appeler($this->client, $pageDuDirecteur, 'publier', ['nouveauType' => 'note', 'contenu' => 'Intrusion'], 'FilNotes');
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame(0, (int) $this->connexion->fetchOne('SELECT count(*) FROM note'));
+        self::assertSame(0, $this->base->nombreNotes());
     }
 
     public function testLaFicheDUnAutreChefDeProjetRepond403(): void
