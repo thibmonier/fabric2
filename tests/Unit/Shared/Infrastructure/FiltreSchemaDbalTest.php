@@ -43,6 +43,6 @@ final class FiltreSchemaDbalTest extends TestCase
 
     private function filtre(string ...$tables): FiltreSchemaDbal
     {
-        return new FiltreSchemaDbal(new ServiceLocator(array_fill_keys($tables, static fn (): null => null)));
+        return new FiltreSchemaDbal(new ServiceLocator(array_fill_keys($tables, static fn(): null => null)));
     }
 }

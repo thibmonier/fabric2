@@ -16,7 +16,7 @@ final class SchemaDbalTest extends KernelTestCase
     {
         $conteneur = self::getContainer();
         $em = $conteneur->get(EntityManagerInterface::class);
-        $tablesOrm = array_map(static fn ($meta): string => $meta->getTableName(), $em->getMetadataFactory()->getAllMetadata());
+        $tablesOrm = array_map(static fn($meta): string => $meta->getTableName(), $em->getMetadataFactory()->getAllMetadata());
 
         $tablesVues = $conteneur->get(Connection::class)->createSchemaManager()->listTableNames();
 

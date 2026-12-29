@@ -53,7 +53,7 @@ final class ContextesTest extends TestCase
 
         self::assertNotSame([], $fichiers);
         self::assertSame(
-            array_map(static fn (string $f): string => 'App\\Tests\\Behat\\' . basename($f, '.php'), $fichiers),
+            array_map(static fn(string $f): string => 'App\\Tests\\Behat\\' . basename($f, '.php'), $fichiers),
             $classes,
         );
     }

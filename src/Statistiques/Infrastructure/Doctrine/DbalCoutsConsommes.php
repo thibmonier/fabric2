@@ -11,6 +11,7 @@ use App\Statistiques\Domain\CoutsConsommes;
 use App\Statistiques\Domain\Quantite;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -18,6 +19,7 @@ use Symfony\Component\Uid\Uuid;
  * aucune lecture ne renvoie un tarif individuel, seulement le total et le nombre de personnes distinctes.
  */
 #[AsAlias(CoutsConsommes::class)]
+#[AutoconfigureTag('app.table_dbal', ['table' => 'cout_profil'])]
 final readonly class DbalCoutsConsommes implements CoutsConsommes
 {
     private const string REQUETE = <<<'SQL'

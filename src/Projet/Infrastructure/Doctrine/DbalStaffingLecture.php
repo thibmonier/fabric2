@@ -13,9 +13,12 @@ use App\Projet\Domain\StaffingLecture;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Uid\Uuid;
 
 #[AsAlias(StaffingLecture::class)]
+#[AutoconfigureTag('app.table_dbal', ['table' => 'affectation'])]
+#[AutoconfigureTag('app.table_dbal', ['table' => 'absence'])]
 final readonly class DbalStaffingLecture implements StaffingLecture
 {
     public function __construct(private Connection $connexion) {}
