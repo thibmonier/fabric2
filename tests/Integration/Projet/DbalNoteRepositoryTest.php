@@ -19,10 +19,12 @@ final class DbalNoteRepositoryTest extends KernelTestCase
     use ResetDatabase;
 
     private string $projet;
+    private BaseProjets $base;
 
     protected function setUp(): void
     {
-        $this->projet = (new BaseProjets($this->connexion()))->creerProjet();
+        $this->base = new BaseProjets($this->connexion());
+        $this->projet = $this->base->creerProjet();
     }
 
     public function testUneNoteEstRelueAvecSonAuteurSaDateEtSonType(): void
@@ -63,7 +65,7 @@ final class DbalNoteRepositoryTest extends KernelTestCase
 
     public function testLeFiltreParTypeEtLeDecompteSontParProjet(): void
     {
-        $autre = (new BaseProjets($this->connexion()))->creerProjet('alex-cp');
+        $autre = $this->base->creerProjet('alex-cp');
         $this->ajouter(TypeNote::Note, 'Constat', '2026-12-28T09:00:00+01:00');
         $this->ajouter(TypeNote::Action, 'Livrer', '2026-12-28T10:00:00+01:00');
         $this->ajouter(TypeNote::Action, 'Relire', '2026-12-28T11:00:00+01:00');
@@ -107,6 +109,7 @@ final class DbalNoteRepositoryTest extends KernelTestCase
 
     private function notes(): NoteRepository
     {
+        /** @var NoteRepository */
         return self::getContainer()->get('test.' . NoteRepository::class);
     }
 
