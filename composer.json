@@ -44,6 +44,7 @@
             "infection/extension-installer": false
         },
         "bump-after-update": true,
+        "process-timeout": 900,
         "sort-packages": true,
         "platform": {
             "php": "8.6.1"
