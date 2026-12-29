@@ -83,4 +83,15 @@ final class TypeObjetTest extends TestCase
         self::assertSame('Échéances', TypeObjet::from('echeances')->libelle());
         self::assertFalse(TypeObjet::Echeances->estReference());
     }
+
+    // US-010 : affectations par semaine et absences (sans motif) entrent par le format commun.
+    public function testLesAffectationsEtLesAbsencesSontDesTypesDeFichier(): void
+    {
+        self::assertSame(['cle_source', 'collaborateur', 'projet', 'semaine', 'jours', 'nature'], TypeObjet::Affectations->entetes());
+        self::assertSame(['cle_source', 'collaborateur', 'semaine', 'jours'], TypeObjet::Absences->entetes());
+        self::assertSame('Affectations', TypeObjet::from('affectations')->libelle());
+        self::assertSame('Absences', TypeObjet::from('absences')->libelle());
+        self::assertFalse(TypeObjet::Affectations->estReference());
+        self::assertFalse(TypeObjet::Absences->estReference());
+    }
 }
