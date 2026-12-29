@@ -13,16 +13,10 @@ final readonly class RegleEcheanceNonFacturee
 
     public function __construct(private SeuilsEcheance $seuils) {}
 
-    /** Jours écoulés depuis la date prévue ; 0 si l'échéance n'est pas dépassée ou si elle est facturée (plus rien n'est en retard). */
+    /** Jours écoulés depuis la date prévue (voir Echeance::retardJours) ; 0 si facturée. */
     public function retardJours(Echeance $echeance, \DateTimeImmutable $maintenant): int
     {
-        if ($echeance->statut->estFacture()) {
-            return 0;
-        }
-        $jour = new \DateTimeImmutable($maintenant->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
-        $ecart = $echeance->datePrevue->diff($jour);
-
-        return $ecart->invert ? 0 : (int) $ecart->days;
+        return $echeance->retardJours($maintenant);
     }
 
     public function niveau(Echeance $echeance, \DateTimeImmutable $maintenant): ?NiveauAlerte

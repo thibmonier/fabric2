@@ -44,3 +44,15 @@
   line-height: 1.45;
   color: var(--color-text-muted);
 }
+
+/* Lien d'une carte vers le détail (US-039) : cible tactile pleine, flèche décorative. */
+.kpi__lien {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--target-min);
+  margin-bottom: -8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-accent-text);
+}

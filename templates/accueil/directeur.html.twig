@@ -1,4 +1,4 @@
-{# Story: US-001, US-015, US-035 #}
+{# Story: US-001, US-015, US-035, US-039 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Accueil du directeur de projets · Pilotage de La Fabrique{% endblock %}
@@ -20,7 +20,18 @@
                 <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue à terminaison" absence="Pas encore de données" note="Elle se calcule sur les projets critiques, dont la santé n'est pas encore évaluée." />
             {% endif %}
             <twig:CarteKpi data-kpi="intercontrat" libelle="Intercontrat" absence="Pas encore de données" note="Le staffing arrivera dans un prochain sprint." />
-            <twig:CarteKpi data-kpi="facturation-retard" libelle="Facturation en retard" absence="Pas encore de données" note="L'échéancier arrivera dans un prochain sprint." />
+            {% set retard = facturationEnRetard %}
+            {% if retard.plusAncienne is null %}
+                <twig:CarteKpi data-kpi="facturation-retard" libelle="Facturation en retard" absence="Aucune facturation en retard" note="Toutes les échéances échues sont facturées." />
+            {% else %}
+                {% set ancienne = retard.plusAncienne %}
+                {% set montant = retard.montant ends with '.00' ? retard.montant|number_format(0, ',', ' ') : retard.montant|number_format(2, ',', ' ') %}
+                <twig:CarteKpi data-kpi="facturation-retard" libelle="Facturation en retard" :valeur="montant ~ ' €'"
+                    :variation="(retard.nombre == 1 ? '1 échéance' : retard.nombre ~ ' échéances') ~ ' · ' ~ (ancienne.retardJours == 1 ? '1 jour' : ancienne.retardJours ~ ' jours') ~ ' de retard'"
+                    :etat="ancienne.niveau.value == 'rouge' ? 'critique' : 'a_surveiller'"
+                    :note="ancienne.projetNom ~ ', la plus ancienne'"
+                    :lien="path('projet_voir', {id: ancienne.projetId}) ~ '#titre-echeancier'" libelleLien="Voir l'échéancier" />
+            {% endif %}
         </div>
 
         <twig:Carte titre="Décisions attendues" :sousTitre="decisions == 0 ? 'Aucune demande ouverte' : (decisions == 1 ? '1 demande ouverte, la plus proche en premier' : decisions ~ ' demandes ouvertes, la plus proche en premier')" idTitre="titre-arbitrages" data-section="arbitrages">
