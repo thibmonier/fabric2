@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-011, US-012
+// Story: US-011, US-012, US-013
 
 namespace App\Projet\Presentation\Api;
 
@@ -54,6 +54,8 @@ use App\Projet\Domain\PointHebdo;
                         'synthese' => ['type' => 'string', 'maxLength' => 2000, 'description' => 'Note de la semaine.'],
                         'statutGlobal' => ['type' => 'string', 'enum' => ['vert', 'orange', 'rouge']],
                         'justification' => ['type' => 'string', 'maxLength' => 2000, 'description' => 'Obligatoire quand le statut global est plus favorable que le pire axe (ou que le seuil critique).'],
+                        'confianceJalon' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 5, 'description' => 'Confiance dans le prochain jalon, de 1 (très faible) à 5 (très forte). Obligatoire s\'il y a un jalon à venir, refusée sinon.'],
+                        'dateJalon' => ['type' => 'string', 'format' => 'date', 'description' => 'Nouvelle date du prochain jalon (AAAA-MM-JJ) : le décale ; absente, le jalon reste où il est.'],
                         'cotations' => [
                             'type' => 'array',
                             'minItems' => 4,
@@ -83,6 +85,7 @@ final readonly class PointHebdoApi
     /**
      * @param array{consomme: ?string, resteAFaire: ?string, atterrissage: ?string} $chiffres    jours figés à l'enregistrement
      * @param list<array{axe: string, niveau: string, tendance: string}>            $cotations dans l'ordre des axes
+     * @param ?array{id: string, libelle: string, date: string, confiance: int, deriveJours: int} $jalon prochain jalon constaté par le point (absent s'il n'y en avait pas) ; dérive en jours depuis la semaine précédente
      */
     public function __construct(
         #[ApiProperty(identifier: true)]
@@ -94,6 +97,7 @@ final readonly class PointHebdoApi
         public string $statutAffiche,
         public ?string $justification,
         public array $cotations,
+        public ?array $jalon,
         public array $chiffres,
         public string $saisiPar,
         public \DateTimeImmutable $saisiLe,
@@ -110,6 +114,7 @@ final readonly class PointHebdoApi
             $point->statutGlobal->affiche->value,
             $point->statutGlobal->justification,
             array_map(static fn(Cotation $c): array => ['axe' => $c->axe->value, 'niveau' => $c->niveau->value, 'tendance' => $c->tendance->value], $point->cotations->toutes()),
+            null === $point->jalon ? null : ['id' => $point->jalon->jalonId, 'libelle' => $point->jalon->libelle, 'date' => $point->jalon->date->format('Y-m-d'), 'confiance' => $point->jalon->confiance, 'deriveJours' => $point->jalon->deriveJours],
             ['consomme' => $point->consommeJours, 'resteAFaire' => $point->resteAFaireJours, 'atterrissage' => $point->atterrissageJours],
             $point->saisiPar,
             $point->saisiLe,

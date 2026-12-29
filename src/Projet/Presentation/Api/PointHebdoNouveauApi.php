@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-011, US-012
+// Story: US-011, US-012, US-013
 
 namespace App\Projet\Presentation\Api;
 
@@ -41,8 +41,10 @@ final readonly class PointHebdoNouveauApi
      * @param array{consomme: string, resteAFaire: ?string, atterrissage: ?string}                           $chiffres jours, null = non calculé
      * @param ?array{id: string, semaine: string, synthese: ?string}                                         $precedent
      * @param ?array{id: string, semaine: string}                                                            $pointExistant
-     * @param array{synthese: ?string, statutGlobal: ?string, cotations: ?list<array{axe: string, niveau: string, tendance: string}>} $valeurs reprises de la semaine précédente (null au premier point)
+     * @param array{synthese: ?string, statutGlobal: ?string, cotations: ?list<array{axe: string, niveau: string, tendance: string}>, confianceJalon: ?int, dateJalon: ?string} $valeurs reprises de la semaine précédente (null au premier point)
      * @param ?string                                                                                        $statutImpose `rouge` quand le seuil critique est franchi : le statut affiché sera rouge quoi qu'il soit saisi
+     * @param ?array{id: string, libelle: string, datePrevue: string, datePrecedente: ?string} $jalon prochain jalon (absent : pas de jalon à venir)
+     * @param ?string $confianceMotif pourquoi la confiance est désactivée (absent quand elle est active)
      */
     public function __construct(
         #[ApiProperty(identifier: true)]
@@ -53,6 +55,9 @@ final readonly class PointHebdoNouveauApi
         public ?array $pointExistant,
         public array $valeurs,
         public ?string $statutImpose,
+        public ?array $jalon,
+        public bool $confianceActive,
+        public ?string $confianceMotif,
     ) {}
 
     public static function depuis(PointHebdoPreRempli $nouveau): self
@@ -69,9 +74,14 @@ final readonly class PointHebdoNouveauApi
             [
                 'synthese' => $nouveau->synthese,
                 'statutGlobal' => $nouveau->statutGlobal?->value,
+                'confianceJalon' => $nouveau->confiance,
+                'dateJalon' => $nouveau->jalon?->datePrevue->format('Y-m-d'),
                 'cotations' => null === $nouveau->cotations ? null : array_map(static fn(Cotation $c): array => ['axe' => $c->axe->value, 'niveau' => $c->niveau->value, 'tendance' => $c->tendance->value], $nouveau->cotations->toutes()),
             ],
             $nouveau->seuilCritique ? Statut::Rouge->value : null,
+            null === $nouveau->jalon ? null : ['id' => $nouveau->jalon->id, 'libelle' => $nouveau->jalon->libelle, 'datePrevue' => $nouveau->jalon->datePrevue->format('Y-m-d'), 'datePrecedente' => $nouveau->jalon->datePrecedente?->format('Y-m-d')],
+            null !== $nouveau->jalon,
+            null === $nouveau->jalon ? 'aucun jalon à venir' : null,
         );
     }
 }

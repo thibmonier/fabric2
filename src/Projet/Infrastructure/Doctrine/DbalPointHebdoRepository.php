@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-011, US-012
+// Story: US-011, US-012, US-013
 
 namespace App\Projet\Infrastructure\Doctrine;
 
@@ -13,6 +13,7 @@ use App\Projet\Domain\PointHebdoDejaEnregistre;
 use App\Projet\Domain\PointHebdoRepository;
 use App\Projet\Domain\Statut;
 use App\Projet\Domain\StatutGlobal;
+use App\Projet\Domain\SuiviJalon;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -21,7 +22,7 @@ use Symfony\Component\Uid\Uuid;
 /** Lecture et écriture en DBAL : l'unicité (projet, semaine) est tenue par la base, y compris sous deux requêtes simultanées. */
 final readonly class DbalPointHebdoRepository implements PointHebdoRepository
 {
-    private const string COLONNES = 'id, projet_id, semaine, synthese, statut_global, statut_affiche, justification, consomme_jours, reste_a_faire_jours, atterrissage_jours, saisi_par, saisi_le';
+    private const string LECTURE = 'SELECT p.id, p.projet_id, p.semaine, p.synthese, p.statut_global, p.statut_affiche, p.justification, p.consomme_jours, p.reste_a_faire_jours, p.atterrissage_jours, p.saisi_par, p.saisi_le, p.jalon_id, p.jalon_date, p.confiance_jalon, p.derive_jalon_jours, j.libelle AS jalon_libelle FROM point_hebdo p LEFT JOIN jalon j ON j.id = p.jalon_id';
 
     public function __construct(private Connection $connexion) {}
 
@@ -57,6 +58,10 @@ final readonly class DbalPointHebdoRepository implements PointHebdoRepository
             'atterrissage_jours' => $point->atterrissageJours,
             'saisi_par' => $point->saisiPar,
             'saisi_le' => $point->saisiLe->format('Y-m-d\TH:i:sP'),
+            'jalon_id' => $point->jalon?->jalonId,
+            'jalon_date' => $point->jalon?->date->format('Y-m-d'),
+            'confiance_jalon' => $point->jalon?->confiance,
+            'derive_jalon_jours' => $point->jalon?->deriveJours,
         ]);
         foreach ($point->cotations->toutes() as $cotation) {
             $this->connexion->insert('cotation', ['id' => Uuid::v7()->toRfc4122(), 'point_hebdo_id' => $point->id, 'axe' => $cotation->axe->value, 'niveau' => $cotation->niveau->value, 'tendance' => $cotation->tendance->value]);
@@ -65,17 +70,17 @@ final readonly class DbalPointHebdoRepository implements PointHebdoRepository
 
     public function deLaSemaine(string $projetId, \DateTimeImmutable $semaine): ?PointHebdo
     {
-        return $this->un('SELECT ' . self::COLONNES . ' FROM point_hebdo WHERE projet_id = :projet AND semaine = :semaine', ['projet' => $projetId, 'semaine' => $semaine->format('Y-m-d')]);
+        return $this->un(self::LECTURE . ' WHERE p.projet_id = :projet AND p.semaine = :semaine', ['projet' => $projetId, 'semaine' => $semaine->format('Y-m-d')]);
     }
 
     public function precedent(string $projetId, \DateTimeImmutable $avant): ?PointHebdo
     {
-        return $this->un('SELECT ' . self::COLONNES . ' FROM point_hebdo WHERE projet_id = :projet AND semaine < :avant ORDER BY semaine DESC LIMIT 1', ['projet' => $projetId, 'avant' => $avant->format('Y-m-d')]);
+        return $this->un(self::LECTURE . ' WHERE p.projet_id = :projet AND p.semaine < :avant ORDER BY p.semaine DESC LIMIT 1', ['projet' => $projetId, 'avant' => $avant->format('Y-m-d')]);
     }
 
     public function historique(string $projetId): array
     {
-        return $this->hydrater($this->connexion->fetchAllAssociative('SELECT ' . self::COLONNES . ' FROM point_hebdo WHERE projet_id = :projet ORDER BY semaine DESC', ['projet' => $projetId]));
+        return $this->hydrater($this->connexion->fetchAllAssociative(self::LECTURE . ' WHERE p.projet_id = :projet ORDER BY p.semaine DESC', ['projet' => $projetId]));
     }
 
     /** @param array<string, string> $parametres */
@@ -118,12 +123,28 @@ final readonly class DbalPointHebdoRepository implements PointHebdoRepository
             self::texteOuNull($ligne['synthese']),
             StatutGlobal::releve(Statut::depuis(self::texte($ligne['statut_global']), 'statutGlobal'), Statut::depuis(self::texte($ligne['statut_affiche']), 'statutGlobal'), self::texteOuNull($ligne['justification'])),
             Cotations::depuis($cotations),
+            self::suivi($ligne),
             self::texteOuNull($ligne['consomme_jours']),
             self::texteOuNull($ligne['reste_a_faire_jours']),
             self::texteOuNull($ligne['atterrissage_jours']),
             self::texte($ligne['saisi_par']),
             new \DateTimeImmutable(self::texte($ligne['saisi_le'])),
         );
+    }
+
+    /** @param array<string, mixed> $ligne */
+    private static function suivi(array $ligne): ?SuiviJalon
+    {
+        if (null === $ligne['jalon_id']) {
+            return null;
+        }
+        $confiance = $ligne['confiance_jalon'];
+        $derive = $ligne['derive_jalon_jours'];
+        if (!\is_int($confiance) || !\is_int($derive)) {
+            throw new \UnexpectedValueException('Confiance et dérive du jalon attendues.');
+        }
+
+        return new SuiviJalon(self::texte($ligne['jalon_id']), self::texte($ligne['jalon_libelle']), new \DateTimeImmutable(self::texte($ligne['jalon_date'])), $confiance, $derive);
     }
 
     private static function texte(mixed $valeur): string

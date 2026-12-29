@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-011, US-012
+// Story: US-011, US-012, US-013
 
 namespace App\Projet\Domain;
 
@@ -19,6 +19,7 @@ final readonly class PointHebdo
         public ?string $synthese,
         public StatutGlobal $statutGlobal,
         public Cotations $cotations,
+        public ?SuiviJalon $jalon,
         public ?string $consommeJours,
         public ?string $resteAFaireJours,
         public ?string $atterrissageJours,

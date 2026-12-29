@@ -695,6 +695,17 @@
                                         "maxLength": 2000,
                                         "description": "Obligatoire quand le statut global est plus favorable que le pire axe (ou que le seuil critique)."
                                     },
+                                    "confianceJalon": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 5,
+                                        "description": "Confiance dans le prochain jalon, de 1 (tr\u00e8s faible) \u00e0 5 (tr\u00e8s forte). Obligatoire s'il y a un jalon \u00e0 venir, refus\u00e9e sinon."
+                                    },
+                                    "dateJalon": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "Nouvelle date du prochain jalon (AAAA-MM-JJ) : le d\u00e9cale ; absente, le jalon reste o\u00f9 il est."
+                                    },
                                     "cotations": {
                                         "type": "array",
                                         "minItems": 4,
@@ -1971,6 +1982,13 @@
                         "type": "array",
                         "items": {}
                     },
+                    "jalon": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
                     "chiffres": {
                         "type": "array",
                         "items": {}
@@ -2021,6 +2039,13 @@
                             },
                             "cotations": {
                                 "type": "array",
+                                "items": {}
+                            },
+                            "jalon": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
                                 "items": {}
                             },
                             "chiffres": {
@@ -2076,6 +2101,22 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "jalon": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "confianceActive": {
+                        "type": "boolean"
+                    },
+                    "confianceMotif": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -2116,6 +2157,22 @@
                                 "items": {}
                             },
                             "statutImpose": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "jalon": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "confianceActive": {
+                                "type": "boolean"
+                            },
+                            "confianceMotif": {
                                 "type": [
                                     "string",
                                     "null"

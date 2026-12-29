@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-// Story: US-011, US-012
+// Story: US-011, US-012, US-013
 
 namespace App\Projet\Application\PointHebdoNouveau;
 
 use App\Projet\Domain\ChiffresProjet;
+use App\Projet\Domain\JalonRepository;
 use App\Projet\Domain\PointHebdo;
 use App\Projet\Domain\PointHebdoRepository;
 use App\Projet\Domain\SeuilCritique;
@@ -15,13 +16,14 @@ use App\Shared\Domain\Horloge;
 /** Requête unique de l'écran et de l'API. Le droit de saisir sur le projet est exigé par l'appelant. */
 final readonly class PointHebdoNouveauHandler
 {
-    public function __construct(private PointHebdoRepository $points, private ChiffresProjet $chiffres, private Horloge $horloge) {}
+    public function __construct(private PointHebdoRepository $points, private ChiffresProjet $chiffres, private Horloge $horloge, private JalonRepository $jalons) {}
 
     public function __invoke(PointHebdoNouveau $requete): PointHebdoPreRempli
     {
         $semaine = PointHebdo::lundiDe($this->horloge->maintenant());
         $precedent = $this->points->precedent($requete->projetId, $semaine);
         $chiffres = $this->chiffres->duProjet($requete->projetId);
+        $jalon = $this->jalons->prochain($requete->projetId, $semaine);
 
         return new PointHebdoPreRempli(
             $requete->projetId,
@@ -33,6 +35,8 @@ final readonly class PointHebdoNouveauHandler
             $precedent?->cotations,
             $precedent?->statutGlobal->saisi,
             SeuilCritique::franchi($chiffres->consomme, $chiffres->budgetRevise),
+            $jalon,
+            null === $jalon ? null : $precedent?->jalon?->confiance,
         );
     }
 }

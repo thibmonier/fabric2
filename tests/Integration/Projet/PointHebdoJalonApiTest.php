@@ -8,7 +8,7 @@ use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Exception\CheckConstraintViolationException;
+use Doctrine\DBAL\Exception\DriverException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -51,7 +51,7 @@ final class PointHebdoJalonApiTest extends WebTestCase
         $suivi = $this->corps()['jalon'];
         self::assertIsArray($suivi);
         self::assertSame([$jalon, $this->jalon22, 3, 7], [$suivi['id'], $suivi['date'], $suivi['confiance'], $suivi['deriveJours']]);
-        self::assertSame([$this->jalon22, $this->jalon15], array_values((array) $this->connexion->fetchNumeric('SELECT date_prevue, date_precedente FROM jalon WHERE id = :id', ['id' => $jalon])));
+        self::assertSame([$this->jalon22, $this->jalon15], $this->connexion->fetchNumeric('SELECT date_prevue, date_precedente FROM jalon WHERE id = :id', ['id' => $jalon]));
 
         $this->client->request('GET', '/api/v1/projets/' . $projet . '/points-hebdo', server: ['HTTP_ACCEPT' => 'application/json']);
         $relus = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
@@ -115,7 +115,8 @@ final class PointHebdoJalonApiTest extends WebTestCase
     {
         [$projet, $jalon] = $this->projetAvecJalon();
 
-        $this->expectException(CheckConstraintViolationException::class);
+        $this->expectException(DriverException::class);
+        $this->expectExceptionMessage('point_hebdo_confiance_chk');
         $this->insererPointPrecedent($projet, $jalon, $this->jalon15, 6);
     }
 

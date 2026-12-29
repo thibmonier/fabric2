@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-011, US-012
+// Story: US-011, US-012, US-013
 
 namespace App\Projet\Presentation\Api;
 
@@ -41,7 +41,7 @@ final readonly class EnregistrerPointHebdoProcessor implements ProcessorInterfac
             $this->droit->exigerSaisirPointHebdo($projet);
             $corps = $this->corps($context['request'] ?? null);
 
-            return PointHebdoApi::depuis(($this->enregistrer)(new EnregistrerPointHebdo($projet->id, $corps['synthese'], $this->auteur->code(), $corps['statutGlobal'], $corps['justification'], $corps['cotations'])));
+            return PointHebdoApi::depuis(($this->enregistrer)(new EnregistrerPointHebdo($projet->id, $corps['synthese'], $this->auteur->code(), $corps['statutGlobal'], $corps['justification'], $corps['cotations'], $corps['confianceJalon'], $corps['dateJalon'])));
         } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         } catch (PointHebdoDejaEnregistre $erreur) {
@@ -51,7 +51,7 @@ final readonly class EnregistrerPointHebdoProcessor implements ProcessorInterfac
         }
     }
 
-    /** @return array{synthese: ?string, statutGlobal: string, justification: ?string, cotations: list<CotationSaisie>} */
+    /** @return array{synthese: ?string, statutGlobal: string, justification: ?string, cotations: list<CotationSaisie>, confianceJalon: ?int, dateJalon: ?string} */
     private function corps(mixed $requete): array
     {
         if (!$requete instanceof Request) {
@@ -68,6 +68,8 @@ final readonly class EnregistrerPointHebdoProcessor implements ProcessorInterfac
             'statutGlobal' => self::texteObligatoire($donnees, 'statutGlobal'),
             'justification' => self::texteFacultatif($donnees, 'justification'),
             'cotations' => $this->cotations($donnees['cotations'] ?? null),
+            'confianceJalon' => self::entierFacultatif($donnees, 'confianceJalon'),
+            'dateJalon' => self::texteFacultatif($donnees, 'dateJalon'),
         ];
     }
 
@@ -86,6 +88,17 @@ final readonly class EnregistrerPointHebdoProcessor implements ProcessorInterfac
         }
 
         return $cotations;
+    }
+
+    /** @param array<array-key, mixed> $donnees */
+    private static function entierFacultatif(array $donnees, string $champ): ?int
+    {
+        $valeur = $donnees[$champ] ?? null;
+        if (null !== $valeur && !\is_int($valeur)) {
+            throw new UnprocessableEntityHttpException(\sprintf('Champ « %s » : nombre entier attendu.', $champ));
+        }
+
+        return $valeur;
     }
 
     /** @param array<array-key, mixed> $donnees */
