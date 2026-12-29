@@ -11,9 +11,11 @@ use App\Projet\Domain\ArbitrageDuPortefeuille;
 use App\Projet\Domain\ArbitrageRepository;
 use App\Projet\Domain\StatutArbitrage;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Uid\Uuid;
 
 /** DBAL et non ORM : les options sont une liste jsonb, et les invariants sont aussi des CHECK de la table. */
+#[AsAlias(ArbitrageRepository::class)]
 final readonly class DbalArbitrageRepository implements ArbitrageRepository
 {
     private const string COLONNES = 'a.id, a.projet_id, a.cause, a.options, a.echeance, a.statut, a.demande_par, a.demande_le, a.option_retenue, a.reponse, a.repondu_par, a.repondu_le';

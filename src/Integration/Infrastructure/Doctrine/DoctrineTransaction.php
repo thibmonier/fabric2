@@ -8,7 +8,9 @@ namespace App\Integration\Infrastructure\Doctrine;
 
 use App\Integration\Domain\Transaction;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
+#[AsAlias(Transaction::class)]
 final readonly class DoctrineTransaction implements Transaction
 {
     public function __construct(private Connection $connexion) {}

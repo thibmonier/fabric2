@@ -10,9 +10,11 @@ use App\Projet\Domain\Note;
 use App\Projet\Domain\NoteRepository;
 use App\Projet\Domain\TypeNote;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Uid\Uuid;
 
 /** DBAL et non ORM : la colonne `recherche` (tsvector généré) est lue par PostgreSQL seul. Le contenu n'est jamais journalisé. */
+#[AsAlias(NoteRepository::class)]
 final readonly class DbalNoteRepository implements NoteRepository
 {
     public function __construct(private Connection $connexion) {}

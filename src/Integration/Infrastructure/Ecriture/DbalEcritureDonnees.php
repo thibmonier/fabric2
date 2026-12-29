@@ -12,8 +12,10 @@ use App\Integration\Domain\Source;
 use App\Integration\Domain\TypeObjet;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
+#[AsAlias(EcritureDonnees::class)]
 final readonly class DbalEcritureDonnees implements EcritureDonnees
 {
     /** @param iterable<EcrivainObjets> $ecrivains */

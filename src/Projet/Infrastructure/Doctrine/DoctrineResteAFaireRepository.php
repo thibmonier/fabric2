@@ -9,8 +9,10 @@ namespace App\Projet\Infrastructure\Doctrine;
 use App\Projet\Domain\ResteAFaire;
 use App\Projet\Domain\ResteAFaireRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Uid\Uuid;
 
+#[AsAlias(ResteAFaireRepository::class)]
 final readonly class DoctrineResteAFaireRepository implements ResteAFaireRepository
 {
     public function __construct(private EntityManagerInterface $entityManager) {}

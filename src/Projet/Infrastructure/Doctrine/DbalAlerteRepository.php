@@ -10,8 +10,10 @@ use App\Projet\Domain\Alerte;
 use App\Projet\Domain\AlerteRepository;
 use App\Projet\Domain\NiveauAlerte;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Uid\Uuid;
 
+#[AsAlias(AlerteRepository::class)]
 final readonly class DbalAlerteRepository implements AlerteRepository
 {
     private const string FORMAT_DATE = 'Y-m-d H:i:sP';

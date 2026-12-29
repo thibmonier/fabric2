@@ -12,8 +12,10 @@ use App\Projet\Domain\NatureAffectation;
 use App\Projet\Domain\StaffingLecture;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Uid\Uuid;
 
+#[AsAlias(StaffingLecture::class)]
 final readonly class DbalStaffingLecture implements StaffingLecture
 {
     public function __construct(private Connection $connexion) {}

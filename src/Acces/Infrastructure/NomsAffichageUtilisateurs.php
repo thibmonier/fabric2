@@ -8,8 +8,10 @@ namespace App\Acces\Infrastructure;
 
 use App\Acces\Domain\UtilisateurRepository;
 use App\Shared\Application\NomsAffichage;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
 /** Les noms viennent des profils du module Acces : les autres modules ne les lisent que par le port `NomsAffichage`. */
+#[AsAlias(NomsAffichage::class)]
 final readonly class NomsAffichageUtilisateurs implements NomsAffichage
 {
     public function __construct(private UtilisateurRepository $utilisateurs) {}

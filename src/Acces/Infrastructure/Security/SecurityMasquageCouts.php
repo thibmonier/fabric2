@@ -9,7 +9,9 @@ namespace App\Acces\Infrastructure\Security;
 use App\Acces\Application\UtilisateurCourant;
 use App\Acces\Domain\PolitiqueMasquage;
 use App\Shared\Application\MasquageCouts;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
+#[AsAlias(MasquageCouts::class)]
 final readonly class SecurityMasquageCouts implements MasquageCouts
 {
     public function __construct(private UtilisateurCourant $utilisateurCourant, private PolitiqueMasquage $politique) {}

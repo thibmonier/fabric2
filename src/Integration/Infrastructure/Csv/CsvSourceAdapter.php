@@ -11,11 +11,13 @@ use App\Integration\Domain\LigneImport;
 use App\Integration\Domain\LotImport;
 use App\Integration\Domain\SourceAdapter;
 use App\Integration\Domain\TypeObjet;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
 /**
  * Format commun en CSV (docs/format-commun.md) : UTF-8, séparateur « ; » seulement, décimales avec un point, 10 Mo au plus.
  * L'ordre des colonnes est libre et les colonnes en plus sont ignorées.
  */
+#[AsAlias(SourceAdapter::class)]
 final class CsvSourceAdapter implements SourceAdapter
 {
     private const string SEPARATEUR = ';';

@@ -10,12 +10,14 @@ use App\Statistiques\Domain\CoutConsomme;
 use App\Statistiques\Domain\CoutsConsommes;
 use App\Statistiques\Domain\Quantite;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Uid\Uuid;
 
 /**
  * Coût = Σ jours × tarif du profil en vigueur le jour travaillé (dernier `valable_du` ≤ jour). Le coût vient du profil, jamais d'une personne :
  * aucune lecture ne renvoie un tarif individuel, seulement le total et le nombre de personnes distinctes.
  */
+#[AsAlias(CoutsConsommes::class)]
 final readonly class DbalCoutsConsommes implements CoutsConsommes
 {
     private const string REQUETE = <<<'SQL'

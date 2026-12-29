@@ -8,8 +8,10 @@ namespace App\Integration\Infrastructure\Messenger;
 
 use App\Integration\Application\ImporterLot;
 use App\Integration\Application\PlanificateurImport;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Messenger\MessageBusInterface;
 
+#[AsAlias(PlanificateurImport::class)]
 final readonly class MessengerPlanificateurImport implements PlanificateurImport
 {
     public function __construct(private MessageBusInterface $bus) {}

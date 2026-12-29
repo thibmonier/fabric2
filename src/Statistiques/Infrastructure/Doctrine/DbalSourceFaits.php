@@ -10,9 +10,11 @@ use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\SommesFaits;
 use App\Statistiques\Domain\SourceFaits;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Uid\Uuid;
 
 /** Lit les tables des modules Projet et Staffing en SQL : le Domain de Statistiques ne les connaît pas. */
+#[AsAlias(SourceFaits::class)]
 final readonly class DbalSourceFaits implements SourceFaits
 {
     // Le dernier reste à faire de chaque (lot, profil) avant la fin du jour, additionné par lot ; un lot sans saisie donne NULL.
