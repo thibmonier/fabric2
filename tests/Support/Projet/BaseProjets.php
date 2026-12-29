@@ -164,6 +164,33 @@ final class BaseProjets
         return $id;
     }
 
+    /** Une affectation (US-010) : `$semaine` est le lundi de la semaine. */
+    public function ajouterAffectation(string $projetId, string $collaborateurId, string $semaine, string $jours, string $nature = 'ferme'): void
+    {
+        $this->connexion->insert('affectation', [
+            'id' => Uuid::v7()->toRfc4122(),
+            'collaborateur_id' => $collaborateurId,
+            'projet_id' => $projetId,
+            'semaine' => $semaine,
+            'jours' => $jours,
+            'nature' => $nature,
+            'source_id' => $this->source(),
+            'cle_source' => 'A' . ++$this->sequence,
+        ]);
+    }
+
+    public function ajouterAbsence(string $collaborateurId, string $semaine, string $jours): void
+    {
+        $this->connexion->insert('absence', [
+            'id' => Uuid::v7()->toRfc4122(),
+            'collaborateur_id' => $collaborateurId,
+            'semaine' => $semaine,
+            'jours' => $jours,
+            'source_id' => $this->source(),
+            'cle_source' => 'AB' . ++$this->sequence,
+        ]);
+    }
+
     public function nombreRestesAFaire(): int
     {
         $nombre = $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire');
