@@ -40,6 +40,10 @@ final class ProjetVoterTest extends TestCase
         yield 'CP ne saisit pas sur le projet d\'un autre' => [Role::ChefDeProjet, 'PROJET_SAISIR_RESTE_A_FAIRE', 'autre-cp', $refuse];
         yield 'DP ne saisit pas le reste à faire' => [Role::Directeur, 'PROJET_SAISIR_RESTE_A_FAIRE', 'u', $refuse];
         yield 'administrateur ne saisit pas le reste à faire' => [Role::Administrateur, 'PROJET_SAISIR_RESTE_A_FAIRE', 'u', $refuse];
+        yield 'CP saisit le point hebdomadaire de son projet' => [Role::ChefDeProjet, 'PROJET_SAISIR_POINT_HEBDO', 'u', $accorde];
+        yield 'CP ne saisit pas le point d\'un autre' => [Role::ChefDeProjet, 'PROJET_SAISIR_POINT_HEBDO', 'autre-cp', $refuse];
+        yield 'DP ne saisit pas le point hebdomadaire' => [Role::Directeur, 'PROJET_SAISIR_POINT_HEBDO', 'u', $refuse];
+        yield 'administrateur ne saisit pas le point hebdomadaire' => [Role::Administrateur, 'PROJET_SAISIR_POINT_HEBDO', 'u', $refuse];
         yield 'CP liste' => [Role::ChefDeProjet, 'PROJETS_LISTER', null, $accorde];
         yield 'DP liste' => [Role::Directeur, 'PROJETS_LISTER', null, $accorde];
         yield 'administrateur ne liste pas' => [Role::Administrateur, 'PROJETS_LISTER', null, $refuse];
