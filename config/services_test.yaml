@@ -51,6 +51,8 @@ services:
         alias: App\Integration\Domain\SourceAdapter
     test.App\Integration\Domain\StockageFichiers:
         alias: App\Integration\Domain\StockageFichiers
+    test.App\Integration\Application\ListerEchecs\ListerEchecsHandler:
+        alias: App\Integration\Application\ListerEchecs\ListerEchecsHandler
     test.messenger.transport.async:
         alias: messenger.transport.async
     test.App\Integration\Infrastructure\Ecriture\DbalEcritureDonnees:
