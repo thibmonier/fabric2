@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-009
+// Story: US-009, US-016
 
 namespace App\Projet\Domain;
 
@@ -15,7 +15,8 @@ interface AlerteRepository
 
     public function ouvrir(Alerte $alerte): void;
 
-    public function changerNiveau(string $id, NiveauAlerte $niveau): void;
+    /** Met à jour une alerte déjà ouverte (niveau, valeur, seuil, explication) sans la rouvrir : sa date d'ouverture est conservée. */
+    public function actualiser(string $id, NiveauAlerte $niveau, ?string $valeur, ?string $seuil, ?string $detail): void;
 
     public function clore(string $id, \DateTimeImmutable $le): void;
 }
