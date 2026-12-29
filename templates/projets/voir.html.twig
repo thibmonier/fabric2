@@ -1,4 +1,4 @@
-{# Story: US-003, US-006, US-007, US-008, US-009, US-010, US-014, US-015, US-032 #}
+{# Story: US-003, US-006, US-007, US-008, US-009, US-010, US-014, US-015, US-022, US-032 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}{{ projet.nom }} · Pilotage de La Fabrique{% endblock %}
@@ -32,9 +32,7 @@
         {% endif %}
 
         <div class="fiche__rangee">
-            <twig:Carte titre="Atterrissage dans le temps" idTitre="titre-graphique-atterrissage">
-                <p class="etat-vide">Graphique indisponible : l'historique des atterrissages n'est pas encore alimenté.</p>
-            </twig:Carte>
+            {{ component('GraphiqueAtterrissage', {projetId: projet.id}) }}
             <twig:Carte titre="Staffing sur 8 semaines" idTitre="titre-graphique-staffing">
                 {% include 'projets/_staffing.html.twig' with {staffing: staffing} only %}
             </twig:Carte>

@@ -1501,7 +1501,7 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
                     "422": {
-                        "description": "Th\u00e8me inconnu ou absent : probl\u00e8me RFC 9457, rien n'est \u00e9crit.",
+                        "description": "Aucun choix, th\u00e8me ou th\u00e8me des graphiques inconnu : probl\u00e8me RFC 9457, rien n'est \u00e9crit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1565,8 +1565,8 @@
                         "links": {}
                     }
                 },
-                "summary": "Choisit le th\u00e8me de l'application (conserv\u00e9 d'une session \u00e0 l'autre)",
-                "description": "Choisit le th\u00e8me de l'application (conserv\u00e9 d'une session \u00e0 l'autre)",
+                "summary": "Choisit le th\u00e8me de l'application et/ou celui des graphiques (conserv\u00e9s d'une session \u00e0 l'autre)",
+                "description": "Choisit le th\u00e8me de l'application et/ou celui des graphiques (conserv\u00e9s d'une session \u00e0 l'autre)",
                 "parameters": [],
                 "requestBody": {
                     "description": "The updated Preferences resource",
@@ -1574,9 +1574,7 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": [
-                                    "theme"
-                                ],
+                                "minProperties": 1,
                                 "properties": {
                                     "theme": {
                                         "type": "string",
@@ -1584,6 +1582,14 @@
                                             "clair",
                                             "sombre"
                                         ]
+                                    },
+                                    "theme_graphiques": {
+                                        "type": "string",
+                                        "enum": [
+                                            "clair",
+                                            "sombre"
+                                        ],
+                                        "description": "Graphiques sombres : sans effet tant que le th\u00e8me est clair."
                                     }
                                 }
                             }
@@ -2863,6 +2869,9 @@
                     },
                     "theme": {
                         "type": "string"
+                    },
+                    "theme_graphiques": {
+                        "type": "string"
                     }
                 }
             },
@@ -2887,6 +2896,9 @@
                                 "type": "string"
                             },
                             "theme": {
+                                "type": "string"
+                            },
+                            "theme_graphiques": {
                                 "type": "string"
                             }
                         }
@@ -3229,6 +3241,9 @@
                 "properties": {
                     "theme": {
                         "type": "string"
+                    },
+                    "theme_graphiques": {
+                        "type": "string"
                     }
                 }
             },
@@ -3241,6 +3256,9 @@
                         "type": "object",
                         "properties": {
                             "theme": {
+                                "type": "string"
+                            },
+                            "theme_graphiques": {
                                 "type": "string"
                             }
                         }
@@ -3404,6 +3422,9 @@
                     },
                     "theme": {
                         "type": "string"
+                    },
+                    "theme_graphiques": {
+                        "type": "string"
                     }
                 }
             },
@@ -3428,6 +3449,9 @@
                                 "type": "string"
                             },
                             "theme": {
+                                "type": "string"
+                            },
+                            "theme_graphiques": {
                                 "type": "string"
                             }
                         }

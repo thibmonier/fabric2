@@ -1,0 +1,33 @@
+{# Story: US-022 — carte « Atterrissage dans le temps » de la fiche projet. Garde l'identifiant de titre (titre-graphique-atterrissage). #}
+{% set historique = this.historique %}
+{% set sombres = graphiques_sombres() %}
+{% set series = this.series(historique) %}
+<twig:Carte titre="Atterrissage dans le temps" sousTitre="En jours cumulés, à la fin de chaque semaine" idTitre="titre-graphique-atterrissage" class="panneau--graphique" :data-charts="sombres ? 'dark' : null">
+    <twig:block name="actions">
+        {% if theme_courant() == 'dark' %}
+            <form method="post" action="{{ path('preferences_graphiques') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('theme') }}">
+                <input type="hidden" name="retour" value="{{ app.request.pathInfo }}">
+                <button class="graphique__bascule" type="submit" role="switch" name="theme_graphiques" value="{{ sombres ? 'clair' : 'sombre' }}" aria-checked="{{ sombres ? 'true' : 'false' }}">
+                    <span class="graphique__piste" aria-hidden="true"><span class="graphique__curseur"></span></span>Graphiques sombres
+                </button>
+            </form>
+        {% endif %}
+    </twig:block>
+    {% if historique.points is empty %}
+        <p class="etat-vide">Graphique indisponible : aucun temps importé pour ce projet, l'historique du consommé et de l'atterrissage est vide.</p>
+    {% else %}
+        {% set libelles = historique.points|map(p => p.jour|date('d/m/Y', 'Europe/Paris')) %}
+        <twig:Graphique
+            titre="Atterrissage dans le temps"
+            unite="j"
+            enteteCategorie="Semaine se terminant le"
+            :categories="historique.points|map(p => p.jour|date('d/m', 'Europe/Paris'))"
+            :libelles="libelles"
+            :series="series"
+        />
+        {% if historique.points|filter(p => p.atterrissage is not null) is empty %}
+            <p class="graphique__note">Atterrissage non calculé : aucun reste à faire saisi à ces dates.</p>
+        {% endif %}
+    {% endif %}
+</twig:Carte>

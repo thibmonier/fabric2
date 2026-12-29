@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
-// Story: US-021
+// Story: US-021, US-022
 
 namespace App\Acces\Presentation\Web;
 
 use App\Acces\Application\DefinirTheme;
+use App\Acces\Application\DefinirThemeGraphiques;
+use App\Acces\Application\DefinirThemeGraphiquesHandler;
 use App\Acces\Application\DefinirThemeHandler;
 use App\Acces\Application\UtilisateurCourant;
 use App\Acces\Domain\ThemeInconnu;
@@ -28,6 +30,7 @@ final readonly class PreferencesController
     public function __construct(
         private UtilisateurCourant $utilisateurCourant,
         private DefinirThemeHandler $definirTheme,
+        private DefinirThemeGraphiquesHandler $definirThemeGraphiques,
         private CsrfTokenManagerInterface $jetons,
     ) {}
 
@@ -41,6 +44,24 @@ final readonly class PreferencesController
 
         try {
             ($this->definirTheme)(new DefinirTheme($utilisateur->code, $requete->request->getString('theme')));
+        } catch (ThemeInconnu $erreur) {
+            throw new UnprocessableEntityHttpException($erreur->getMessage(), $erreur);
+        }
+
+        return new RedirectResponse($this->retour($requete->request->getString('retour')));
+    }
+
+    /** Option « graphiques sombres » : même handler que l'API (PUT /api/v1/moi/preferences), même jeton CSRF que le thème. */
+    #[Route('/preferences/graphiques', name: 'preferences_graphiques', methods: ['POST'])]
+    public function graphiques(Request $requete): RedirectResponse
+    {
+        $utilisateur = $this->utilisateurCourant->obtenir() ?? throw new AccessDeniedException();
+        if (!$this->jetons->isTokenValid(new CsrfToken(self::JETON_CSRF, $requete->request->getString('_csrf_token')))) {
+            throw new AccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        try {
+            ($this->definirThemeGraphiques)(new DefinirThemeGraphiques($utilisateur->code, $requete->request->getString('theme_graphiques')));
         } catch (ThemeInconnu $erreur) {
             throw new UnprocessableEntityHttpException($erreur->getMessage(), $erreur);
         }

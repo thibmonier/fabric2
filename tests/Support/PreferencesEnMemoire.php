@@ -12,6 +12,9 @@ final class PreferencesEnMemoire implements PreferenceRepository
     /** @var array<string, Theme> */
     private array $themes = [];
 
+    /** @var array<string, Theme> */
+    private array $themesGraphiques = [];
+
     public function themeDe(string $utilisateurCode): Theme
     {
         return $this->themes[$utilisateurCode] ?? Theme::parDefaut();
@@ -20,5 +23,15 @@ final class PreferencesEnMemoire implements PreferenceRepository
     public function definirTheme(string $utilisateurCode, Theme $theme): void
     {
         $this->themes[$utilisateurCode] = $theme;
+    }
+
+    public function themeGraphiquesDe(string $utilisateurCode): Theme
+    {
+        return $this->themesGraphiques[$utilisateurCode] ?? Theme::parDefaut();
+    }
+
+    public function definirThemeGraphiques(string $utilisateurCode, Theme $theme): void
+    {
+        $this->themesGraphiques[$utilisateurCode] = $theme;
     }
 }

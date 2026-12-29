@@ -54,6 +54,36 @@ final class DoctrinePreferenceRepositoryTest extends KernelTestCase
         self::assertSame(1, $this->connexion()->fetchOne('SELECT COUNT(*) FROM preference_utilisateur'));
     }
 
+    public function testSansChoixLesGraphiquesSontClairs(): void
+    {
+        self::assertSame(Theme::Clair, $this->repository->themeGraphiquesDe('camille-cp'));
+    }
+
+    public function testLeChoixDesGraphiquesSombresEstConserveSansToucherAuTheme(): void
+    {
+        $this->repository->definirThemeGraphiques('camille-cp', Theme::Sombre);
+        self::getContainer()->get(EntityManagerInterface::class)->clear();
+
+        self::assertSame(Theme::Sombre, $this->repository->themeGraphiquesDe('camille-cp'));
+        self::assertSame(Theme::Clair, $this->repository->themeDe('camille-cp'));
+    }
+
+    public function testChoisirLeThemeConserveLeChoixDesGraphiques(): void
+    {
+        $this->repository->definirThemeGraphiques('camille-cp', Theme::Sombre);
+        $this->repository->definirTheme('camille-cp', Theme::Sombre);
+        self::getContainer()->get(EntityManagerInterface::class)->clear();
+
+        self::assertSame(Theme::Sombre, $this->repository->themeGraphiquesDe('camille-cp'));
+    }
+
+    public function testLaBaseRefuseUnThemeDeGraphiquesInconnu(): void
+    {
+        $this->expectException(DriverException::class);
+
+        $this->connexion()->executeStatement("INSERT INTO preference_utilisateur (utilisateur_code, theme, theme_graphiques) VALUES ('camille-cp', 'clair', 'violet')");
+    }
+
     public function testLaBaseRefuseUnThemeInconnu(): void
     {
         $this->expectException(DriverException::class);
