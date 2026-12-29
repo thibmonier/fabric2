@@ -78,6 +78,7 @@
         "deptrac": "deptrac analyse --no-progress --fail-on-uncovered --report-uncovered",
         "styles-inline": "@php Tools/verifier-styles-inline.php templates",
         "etapes-behat": "@php Tools/verifier-etapes-behat.php tests/Behat",
+        "migrations-ctrl": "@php Tools/verifier-migrations.php migrations",
         "test": "phpunit",
         "behat": "@php -d memory_limit=512M vendor/bin/behat --colors --strict --no-interaction --no-snippets",
         "mutation": "@php -d pcov.enabled=1 vendor/bin/infection --threads=4 --no-progress",
@@ -87,6 +88,7 @@
             "@deptrac",
             "@styles-inline",
             "@etapes-behat",
+            "@migrations-ctrl",
             "@test",
             "@behat"
         ],

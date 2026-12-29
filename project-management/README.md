@@ -59,7 +59,10 @@ décision de lancer.
 
 - Créer le worktree d'une lane **depuis la branche du sprint** : `Tools/creer-worktree-lane.sh <lane> feature/<sprint> [chemin]`. Le script refuse la lane (et supprime le worktree) si son HEAD ne descend pas de `origin/feature/<sprint>` : aucun fast-forward manuel côté worker.
 - Aperçu HTTP d'une lane : `Tools/lancer-apercu.sh <projet-compose> <port>` (HTTP local, sans certificat) ; arrêt : `Tools/lancer-apercu.sh --arreter <projet-compose>`.
-- Avant de pousser : `Tools/verifier-avant-push.sh` (assets, base de test, `composer quality`, YAML de statut).
+- Plage de migrations par lane : chaque lane reçoit un préfixe de version (sprint 5 : lane T `Version2026123001xxxx`, B `…02xxxx`, C `…03xxxx`, D `…04xxxx`) ; la migration générée par Doctrine est renommée (fichier et classe) dans la plage de sa lane. `composer migrations-ctrl` échoue sur une version en double ou illisible ; `VERIFIER_PLAGE_MIGRATIONS=2026123001 Tools/verifier-avant-push.sh` échoue aussi sur une migration nouvelle hors plage.
+- Après toute fusion ou résolution de conflit : `Tools/verifier-syntaxe-php.sh` (`php -l` sur les fichiers PHP changés depuis `origin/main`, ou sur les fichiers passés en argument) ; `Tools/verifier-avant-push.sh` le lance.
+- Ajouter une story ne doit plus toucher de fichier commun : contextes Behat découverts par motif (`tests/Behat/*Context.php`), port du Domain aliasé par `#[AsAlias(Port::class)]` sur son adaptateur d'Infrastructure, table DBAL déclarée par le dépôt (`#[AutoconfigureTag('app.table_dbal', ['table' => 'nom'])]`).
+- Avant de pousser : `Tools/verifier-avant-push.sh` (assets, base de test, migrations, `php -l`, `composer quality`, YAML de statut).
 
 ## Statuts
 
