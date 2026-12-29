@@ -7,6 +7,7 @@ use App\Tests\Behat\AccueilContext;
 use App\Tests\Behat\ConnexionContext;
 use App\Tests\Behat\CoqueContext;
 use App\Tests\Behat\CorrespondanceContext;
+use App\Tests\Behat\EcheancierContext;
 use App\Tests\Behat\EcransAnnexesContext;
 use App\Tests\Behat\EnteteContext;
 use App\Tests\Behat\FicheProjetContext;
@@ -35,7 +36,7 @@ return (new Config())
             ->withSuite(
                 (new Suite('default'))
                     ->withPaths('%paths.base%/features')
-                    ->withContexts(NavigateurContext::class, ConnexionContext::class, ImportContext::class, CorrespondanceContext::class, ProjetContext::class, ThemeContext::class, FrontContext::class, CoqueContext::class, IndicateursContext::class, EnteteContext::class, EcransAnnexesContext::class, MonCompteContext::class, ResteAFaireContext::class, ListeProjetsContext::class, AccueilContext::class, FicheProjetContext::class),
+                    ->withContexts(NavigateurContext::class, ConnexionContext::class, ImportContext::class, CorrespondanceContext::class, ProjetContext::class, ThemeContext::class, FrontContext::class, CoqueContext::class, IndicateursContext::class, EnteteContext::class, EcransAnnexesContext::class, MonCompteContext::class, ResteAFaireContext::class, ListeProjetsContext::class, AccueilContext::class, FicheProjetContext::class, EcheancierContext::class),
             ),
     )
 ;
