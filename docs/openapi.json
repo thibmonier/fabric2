@@ -85,6 +85,415 @@
                 ]
             }
         },
+        "/api/v1/arbitrages/{id}/reponse": {
+            "post": {
+                "operationId": "api_arbitrages_idreponse_post",
+                "tags": [
+                    "Arbitrage"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Profil autre que le directeur (chef de projet compris) : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Demande inconnue : probl\u00e8me RFC 9457."
+                    },
+                    "409": {
+                        "description": "Demande d\u00e9j\u00e0 tranch\u00e9e ou retir\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Option absente ou hors des options de la demande : probl\u00e8me RFC 9457 qui d\u00e9signe le champ.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "200": {
+                        "description": "Arbitrage resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Arbitrage"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Arbitrage.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Tranche une demande : option retenue, commentaire facultatif (directeur seulement)",
+                "description": "La demande passe \u00ab tranch\u00e9e \u00bb avec la r\u00e9ponse, son auteur et la date.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Arbitrage identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Arbitrage resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "option"
+                                ],
+                                "properties": {
+                                    "option": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "example": 1,
+                                        "description": "Rang de l'option retenue, \u00e0 partir de 1."
+                                    },
+                                    "commentaire": {
+                                        "type": "string",
+                                        "maxLength": 1000
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
+        },
+        "/api/v1/arbitrages/{id}/retrait": {
+            "post": {
+                "operationId": "api_arbitrages_idretrait_post",
+                "tags": [
+                    "Arbitrage"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Demande d'un projet qui n'est pas celui de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Demande inconnue : probl\u00e8me RFC 9457."
+                    },
+                    "409": {
+                        "description": "Demande d\u00e9j\u00e0 tranch\u00e9e ou retir\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Arbitrage resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Arbitrage"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Arbitrage.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retire une demande non tranch\u00e9e (chef de projet du projet seulement)",
+                "description": "Retire une demande non tranch\u00e9e (chef de projet du projet seulement)",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Arbitrage identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Arbitrage resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Arbitrage"
+                            }
+                        },
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Arbitrage"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/v1/projets/{projetId}/arbitrages": {
+            "get": {
+                "operationId": "api_projets_projetIdarbitrages_get_collection",
+                "tags": [
+                    "Arbitrage"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Arbitrage collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Arbitrage"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Arbitrage.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Arbitrage.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Demandes d'arbitrage du projet (les retir\u00e9es n'y figurent plus), les ouvertes d'abord",
+                "description": "Demandes d'arbitrage du projet (les retir\u00e9es n'y figurent plus), les ouvertes d'abord",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "Arbitrage identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_projets_projetIdarbitrages_post",
+                "tags": [
+                    "Arbitrage"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de demande : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Cause, options (au moins deux) ou \u00e9ch\u00e9ance manquantes : probl\u00e8me RFC 9457 dont le d\u00e9tail nomme chaque champ manquant ; rien n'est \u00e9crit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "201": {
+                        "description": "Arbitrage resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Arbitrage"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Arbitrage.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Demande un arbitrage au directeur (chef de projet du projet seulement)",
+                "description": "La demande est enregistr\u00e9e \u00ab ouverte \u00bb et appara\u00eet sur l'accueil du directeur.",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "Arbitrage identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Arbitrage resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "cause",
+                                    "options",
+                                    "echeance"
+                                ],
+                                "properties": {
+                                    "cause": {
+                                        "type": "string",
+                                        "maxLength": 1000,
+                                        "description": "La question pos\u00e9e au directeur."
+                                    },
+                                    "options": {
+                                        "type": "array",
+                                        "minItems": 2,
+                                        "items": {
+                                            "type": "string",
+                                            "maxLength": 500
+                                        },
+                                        "example": [
+                                            "R\u00e9duire le p\u00e9rim\u00e8tre",
+                                            "Ajouter 40 jours"
+                                        ]
+                                    },
+                                    "echeance": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2027-02-05",
+                                        "description": "\u00c9ch\u00e9ance souhait\u00e9e de la d\u00e9cision."
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
+        },
         "/api/v1/correspondances": {
             "get": {
                 "operationId": "api_correspondances_get_collection",
@@ -1318,6 +1727,133 @@
                 ],
                 "description": "Les anomalies d'un import (r\u00e9solues comprises) : ce qu'il faut relier pour les corriger. Droit IMPORTER."
             },
+            "Arbitrage": {
+                "type": "object",
+                "description": "Demande d'arbitrage d'un chef de projet au directeur : une question, au moins deux options, une \u00e9ch\u00e9ance souhait\u00e9e ; le directeur\nchoisit une option et r\u00e9pond. M\u00eames handlers et m\u00eames droits (ProjetVoter) que les composants DemandeArbitrage et ReponseArbitrage.\nUne demande dont l'\u00e9ch\u00e9ance passe reste ouverte et porte `enRetard`.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "projetId": {
+                        "type": "string"
+                    },
+                    "cause": {
+                        "type": "string"
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "echeance": {
+                        "type": "string"
+                    },
+                    "statut": {
+                        "type": "string"
+                    },
+                    "enRetard": {
+                        "type": "boolean"
+                    },
+                    "demandePar": {
+                        "type": "string"
+                    },
+                    "demandeLe": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "optionRetenue": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "reponse": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reponduPar": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reponduLe": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                }
+            },
+            "Arbitrage.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "projetId": {
+                                "type": "string"
+                            },
+                            "cause": {
+                                "type": "string"
+                            },
+                            "options": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "echeance": {
+                                "type": "string"
+                            },
+                            "statut": {
+                                "type": "string"
+                            },
+                            "enRetard": {
+                                "type": "boolean"
+                            },
+                            "demandePar": {
+                                "type": "string"
+                            },
+                            "demandeLe": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "optionRetenue": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "reponse": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "reponduPar": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "reponduLe": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                ],
+                "description": "Demande d'arbitrage d'un chef de projet au directeur : une question, au moins deux options, une \u00e9ch\u00e9ance souhait\u00e9e ; le directeur\nchoisit une option et r\u00e9pond. M\u00eames handlers et m\u00eames droits (ProjetVoter) que les composants DemandeArbitrage et ReponseArbitrage.\nUne demande dont l'\u00e9ch\u00e9ance passe reste ouverte et porte `enRetard`."
+            },
             "ConstraintViolation": {
                 "type": "object",
                 "description": "Unprocessable entity",
@@ -2230,6 +2766,10 @@
         {
             "name": "Import",
             "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER."
+        },
+        {
+            "name": "Arbitrage",
+            "description": "Demande d'arbitrage d'un chef de projet au directeur : une question, au moins deux options, une \u00e9ch\u00e9ance souhait\u00e9e ; le directeur\nchoisit une option et r\u00e9pond. M\u00eames handlers et m\u00eames droits (ProjetVoter) que les composants DemandeArbitrage et ReponseArbitrage.\nUne demande dont l'\u00e9ch\u00e9ance passe reste ouverte et porte `enRetard`."
         },
         {
             "name": "IndicateursProjet",
