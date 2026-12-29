@@ -10,7 +10,7 @@ namespace App\Tests\Behat;
 final class Contextes
 {
     /**
-     * @return list<class-string>
+     * @return list<string>
      */
     public static function decouvrir(string $dossier = __DIR__, string $espace = __NAMESPACE__ . '\\', bool $verifierClasses = true): array
     {
@@ -27,7 +27,6 @@ final class Contextes
             $classes[] = $classe;
         }
 
-        /* @var list<class-string> $classes */
         return $classes;
     }
 }

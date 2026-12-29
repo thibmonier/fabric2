@@ -22,6 +22,7 @@ final class FiltreSchemaDbal
     /** @var list<string>|null */
     private ?array $tables = null;
 
+    /** @param ServiceProviderInterface<object> $depots */
     public function __construct(
         #[AutowireLocator('app.table_dbal', indexAttribute: 'table')]
         private readonly ServiceProviderInterface $depots,
