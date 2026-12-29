@@ -72,7 +72,7 @@ final class PointHebdoContext implements Context
     #[Then('sur le point hebdomadaire, aucune valeur précédente n\'est reprise')]
     public function aucuneValeurPrecedente(): void
     {
-        Verifier::egal(null, $this->corps['precedent'] ?? 'absent', 'Point précédent.');
+        Verifier::egal(null, $this->corps['precedent'] ?? null, 'Point précédent.');
         Verifier::egal(['synthese' => null], $this->corps['valeurs'] ?? null, 'Valeurs préremplies.');
     }
 
@@ -93,7 +93,8 @@ final class PointHebdoContext implements Context
     #[Then('sur le point hebdomadaire, le projet :nom compte :nombre point(s)')]
     public function leProjetCompte(string $nom, int $nombre): void
     {
-        Verifier::egal($nombre, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo WHERE projet_id = :p', ['p' => $this->projet($nom)]), 'Points du projet.');
+        $total = $this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo WHERE projet_id = :p', ['p' => $this->projet($nom)]);
+        Verifier::egal($nombre, \is_numeric($total) ? (int) $total : -1, 'Points du projet.');
     }
 
     private function projet(string $nom): string

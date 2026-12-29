@@ -77,6 +77,16 @@ THEN la réponse est 403 à l'écran et dans l'API
 
 Mesurer le temps de remplissage en démonstration (KPI du PRD).
 
+## Réponses par défaut appliquées (sprint 4, à confirmer par le PO)
+
+- Reprise de la note (synthèse) de la semaine précédente et des chiffres importés du jour ; cotations et confiance s'y ajoutent avec US-012 et US-013.
+- « Modifiable jusqu'à la semaine suivante » : **non livré** en phase API (aucune tâche du sprint ne porte la modification) ; un second enregistrement de la même semaine est refusé (409) et le point existant est proposé.
+- La semaine du point est le lundi de la semaine courante (Europe/Paris), fixée côté serveur ; le client ne la choisit pas.
+
+## Phase API (livrée)
+
+`GET /api/v1/projets/{id}/points-hebdo/nouveau`, `GET` et `POST /api/v1/projets/{id}/points-hebdo` ; table `point_hebdo` (accès DBAL, hors du modèle ORM comme `cout_profil`) ; les écrans (PointHebdo, mobile, CA-3) restent à faire une fois la maquette sombre et mobile validée.
+
 ## Tasks
 
 | ID | Type | Description | Estimation |

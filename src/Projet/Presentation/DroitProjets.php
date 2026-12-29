@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-007
+// Story: US-003, US-007, US-011
 
 namespace App\Projet\Presentation;
 
@@ -35,6 +35,14 @@ final readonly class DroitProjets
     public function exigerSaisirResteAFaire(ProjetAvecResponsable $projet): void
     {
         if (!$this->autorisations->isGranted('PROJET_SAISIR_RESTE_A_FAIRE', $projet)) {
+            throw new AccessDeniedException();
+        }
+    }
+
+    /** @throws AccessDeniedException */
+    public function exigerSaisirPointHebdo(ProjetAvecResponsable $projet): void
+    {
+        if (!$this->autorisations->isGranted('PROJET_SAISIR_POINT_HEBDO', $projet)) {
             throw new AccessDeniedException();
         }
     }

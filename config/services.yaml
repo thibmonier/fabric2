@@ -32,6 +32,8 @@ services:
     App\Projet\Domain\LotRepository: '@App\Projet\Infrastructure\Doctrine\DbalLotRepository'
     App\Projet\Domain\LotsDuProjet: '@App\Projet\Infrastructure\Doctrine\DbalLotRepository'
     App\Projet\Domain\ResteAFaireRepository: '@App\Projet\Infrastructure\Doctrine\DoctrineResteAFaireRepository'
+    App\Projet\Domain\PointHebdoRepository: '@App\Projet\Infrastructure\Doctrine\DbalPointHebdoRepository'
+    App\Projet\Domain\ChiffresProjet: '@App\Projet\Application\PointHebdoNouveau\ChiffresViaIndicateurs'
     App\Statistiques\Domain\SourceFaits: '@App\Statistiques\Infrastructure\Doctrine\DbalSourceFaits'
     App\Statistiques\Domain\ContratProjets: '@App\Statistiques\Infrastructure\Doctrine\DbalContratProjets'
     App\Statistiques\Domain\FaitsProjetRepository: '@App\Statistiques\Infrastructure\Doctrine\DbalFaitsProjetRepository'

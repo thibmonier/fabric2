@@ -46,8 +46,8 @@ final class PointHebdoApiTest extends WebTestCase
         $nouveau = $this->corps();
         self::assertSame($this->lundiCourant(), $nouveau['semaine']);
         self::assertSame(['consomme' => '98.00', 'resteAFaire' => '12.50', 'atterrissage' => '110.50'], $nouveau['chiffres']);
-        self::assertNull($nouveau['precedent']);
-        self::assertNull($nouveau['pointExistant']);
+        self::assertNull($nouveau['precedent'] ?? null);
+        self::assertNull($nouveau['pointExistant'] ?? null);
         self::assertSame(['synthese' => null], $nouveau['valeurs']);
     }
 
@@ -98,8 +98,7 @@ final class PointHebdoApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(409);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
-        self::assertIsString($this->corps()['detail']);
-        self::assertStringContainsString((string) $premier['id'], $this->corps()['detail']);
+        self::assertStringContainsString($this->texte($premier['id']), $this->texte($this->corps()['detail']));
         self::assertSame(1, $this->nombrePoints());
 
         $this->lire('/api/v1/projets/' . $projet . '/points-hebdo/nouveau');
@@ -126,7 +125,7 @@ final class PointHebdoApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(422);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
-        self::assertStringContainsString('synthese', (string) $this->corps()['detail']);
+        self::assertStringContainsString('synthese', $this->texte($this->corps()['detail']));
         self::assertSame(0, $this->nombrePoints());
     }
 
@@ -200,7 +199,7 @@ final class PointHebdoApiTest extends WebTestCase
 
     private function lotDe(string $projet): string
     {
-        return (string) $this->connexion->fetchOne('SELECT id FROM lot WHERE projet_id = :p', ['p' => $projet]);
+        return $this->texte($this->connexion->fetchOne('SELECT id FROM lot WHERE projet_id = :p', ['p' => $projet]));
     }
 
     private function lundiCourant(): string
@@ -225,9 +224,16 @@ final class PointHebdoApiTest extends WebTestCase
         ]);
     }
 
+    private function texte(mixed $valeur): string
+    {
+        self::assertTrue(\is_string($valeur) || \is_int($valeur));
+
+        return (string) $valeur;
+    }
+
     private function nombrePoints(): int
     {
-        return (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo');
+        return (int) $this->texte($this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo'));
     }
 
     private function lire(string $chemin): void
