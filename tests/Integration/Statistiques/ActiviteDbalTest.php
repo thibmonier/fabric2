@@ -120,6 +120,7 @@ final class ActiviteDbalTest extends KernelTestCase
             $this->base->ajouterAffectation($projet, $this->base->creerCollaborateur('dev'), '2027-01-04', '5');
         }
 
+        $this->lecture()->personnes(new \DateTimeImmutable('2027-01-04'), new \DateTimeImmutable('2027-01-04')); // échauffe la connexion : on mesure la requête, pas son ouverture
         $debut = microtime(true);
         $lignes = $this->lecture()->personnes(new \DateTimeImmutable('2027-01-04'), new \DateTimeImmutable('2027-01-25'));
         $duree = (microtime(true) - $debut) * 1000;
