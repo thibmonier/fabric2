@@ -26,7 +26,7 @@ lancer() { # $1 dépôt, $2 étape en échec
     : > "$TMP/journal"
     local e
     for e in importmap assets migrations tests statut; do
-        eval "export VERIFIER_COMMANDE_${e^^}=\"\$(printf 'echo %s >> %s; ' $e $TMP/journal)\$([ \"\${2:-}\" = $e ] && echo false || echo true)\""
+        eval "export VERIFIER_COMMANDE_$(echo $e | tr a-z A-Z)=\"\$(printf 'echo %s >> %s; ' $e $TMP/journal)\$([ \"\${2:-}\" = $e ] && echo false || echo true)\""
     done
     VERIFIER_RACINE="$1" VERIFIER_FICHIERS_REQUIS="phpunit.dist.xml tests/bootstrap.php .env.dist" \
         bash "$SCRIPT" > "$TMP/sortie" 2>&1
