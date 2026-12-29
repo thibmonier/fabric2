@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-006, US-007, US-009, US-031, US-033, US-034
+// Story: US-003, US-006, US-007, US-009, US-010, US-031, US-033, US-034
 
 namespace App\Projet\Presentation\Web;
 
@@ -11,6 +11,7 @@ use App\Projet\Application\ListerProjets\ListerProjetsHandler;
 use App\Projet\Application\ResteAFaire\HistoriqueResteAFaireHandler;
 use App\Projet\Application\ResteAFaire\LignesHistorique;
 use App\Projet\Application\ResteAFaire\LotsDuProjetHandler;
+use App\Projet\Application\Staffing\ConsulterStaffingHandler;
 use App\Projet\Application\VoirProjet\VoirProjetHandler;
 use App\Projet\Domain\ColonneTri;
 use App\Projet\Domain\LotResume;
@@ -37,6 +38,7 @@ final readonly class ProjetsController
         private LotsDuProjetHandler $lots,
         private HistoriqueResteAFaireHandler $historique,
         private EcheancierProjet $echeancier,
+        private ConsulterStaffingHandler $staffing,
     ) {}
 
     #[Route('/projets', name: 'projets', methods: ['GET'])]
@@ -69,6 +71,7 @@ final readonly class ProjetsController
             'lotHistorique' => $lots[0] ?? null,
             'lignes' => [] === $lots ? [] : LignesHistorique::depuis(($this->historique)($lots[0]->id)),
             'echeancier' => ($this->echeancier)($projet),
+            'staffing' => ($this->staffing)($projet->id),
         ]));
     }
 

@@ -35,6 +35,7 @@ services:
     App\Projet\Domain\EcheanceRepository: '@App\Projet\Infrastructure\Doctrine\DbalEcheanceRepository'
     App\Projet\Domain\AlerteRepository: '@App\Projet\Infrastructure\Doctrine\DbalAlerteRepository'
     App\Projet\Domain\SeuilsRepository: '@App\Projet\Infrastructure\Doctrine\DbalSeuilsRepository'
+    App\Projet\Domain\StaffingLecture: '@App\Projet\Infrastructure\Doctrine\DbalStaffingLecture'
     App\Statistiques\Domain\SourceFaits: '@App\Statistiques\Infrastructure\Doctrine\DbalSourceFaits'
     App\Statistiques\Domain\ContratProjets: '@App\Statistiques\Infrastructure\Doctrine\DbalContratProjets'
     App\Statistiques\Domain\FaitsProjetRepository: '@App\Statistiques\Infrastructure\Doctrine\DbalFaitsProjetRepository'
