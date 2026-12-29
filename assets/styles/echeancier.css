@@ -1,0 +1,107 @@
+/* Bloc Échéancier de la fiche projet (US-009). Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.echeancier {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.alerte-echeance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 16px 20px;
+  border: 1px solid var(--color-warning);
+  border-left-width: 6px;
+  border-radius: var(--radius-card);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.alerte-echeance--rouge {
+  border-color: var(--color-critical);
+  background: var(--color-critical-soft);
+  color: var(--color-critical);
+}
+
+.alerte-echeance__texte {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.alerte-echeance__badge,
+.alerte-echeance__message,
+.alerte-echeance__detail {
+  margin: 0;
+}
+
+.alerte-echeance__badge {
+  margin-bottom: 6px;
+}
+
+.alerte-echeance__message {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.alerte-echeance__detail {
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.alerte-echeance__lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 14px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-control);
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.echeancier__totaux {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+}
+
+.echeancier__totaux dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.echeancier__totaux dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* La ligne en retard est surlignée en plus du libellé de retard : la couleur n'est jamais seule. */
+.echeancier__ligne--orange > * {
+  background: var(--color-warning-soft);
+}
+
+.echeancier__ligne--rouge > * {
+  background: var(--color-critical-soft);
+}
+
+.echeancier__retard {
+  color: var(--color-text-muted);
+}
+
+/* États de facturation : le texte dit l'état, la teinte n'est qu'un renfort. */
+.statut--facturee,
+.statut--encaissee {
+  background: var(--color-good-soft);
+}

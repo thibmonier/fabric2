@@ -1,0 +1,58 @@
+{# Story: US-009 — bloc Échéancier de la fiche projet (maquette echeancier-projet) : alerte, totaux et tableau. Variable : echeancier (même lecture que l'API). #}
+{% if echeancier.lignes is empty %}
+    <p class="etat-vide" data-echeancier-vide>Aucune échéance n'est enregistrée pour ce projet. Elles apparaîtront ici dès qu'une échéance de facturation sera importée.</p>
+{% else %}
+    {% set masque = echeancier.raisonMasquage is not null %}
+    <div class="echeancier" data-echeancier>
+        {% set alerte = echeancier.alerte %}
+        {% if alerte is not null %}
+            <section class="alerte-echeance alerte-echeance--{{ alerte.niveau.value }}" role="alert" data-alerte-echeance data-niveau="{{ alerte.niveau.value }}">
+                <div class="alerte-echeance__texte">
+                    <p class="alerte-echeance__badge"><twig:Badge :etat="alerte.niveau.value == 'rouge' ? 'critique' : 'a_surveiller'" /></p>
+                    <p class="alerte-echeance__message">{{ alerte.message }}</p>
+                    <p class="alerte-echeance__detail">Règle « échéance non facturée » · « {{ alerte.libelleEcheance }} »{% if alerte.montant is not null %}, {{ alerte.montant|number_format(2, ',', ' ') }} €{% endif %}, prévue le {{ alerte.datePrevue|date('d/m/Y', false) }}.</p>
+                </div>
+                <a class="alerte-echeance__lien" href="#echeance-{{ alerte.echeanceId }}">Voir l'échéance</a>
+            </section>
+        {% endif %}
+
+        {% if masque %}
+            <p class="etat-vide" data-motif-masquage>{{ echeancier.raisonMasquage }}</p>
+        {% else %}
+            <dl class="echeancier__totaux">
+                <div><dt>Montant des échéances</dt><dd data-total="total">{{ echeancier.montantTotal|number_format(2, ',', ' ') }} €</dd></div>
+                <div><dt>Facturé</dt><dd data-total="facture">{{ echeancier.montantFacture|number_format(2, ',', ' ') }} €</dd></div>
+                <div><dt>Encaissé</dt><dd data-total="encaisse">{{ echeancier.montantEncaisse|number_format(2, ',', ' ') }} €</dd></div>
+            </dl>
+        {% endif %}
+
+        <twig:Tableau legende="Échéances de facturation, par date prévue">
+            <thead>
+            <tr>
+                <th scope="col">Échéance</th>
+                <th scope="col">Date prévue</th>
+                <th scope="col" class="table-donnees__entete--droite">Montant</th>
+                <th scope="col">État</th>
+                <th scope="col">Retard</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for ligne in echeancier.lignes %}
+                <tr id="echeance-{{ ligne.id }}" data-echeance{% if ligne.niveau is not null %} data-niveau="{{ ligne.niveau.value }}" class="echeancier__ligne--{{ ligne.niveau.value }}"{% endif %}>
+                    <th scope="row">{{ ligne.libelle }}</th>
+                    <td data-echeance-date>{{ ligne.datePrevue|date('d/m/Y', false) }}</td>
+                    <td class="nombre" data-echeance-montant>{% if ligne.montant is null %}Masqué{% else %}{{ ligne.montant|number_format(2, ',', ' ') }} €{% endif %}</td>
+                    <td><span class="statut statut--{{ ligne.statut.value }}" data-echeance-statut>{{ ligne.statut.libelle }}</span></td>
+                    <td data-echeance-retard>
+                        {%- if ligne.niveau is not null -%}
+                            <twig:Badge :etat="ligne.niveau.value == 'rouge' ? 'critique' : 'a_surveiller'" :libelle="ligne.retardLibelle" />
+                        {%- else -%}
+                            <span class="echeancier__retard">{{ ligne.retardLibelle }}</span>
+                        {%- endif -%}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </twig:Tableau>
+    </div>
+{% endif %}

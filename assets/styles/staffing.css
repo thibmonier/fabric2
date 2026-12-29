@@ -1,0 +1,56 @@
+/* Bloc Staffing de la fiche projet (US-010). Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.staffing {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.staffing__legende {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.staffing__date,
+.staffing__profil {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.staffing__vide {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.staffing__total > * {
+  border-top: 1px solid var(--color-border);
+  font-weight: 600;
+}
+
+/* Ferme, provisoire et absence se lisent au libellé ; le trait (plein, pointillé) et la teinte ne sont qu'un renfort. */
+.staffing__jours {
+  display: inline-block;
+  margin: 1px 4px 1px 0;
+  padding: 2px 8px;
+  border: 1px solid var(--mark-firm);
+  border-radius: var(--radius-chip);
+  white-space: nowrap;
+}
+
+.staffing__jours--provisoire {
+  border-style: dashed;
+  border-color: var(--mark-provisional);
+}
+
+.staffing__jours--absence {
+  border-color: var(--mark-absence);
+  background: var(--color-surface-alt);
+}
+
+.staffing__nature {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}

@@ -123,7 +123,7 @@ abstract class EcrivainDbal implements EcrivainObjets
             TypeObjet::Collaborateurs => 'collaborateur',
             TypeObjet::Projets => 'projet',
             TypeObjet::Lots => 'lot',
-            TypeObjet::Temps, TypeObjet::CoutsProfil => throw new \LogicException('Aucun objet ne référence ce type.'),
+            TypeObjet::Temps, TypeObjet::CoutsProfil, TypeObjet::Echeances, TypeObjet::Affectations, TypeObjet::Absences => throw new \LogicException('Aucun objet ne référence ce type.'),
         };
     }
 
