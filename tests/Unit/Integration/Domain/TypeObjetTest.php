@@ -72,4 +72,15 @@ final class TypeObjetTest extends TestCase
         self::assertSame(['profil'], TypeObjet::Collaborateurs->facultatives());
         self::assertSame([], TypeObjet::Temps->facultatives());
     }
+
+    // US-009 : les échéances de facturation entrent par le format commun ; la date de facturation est facultative dans l'en-tête de chaque ligne mais exigée par le statut.
+    public function testLesEcheancesSontUnTypeDeFichier(): void
+    {
+        self::assertSame(
+            ['cle_source', 'projet', 'libelle', 'date_prevue', 'montant', 'statut', 'date_facturation'],
+            TypeObjet::Echeances->entetes(),
+        );
+        self::assertSame('Échéances', TypeObjet::from('echeances')->libelle());
+        self::assertFalse(TypeObjet::Echeances->estReference());
+    }
 }

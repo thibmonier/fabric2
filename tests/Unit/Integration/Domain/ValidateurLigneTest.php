@@ -18,6 +18,11 @@ final class ValidateurLigneTest extends TestCase
         'jour' => '2026-03-02', 'jours' => '1', 'facturable' => 'oui',
     ];
 
+    private const array ECHEANCE = [
+        'cle_source' => 'E-1', 'projet' => 'P1', 'libelle' => 'Revue trimestrielle', 'date_prevue' => '2027-01-10',
+        'montant' => '14400', 'statut' => 'a_facturer', 'date_facturation' => '',
+    ];
+
     public function testUneLigneValideNeProduitAucuneAnomalie(): void
     {
         self::assertNull($this->verifier(TypeObjet::Temps, self::TEMPS));
@@ -91,6 +96,33 @@ final class ValidateurLigneTest extends TestCase
         yield 'capacité négative' => [TypeObjet::Collaborateurs, 'capacite_hebdo_jours', '-5'];
         yield 'budget trop grand' => [TypeObjet::Lots, 'budget_jours', '1000000'];
         yield 'texte trop long' => [TypeObjet::Clients, 'nom', str_repeat('a', 201)];
+        yield 'statut d\'échéance inconnu' => [TypeObjet::Echeances, 'statut', 'payee'];
+        yield 'montant d\'échéance négatif' => [TypeObjet::Echeances, 'montant', '-100'];
+    }
+
+    // US-009 CA-5 : une échéance encaissée (ou facturée) sans date de facturation est incohérente, la ligne est écartée.
+    #[DataProvider('statutsFactures')]
+    public function testUneEcheanceFactureeSansDateDeFacturationEstUneAnomalieDeValeur(string $statut): void
+    {
+        $probleme = $this->verifier(TypeObjet::Echeances, ['statut' => $statut, 'date_facturation' => ''] + self::ECHEANCE, 4);
+
+        self::assertNotNull($probleme);
+        self::assertSame(TypeAnomalie::Valeur, $probleme->type);
+        self::assertSame(4, $probleme->ligne);
+        self::assertStringContainsString('« date_facturation »', $probleme->message);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function statutsFactures(): iterable
+    {
+        yield 'encaissée' => ['encaissee'];
+        yield 'facturée' => ['facturee'];
+    }
+
+    public function testUneEcheanceFactureeAvecSaDateEstValideEtUneEcheanceAFacturerSansDateAussi(): void
+    {
+        self::assertNull($this->verifier(TypeObjet::Echeances, ['statut' => 'encaissee', 'date_facturation' => '2026-12-10'] + self::ECHEANCE));
+        self::assertNull($this->verifier(TypeObjet::Echeances, ['statut' => 'prevue', 'date_facturation' => ''] + self::ECHEANCE));
     }
 
     public function testUneCelluleFacultativeVideEstAcceptee(): void
@@ -135,6 +167,7 @@ final class ValidateurLigneTest extends TestCase
             TypeObjet::Lots => ['cle_source' => 'L1', 'projet' => 'P1', 'libelle' => 'Lot', 'budget_jours' => '120'],
             TypeObjet::Temps => self::TEMPS,
             TypeObjet::CoutsProfil => ['cle_source' => 'CP1', 'profil' => 'dev', 'cout_journalier' => '480', 'valable_du' => '2026-01-01'],
+            TypeObjet::Echeances => self::ECHEANCE,
         };
     }
 }
