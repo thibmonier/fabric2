@@ -49,6 +49,52 @@ final class PreferencesApiTest extends WebTestCase
         self::assertSame('sombre', $this->json()['theme']);
     }
 
+    // US-022 CA-2 côté API : le choix des graphiques sombres est conservé et exposé, indépendamment du thème.
+    public function testMoiExposeLesGraphiquesClairsParDefaut(): void
+    {
+        $this->ouvrirSession('camille-cp');
+
+        $this->client->request('GET', '/api/v1/moi', server: ['HTTP_ACCEPT' => 'application/json']);
+
+        self::assertSame('clair', $this->json()['theme_graphiques']);
+    }
+
+    public function testChoisirLesGraphiquesSombresLesConserveEtLesExposeSansChangerLeTheme(): void
+    {
+        $this->ouvrirSession('camille-cp');
+
+        $this->client->jsonRequest('PUT', '/api/v1/moi/preferences', ['theme_graphiques' => 'sombre'], ['HTTP_ACCEPT' => 'application/json']);
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame('sombre', $this->json()['theme_graphiques']);
+        $this->client->request('GET', '/api/v1/moi', server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertSame('sombre', $this->json()['theme_graphiques']);
+        self::assertSame('clair', $this->json()['theme']);
+    }
+
+    public function testLesDeuxChoixPeuventEtreEnvoyesEnsemble(): void
+    {
+        $this->ouvrirSession('camille-cp');
+
+        $this->client->jsonRequest('PUT', '/api/v1/moi/preferences', ['theme' => 'sombre', 'theme_graphiques' => 'sombre'], ['HTTP_ACCEPT' => 'application/json']);
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame(['theme' => 'sombre', 'theme_graphiques' => 'sombre'], $this->json());
+    }
+
+    public function testUnGraphiqueInvalideNeChangeRienMemeSiLeThemeEstValide(): void
+    {
+        $this->ouvrirSession('camille-cp');
+
+        $this->client->jsonRequest('PUT', '/api/v1/moi/preferences', ['theme' => 'sombre', 'theme_graphiques' => 'violet'], ['HTTP_ACCEPT' => 'application/json']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
+        $this->client->request('GET', '/api/v1/moi', server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertSame('clair', $this->json()['theme']);
+        self::assertSame('clair', $this->json()['theme_graphiques']);
+    }
+
     public function testLeChoixSuitLaPersonneEtNonLaSession(): void
     {
         $this->ouvrirSession('camille-cp');
@@ -86,6 +132,8 @@ final class PreferencesApiTest extends WebTestCase
         yield 'violet' => [['theme' => 'violet']];
         yield 'absent' => [[]];
         yield 'pas un texte' => [['theme' => 3]];
+        yield 'graphiques violet' => [['theme_graphiques' => 'violet']];
+        yield 'graphiques pas un texte' => [['theme_graphiques' => 3]];
     }
 
     public function testSansSessionLaReponseEst401(): void
