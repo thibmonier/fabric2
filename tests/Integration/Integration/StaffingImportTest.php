@@ -11,7 +11,6 @@ use App\Integration\Domain\Import;
 use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\LigneImport;
 use App\Integration\Domain\Source;
-use App\Integration\Domain\SourceAdapter;
 use App\Integration\Domain\Transaction;
 use App\Integration\Domain\TypeObjet;
 use App\Integration\Domain\ValidateurLigne;
