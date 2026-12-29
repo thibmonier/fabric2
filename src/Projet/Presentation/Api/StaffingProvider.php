@@ -45,6 +45,6 @@ final readonly class StaffingProvider implements ProviderInterface
             return ConsulterStaffingHandler::SEMAINES;
         }
 
-        return \is_string($valeur) && 1 === preg_match('/^\d{1,3}$/', $valeur) ? (int) $valeur : throw new UnprocessableEntityHttpException('Le paramètre « semaines » est un entier de 1 à 12.');
+        return 1 === preg_match('/^\d{1,3}$/', $valeur) ? (int) $valeur : throw new UnprocessableEntityHttpException('Le paramètre « semaines » est un entier de 1 à 12.');
     }
 }

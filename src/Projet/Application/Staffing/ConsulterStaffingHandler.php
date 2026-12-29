@@ -83,7 +83,7 @@ final readonly class ConsulterStaffingHandler
                 array_filter($siennes, static fn(AffectationSemaine $a): bool => $a->semaine == $lundi),
                 array_filter($absences, static fn(AbsenceSemaine $a): bool => (string) $collaborateurId === $a->collaborateurId && $a->semaine == $lundi),
             ), $lundis);
-            $personnes[] = new PersonneStaffing($siennes[0]->nom, $siennes[0]->profil, $cellules, Cents::somme(array_values(array_map(static fn(AffectationSemaine $a): string => $a->jours, $siennes))));
+            $personnes[] = new PersonneStaffing($siennes[0]->nom, $siennes[0]->profil, $cellules, Cents::somme(array_map(static fn(AffectationSemaine $a): string => $a->jours, $siennes)));
         }
         usort($personnes, static fn(PersonneStaffing $a, PersonneStaffing $b): int => $a->nom <=> $b->nom);
 
@@ -107,7 +107,7 @@ final readonly class ConsulterStaffingHandler
         $profils = [];
         foreach ($parProfil as $profil => $siennes) {
             $cellules = array_map(static fn(\DateTimeImmutable $lundi): CelluleStaffing => self::cellule(array_filter($siennes, static fn(AffectationSemaine $a): bool => $a->semaine == $lundi), []), $lundis);
-            $profils[] = new ProfilStaffing((string) $profil, $cellules, Cents::somme(array_values(array_map(static fn(AffectationSemaine $a): string => $a->jours, $siennes))));
+            $profils[] = new ProfilStaffing((string) $profil, $cellules, Cents::somme(array_map(static fn(AffectationSemaine $a): string => $a->jours, $siennes)));
         }
 
         return $profils;

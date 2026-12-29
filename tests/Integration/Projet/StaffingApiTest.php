@@ -15,7 +15,7 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 // US-010 : GET /api/v1/projets/{id}/staffing?semaines=8 (CA-1 à CA-3, CA-5, droits ProjetVoter, erreurs RFC 9457).
 /**
- * @phpstan-type Cellule array{ferme: string, provisoire: string, absence?: string}
+ * @phpstan-type Cellule array{ferme: string, provisoire: string, absence: string}
  * @phpstan-type Staffing array{id: string, debut: string, fin: string, semaines: list<array{debut: string, numero: int, ferme: string, provisoire: string, aucuneAffectation: bool}>, personnes: list<array{nom: string, profil: ?string, semaines: list<Cellule>, totalAffecte: string}>, profils: list<array{profil: string, semaines: list<Cellule>, total: string}>}
  */
 final class StaffingApiTest extends WebTestCase

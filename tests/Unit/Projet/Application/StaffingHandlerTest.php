@@ -55,7 +55,7 @@ final class StaffingHandlerTest extends TestCase
         self::assertSame(['0.00', '2.50', '0.00'], [$julie->cellules[1]->ferme, $julie->cellules[1]->provisoire, $julie->cellules[1]->absence]);
         self::assertSame('5.00', $julie->cellules[2]->absence);
         self::assertTrue($julie->cellules[3]->estVide());
-        self::assertFalse($julie->cellules[2]->estVide() && '0.00' === $julie->cellules[2]->absence);
+        self::assertFalse($julie->cellules[2]->estVide());
         self::assertSame('7.50', $julie->totalAffecte);
     }
 

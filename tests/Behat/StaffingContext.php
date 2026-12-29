@@ -30,8 +30,6 @@ final class StaffingContext implements Context
     private array $projets = [];
     /** @var array<string, string> */
     private array $personnes = [];
-    /** @var array<string, string> */
-    private array $profils = [];
     /** @var array<string, mixed> */
     private array $api = [];
     private ?int $statutApi = null;
@@ -196,7 +194,7 @@ final class StaffingContext implements Context
         Verifier::egal(\count($semaines), \count($this->page()->filter('[data-staffing] thead th[data-semaine]')), 'Nombre de semaines.');
         $premiere = $personnes[0] ?? null;
         \assert(\is_array($premiere));
-        Verifier::egal(rtrim(rtrim((string) $premiere['totalAffecte'], '0'), '.'), str_replace([',', ' j'], ['.', ''], trim($this->page()->filter('[data-total-personne]')->first()->text())), 'Total de la première personne.');
+        Verifier::egal(rtrim(rtrim(\is_string($premiere['totalAffecte'] ?? null) ? $premiere['totalAffecte'] : '', '0'), '.'), str_replace([',', ' j'], ['.', ''], trim($this->page()->filter('[data-total-personne]')->first()->text())), 'Total de la première personne.');
     }
 
     private function creerPersonne(string $nom, string $profil): string
