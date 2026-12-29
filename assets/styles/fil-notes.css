@@ -1,0 +1,221 @@
+/* Fil de notes de la fiche projet (US-014) : formulaire de publication, recherche, filtre par type et liste. Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.fil-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-cards);
+  align-items: flex-start;
+}
+
+.fil-notes__ajout {
+  flex: 1 1 320px;
+}
+
+.fil-notes__fil {
+  flex: 1.5 1 320px;
+}
+
+.fil-notes__formulaire,
+.fil-notes__outils {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fil-notes__outils {
+  margin-bottom: 18px;
+}
+
+.fil-notes__choix {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.fil-notes__choix legend {
+  padding: 0;
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fil-notes__puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Choix par pastille : le texte et la forme portent le sens, la bordure épaisse et le fond marquent la sélection. */
+.puce {
+  flex: 1 1 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--target-min);
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.puce--actif {
+  border: 2px solid var(--color-accent-text);
+  background: var(--color-accent-soft);
+  font-weight: 600;
+}
+
+.puce:focus-within {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+}
+
+.puce input {
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.puce__nombre {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.fil-notes .champ textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 400 14px/1.55 var(--font-sans);
+  resize: vertical;
+}
+
+.fil-notes .champ textarea[aria-invalid='true'],
+.fil-notes .champ input[aria-invalid='true'] {
+  border-color: var(--color-critical);
+  border-width: 2px;
+}
+
+.fil-notes .champ .alerte {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.fil-notes__action {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.fil-notes__action .aide,
+.fil-notes__compte {
+  margin: 0;
+}
+
+.fil-notes__champs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.fil-notes__validation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.fil-notes__validation .aide {
+  flex: 1 1 180px;
+}
+
+.fil-notes__recherche {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--target-min);
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+}
+
+.fil-notes__recherche input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: 500 14px var(--font-sans);
+}
+
+.fil-notes__liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fil-notes__liste li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.fil-notes__liste li:last-child {
+  border-bottom: 0;
+}
+
+.fil-notes__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.fil-notes__meta strong {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.fil-notes__contenu {
+  margin: 6px 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.fil-notes__suite {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+}
+
+/* Type d'une note : forme + libellé ; la décision prend l'accent, la note et l'action restent neutres. */
+.type-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--radius-chip);
+  background: var(--color-border);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.type-note--decision {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}

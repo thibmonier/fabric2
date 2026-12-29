@@ -1,0 +1,122 @@
+{# Story: US-014 — formulaire de publication à gauche, fil à droite (maquette fil-notes) ; recherche et filtre rafraîchissent le fil sans recharger la page. #}
+{% set fil = this.notes %}
+{% set erreurs = this.erreurs %}
+{% set publiee = this.publiee %}
+{% set peutNoter = this.peutNoter %}
+{% set responsables = this.responsables %}
+{% set nouveauType = this.nouveauType %}
+{% set contenu = this.contenu %}
+{% set responsable = this.responsable %}
+{% set echeance = this.echeance %}
+{% set q = this.q %}
+{% set filtre = this.filtre %}
+{# Dans le contenu d'un <twig:Carte>, `this` désigne la carte : tout ce dont le contenu a besoin est posé ici. #}
+{% set types = {note: 'Note', decision: 'Décision', action: 'Action'} %}
+{% set formes = {
+    note: '<rect x="1.5" y="1.5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+    decision: '<circle cx="6" cy="6" r="4.5"/>',
+    action: '<path d="M6 1 11.2 10.4H.8z"/>',
+} %}
+<div {{ attributes.defaults({class: 'fil-notes'}) }}>
+    {% if peutNoter %}
+        <twig:Carte titre="Ajouter une note" sousTitre="Visible du directeur dès la publication" idTitre="titre-ajout-note" class="fil-notes__ajout">
+            {% if publiee is not null %}
+                <twig:Bandeau data-fil-notes-confirmation><strong>Publié.</strong> {{ types[publiee.type.value] }} ajoutée au fil par {{ publiee.auteur|nom_affichage }}.</twig:Bandeau>
+            {% endif %}
+            <form class="fil-notes__formulaire" data-fil-notes-formulaire data-action="live#action:prevent" data-live-action-param="publier" novalidate>
+                <fieldset class="fil-notes__choix" data-type-note>
+                    <legend>Type</legend>
+                    <div class="fil-notes__puces">
+                        {% for valeur, libelle in types %}
+                            <label class="puce{{ nouveauType == valeur ? ' puce--actif' : '' }}">
+                                <input type="radio" name="type-note" value="{{ valeur }}" data-model="nouveauType"{{ nouveauType == valeur ? ' checked' : '' }}>
+                                <svg aria-hidden="true" width="9" height="9" viewBox="0 0 12 12" fill="currentColor">{{ formes[valeur]|raw }}</svg>{{ libelle }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <div class="champ">
+                    <label for="contenu-note">Contenu</label>
+                    <textarea id="contenu-note" rows="4" maxlength="2000" placeholder="Ce qui a été constaté, décidé ou reste à faire" data-model="norender|contenu"
+                              {% if erreurs.contenu is defined %}aria-invalid="true" aria-describedby="erreur-contenu-note"{% endif %}>{{ contenu }}</textarea>
+                    {% if erreurs.contenu is defined %}<p class="alerte" id="erreur-contenu-note" role="alert">{{ erreurs.contenu }}</p>{% endif %}
+                </div>
+
+                <div class="fil-notes__action">
+                    <p class="aide">Pour une action seulement :</p>
+                    <div class="fil-notes__champs">
+                        <div class="champ champ--souple">
+                            <label for="responsable-note">Responsable</label>
+                            <select id="responsable-note" data-model="norender|responsable">
+                                <option value="">Non précisé</option>
+                                {% for code in responsables %}
+                                    <option value="{{ code }}"{{ responsable == code ? ' selected' : '' }}>{{ code|nom_affichage }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="champ champ--souple">
+                            <label for="echeance-note">Échéance, facultative</label>
+                            <input type="text" id="echeance-note" inputmode="numeric" autocomplete="off" placeholder="jj/mm/aaaa" value="{{ echeance }}" data-model="norender|echeance" data-champ-echeance
+                                   {% if erreurs.echeance is defined %}aria-invalid="true" aria-describedby="erreur-echeance-note"{% endif %}>
+                            {% if erreurs.echeance is defined %}<p class="alerte" id="erreur-echeance-note" role="alert">{{ erreurs.echeance }}</p>{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fil-notes__validation">
+                    <button class="bouton bouton--principal bouton--icone" type="submit">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h7l3 3v11H5z"/><path d="M12 3v3h3M8 10h4M8 13h4"/></svg>Publier la note
+                    </button>
+                    <span class="aide">Une note publiée n'est plus modifiable.</span>
+                </div>
+            </form>
+        </twig:Carte>
+    {% endif %}
+
+    <twig:Carte titre="Fil des notes" idTitre="titre-fil-notes" class="fil-notes__fil">
+        <p class="fil-notes__compte aide" aria-live="polite" data-fil-notes-compte>Du plus récent au plus ancien · {{ fil.notes|length == 1 ? '1 note' : fil.notes|length ~ ' notes' }}{{ q is not empty or filtre is not empty ? ' trouvées' : '' }}</p>
+
+        <div class="fil-notes__outils">
+            <label class="fil-notes__recherche">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="5"/><path d="m13 13 4 4"/></svg>
+                <input type="search" aria-label="Rechercher dans les notes" placeholder="Rechercher, par exemple « recette »" value="{{ q }}" data-model="debounce(300)|q">
+            </label>
+            <fieldset class="fil-notes__choix" data-filtre-type>
+                <legend>Filtrer par type</legend>
+                <div class="fil-notes__puces">
+                    {% set filtres = {'': ['Tout', fil.total], note: ['Notes', fil.decompte.note], decision: ['Décisions', fil.decompte.decision], action: ['Actions', fil.decompte.action]} %}
+                    {% for valeur, definition in filtres %}
+                        <label class="puce{{ filtre == valeur ? ' puce--actif' : '' }}">
+                            <input type="radio" name="filtre-notes" value="{{ valeur }}" data-model="filtre"{{ filtre == valeur ? ' checked' : '' }}>
+                            {{ definition[0] }} <span class="puce__nombre">{{ definition[1] }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+        </div>
+
+        {% if fil.notes is empty %}
+            <p class="etat-vide" data-fil-notes-vide>{{ fil.total == 0 ? 'Aucune note pour l\'instant.' : 'Aucune note ne correspond à la recherche.' }}</p>
+        {% else %}
+            <ul class="fil-notes__liste">
+                {% for vue in fil.notes %}
+                    {% set note = vue.note %}
+                    <li data-note="{{ note.type.value }}">
+                        <div class="fil-notes__meta">
+                            <span class="type-note type-note--{{ note.type.value }}"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 12 12" fill="currentColor">{{ formes[note.type.value]|raw }}</svg>{{ types[note.type.value] }}</span>
+                            {% if vue.echueDepuisJours is not null %}
+                                <twig:Badge etat="critique" :libelle="'Échue depuis ' ~ (vue.echueDepuisJours == 1 ? '1 jour' : vue.echueDepuisJours ~ ' jours')" />
+                            {% endif %}
+                            <span><strong>{{ note.auteur|nom_affichage }}</strong> · {{ note.creeLe|date('d/m', 'Europe/Paris') }} à {{ note.creeLe|date('H:i', 'Europe/Paris') }}</span>
+                        </div>
+                        <p class="fil-notes__contenu" data-note-contenu>{{ note.contenu }}</p>
+                        {% if note.type.value == 'action' and (note.responsable is not null or note.echeance is not null) %}
+                            <p class="aide fil-notes__suite">{{ note.responsable is not null ? 'Responsable : ' ~ (note.responsable|nom_affichage) : '' }}{{ note.responsable is not null and note.echeance is not null ? ' · ' : '' }}{{ note.echeance is not null ? 'échéance ' ~ note.echeance|date('d/m', false) : '' }}</p>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </twig:Carte>
+</div>
