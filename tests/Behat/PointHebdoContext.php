@@ -43,6 +43,8 @@ final class PointHebdoContext implements Context
             'projet_id' => $this->projet($nom),
             'semaine' => (new \DateTimeImmutable('monday last week', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'),
             'synthese' => $note,
+            'statut_global' => 'vert',
+            'statut_affiche' => 'vert',
             'saisi_par' => 'camille-cp',
             'saisi_le' => '2026-12-21T09:00:00+01:00',
         ]);
@@ -58,8 +60,55 @@ final class PointHebdoContext implements Context
     #[When('sur le point hebdomadaire, j\'enregistre le point du projet :nom avec la note :note')]
     public function jEnregistreLePoint(string $nom, string $note): void
     {
-        $this->navigateur->appeler('POST', '/api/v1/projets/' . $this->projet($nom) . '/points-hebdo', json: json_encode(['synthese' => $note], JSON_THROW_ON_ERROR));
+        $this->navigateur->appeler('POST', '/api/v1/projets/' . $this->projet($nom) . '/points-hebdo', json: json_encode(['synthese' => $note, 'statutGlobal' => 'vert', 'cotations' => $this->cotations('vert')], JSON_THROW_ON_ERROR));
         $this->corps = $this->navigateur->reponseJson();
+    }
+
+    #[When('sur le point hebdomadaire, j\'enregistre le point du projet :nom avec le statut :statut, les axes verts et sans justification')]
+    public function jEnregistreAvecAxesVerts(string $nom, string $statut): void
+    {
+        $this->enregistrer($nom, $statut, $this->cotations('vert'), null);
+    }
+
+    #[When('sur le point hebdomadaire, j\'enregistre le point du projet :nom avec le statut :statut, les axes verts et la justification :justification')]
+    public function jEnregistreAvecAxesVertsJustifie(string $nom, string $statut, string $justification): void
+    {
+        $this->enregistrer($nom, $statut, $this->cotations('vert'), $justification);
+    }
+
+    #[When('sur le point hebdomadaire, j\'enregistre le point du projet :nom avec le statut :statut, l\'axe :axe rouge et la justification :justification')]
+    public function jEnregistreAvecUnAxeRougeJustifie(string $nom, string $statut, string $axe, string $justification): void
+    {
+        $this->enregistrer($nom, $statut, $this->cotations('vert', $axe), $justification);
+    }
+
+    #[When('sur le point hebdomadaire, j\'enregistre le point du projet :nom avec le statut :statut, l\'axe :axe rouge et sans justification')]
+    public function jEnregistreAvecUnAxeRougeSansJustification(string $nom, string $statut, string $axe): void
+    {
+        $this->enregistrer($nom, $statut, $this->cotations('vert', $axe), null);
+    }
+
+    #[Then('sur le point hebdomadaire, le point enregistré porte :nombre cotations avec leur tendance')]
+    public function lePointPorteLesCotations(int $nombre): void
+    {
+        $cotations = $this->corps['cotations'] ?? null;
+        Verifier::vrai(\is_array($cotations) && \count($cotations) === $nombre, 'Cotations du point.');
+        foreach (\is_array($cotations) ? $cotations : [] as $cotation) {
+            Verifier::vrai(\is_array($cotation) && \is_string($cotation['tendance'] ?? null), 'Chaque cotation a sa tendance.');
+        }
+    }
+
+    #[Then('sur le point hebdomadaire, le message désigne le champ :champ')]
+    public function leMessageDesigneLeChamp(string $champ): void
+    {
+        $detail = $this->corps['detail'] ?? null;
+        Verifier::vrai(\is_string($detail) && str_contains($detail, '« ' . $champ . ' »'), 'Le message désigne le champ ' . $champ . '.');
+    }
+
+    #[Then('sur le point hebdomadaire, le statut saisi est :saisi et le statut affiché est :affiche')]
+    public function lesStatuts(string $saisi, string $affiche): void
+    {
+        Verifier::egal([$saisi, $affiche], [$this->corps['statutGlobal'] ?? null, $this->corps['statutAffiche'] ?? null], 'Statuts du point.');
     }
 
     #[Then('sur le point hebdomadaire, la note reprise est :note')]
@@ -95,6 +144,20 @@ final class PointHebdoContext implements Context
     {
         $total = $this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo WHERE projet_id = :p', ['p' => $this->projet($nom)]);
         Verifier::egal($nombre, \is_numeric($total) ? (int) $total : -1, 'Points du projet.');
+    }
+
+    /** @param list<array{axe: string, niveau: string, tendance: string}> $cotations */
+    private function enregistrer(string $nom, string $statut, array $cotations, ?string $justification): void
+    {
+        $corps = ['statutGlobal' => $statut, 'cotations' => $cotations] + (null === $justification ? [] : ['justification' => $justification]);
+        $this->navigateur->appeler('POST', '/api/v1/projets/' . $this->projet($nom) . '/points-hebdo', json: json_encode($corps, JSON_THROW_ON_ERROR));
+        $this->corps = $this->navigateur->reponseJson();
+    }
+
+    /** @return list<array{axe: string, niveau: string, tendance: string}> quatre axes au niveau donné, un axe au rouge si demandé */
+    private function cotations(string $niveau, ?string $axeRouge = null): array
+    {
+        return array_map(static fn(string $axe): array => ['axe' => $axe, 'niveau' => $axe === $axeRouge ? 'rouge' : $niveau, 'tendance' => 'stable'], ['delais', 'perimetre_qualite', 'budget', 'relation_client']);
     }
 
     private function projet(string $nom): string

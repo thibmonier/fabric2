@@ -43,3 +43,31 @@ Fonctionnalité: Point hebdomadaire prérempli
     Quand sur le point hebdomadaire, j'enregistre le point du projet "Beta" avec la note "Intrus"
     Alors la réponse a le statut 403
     Et sur le point hebdomadaire, le projet "Beta" compte 0 point
+
+  @api
+  Scénario: US-012 CA-1 Les quatre axes sont cotés avec leur tendance et enregistrés avec le point
+    Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 98 j consommés et 12,5 j de reste à faire
+    Quand sur le point hebdomadaire, j'enregistre le point du projet "Alpha" avec le statut "vert", les axes verts et sans justification
+    Alors la réponse a le statut 201
+    Et sur le point hebdomadaire, le point enregistré porte 4 cotations avec leur tendance
+
+  @api
+  Scénario: US-012 CA-3 Un statut plus favorable que le pire axe est accepté avec une justification
+    Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 98 j consommés et 12,5 j de reste à faire
+    Quand sur le point hebdomadaire, j'enregistre le point du projet "Alpha" avec le statut "orange", l'axe "delais" rouge et la justification "Plan d'action validé"
+    Alors la réponse a le statut 201
+
+  @api
+  Scénario: US-012 CA-4 Un statut plus favorable que le pire axe sans justification est refusé sur le champ
+    Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 98 j consommés et 12,5 j de reste à faire
+    Quand sur le point hebdomadaire, j'enregistre le point du projet "Alpha" avec le statut "orange", l'axe "delais" rouge et sans justification
+    Alors la réponse a le statut 422
+    Et sur le point hebdomadaire, le message désigne le champ "justification"
+    Et sur le point hebdomadaire, le projet "Alpha" compte 0 point
+
+  @api
+  Scénario: US-012 CA-5 Le seuil critique impose le rouge affiché
+    Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 140 j consommés et 5 j de reste à faire
+    Quand sur le point hebdomadaire, j'enregistre le point du projet "Alpha" avec le statut "vert", les axes verts et la justification "Révision du budget en cours"
+    Alors la réponse a le statut 201
+    Et sur le point hebdomadaire, le statut saisi est "vert" et le statut affiché est "rouge"

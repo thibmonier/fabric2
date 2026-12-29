@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Projet\Application;
 
+use App\Projet\Application\EnregistrerPointHebdo\CotationSaisie;
 use App\Projet\Application\EnregistrerPointHebdo\EnregistrerPointHebdo;
 use App\Projet\Application\EnregistrerPointHebdo\EnregistrerPointHebdoHandler;
 use App\Projet\Application\ListerPointsHebdo\ListerPointsHebdoHandler;
@@ -80,7 +81,7 @@ final class PointHebdoHandlersTest extends TestCase
     public function testUneSyntheseVideNEstPasConservee(): void
     {
         self::assertNull($this->enregistrer('   ')->synthese);
-        self::assertNull((new EnregistrerPointHebdoHandler($this->points, $this->chiffres, new HorlogeFixe(new \DateTimeImmutable('2026-12-14T10:00:00+01:00'))))(new EnregistrerPointHebdo(self::PROJET, null, 'camille-cp'))->synthese);
+        self::assertNull((new EnregistrerPointHebdoHandler($this->points, $this->chiffres, new HorlogeFixe(new \DateTimeImmutable('2026-12-14T10:00:00+01:00'))))(self::commande(null))->synthese);
     }
 
     public function testUnSecondPointDeLaMemeSemaineEstRefuseEtLePointExistantProposeSansRienEcrire(): void
@@ -116,6 +117,14 @@ final class PointHebdoHandlersTest extends TestCase
         self::assertSame([], (new ListerPointsHebdoHandler($this->points))('autre'));
     }
 
+    /** Une commande complète : quatre axes verts et un statut global vert (sans justification). */
+    public static function commande(?string $synthese): EnregistrerPointHebdo
+    {
+        $cotations = array_map(static fn(string $axe): CotationSaisie => new CotationSaisie($axe, 'vert', 'stable'), ['delais', 'perimetre_qualite', 'budget', 'relation_client']);
+
+        return new EnregistrerPointHebdo(self::PROJET, $synthese, 'camille-cp', 'vert', null, $cotations);
+    }
+
     private function nouveau(): \App\Projet\Application\PointHebdoNouveau\PointHebdoPreRempli
     {
         return (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge))(new PointHebdoNouveau(self::PROJET));
@@ -125,6 +134,6 @@ final class PointHebdoHandlersTest extends TestCase
     {
         $horloge = new HorlogeFixe($instant ?? $this->horloge->instant);
 
-        return (new EnregistrerPointHebdoHandler($this->points, $this->chiffres, $horloge))(new EnregistrerPointHebdo(self::PROJET, $synthese, 'camille-cp'));
+        return (new EnregistrerPointHebdoHandler($this->points, $this->chiffres, $horloge))(self::commande($synthese));
     }
 }

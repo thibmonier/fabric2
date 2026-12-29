@@ -189,6 +189,12 @@ final class PointHebdoApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
     }
 
+    /** @return list<array{axe: string, niveau: string, tendance: string}> */
+    private static function cotationsVertes(): array
+    {
+        return array_map(static fn(string $axe): array => ['axe' => $axe, 'niveau' => 'vert', 'tendance' => 'stable'], ['delais', 'perimetre_qualite', 'budget', 'relation_client']);
+    }
+
     private function projetDe98Jours(string $chef = 'camille-cp'): string
     {
         $projet = $this->base->creerProjet($chef, '94500', '135');
@@ -219,6 +225,8 @@ final class PointHebdoApiTest extends WebTestCase
             'projet_id' => $projet,
             'semaine' => $semaine,
             'synthese' => $synthese,
+            'statut_global' => 'vert',
+            'statut_affiche' => 'vert',
             'saisi_par' => 'camille-cp',
             'saisi_le' => '2026-12-21T09:00:00+01:00',
         ]);
@@ -241,9 +249,10 @@ final class PointHebdoApiTest extends WebTestCase
         $this->client->request('GET', $chemin, server: ['HTTP_ACCEPT' => 'application/json']);
     }
 
-    /** @param array<string, mixed> $corps */
+    /** @param array<string, mixed> $corps le corps complet (quatre axes verts, statut vert) complété par le test */
     private function poster(string $projet, array $corps): void
     {
+        $corps += ['statutGlobal' => 'vert', 'cotations' => self::cotationsVertes()];
         $this->client->jsonRequest('POST', '/api/v1/projets/' . $projet . '/points-hebdo', $corps, ['HTTP_ACCEPT' => 'application/json']);
     }
 
