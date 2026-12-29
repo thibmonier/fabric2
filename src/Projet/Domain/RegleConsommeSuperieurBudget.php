@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace App\Projet\Domain;
 
-/** Seuil critique : consommé strictement supérieur au budget révisé. Remplace SeuilCritique (shortcut du sprint 4). */
+/** Seuil critique : consommé strictement supérieur au budget révisé. Remplace le seuil évalué directement au sprint 4. */
 final readonly class RegleConsommeSuperieurBudget implements RegleAlerte
 {
     public const string CODE = 'consomme_superieur_budget';

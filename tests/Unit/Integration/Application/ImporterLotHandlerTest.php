@@ -29,7 +29,6 @@ final class ImporterLotHandlerTest extends TestCase
     private ImportsEnMemoire $imports;
     private AdaptateurFictif $adaptateur;
     private \App\Tests\Support\Projet\ProjetsModifiesEnMemoire $projets;
-    private \App\Tests\Support\Projet\ProjetsModifiesEnMemoire $projets;
     private EcritureEnregistree $ecriture;
     private StockageEnMemoire $stockage;
     private HorlogeFixe $horloge;

@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Projet\Application;
 
+use App\Projet\Application\Echeancier\RecalculerEcheancesHandler;
 use App\Projet\Application\EvaluerRegles\EvaluationProjet;
 use App\Projet\Application\EvaluerRegles\EvaluerReglesProjetHandler;
-use App\Projet\Application\Echeancier\RecalculerEcheancesHandler;
+use App\Projet\Domain\Alerte;
 use App\Projet\Domain\Axe;
 use App\Projet\Domain\ChiffresImportes;
 use App\Projet\Domain\ChiffresProjet;
@@ -15,11 +16,11 @@ use App\Projet\Domain\Cotations;
 use App\Projet\Domain\Echeance;
 use App\Projet\Domain\NiveauAlerte;
 use App\Projet\Domain\PointHebdo;
+use App\Projet\Domain\ResteAFaire;
 use App\Projet\Domain\Statut;
 use App\Projet\Domain\StatutCalcule;
-use App\Projet\Domain\StatutGlobal;
 use App\Projet\Domain\StatutEcheance;
-use App\Projet\Domain\ResteAFaire;
+use App\Projet\Domain\StatutGlobal;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Projet\ChiffresFixes;
 use App\Tests\Support\Projet\EcheancesEnMemoire;
@@ -65,7 +66,7 @@ final class EvaluerReglesProjetHandlerTest extends TestCase
 
         self::assertSame(StatutCalcule::Orange, $this->recalculer());
 
-        $alerte = array_values($this->base->alertes)[0];
+        $alerte = $this->premiereAlerte();
         self::assertSame(['derive_budget', NiveauAlerte::Orange, '6.00', '5.00', 'pct'], [$alerte->regle, $alerte->niveau, $alerte->valeur, $alerte->seuil, $alerte->unite]);
         self::assertNull($alerte->echeanceId);
         self::assertSame(StatutCalcule::Orange, $this->sante->sante[self::PROJET]);
@@ -97,7 +98,7 @@ final class EvaluerReglesProjetHandlerTest extends TestCase
     {
         $this->chiffres->chiffres = new ChiffresImportes('96.00', '12.00', '339.20', '320.00');
         $this->recalculer();
-        $id = array_key_first($this->base->alertes);
+        $id = (string) array_key_first($this->base->alertes);
 
         $this->chiffres->chiffres = new ChiffresImportes('96.00', '12.00', '360.00', '320.00');
         $this->recalculer();
@@ -111,7 +112,7 @@ final class EvaluerReglesProjetHandlerTest extends TestCase
     {
         $this->chiffres->chiffres = new ChiffresImportes('96.00', '12.00', '339.20', '320.00');
         $this->recalculer();
-        $id = array_key_first($this->base->alertes);
+        $id = (string) array_key_first($this->base->alertes);
 
         $this->chiffres->chiffres = new ChiffresImportes('96.00', '12.00', '320.00', '320.00');
 
@@ -149,7 +150,7 @@ final class EvaluerReglesProjetHandlerTest extends TestCase
 
         $this->horloge->instant = new \DateTimeImmutable('2027-01-21T10:00:00+01:00');
         self::assertSame(StatutCalcule::Orange, $this->recalculer());
-        self::assertSame('point_hebdo_manquant', array_values($this->base->alertes)[0]->regle);
+        self::assertSame('point_hebdo_manquant', $this->premiereAlerte()->regle);
 
         // Le point de la semaine est saisi : l'alerte se ferme d'elle-même.
         $this->points->points[] = $this->point(new \DateTimeImmutable('2027-01-18'));
@@ -162,7 +163,7 @@ final class EvaluerReglesProjetHandlerTest extends TestCase
         $this->restes->ajouter(new ResteAFaire('r1', 'lot-1', null, '10.00', null, 'camille-cp', new \DateTimeImmutable('2026-12-31T09:00:00+01:00')));
 
         self::assertSame(StatutCalcule::Orange, $this->recalculer());
-        $alerte = array_values($this->base->alertes)[0];
+        $alerte = $this->premiereAlerte();
         self::assertSame(['reste_a_faire_ancien', '20.00'], [$alerte->regle, $alerte->valeur]);
     }
 
@@ -182,6 +183,14 @@ final class EvaluerReglesProjetHandlerTest extends TestCase
             self::assertSame([], $this->base->alertes);
             self::assertSame(0, $this->sante->ecritures);
         }
+    }
+
+    private function premiereAlerte(): Alerte
+    {
+        $alertes = array_values($this->base->alertes);
+        self::assertNotEmpty($alertes);
+
+        return $alertes[0];
     }
 
     private function recalculer(): StatutCalcule

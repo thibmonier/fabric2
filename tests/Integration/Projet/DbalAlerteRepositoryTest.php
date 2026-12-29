@@ -58,7 +58,7 @@ final class DbalAlerteRepositoryTest extends KernelTestCase
         self::assertSame([], $this->alertes()->ouvertesDuProjet($this->projet));
         $this->ouvrir('derive_budget', NiveauAlerte::Rouge);
         self::assertCount(1, $this->alertes()->ouvertesDuProjet($this->projet));
-        self::assertSame(1, (int) $this->connexion()->fetchOne('SELECT COUNT(*) FROM alerte WHERE close_le IS NOT NULL'));
+        self::assertEquals(1, $this->connexion()->fetchOne('SELECT COUNT(*) FROM alerte WHERE close_le IS NOT NULL'));
     }
 
     public function testActualiserChangeLeNiveauEtLaValeurSansRouvrir(): void
@@ -90,7 +90,7 @@ final class DbalAlerteRepositoryTest extends KernelTestCase
         $this->connexion()->executeStatement("INSERT INTO seuil (regle, niveau, valeur, unite, valide_depuis) VALUES ('derive_budget', 'orange', 7, 'pct', '2026-06-01'), ('derive_budget', 'orange', 3, 'pct', now() + interval '1 day')");
 
         self::assertSame(700, $this->seuils()->alertes()->pour('derive_budget')->orange);
-        self::assertSame(3, (int) $this->connexion()->fetchOne("SELECT COUNT(*) FROM seuil WHERE regle = 'derive_budget' AND niveau = 'orange'"));
+        self::assertEquals(3, $this->connexion()->fetchOne("SELECT COUNT(*) FROM seuil WHERE regle = 'derive_budget' AND niveau = 'orange'"));
     }
 
     private function semerSeuils(): void

@@ -134,8 +134,8 @@ final class RejeuTest extends KernelTestCase
         $messages = $transport->getSent();
         foreach (\array_slice($messages, $this->traites) as $enveloppe) {
             $message = $enveloppe->getMessage();
-            self::assertInstanceOf(ImporterLot::class, $message);
-            $handler($message);
+            // Un import appliqué demande aussi le recalcul des alertes (US-016) : ce message n'est pas celui de l'import.
+            $message instanceof ImporterLot && $handler($message);
         }
         $this->traites = \count($messages);
     }
