@@ -27,6 +27,8 @@ services:
         alias: App\Statistiques\Application\IndicateursProjetHandler
     test.App\Projet\Domain\NoteRepository:
         alias: App\Projet\Domain\NoteRepository
+    test.App\Projet\Domain\ArbitrageRepository:
+        alias: App\Projet\Domain\ArbitrageRepository
     test.App\Acces\Domain\PreferenceRepository:
         alias: App\Acces\Domain\PreferenceRepository
 
