@@ -3,7 +3,7 @@
 ## Métadonnées
 - **ID**: US-010
 - **EPIC**: EPIC-002
-- **Sprint**: sprint-4-suivi_hebdo (prévisionnel, reporté du sprint 2)
+- **Sprint**: sprint-4-suivi_hebdo
 - **Statut**: suivi dans .bmad/sprint-status.yaml
 - **Points**: 5
 - **Priorité (MoSCoW)**: Must

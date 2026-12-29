@@ -1,13 +1,13 @@
 # Backlog Index
 
-> Dernière mise à jour : 2026-12-28. Les statuts sont dans `.bmad/sprint-status.yaml` .
+> Dernière mise à jour : 2026-12-29. Les statuts sont dans `.bmad/sprint-status.yaml` .
 
 ## Résumé global
 
 | Type | Nombre | Points |
 |------|--------|--------|
 | EPICs | 6 | — |
-| User Stories | 37 (34 Must, 3 Should) | 187 |
+| User Stories | 38 (35 Must, 3 Should) | 190 |
 | Tasks | 0 (créées par `/bear-workflow:start N`) | — |
 
 ## EPICs
@@ -62,7 +62,8 @@
 | [US-035](./user-stories/US-035-accueils-cp-dp.md) | Accueils chef de projet et directeur conformes aux maquettes | EPIC-005 | 5 | FR-012, FR-015 | 3 |
 | [US-036](./user-stories/US-036-ecrans-annexes.md) | Connexion, accueil administrateur, imports et correspondances dans la charte | EPIC-005 | 5 | FR-020, FR-022 | 3 |
 | [US-037](./user-stories/US-037-mon-compte.md) | Mon compte | EPIC-005 | 3 | FR-019 | 3 |
+| [US-038](./user-stories/US-038-ecarts-demo-sprint-3.md) | Corriger les écarts de la démonstration du sprint 3 | EPIC-005 | 3 | FR-023 | 4 |
 
 ## Sprint actuel
 
-Sprint 3 « Alignement sur les maquettes » (`sprint-3-alignement_maquettes`, 2026-12-29 → 2027-01-08), 12 stories, 56 points. Sprints 1 et 2 clôturés (18 et 29 points).
+Sprint 4 « Suivi hebdomadaire » (`sprint-4-suivi_hebdo`, 2026-12-29 → 2027-01-08), 9 stories, 41 points. Sprints 1 à 3 clôturés (18, 29 et 56 points).
