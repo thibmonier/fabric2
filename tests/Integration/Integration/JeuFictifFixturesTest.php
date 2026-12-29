@@ -46,6 +46,19 @@ final class JeuFictifFixturesTest extends KernelTestCase
         self::assertSame(12, $connexion->fetchOne('SELECT COUNT(*) FROM projet'));
     }
 
+    public function testLeJeuFictifDonneUnProchainJalonAuxProjetsSuivisSansDoublonAuRechargement(): void
+    {
+        $this->charger();
+        $connexion = self::getContainer()->get(Connection::class);
+
+        // US-013 : sans jalon, le point hebdomadaire désactive la confiance ; la démonstration en a besoin
+        self::assertSame(5, $connexion->fetchOne('SELECT COUNT(DISTINCT j.projet_id) FROM jalon j JOIN projet p ON p.id = j.projet_id WHERE p.code IN (\'PRJ-002\', \'PRJ-003\', \'PRJ-005\', \'PRJ-006\', \'PRJ-008\')'));
+
+        $this->charger(sources: false);
+
+        self::assertSame(5, $connexion->fetchOne('SELECT COUNT(*) FROM jalon'));
+    }
+
     private function charger(bool $sources = true): void
     {
         $manager = self::getContainer()->get(EntityManagerInterface::class);
