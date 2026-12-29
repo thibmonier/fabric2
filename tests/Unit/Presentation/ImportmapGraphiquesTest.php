@@ -18,7 +18,7 @@ final class ImportmapGraphiquesTest extends TestCase
         self::assertArrayHasKey('echarts/dist/echarts.esm.min.mjs', $importmap);
         foreach ($importmap as $entree) {
             self::assertArrayNotHasKey('url', $entree, 'Aucune entrée n\'est servie par URL externe.');
-            self::assertStringNotContainsString('http', (string) ($entree['path'] ?? ''));
+            self::assertStringNotContainsString('http', \is_string($entree['path'] ?? null) ? $entree['path'] : '');
         }
     }
 

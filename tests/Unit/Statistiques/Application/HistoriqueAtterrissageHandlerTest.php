@@ -65,7 +65,7 @@ final class HistoriqueAtterrissageHandlerTest extends TestCase
         self::assertSame('140.00', $this->handler()(self::PROJET)->budget?->enTexte());
 
         $this->contrats->avec(self::PROJET, new ContratProjet(Quantite::depuis('135'), null, null));
-        self::assertSame('135.00', $this->handler()(self::PROJET)->budget?->enTexte());
+        self::assertSame('135.00', $this->handler()(self::PROJET)->budget->enTexte());
 
         $this->contrats->avec(self::PROJET, new ContratProjet(Quantite::zero(), null, null));
         self::assertNull($this->handler()(self::PROJET)->budget);
@@ -93,7 +93,7 @@ final class HistoriqueAtterrissageHandlerTest extends TestCase
 
         self::assertCount(26, $points);
         self::assertSame('2026-12-28', $points[25]->jour->format('Y-m-d'));
-        self::assertSame('2026-06-28', $points[0]->jour->format('Y-m-d'));
+        self::assertSame('2026-07-12', $points[0]->jour->format('Y-m-d'));
     }
 
     public function testUnProjetInconnuEstUneErreur(): void

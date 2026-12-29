@@ -74,8 +74,7 @@ final class GraphiqueAtterrissageEcranTest extends WebTestCase
 
         $figure = $this->carte()->filter('figure[data-controller=graphique]');
         self::assertCount(1, $figure);
-        $options = json_decode((string) $figure->attr('data-graphique-options-value'), true, flags: JSON_THROW_ON_ERROR);
-        self::assertIsArray($options);
+        $options = $this->options($figure);
         self::assertSame('j', $options['unite']);
         self::assertSame(['Consommé', 'Atterrissage', 'Budget'], array_column($options['series'], 'nom'));
         self::assertSame(13.0, (float) end($options['series'][1]['valeurs']));
@@ -100,8 +99,7 @@ final class GraphiqueAtterrissageEcranTest extends WebTestCase
 
         $html = (string) $this->client->getResponse()->getContent();
         self::assertStringNotContainsString(' style=', $html);
-        $options = json_decode((string) $this->carte()->filter('figure[data-controller=graphique]')->attr('data-graphique-options-value'), true, flags: JSON_THROW_ON_ERROR);
-        self::assertIsArray($options);
+        $options = $this->options($this->carte()->filter('figure[data-controller=graphique]'));
         self::assertSame(['--chart-1', '--chart-2', '--chart-text-muted'], array_column($options['series'], 'jeton'));
         self::assertDoesNotMatchRegularExpression('/"#[0-9a-fA-F]{3,6}"/', (string) $this->carte()->filter('figure')->attr('data-graphique-options-value'));
     }
@@ -201,6 +199,15 @@ final class GraphiqueAtterrissageEcranTest extends WebTestCase
         $jeton = (string) $this->client->getCrawler()->filter('form[action="/preferences/theme"] input[name=_csrf_token]')->attr('value');
         $this->client->request('POST', '/preferences/theme', ['theme' => 'sombre', 'retour' => '/projets/' . $projet, '_csrf_token' => $jeton]);
         $this->client->request('GET', '/projets/' . $projet);
+    }
+
+    /** @return array{unite: string, categories: list<string>, series: list<array{nom: string, jeton: string, valeurs: list<?float>}>} */
+    private function options(\Symfony\Component\DomCrawler\Crawler $figure): array
+    {
+        /** @var array{unite: string, categories: list<string>, series: list<array{nom: string, jeton: string, valeurs: list<?float>}>} $options */
+        $options = json_decode((string) $figure->attr('data-graphique-options-value'), true, flags: JSON_THROW_ON_ERROR);
+
+        return $options;
     }
 
     private function carte(): \Symfony\Component\DomCrawler\Crawler

@@ -59,6 +59,7 @@ final class GraphiquesContext implements Context
         Verifier::vrai(1 === \count($bouton) && str_contains($bouton->text(), $libelle), 'L\'option « ' . $libelle . ' » est proposée.');
         $this->navigateur->client()->submit($bouton->form());
         Verifier::vrai($this->navigateur->reponse()->isRedirect(), 'Le choix redirige vers la fiche.');
+        $this->navigateur->client()->followRedirect();
     }
 
     #[Then('sur la fiche graphique, le graphique est clair')]
@@ -102,7 +103,7 @@ final class GraphiquesContext implements Context
         Verifier::vrai(\count($this->carte()->filter('table tbody th[scope=row]')) >= 1, 'En-têtes de lignes.');
     }
 
-    #[Then('sur la fiche graphique, le contraste du tracé sur le fond est d\'au moins 3:1 en graphiques clairs et sombres')]
+    #[Then('sur la fiche graphique, le contraste du tracé sur le fond est d\'au moins 3 pour 1 en graphiques clairs et sombres')]
     public function leContrasteDuTraceEstSuffisant(): void
     {
         foreach ([false, true] as $sombre) {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-006
+// Story: US-006, US-022
 
 namespace App\Statistiques\Infrastructure\Doctrine;
 
@@ -41,6 +41,16 @@ final readonly class DbalSourceFaits implements SourceFaits
         }
 
         return new SommesFaits($this->consomme($projetId, $jour), $this->resteAFaire($projetId, $jour));
+    }
+
+    public function premierJourDeTemps(string $projetId): ?\DateTimeImmutable
+    {
+        if (!Uuid::isValid($projetId)) {
+            return null;
+        }
+        $jour = $this->connexion->fetchOne('SELECT MIN(jour) FROM temps WHERE projet_id = :projet', ['projet' => $projetId]);
+
+        return \is_string($jour) ? new \DateTimeImmutable($jour) : null;
     }
 
     private function consomme(string $projetId, \DateTimeImmutable $jour): Quantite

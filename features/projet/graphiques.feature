@@ -39,8 +39,8 @@ Fonctionnalité: Graphiques lisibles avec tableau de données
     Et sur la fiche graphique, le tableau de données a une légende et des en-têtes de colonnes
 
   @ecran
-  Scénario: CA-4 Le tracé tient 3:1 sur le fond dans chaque thème
-    Alors sur la fiche graphique, le contraste du tracé sur le fond est d'au moins 3:1 en graphiques clairs et sombres
+  Scénario: CA-4 Le tracé tient 3 pour 1 sur le fond dans chaque thème
+    Alors sur la fiche graphique, le contraste du tracé sur le fond est d'au moins 3 pour 1 en graphiques clairs et sombres
 
   @ecran
   Scénario: CA-5 Sans JavaScript le tableau de données reste lisible

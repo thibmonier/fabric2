@@ -1,0 +1,31 @@
+{# Story: US-022 — graphique en lignes : tableau de données rendu par le serveur (lisible sans JavaScript), graphique ECharts ajouté par le
+   contrôleur Stimulus « graphique ». Couleurs : jetons --chart-* seulement (le contrôleur les lit), jamais de style en ligne.
+   series : liste de {nom, jeton, trait ('plein'|'pointille'), valeurs (nombres ou null)} ; libelles : une ligne de tableau par catégorie. #}
+{% props titre, unite, enteteCategorie, categories, libelles, series %}
+{% set options = {titre: titre, unite: unite, categories: categories, series: series|map(s => {nom: s.nom, jeton: s.jeton, trait: s.trait, valeurs: s.valeurs})} %}
+<figure {{ attributes.defaults({class: 'graphique', 'data-controller': 'graphique', 'data-graphique-options-value': options|json_encode}) }}>
+    <div class="graphique__zone" data-graphique-target="zone"></div>
+    <figcaption class="graphique__legende">{{ titre }}, en {{ unite == 'j' ? 'jours' : unite }}, du {{ libelles|first }} au {{ libelles|last }}.</figcaption>
+    <details class="graphique__donnees" data-graphique-tableau data-graphique-target="tableau" open>
+        <summary>Tableau de données</summary>
+        <twig:Tableau :legende="titre ~ ', tableau de données'">
+            <thead>
+                <tr>
+                    <th scope="col" class="table-donnees__entete--gauche">{{ enteteCategorie }}</th>
+                    {% for serie in series %}<th scope="col" class="table-donnees__entete--droite">{{ serie.nom }} ({{ unite }})</th>{% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for libelle in libelles %}
+                    {% set rang = loop.index0 %}
+                    <tr>
+                        <th scope="row">{{ libelle }}</th>
+                        {% for serie in series %}
+                            <td class="nombre">{{ serie.valeurs[rang] is null ? 'non calculé' : serie.valeurs[rang]|number_format(2, ',', ' ') }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </twig:Tableau>
+    </details>
+</figure>

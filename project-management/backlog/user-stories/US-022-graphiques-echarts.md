@@ -98,3 +98,23 @@ Voir [definition-of-done.md](../../definition-of-done.md).
 - [ ] Tests unitaires passent
 - [ ] Tests d'intégration passent (dont droits écran et API)
 - [ ] Documentation mise à jour (OpenAPI exporté)
+
+## Réponses par défaut appliquées (sprint 4)
+
+- Premier graphique : tendance du consommé et de l'atterrissage sur la fiche projet ; palette des maquettes (jetons `--chart-*` de `theme.css`).
+
+## Écarts admis avec la maquette
+
+| Écart | Raison |
+|-------|--------|
+| Pas de pointillé bleu de « consommation prévue jusqu'à la fin » | Aucune donnée de prévision : rien n'est inventé. |
+| Titre de carte fixe « Atterrissage dans le temps » (la maquette écrit une conclusion) | Pas de moteur de phrases ; titre existant conservé. |
+| Points à la fin de chaque semaine (26 au plus), pas tous les 14 jours | Seules données datées disponibles : temps importés et restes à faire saisis. |
+| Interrupteur « Graphiques sombres » dans l'en-tête de la carte, pas dans la barre de titre | La barre de titre est partagée avec le point hebdomadaire (autre lane) ; l'option ne concerne que les graphiques. |
+| Bordure de carte via le jeton `--chart-border` (ajouté) | La maquette utilise la bordure claire même en thème sombre. |
+| ECharts complet (`echarts.esm.min.mjs`, ~1,1 Mo) et non un module allégé | Aucun outil de build ; shortcut: à remplacer par un build personnalisé (ligne, barres, ARIA) si le poids gêne. Chargé seulement sur les pages avec graphique (contrôleur Stimulus lazy). |
+| `data-charts="dark"` posé sur la carte (selecteur ajouté à `theme.css`) et non sur `<html>` | La coque (`base.html.twig`) n'est pas touchée dans ce sprint. |
+
+## Tâches du sprint 4
+
+TASK-186 à TASK-191 réalisées. Vérification dans le navigateur (Chrome, thèmes clair et sombre, option activée) : rendu SVG, aucune violation CSP en console. Choix API : `theme_graphiques` (snake_case) dans le corps du PUT, `GET /moi` et la réponse.
