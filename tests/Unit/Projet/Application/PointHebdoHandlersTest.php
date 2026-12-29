@@ -14,6 +14,7 @@ use App\Projet\Domain\PointHebdoDejaEnregistre;
 use App\Projet\Domain\PointHebdoInvalide;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Projet\ChiffresFixes;
+use App\Tests\Support\Projet\JalonsEnMemoire;
 use App\Tests\Support\Projet\PointsHebdoEnMemoire;
 use PHPUnit\Framework\TestCase;
 
@@ -81,7 +82,7 @@ final class PointHebdoHandlersTest extends TestCase
     public function testUneSyntheseVideNEstPasConservee(): void
     {
         self::assertNull($this->enregistrer('   ')->synthese);
-        self::assertNull((new EnregistrerPointHebdoHandler($this->points, $this->chiffres, new HorlogeFixe(new \DateTimeImmutable('2026-12-14T10:00:00+01:00'))))(self::commande(null))->synthese);
+        self::assertNull((new EnregistrerPointHebdoHandler($this->points, $this->chiffres, new HorlogeFixe(new \DateTimeImmutable('2026-12-14T10:00:00+01:00')), new JalonsEnMemoire()))(self::commande(null))->synthese);
     }
 
     public function testUnSecondPointDeLaMemeSemaineEstRefuseEtLePointExistantProposeSansRienEcrire(): void
@@ -118,22 +119,22 @@ final class PointHebdoHandlersTest extends TestCase
     }
 
     /** Une commande complète : quatre axes verts et un statut global vert (sans justification). */
-    public static function commande(?string $synthese): EnregistrerPointHebdo
+    public static function commande(?string $synthese, ?int $confianceJalon = null, ?string $dateJalon = null): EnregistrerPointHebdo
     {
         $cotations = array_map(static fn(string $axe): CotationSaisie => new CotationSaisie($axe, 'vert', 'stable'), ['delais', 'perimetre_qualite', 'budget', 'relation_client']);
 
-        return new EnregistrerPointHebdo(self::PROJET, $synthese, 'camille-cp', 'vert', null, $cotations);
+        return new EnregistrerPointHebdo(self::PROJET, $synthese, 'camille-cp', 'vert', null, $cotations, $confianceJalon, $dateJalon);
     }
 
     private function nouveau(): \App\Projet\Application\PointHebdoNouveau\PointHebdoPreRempli
     {
-        return (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge))(new PointHebdoNouveau(self::PROJET));
+        return (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge, new JalonsEnMemoire()))(new PointHebdoNouveau(self::PROJET));
     }
 
     private function enregistrer(?string $synthese, ?\DateTimeImmutable $instant = null): \App\Projet\Domain\PointHebdo
     {
         $horloge = new HorlogeFixe($instant ?? $this->horloge->instant);
 
-        return (new EnregistrerPointHebdoHandler($this->points, $this->chiffres, $horloge))(self::commande($synthese));
+        return (new EnregistrerPointHebdoHandler($this->points, $this->chiffres, $horloge, new JalonsEnMemoire()))(self::commande($synthese));
     }
 }

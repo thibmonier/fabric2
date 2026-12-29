@@ -71,3 +71,42 @@ Fonctionnalité: Point hebdomadaire prérempli
     Quand sur le point hebdomadaire, j'enregistre le point du projet "Alpha" avec le statut "vert", les axes verts et la justification "Révision du budget en cours"
     Alors la réponse a le statut 201
     Et sur le point hebdomadaire, le statut saisi est "vert" et le statut affiché est "rouge"
+
+  @api
+  Scénario: US-013 CA-1 Un jalon décalé de 7 jours donne une dérive de 7 jours
+    Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 98 j consommés et 12,5 j de reste à faire
+    Et sur le point hebdomadaire, le projet "Alpha" a un jalon dans 21 jours
+    Et sur le point hebdomadaire, le projet "Alpha" a un point de la semaine précédente avec le jalon dans 21 jours et la confiance 4
+    Quand sur le point hebdomadaire, j'enregistre le point du projet "Alpha" avec la confiance 3 et le jalon décalé à 28 jours
+    Alors la réponse a le statut 201
+    Et sur le point hebdomadaire, la dérive du jalon est de 7 jours
+
+  @api
+  Scénario: US-013 CA-2 Un jalon inchangé donne une dérive de 0 jour
+    Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 98 j consommés et 12,5 j de reste à faire
+    Et sur le point hebdomadaire, le projet "Alpha" a un jalon dans 21 jours
+    Et sur le point hebdomadaire, le projet "Alpha" a un point de la semaine précédente avec le jalon dans 21 jours et la confiance 4
+    Quand sur le point hebdomadaire, j'enregistre le point du projet "Alpha" avec la confiance 4 et le jalon inchangé
+    Alors sur le point hebdomadaire, la dérive du jalon est de 0 jours
+
+  @api
+  Scénario: US-013 CA-3 La confiance de la semaine précédente est préremplie
+    Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 98 j consommés et 12,5 j de reste à faire
+    Et sur le point hebdomadaire, le projet "Alpha" a un jalon dans 21 jours
+    Et sur le point hebdomadaire, le projet "Alpha" a un point de la semaine précédente avec le jalon dans 21 jours et la confiance 3
+    Quand sur le point hebdomadaire, j'ouvre le nouveau point du projet "Alpha"
+    Alors sur le point hebdomadaire, la confiance préremplie est 3
+
+  @api
+  Scénario: US-013 CA-4 Une confiance hors bornes est refusée
+    Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 98 j consommés et 12,5 j de reste à faire
+    Et sur le point hebdomadaire, le projet "Alpha" a un jalon dans 21 jours
+    Quand sur le point hebdomadaire, j'enregistre le point du projet "Alpha" avec la confiance 6 et le jalon inchangé
+    Alors la réponse a le statut 422
+    Et sur le point hebdomadaire, le message désigne le champ "confianceJalon"
+
+  @api
+  Scénario: US-013 CA-5 Un projet sans jalon désactive la confiance
+    Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 98 j consommés et 12,5 j de reste à faire
+    Quand sur le point hebdomadaire, j'ouvre le nouveau point du projet "Alpha"
+    Alors sur le point hebdomadaire, la confiance est désactivée avec l'explication "aucun jalon à venir"

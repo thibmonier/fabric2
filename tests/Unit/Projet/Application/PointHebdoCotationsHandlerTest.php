@@ -16,6 +16,7 @@ use App\Projet\Domain\Statut;
 use App\Projet\Domain\Tendance;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Projet\ChiffresFixes;
+use App\Tests\Support\Projet\JalonsEnMemoire;
 use App\Tests\Support\Projet\PointsHebdoEnMemoire;
 use PHPUnit\Framework\TestCase;
 
@@ -93,7 +94,7 @@ final class PointHebdoCotationsHandlerTest extends TestCase
     {
         $this->enregistrer('orange', 'Reprise', ['perimetre_qualite' => ['orange', 'baisse'], 'delais' => ['rouge', 'stable']], new \DateTimeImmutable('2026-12-21 10:00'));
 
-        $nouveau = (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge))(new PointHebdoNouveau(self::PROJET));
+        $nouveau = (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge, new JalonsEnMemoire()))(new PointHebdoNouveau(self::PROJET));
 
         self::assertNotNull($nouveau->cotations);
         self::assertSame(Statut::Orange, $nouveau->statutGlobal);
@@ -105,7 +106,7 @@ final class PointHebdoCotationsHandlerTest extends TestCase
     {
         $this->chiffres->chiffres = new ChiffresImportes('140.00', '5.00', '145.00', '135.00');
 
-        $nouveau = (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge))(new PointHebdoNouveau(self::PROJET));
+        $nouveau = (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge, new JalonsEnMemoire()))(new PointHebdoNouveau(self::PROJET));
 
         self::assertNull($nouveau->cotations);
         self::assertNull($nouveau->statutGlobal);
@@ -117,7 +118,7 @@ final class PointHebdoCotationsHandlerTest extends TestCase
         $cotations = $this->cotations(['budget' => ['violet', 'stable']]);
 
         try {
-            (new EnregistrerPointHebdoHandler($this->points, $this->chiffres, $this->horloge))(new EnregistrerPointHebdo(self::PROJET, null, 'camille-cp', 'vert', null, $cotations));
+            (new EnregistrerPointHebdoHandler($this->points, $this->chiffres, $this->horloge, new JalonsEnMemoire()))(new EnregistrerPointHebdo(self::PROJET, null, 'camille-cp', 'vert', null, $cotations));
             self::fail('Refus attendu.');
         } catch (PointHebdoInvalide $erreur) {
             self::assertSame('cotations.budget.niveau', $erreur->champ);
@@ -127,7 +128,7 @@ final class PointHebdoCotationsHandlerTest extends TestCase
     public function testUnStatutGlobalInconnuEstRefuse(): void
     {
         try {
-            (new EnregistrerPointHebdoHandler($this->points, $this->chiffres, $this->horloge))(new EnregistrerPointHebdo(self::PROJET, null, 'camille-cp', 'bleu', null, $this->cotations([])));
+            (new EnregistrerPointHebdoHandler($this->points, $this->chiffres, $this->horloge, new JalonsEnMemoire()))(new EnregistrerPointHebdo(self::PROJET, null, 'camille-cp', 'bleu', null, $this->cotations([])));
             self::fail('Refus attendu.');
         } catch (PointHebdoInvalide $erreur) {
             self::assertSame('statutGlobal', $erreur->champ);
@@ -139,7 +140,7 @@ final class PointHebdoCotationsHandlerTest extends TestCase
     {
         $horloge = new HorlogeFixe($instant ?? $this->horloge->instant);
 
-        return (new EnregistrerPointHebdoHandler($this->points, $this->chiffres, $horloge))(new EnregistrerPointHebdo(self::PROJET, null, 'camille-cp', $statut, $justification, $this->cotations($surcharges)));
+        return (new EnregistrerPointHebdoHandler($this->points, $this->chiffres, $horloge, new JalonsEnMemoire()))(new EnregistrerPointHebdo(self::PROJET, null, 'camille-cp', $statut, $justification, $this->cotations($surcharges)));
     }
 
     /**

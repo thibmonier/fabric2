@@ -54,6 +54,52 @@ final class PointHebdoContext implements Context
         }
     }
 
+    #[Given('sur le point hebdomadaire, le projet :nom a un jalon dans :jours jours')]
+    public function unJalon(string $nom, int $jours): void
+    {
+        $this->base->creerJalon($this->projet($nom), $this->dans($jours));
+    }
+
+    #[Given('sur le point hebdomadaire, le projet :nom a un point de la semaine précédente avec le jalon dans :jours jours et la confiance :confiance')]
+    public function unPointPrecedentAvecJalon(string $nom, int $jours, int $confiance): void
+    {
+        $this->unPointPrecedent($nom, 'Semaine précédente');
+        $jalon = $this->connexion->fetchOne('SELECT id FROM jalon WHERE projet_id = :p', ['p' => $this->projet($nom)]);
+        $this->connexion->update('point_hebdo', ['jalon_id' => $jalon, 'jalon_date' => $this->dans($jours), 'confiance_jalon' => $confiance, 'derive_jalon_jours' => 0], ['projet_id' => $this->projet($nom)]);
+    }
+
+    #[When('sur le point hebdomadaire, j\'enregistre le point du projet :nom avec la confiance :confiance et le jalon décalé à :jours jours')]
+    public function jEnregistreAvecJalonDecale(string $nom, int $confiance, int $jours): void
+    {
+        $this->enregistrer($nom, 'vert', $this->cotations('vert'), null, ['confianceJalon' => $confiance, 'dateJalon' => $this->dans($jours)]);
+    }
+
+    #[When('sur le point hebdomadaire, j\'enregistre le point du projet :nom avec la confiance :confiance et le jalon inchangé')]
+    public function jEnregistreAvecJalonInchange(string $nom, int $confiance): void
+    {
+        $this->enregistrer($nom, 'vert', $this->cotations('vert'), null, ['confianceJalon' => $confiance]);
+    }
+
+    #[Then('sur le point hebdomadaire, la dérive du jalon est de :jours jour(s)')]
+    public function laDeriveDuJalon(int $jours): void
+    {
+        $jalon = $this->corps['jalon'] ?? null;
+        Verifier::egal($jours, \is_array($jalon) ? ($jalon['deriveJours'] ?? null) : null, 'Dérive du jalon.');
+    }
+
+    #[Then('sur le point hebdomadaire, la confiance préremplie est :confiance')]
+    public function laConfiancePreremplie(int $confiance): void
+    {
+        $valeurs = $this->corps['valeurs'] ?? null;
+        Verifier::egal($confiance, \is_array($valeurs) ? ($valeurs['confianceJalon'] ?? null) : null, 'Confiance préremplie.');
+    }
+
+    #[Then('sur le point hebdomadaire, la confiance est désactivée avec l\'explication :motif')]
+    public function laConfianceEstDesactivee(string $motif): void
+    {
+        Verifier::egal([false, $motif], [$this->corps['confianceActive'] ?? null, $this->corps['confianceMotif'] ?? null], 'Confiance désactivée.');
+    }
+
     #[When('sur le point hebdomadaire, j\'ouvre le nouveau point du projet :nom')]
     public function jOuvreLeNouveauPoint(string $nom): void
     {
@@ -151,10 +197,13 @@ final class PointHebdoContext implements Context
         Verifier::egal($nombre, \is_numeric($total) ? (int) $total : -1, 'Points du projet.');
     }
 
-    /** @param list<array{axe: string, niveau: string, tendance: string}> $cotations */
-    private function enregistrer(string $nom, string $statut, array $cotations, ?string $justification): void
+    /**
+     * @param list<array{axe: string, niveau: string, tendance: string}> $cotations
+     * @param array<string, mixed>                                        $jalon
+     */
+    private function enregistrer(string $nom, string $statut, array $cotations, ?string $justification, array $jalon = []): void
     {
-        $corps = ['statutGlobal' => $statut, 'cotations' => $cotations] + (null === $justification ? [] : ['justification' => $justification]);
+        $corps = ['statutGlobal' => $statut, 'cotations' => $cotations] + (null === $justification ? [] : ['justification' => $justification]) + $jalon;
         $this->navigateur->appeler('POST', '/api/v1/projets/' . $this->projet($nom) . '/points-hebdo', json: json_encode($corps, JSON_THROW_ON_ERROR));
         $this->corps = $this->navigateur->reponseJson();
     }
@@ -163,6 +212,12 @@ final class PointHebdoContext implements Context
     private function cotations(string $niveau, ?string $axeRouge = null): array
     {
         return array_map(static fn(string $axe): array => ['axe' => $axe, 'niveau' => $axe === $axeRouge ? 'rouge' : $niveau, 'tendance' => 'stable'], ['delais', 'perimetre_qualite', 'budget', 'relation_client']);
+    }
+
+    /** Une date relative au lundi de la semaine courante : les scénarios ne dépendent pas du jour où ils tournent. */
+    private function dans(int $jours): string
+    {
+        return (new \DateTimeImmutable('monday this week', new \DateTimeZone('Europe/Paris')))->modify('+' . $jours . ' days')->format('Y-m-d');
     }
 
     private function projet(string $nom): string
