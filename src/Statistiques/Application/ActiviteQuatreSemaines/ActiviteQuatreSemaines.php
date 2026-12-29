@@ -14,11 +14,21 @@ use App\Statistiques\Domain\TauxIntercontrat;
 final readonly class ActiviteQuatreSemaines
 {
     /** @param list<SemaineActivite> $semaines */
-    public function __construct(public array $semaines, public int $personnes, public SeuilsIntercontrat $seuils) {}
+    public function __construct(public array $semaines, public int $personnes, public SeuilsIntercontrat $seuils, private bool $staffingConnu = true) {}
+
+    /** Faux quand aucune affectation n'existe sur la fenêtre : les effectifs sont dits, mais aucun taux ni alerte n'est calculé. */
+    public function staffingConnu(): bool
+    {
+        return $this->staffingConnu;
+    }
 
     /** Moyenne pondérée : total des sans mission ÷ total des disponibles de la fenêtre (null sans personne disponible). */
     public function moyenne(): ?TauxIntercontrat
     {
+        if (!$this->staffingConnu) {
+            return null;
+        }
+
         return TauxIntercontrat::calculer(
             array_sum(array_map(static fn(SemaineActivite $s): int => $s->sansMission, $this->semaines)),
             array_sum(array_map(static fn(SemaineActivite $s): int => $s->disponibles(), $this->semaines)),
