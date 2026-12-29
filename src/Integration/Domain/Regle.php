@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-009
 
 namespace App\Integration\Domain;
 
@@ -24,6 +24,7 @@ enum Regle
     case Montant;
     case MontantOptionnel;
     case TypeProjet;
+    case StatutEcheance;
 
     /**
      * @throws \InvalidArgumentException
@@ -44,6 +45,8 @@ enum Regle
             self::Date, self::DateOptionnelle => self::controlerDate($valeur),
             self::Booleen => self::controlerChoix($valeur, ['oui', 'non']),
             self::TypeProjet => self::controlerChoix($valeur, ['forfait', 'regie']),
+            // Mêmes valeurs que App\Projet\Domain\StatutEcheance : les couches Domain ne se connaissent pas (deptrac).
+            self::StatutEcheance => self::controlerChoix($valeur, ['prevue', 'a_facturer', 'facturee', 'encaissee']),
             self::Montant, self::MontantOptionnel => self::controlerMontant($valeur),
         };
     }

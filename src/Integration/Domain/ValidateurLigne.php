@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002
+// Story: US-002, US-009
 
 namespace App\Integration\Domain;
 
@@ -22,7 +22,18 @@ final class ValidateurLigne
             }
         }
 
-        return null;
+        return $this->coherence($type, $ligne);
+    }
+
+    /** Règles entre colonnes : une échéance facturée ou encaissée porte sa date de facturation (US-009 CA-5). */
+    private function coherence(TypeObjet $type, LigneImport $ligne): ?ProblemeLigne
+    {
+        $facturee = \in_array($ligne->valeur('statut'), ['facturee', 'encaissee'], true);
+        if (TypeObjet::Echeances !== $type || !$facturee || '' !== $ligne->valeur('date_facturation')) {
+            return null;
+        }
+
+        return new ProblemeLigne($ligne->numero, TypeAnomalie::Valeur, 'Colonne « date_facturation » : obligatoire pour une échéance facturée ou encaissée.');
     }
 
     private function controler(LigneImport $ligne, string $champ, Regle $regle): ?ProblemeLigne

@@ -70,7 +70,7 @@ final class EcheancesImportTest extends KernelTestCase
         );
     }
 
-    public function testUneEcheanceEncaisseeSansDateDeFacturationEstUneAnomalieEtN_EstPasAppliquee(): void
+    public function testUneEcheanceEncaisseeSansDateDeFacturationEstUneAnomalieEtNEstPasAppliquee(): void
     {
         $import = $this->importer(new AdaptateurFictif([
             $this->ligne(2, 'E1', ['statut' => 'encaissee', 'date_facturation' => '']),
@@ -107,7 +107,8 @@ final class EcheancesImportTest extends KernelTestCase
     {
         $this->importer(new AdaptateurFictif([$this->ligne(2, 'E1', [])]), TypeObjet::Echeances);
 
-        $this->expectException(\Doctrine\DBAL\Exception\CheckConstraintViolationException::class);
+        $this->expectException(\Doctrine\DBAL\Exception\DriverException::class);
+        $this->expectExceptionMessage('echeance_facturation_chk');
 
         $this->connexion()->executeStatement("UPDATE echeance SET statut = 'encaissee', date_facturation = NULL");
     }
