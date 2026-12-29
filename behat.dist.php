@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Kernel;
 use App\Tests\Behat\AccueilContext;
+use App\Tests\Behat\ArbitrageContext;
 use App\Tests\Behat\ConnexionContext;
 use App\Tests\Behat\CoqueContext;
 use App\Tests\Behat\CorrespondanceContext;
@@ -36,7 +37,7 @@ return (new Config())
             ->withSuite(
                 (new Suite('default'))
                     ->withPaths('%paths.base%/features')
-                    ->withContexts(NavigateurContext::class, ConnexionContext::class, ImportContext::class, CorrespondanceContext::class, ProjetContext::class, ThemeContext::class, FrontContext::class, CoqueContext::class, IndicateursContext::class, EnteteContext::class, EcransAnnexesContext::class, MonCompteContext::class, ResteAFaireContext::class, ListeProjetsContext::class, AccueilContext::class, FicheProjetContext::class, NotesContext::class),
+                    ->withContexts(NavigateurContext::class, ConnexionContext::class, ImportContext::class, CorrespondanceContext::class, ProjetContext::class, ThemeContext::class, FrontContext::class, CoqueContext::class, IndicateursContext::class, EnteteContext::class, EcransAnnexesContext::class, MonCompteContext::class, ResteAFaireContext::class, ListeProjetsContext::class, AccueilContext::class, FicheProjetContext::class, NotesContext::class, ArbitrageContext::class),
             ),
     )
 ;
