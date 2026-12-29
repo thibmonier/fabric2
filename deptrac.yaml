@@ -63,6 +63,9 @@ deptrac:
         - name: StatistiquesInfrastructure
           collectors:
               - { type: classLike, value: '^App\\Statistiques\\Infrastructure\\' }
+        - name: StatistiquesPresentation
+          collectors:
+              - { type: classLike, value: '^App\\Statistiques\\Presentation\\' }
         - name: StaffingDomain
           collectors:
               - { type: classLike, value: '^App\\Staffing\\Domain\\' }
@@ -104,4 +107,6 @@ deptrac:
         # Statistiques : formules et faits. Les écrans (ProjetPresentation) appellent ses cas d'usage.
         StatistiquesDomain: [SharedDomain]
         StatistiquesApplication: [StatistiquesDomain, SharedDomain, SharedApplication]
+        # Écran et API de l'activité (US-019) : les cas d'usage de Statistiques, le droit par le voter de Symfony.
+        StatistiquesPresentation: [StatistiquesDomain, StatistiquesApplication, SharedDomain, Symfony, ApiPlatform, Twig]
         StatistiquesInfrastructure: [StatistiquesDomain, StatistiquesApplication, SharedDomain, SharedApplication, Symfony, Doctrine]
