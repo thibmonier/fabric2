@@ -1,0 +1,10 @@
+{# Story: US-019 — KPI « Intercontrat » de l'accueil du directeur : la semaine au taux le plus élevé de la fenêtre. Sans taux : absence, jamais « 0 ». #}
+{% import 'accueil/_activite.html.twig' as a %}
+{% set exposee = activite.laPlusExposee %}
+{% if exposee is null %}
+    <twig:CarteKpi data-kpi="intercontrat" libelle="Intercontrat" absence="Pas encore de données" note="Le staffing des prochaines semaines n'est pas encore importé." />
+{% else %}
+    <twig:CarteKpi data-kpi="intercontrat" :libelle="'Intercontrat en S' ~ exposee.numero" :valeur="a.pourcent(exposee.taux)"
+        :note="exposee.sansMission ~ (exposee.sansMission == 1 ? ' personne sans mission' : ' personnes sans mission')"
+        :variation="exposee.niveau.libelle" :etat="a.etat(exposee.niveau)" />
+{% endif %}

@@ -1,4 +1,4 @@
-{# Story: US-001, US-015, US-035 #}
+{# Story: US-001, US-015, US-019, US-035 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Accueil du directeur de projets · Pilotage de La Fabrique{% endblock %}
@@ -19,7 +19,7 @@
             {% if coutsVisibles %}
                 <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue à terminaison" absence="Pas encore de données" note="Elle se calcule sur les projets critiques, dont la santé n'est pas encore évaluée." />
             {% endif %}
-            <twig:CarteKpi data-kpi="intercontrat" libelle="Intercontrat" absence="Pas encore de données" note="Le staffing arrivera dans un prochain sprint." />
+            {% include 'accueil/_kpi_intercontrat.html.twig' with {activite: activite} only %}
             <twig:CarteKpi data-kpi="facturation-retard" libelle="Facturation en retard" absence="Pas encore de données" note="L'échéancier arrivera dans un prochain sprint." />
         </div>
 
@@ -67,8 +67,13 @@
             {% endif %}
         </twig:Carte>
 
-        <twig:Carte titre="Staffing et ressources" sousTitre="Activité des personnes sur les prochaines semaines" idTitre="titre-staffing" data-section="staffing">
-            <p class="etat-vide">Aucune donnée de staffing pour le moment : l'activité des équipes arrivera avec le staffing.</p>
+        {% set n_personnes = activite.personnes %}
+        <twig:Carte titre="Staffing et ressources" :sousTitre="activite.staffingConnu ? (n_personnes == 1 ? 'Activité de la personne facturable sur les ' ~ activite.semaines|length ~ ' prochaines semaines' : 'Activité des ' ~ n_personnes ~ ' personnes sur les ' ~ activite.semaines|length ~ ' prochaines semaines') : 'Activité des personnes sur les prochaines semaines'" idTitre="titre-staffing" data-section="staffing">
+            {% if activite.staffingConnu %}
+                {{ component('ActiviteQuatreSemaines', {activite: activite}) }}
+            {% else %}
+                <p class="etat-vide">Aucune donnée de staffing pour le moment : aucune affectation n'est importée sur les prochaines semaines.</p>
+            {% endif %}
         </twig:Carte>
 
         <twig:Carte titre="Finance" sousTitre="Production, marge et facturation de l'entité" idTitre="titre-finance" data-section="finance">
