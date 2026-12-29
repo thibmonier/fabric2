@@ -7,309 +7,8 @@ metadata:
   end_date: "2027-01-08"
   goal: "Le chef de projet remplit son point hebdomadaire prérempli, tient son fil de notes et demande un arbitrage ; l'échéancier, le staffing et les graphiques complètent la fiche projet ; les écarts de la démonstration du sprint 3 sont corrigés"
   capacity_points: 40
+  closed_date: "2026-12-29"
 stories:
-  US-009:
-    title: "Échéancier et alerte de facturation"
-    status: "review"
-    previous_status: "in-progress"
-    tdd_phase: "done"
-    sprint_id: "sprint-4-suivi_hebdo"
-    story_points: 5
-    epic_id: "EPIC-002"
-    priority: "must"
-    dependencies: ["US-003"]
-    acceptance_criteria:
-      total: 5
-      validated: 5
-    tasks:
-      total: 8
-      completed: 8
-      list: ["TASK-137", "TASK-138", "TASK-139", "TASK-140", "TASK-141", "TASK-142", "TASK-143", "TASK-144"]
-      status:
-        TASK-137: "done"
-        TASK-138: "done"
-        TASK-139: "done"
-        TASK-140: "done"
-        TASK-141: "done"
-        TASK-142: "done"
-        TASK-143: "done"
-        TASK-144: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-29T07:51:13Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-4-suivi_hebdo (/bear-workflow:start 4)"
-      - timestamp: "2026-12-29T08:23:51Z"
-        from: "ready-for-dev"
-        to: "in-progress"
-        by: "auto-sprint"
-        reason: "auto-sprint 4 : vague 1 (workers en worktree)"
-      - timestamp: "2026-12-29T09:06:44Z"
-        from: "in-progress"
-        to: "review"
-        by: "auto-sprint"
-        reason: "Lane B fusionnée (c985a8c) ; verifier-avant-push vert : 949 tests, 131 scénarios"
-  US-010:
-    title: "Staffing prévu à 8 semaines par personne et par profil"
-    status: "review"
-    previous_status: "ready-for-dev"
-    tdd_phase: "done"
-    sprint_id: "sprint-4-suivi_hebdo"
-    story_points: 5
-    epic_id: "EPIC-002"
-    priority: "must"
-    dependencies: ["US-002"]
-    acceptance_criteria:
-      total: 5
-      validated: 5
-    tasks:
-      total: 7
-      completed: 7
-      list: ["TASK-145", "TASK-146", "TASK-147", "TASK-148", "TASK-149", "TASK-150", "TASK-151"]
-      status:
-        TASK-145: "done"
-        TASK-146: "done"
-        TASK-147: "done"
-        TASK-148: "done"
-        TASK-149: "done"
-        TASK-150: "done"
-        TASK-151: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-29T07:51:13Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-4-suivi_hebdo (/bear-workflow:start 4)"
-      - timestamp: "2026-12-29T09:06:44Z"
-        from: "ready-for-dev"
-        to: "review"
-        by: "auto-sprint"
-        reason: "Lane B fusionnée (c985a8c) ; verifier-avant-push vert : 949 tests, 131 scénarios"
-  US-011:
-    title: "Point hebdomadaire prérempli par les données importées"
-    status: "review"
-    previous_status: "in-progress"
-    tdd_phase: "done"
-    sprint_id: "sprint-4-suivi_hebdo"
-    story_points: 5
-    epic_id: "EPIC-003"
-    priority: "must"
-    dependencies: ["US-006"]
-    acceptance_criteria:
-      total: 5
-      validated: 5
-    tasks:
-      total: 7
-      completed: 7
-      list: ["TASK-152", "TASK-153", "TASK-154", "TASK-155", "TASK-156", "TASK-157", "TASK-158"]
-      status:
-        TASK-152: "done"
-        TASK-153: "done"
-        TASK-154: "done"
-        TASK-155: "done"
-        TASK-156: "done"
-        TASK-157: "done"
-        TASK-158: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-29T07:51:13Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-4-suivi_hebdo (/bear-workflow:start 4)"
-      - timestamp: "2026-12-29T08:23:52Z"
-        from: "ready-for-dev"
-        to: "in-progress"
-        by: "auto-sprint"
-        reason: "auto-sprint 4 : vague 1 (workers en worktree)"
-      - timestamp: "2026-12-29T09:02:39Z"
-        from: "in-progress"
-        to: "review"
-        by: "auto-sprint"
-        reason: "Lane C fusionnée (4e486bf) ; verifier-avant-push vert : 860 tests, 117 scénarios"
-  US-012:
-    title: "Cotations par axe et statut global justifié"
-    status: "review"
-    previous_status: "ready-for-dev"
-    tdd_phase: "done"
-    sprint_id: "sprint-4-suivi_hebdo"
-    story_points: 5
-    epic_id: "EPIC-003"
-    priority: "must"
-    dependencies: ["US-011"]
-    acceptance_criteria:
-      total: 5
-      validated: 5
-    tasks:
-      total: 7
-      completed: 7
-      list: ["TASK-159", "TASK-160", "TASK-161", "TASK-162", "TASK-163", "TASK-164", "TASK-165"]
-      status:
-        TASK-159: "done"
-        TASK-160: "done"
-        TASK-161: "done"
-        TASK-162: "done"
-        TASK-163: "done"
-        TASK-164: "done"
-        TASK-165: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-29T07:51:13Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-4-suivi_hebdo (/bear-workflow:start 4)"
-      - timestamp: "2026-12-29T09:02:39Z"
-        from: "ready-for-dev"
-        to: "review"
-        by: "auto-sprint"
-        reason: "Lane C fusionnée (4e486bf) ; verifier-avant-push vert : 860 tests, 117 scénarios"
-  US-013:
-    title: "Confiance dans le prochain jalon et dérive de date"
-    status: "review"
-    previous_status: "ready-for-dev"
-    tdd_phase: "done"
-    sprint_id: "sprint-4-suivi_hebdo"
-    story_points: 3
-    epic_id: "EPIC-003"
-    priority: "must"
-    dependencies: ["US-011"]
-    acceptance_criteria:
-      total: 5
-      validated: 5
-    tasks:
-      total: 5
-      completed: 5
-      list: ["TASK-166", "TASK-167", "TASK-168", "TASK-169", "TASK-170"]
-      status:
-        TASK-166: "done"
-        TASK-167: "done"
-        TASK-168: "done"
-        TASK-169: "done"
-        TASK-170: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-29T07:51:13Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-4-suivi_hebdo (/bear-workflow:start 4)"
-      - timestamp: "2026-12-29T09:02:39Z"
-        from: "ready-for-dev"
-        to: "review"
-        by: "auto-sprint"
-        reason: "Lane C fusionnée (4e486bf) ; verifier-avant-push vert : 860 tests, 117 scénarios"
-  US-014:
-    title: "Fil de notes CP / DP avec décisions et actions"
-    status: "review"
-    previous_status: "in-progress"
-    tdd_phase: "done"
-    sprint_id: "sprint-4-suivi_hebdo"
-    story_points: 5
-    epic_id: "EPIC-003"
-    priority: "must"
-    dependencies: ["US-003"]
-    acceptance_criteria:
-      total: 5
-      validated: 5
-    tasks:
-      total: 7
-      completed: 7
-      list: ["TASK-171", "TASK-172", "TASK-173", "TASK-174", "TASK-175", "TASK-176", "TASK-177"]
-      status:
-        TASK-171: "done"
-        TASK-172: "done"
-        TASK-173: "done"
-        TASK-174: "done"
-        TASK-175: "done"
-        TASK-176: "done"
-        TASK-177: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-29T07:51:13Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-4-suivi_hebdo (/bear-workflow:start 4)"
-      - timestamp: "2026-12-29T08:51:27Z"
-        from: "ready-for-dev"
-        to: "in-progress"
-        by: "auto-sprint"
-        reason: "auto-sprint 4 : lane D (worktree)"
-      - timestamp: "2026-12-29T16:41:48Z"
-        from: "in-progress"
-        to: "review"
-        by: "auto-sprint"
-        reason: "Lanes D et E fusionnées (93e9c02) ; verifier-avant-push vert : 1115 tests, 149 scénarios"
-  US-015:
-    title: "Demander un arbitrage et y répondre"
-    status: "review"
-    previous_status: "ready-for-dev"
-    tdd_phase: "done"
-    sprint_id: "sprint-4-suivi_hebdo"
-    story_points: 5
-    epic_id: "EPIC-003"
-    priority: "must"
-    dependencies: ["US-003"]
-    acceptance_criteria:
-      total: 5
-      validated: 5
-    tasks:
-      total: 8
-      completed: 8
-      list: ["TASK-178", "TASK-179", "TASK-180", "TASK-181", "TASK-182", "TASK-183", "TASK-184", "TASK-185"]
-      status:
-        TASK-178: "done"
-        TASK-179: "done"
-        TASK-180: "done"
-        TASK-181: "done"
-        TASK-182: "done"
-        TASK-183: "done"
-        TASK-184: "done"
-        TASK-185: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-29T07:51:13Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-4-suivi_hebdo (/bear-workflow:start 4)"
-      - timestamp: "2026-12-29T16:41:48Z"
-        from: "ready-for-dev"
-        to: "review"
-        by: "auto-sprint"
-        reason: "Lanes D et E fusionnées (93e9c02) ; verifier-avant-push vert : 1115 tests, 149 scénarios"
   US-016:
     title: "Moteur d'alertes et rouge automatique"
     status: "backlog"
@@ -415,52 +114,6 @@ stories:
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
-  US-022:
-    title: "Graphiques ECharts lisibles avec tableau de données"
-    status: "review"
-    previous_status: "in-progress"
-    tdd_phase: "done"
-    sprint_id: "sprint-4-suivi_hebdo"
-    story_points: 5
-    epic_id: "EPIC-005"
-    priority: "must"
-    dependencies: ["US-021"]
-    acceptance_criteria:
-      total: 5
-      validated: 5
-    tasks:
-      total: 7
-      completed: 7
-      list: ["TASK-186", "TASK-187", "TASK-188", "TASK-189", "TASK-190", "TASK-191", "TASK-192"]
-      status:
-        TASK-186: "done"
-        TASK-187: "done"
-        TASK-188: "done"
-        TASK-189: "done"
-        TASK-190: "done"
-        TASK-191: "done"
-        TASK-192: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-29T07:51:13Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-4-suivi_hebdo (/bear-workflow:start 4)"
-      - timestamp: "2026-12-29T09:00:53Z"
-        from: "ready-for-dev"
-        to: "in-progress"
-        by: "auto-sprint"
-        reason: "auto-sprint 4 : lane E (worktree)"
-      - timestamp: "2026-12-29T16:41:48Z"
-        from: "in-progress"
-        to: "review"
-        by: "auto-sprint"
-        reason: "Lanes D et E fusionnées (93e9c02) ; verifier-avant-push vert : 1115 tests, 149 scénarios"
   US-023:
     title: "Fraîcheur des données par source"
     status: "backlog"
@@ -524,53 +177,7 @@ stories:
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
-  US-038:
-    title: "Corriger les écarts de la démonstration du sprint 3"
-    status: "review"
-    previous_status: "in-progress"
-    tdd_phase: "done"
-    sprint_id: "sprint-4-suivi_hebdo"
-    story_points: 3
-    epic_id: "EPIC-005"
-    priority: "must"
-    dependencies: []
-    acceptance_criteria:
-      total: 5
-      validated: 5
-    tasks:
-      total: 8
-      completed: 8
-      list: ["TASK-129", "TASK-130", "TASK-131", "TASK-132", "TASK-133", "TASK-134", "TASK-135", "TASK-136"]
-      status:
-        TASK-129: "done"
-        TASK-130: "done"
-        TASK-131: "done"
-        TASK-132: "done"
-        TASK-133: "done"
-        TASK-134: "done"
-        TASK-135: "done"
-        TASK-136: "done"
-    history:
-      - timestamp: "2026-12-29T07:51:13Z"
-        from: "none"
-        to: "backlog"
-        by: "po"
-        reason: "Story créée à la planification du sprint 4 (écarts de la démonstration du sprint 3)"
-      - timestamp: "2026-12-29T07:51:13Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-4-suivi_hebdo (/bear-workflow:start 4)"
-      - timestamp: "2026-12-29T08:23:51Z"
-        from: "ready-for-dev"
-        to: "in-progress"
-        by: "auto-sprint"
-        reason: "auto-sprint 4 : vague 1 (workers en worktree)"
-      - timestamp: "2026-12-29T08:51:16Z"
-        from: "in-progress"
-        to: "review"
-        by: "auto-sprint"
-        reason: "Lane A fusionnée (76d5ef7) ; verifier-avant-push vert : 749 tests, 98 scénarios"
+
 archived_sprints:
   sprint-1-walking_skeleton:
     name: "Walking skeleton"
@@ -625,6 +232,22 @@ archived_sprints:
       US-035: { status: "done", points: 5, merged_at: "2026-12-28T23:52:26Z", merge_sha: "f625b9303e60314ab03761471329bdf3b4001f2f", pr: 9 }
       US-036: { status: "done", points: 5, merged_at: "2026-12-28T23:52:26Z", merge_sha: "f625b9303e60314ab03761471329bdf3b4001f2f", pr: 9 }
       US-037: { status: "done", points: 3, merged_at: "2026-12-28T23:52:26Z", merge_sha: "f625b9303e60314ab03761471329bdf3b4001f2f", pr: 9 }
+  sprint-4-suivi_hebdo:
+    name: "Suivi hebdomadaire"
+    closed_date: "2026-12-29"
+    points_committed: 41
+    points_delivered: 41
+    stories:
+      US-009: { status: "done", points: 5, merged_at: "2026-12-29T16:52:24Z", merge_sha: "f17220c849e6dbd7e034f70affc4b8cb03176371", pr: 13 }
+      US-010: { status: "done", points: 5, merged_at: "2026-12-29T16:52:24Z", merge_sha: "f17220c849e6dbd7e034f70affc4b8cb03176371", pr: 13 }
+      US-011: { status: "done", points: 5, merged_at: "2026-12-29T16:52:24Z", merge_sha: "f17220c849e6dbd7e034f70affc4b8cb03176371", pr: 13 }
+      US-012: { status: "done", points: 5, merged_at: "2026-12-29T16:52:24Z", merge_sha: "f17220c849e6dbd7e034f70affc4b8cb03176371", pr: 13 }
+      US-013: { status: "done", points: 3, merged_at: "2026-12-29T16:52:24Z", merge_sha: "f17220c849e6dbd7e034f70affc4b8cb03176371", pr: 13 }
+      US-014: { status: "done", points: 5, merged_at: "2026-12-29T16:52:24Z", merge_sha: "f17220c849e6dbd7e034f70affc4b8cb03176371", pr: 13 }
+      US-015: { status: "done", points: 5, merged_at: "2026-12-29T16:52:24Z", merge_sha: "f17220c849e6dbd7e034f70affc4b8cb03176371", pr: 13 }
+      US-022: { status: "done", points: 5, merged_at: "2026-12-29T16:52:24Z", merge_sha: "f17220c849e6dbd7e034f70affc4b8cb03176371", pr: 13 }
+      US-038: { status: "done", points: 3, merged_at: "2026-12-29T16:52:24Z", merge_sha: "f17220c849e6dbd7e034f70affc4b8cb03176371", pr: 13 }
+
 cross_cutting_tasks:
   TASK-125:
     title: "Worktrees des lanes créés depuis la branche du sprint"

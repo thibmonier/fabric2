@@ -41,5 +41,5 @@ phases:
   implementation:
     status: in-progress  # sprint-1-walking_skeleton clôturé le 2026-12-28 (18/18 pts) ; sprint-2-fiche_projet démarré le 2026-12-28 (29 pts)
 
-next_action: "Valider la préparation du sprint 4 (suivi hebdomadaire), puis implémenter : tâches transverses et US-038 en premier"
-next_command: "/bear-gate:check sprint 4"
+next_action: "Sprint 4 clôturé : démarrer le sprint 5 en reprenant les actions de la rétrospective du sprint 4"
+next_command: "/bear-workflow:start 5"
