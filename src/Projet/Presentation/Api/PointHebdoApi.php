@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-011
+// Story: US-011, US-012
 
 namespace App\Projet\Presentation\Api;
 
@@ -13,6 +13,7 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\RequestBody;
 use ApiPlatform\OpenApi\Model\Response;
+use App\Projet\Domain\Cotation;
 use App\Projet\Domain\PointHebdo;
 
 /**
@@ -45,11 +46,25 @@ use App\Projet\Domain\PointHebdo;
             status: 201,
             openapi: new Operation(
                 summary: 'Enregistre le point de la semaine du projet (chiffres importés figés à l\'enregistrement)',
-                description: 'Les chiffres (consommé, reste à faire, atterrissage) sont relus côté serveur, jamais reçus. Un second point de la même semaine est refusé (409) : le point existant est cité.',
+                description: 'Les chiffres (consommé, reste à faire, atterrissage) sont relus côté serveur, jamais reçus. Un second point de la même semaine est refusé (409) : le point existant est cité. Le statut affiché (`statutAffiche`) vaut rouge quand le seuil critique (consommé > budget révisé) est franchi, quel que soit le statut saisi (`statutGlobal`).',
                 requestBody: new RequestBody(content: new \ArrayObject(['application/json' => ['schema' => [
                     'type' => 'object',
+                    'required' => ['statutGlobal', 'cotations'],
                     'properties' => [
                         'synthese' => ['type' => 'string', 'maxLength' => 2000, 'description' => 'Note de la semaine.'],
+                        'statutGlobal' => ['type' => 'string', 'enum' => ['vert', 'orange', 'rouge']],
+                        'justification' => ['type' => 'string', 'maxLength' => 2000, 'description' => 'Obligatoire quand le statut global est plus favorable que le pire axe (ou que le seuil critique).'],
+                        'cotations' => [
+                            'type' => 'array',
+                            'minItems' => 4,
+                            'maxItems' => 4,
+                            'description' => 'Une cotation par axe, quatre au total.',
+                            'items' => ['type' => 'object', 'required' => ['axe', 'niveau', 'tendance'], 'properties' => [
+                                'axe' => ['type' => 'string', 'enum' => ['delais', 'perimetre_qualite', 'budget', 'relation_client']],
+                                'niveau' => ['type' => 'string', 'enum' => ['vert', 'orange', 'rouge']],
+                                'tendance' => ['type' => 'string', 'enum' => ['hausse', 'stable', 'baisse']],
+                            ]],
+                        ],
                     ],
                 ]]])),
                 responses: [
@@ -65,13 +80,20 @@ use App\Projet\Domain\PointHebdo;
 )]
 final readonly class PointHebdoApi
 {
-    /** @param array{consomme: ?string, resteAFaire: ?string, atterrissage: ?string} $chiffres jours figés à l'enregistrement */
+    /**
+     * @param array{consomme: ?string, resteAFaire: ?string, atterrissage: ?string} $chiffres    jours figés à l'enregistrement
+     * @param list<array{axe: string, niveau: string, tendance: string}>            $cotations dans l'ordre des axes
+     */
     public function __construct(
         #[ApiProperty(identifier: true)]
         public string $id,
         public string $projetId,
         public string $semaine,
         public ?string $synthese,
+        public string $statutGlobal,
+        public string $statutAffiche,
+        public ?string $justification,
+        public array $cotations,
         public array $chiffres,
         public string $saisiPar,
         public \DateTimeImmutable $saisiLe,
@@ -84,6 +106,10 @@ final readonly class PointHebdoApi
             $point->projetId,
             $point->semaine->format('Y-m-d'),
             $point->synthese,
+            $point->statutGlobal->saisi->value,
+            $point->statutGlobal->affiche->value,
+            $point->statutGlobal->justification,
+            array_map(static fn(Cotation $c): array => ['axe' => $c->axe->value, 'niveau' => $c->niveau->value, 'tendance' => $c->tendance->value], $point->cotations->toutes()),
             ['consomme' => $point->consommeJours, 'resteAFaire' => $point->resteAFaireJours, 'atterrissage' => $point->atterrissageJours],
             $point->saisiPar,
             $point->saisiLe,

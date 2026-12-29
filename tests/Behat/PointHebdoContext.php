@@ -38,8 +38,9 @@ final class PointHebdoContext implements Context
     #[Given('sur le point hebdomadaire, le projet :nom a un point de la semaine précédente avec la note :note')]
     public function unPointPrecedent(string $nom, string $note): void
     {
+        $id = Uuid::v7()->toRfc4122();
         $this->connexion->insert('point_hebdo', [
-            'id' => Uuid::v7()->toRfc4122(),
+            'id' => $id,
             'projet_id' => $this->projet($nom),
             'semaine' => (new \DateTimeImmutable('monday last week', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'),
             'synthese' => $note,
@@ -48,6 +49,9 @@ final class PointHebdoContext implements Context
             'saisi_par' => 'camille-cp',
             'saisi_le' => '2026-12-21T09:00:00+01:00',
         ]);
+        foreach (['delais', 'perimetre_qualite', 'budget', 'relation_client'] as $axe) {
+            $this->connexion->insert('cotation', ['id' => Uuid::v7()->toRfc4122(), 'point_hebdo_id' => $id, 'axe' => $axe, 'niveau' => 'vert', 'tendance' => 'stable']);
+        }
     }
 
     #[When('sur le point hebdomadaire, j\'ouvre le nouveau point du projet :nom')]
@@ -122,7 +126,8 @@ final class PointHebdoContext implements Context
     public function aucuneValeurPrecedente(): void
     {
         Verifier::egal(null, $this->corps['precedent'] ?? null, 'Point précédent.');
-        Verifier::egal(['synthese' => null], $this->corps['valeurs'] ?? null, 'Valeurs préremplies.');
+        $valeurs = $this->corps['valeurs'] ?? null;
+        Verifier::egal([null, null, null], \is_array($valeurs) ? [$valeurs['synthese'] ?? null, $valeurs['statutGlobal'] ?? null, $valeurs['cotations'] ?? null] : 'absent', 'Valeurs préremplies.');
     }
 
     #[Then('sur le point hebdomadaire, les chiffres préremplis sont :consomme, :reste et :atterrissage')]

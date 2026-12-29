@@ -37,7 +37,7 @@ final class PointHebdoCotationsHandlerTest extends TestCase
 
     public function testLesQuatreCotationsSontEnregistreesAvecLePoint(): void
     {
-        $point = $this->enregistrer('vert', null, ['delais' => ['vert', 'baisse'], 'budget' => ['orange', 'hausse']]);
+        $point = $this->enregistrer('orange', null, ['delais' => ['vert', 'baisse'], 'budget' => ['orange', 'hausse']]);
 
         self::assertCount(4, $point->cotations->toutes());
         $budget = $point->cotations->de(Axe::Budget);

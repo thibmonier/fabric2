@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-// Story: US-011
+// Story: US-011, US-012
 
 namespace App\Projet\Presentation\Api;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
+use App\Projet\Application\EnregistrerPointHebdo\CotationSaisie;
 use App\Projet\Application\EnregistrerPointHebdo\EnregistrerPointHebdo;
 use App\Projet\Application\EnregistrerPointHebdo\EnregistrerPointHebdoHandler;
 use App\Projet\Application\VoirProjet\VoirProjetHandler;
@@ -40,7 +41,7 @@ final readonly class EnregistrerPointHebdoProcessor implements ProcessorInterfac
             $this->droit->exigerSaisirPointHebdo($projet);
             $corps = $this->corps($context['request'] ?? null);
 
-            return PointHebdoApi::depuis(($this->enregistrer)(new EnregistrerPointHebdo($projet->id, $corps['synthese'], $this->auteur->code())));
+            return PointHebdoApi::depuis(($this->enregistrer)(new EnregistrerPointHebdo($projet->id, $corps['synthese'], $this->auteur->code(), $corps['statutGlobal'], $corps['justification'], $corps['cotations'])));
         } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         } catch (PointHebdoDejaEnregistre $erreur) {
@@ -50,7 +51,7 @@ final readonly class EnregistrerPointHebdoProcessor implements ProcessorInterfac
         }
     }
 
-    /** @return array{synthese: ?string} */
+    /** @return array{synthese: ?string, statutGlobal: string, justification: ?string, cotations: list<CotationSaisie>} */
     private function corps(mixed $requete): array
     {
         if (!$requete instanceof Request) {
@@ -61,11 +62,46 @@ final readonly class EnregistrerPointHebdoProcessor implements ProcessorInterfac
         } catch (\Throwable $erreur) {
             throw new UnprocessableEntityHttpException('Corps JSON invalide.', $erreur);
         }
-        $synthese = $donnees['synthese'] ?? null;
-        if (null !== $synthese && !\is_string($synthese)) {
-            throw new UnprocessableEntityHttpException('Champ « synthese » : texte attendu.');
+
+        return [
+            'synthese' => self::texteFacultatif($donnees, 'synthese'),
+            'statutGlobal' => self::texteObligatoire($donnees, 'statutGlobal'),
+            'justification' => self::texteFacultatif($donnees, 'justification'),
+            'cotations' => $this->cotations($donnees['cotations'] ?? null),
+        ];
+    }
+
+    /** @return list<CotationSaisie> */
+    private function cotations(mixed $brutes): array
+    {
+        if (!\is_array($brutes)) {
+            throw new UnprocessableEntityHttpException('Champ « cotations » : obligatoire (une cotation par axe).');
+        }
+        $cotations = [];
+        foreach ($brutes as $brute) {
+            if (!\is_array($brute) || !\is_string($brute['axe'] ?? null) || !\is_string($brute['niveau'] ?? null) || !\is_string($brute['tendance'] ?? null)) {
+                throw new UnprocessableEntityHttpException('Champ « cotations » : chaque cotation porte un axe, un niveau et une tendance (texte).');
+            }
+            $cotations[] = new CotationSaisie($brute['axe'], $brute['niveau'], $brute['tendance']);
         }
 
-        return ['synthese' => $synthese];
+        return $cotations;
+    }
+
+    /** @param array<array-key, mixed> $donnees */
+    private static function texteObligatoire(array $donnees, string $champ): string
+    {
+        return self::texteFacultatif($donnees, $champ) ?? throw new UnprocessableEntityHttpException(\sprintf('Champ « %s » : obligatoire.', $champ));
+    }
+
+    /** @param array<array-key, mixed> $donnees */
+    private static function texteFacultatif(array $donnees, string $champ): ?string
+    {
+        $valeur = $donnees[$champ] ?? null;
+        if (null !== $valeur && !\is_string($valeur)) {
+            throw new UnprocessableEntityHttpException(\sprintf('Champ « %s » : texte attendu.', $champ));
+        }
+
+        return $valeur;
     }
 }

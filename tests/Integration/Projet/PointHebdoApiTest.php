@@ -48,7 +48,8 @@ final class PointHebdoApiTest extends WebTestCase
         self::assertSame(['consomme' => '98.00', 'resteAFaire' => '12.50', 'atterrissage' => '110.50'], $nouveau['chiffres']);
         self::assertNull($nouveau['precedent'] ?? null);
         self::assertNull($nouveau['pointExistant'] ?? null);
-        self::assertSame(['synthese' => null], $nouveau['valeurs']);
+        self::assertIsArray($nouveau['valeurs']);
+        self::assertNull($nouveau['valeurs']['synthese']);
     }
 
     public function testLeNouveauPointReprendLaNoteDeLaSemainePrecedente(): void
@@ -61,7 +62,8 @@ final class PointHebdoApiTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         $nouveau = $this->corps();
-        self::assertSame(['synthese' => 'Recette en cours'], $nouveau['valeurs']);
+        self::assertIsArray($nouveau['valeurs']);
+        self::assertSame('Recette en cours', $nouveau['valeurs']['synthese']);
         self::assertIsArray($nouveau['precedent']);
         self::assertSame((new \DateTimeImmutable('monday last week', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'), $nouveau['precedent']['semaine']);
     }
@@ -220,8 +222,9 @@ final class PointHebdoApiTest extends WebTestCase
 
     private function insererPoint(string $projet, string $semaine, ?string $synthese = null): void
     {
+        $id = \Symfony\Component\Uid\Uuid::v7()->toRfc4122();
         $this->connexion->insert('point_hebdo', [
-            'id' => \Symfony\Component\Uid\Uuid::v7()->toRfc4122(),
+            'id' => $id,
             'projet_id' => $projet,
             'semaine' => $semaine,
             'synthese' => $synthese,
@@ -230,6 +233,9 @@ final class PointHebdoApiTest extends WebTestCase
             'saisi_par' => 'camille-cp',
             'saisi_le' => '2026-12-21T09:00:00+01:00',
         ]);
+        foreach (['delais', 'perimetre_qualite', 'budget', 'relation_client'] as $axe) {
+            $this->connexion->insert('cotation', ['id' => \Symfony\Component\Uid\Uuid::v7()->toRfc4122(), 'point_hebdo_id' => $id, 'axe' => $axe, 'niveau' => 'vert', 'tendance' => 'stable']);
+        }
     }
 
     private function texte(mixed $valeur): string

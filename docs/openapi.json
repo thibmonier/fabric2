@@ -651,7 +651,7 @@
                     }
                 },
                 "summary": "Enregistre le point de la semaine du projet (chiffres import\u00e9s fig\u00e9s \u00e0 l'enregistrement)",
-                "description": "Les chiffres (consomm\u00e9, reste \u00e0 faire, atterrissage) sont relus c\u00f4t\u00e9 serveur, jamais re\u00e7us. Un second point de la m\u00eame semaine est refus\u00e9 (409) : le point existant est cit\u00e9.",
+                "description": "Les chiffres (consomm\u00e9, reste \u00e0 faire, atterrissage) sont relus c\u00f4t\u00e9 serveur, jamais re\u00e7us. Un second point de la m\u00eame semaine est refus\u00e9 (409) : le point existant est cit\u00e9. Le statut affich\u00e9 (`statutAffiche`) vaut rouge quand le seuil critique (consomm\u00e9 > budget r\u00e9vis\u00e9) est franchi, quel que soit le statut saisi (`statutGlobal`).",
                 "parameters": [
                     {
                         "name": "projetId",
@@ -672,11 +672,69 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
+                                "required": [
+                                    "statutGlobal",
+                                    "cotations"
+                                ],
                                 "properties": {
                                     "synthese": {
                                         "type": "string",
                                         "maxLength": 2000,
                                         "description": "Note de la semaine."
+                                    },
+                                    "statutGlobal": {
+                                        "type": "string",
+                                        "enum": [
+                                            "vert",
+                                            "orange",
+                                            "rouge"
+                                        ]
+                                    },
+                                    "justification": {
+                                        "type": "string",
+                                        "maxLength": 2000,
+                                        "description": "Obligatoire quand le statut global est plus favorable que le pire axe (ou que le seuil critique)."
+                                    },
+                                    "cotations": {
+                                        "type": "array",
+                                        "minItems": 4,
+                                        "maxItems": 4,
+                                        "description": "Une cotation par axe, quatre au total.",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "axe",
+                                                "niveau",
+                                                "tendance"
+                                            ],
+                                            "properties": {
+                                                "axe": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "delais",
+                                                        "perimetre_qualite",
+                                                        "budget",
+                                                        "relation_client"
+                                                    ]
+                                                },
+                                                "niveau": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "vert",
+                                                        "orange",
+                                                        "rouge"
+                                                    ]
+                                                },
+                                                "tendance": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "hausse",
+                                                        "stable",
+                                                        "baisse"
+                                                    ]
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -1897,6 +1955,22 @@
                             "null"
                         ]
                     },
+                    "statutGlobal": {
+                        "type": "string"
+                    },
+                    "statutAffiche": {
+                        "type": "string"
+                    },
+                    "justification": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cotations": {
+                        "type": "array",
+                        "items": {}
+                    },
                     "chiffres": {
                         "type": "array",
                         "items": {}
@@ -1932,6 +2006,22 @@
                                     "string",
                                     "null"
                                 ]
+                            },
+                            "statutGlobal": {
+                                "type": "string"
+                            },
+                            "statutAffiche": {
+                                "type": "string"
+                            },
+                            "justification": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "cotations": {
+                                "type": "array",
+                                "items": {}
                             },
                             "chiffres": {
                                 "type": "array",
@@ -1980,6 +2070,12 @@
                     "valeurs": {
                         "type": "array",
                         "items": {}
+                    },
+                    "statutImpose": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -2018,6 +2114,12 @@
                             "valeurs": {
                                 "type": "array",
                                 "items": {}
+                            },
+                            "statutImpose": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             }
                         }
                     }

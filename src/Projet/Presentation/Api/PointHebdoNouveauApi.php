@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-011
+// Story: US-011, US-012
 
 namespace App\Projet\Presentation\Api;
 
@@ -12,6 +12,8 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\Response;
 use App\Projet\Application\PointHebdoNouveau\PointHebdoPreRempli;
+use App\Projet\Domain\Cotation;
+use App\Projet\Domain\Statut;
 
 /**
  * Le point à ouvrir cette semaine : chiffres importés du jour, point de la semaine précédente (absent au premier point),
@@ -39,7 +41,8 @@ final readonly class PointHebdoNouveauApi
      * @param array{consomme: string, resteAFaire: ?string, atterrissage: ?string}                           $chiffres jours, null = non calculé
      * @param ?array{id: string, semaine: string, synthese: ?string}                                         $precedent
      * @param ?array{id: string, semaine: string}                                                            $pointExistant
-     * @param array{synthese: ?string}                                                                       $valeurs
+     * @param array{synthese: ?string, statutGlobal: ?string, cotations: ?list<array{axe: string, niveau: string, tendance: string}>} $valeurs reprises de la semaine précédente (null au premier point)
+     * @param ?string                                                                                        $statutImpose `rouge` quand le seuil critique est franchi : le statut affiché sera rouge quoi qu'il soit saisi
      */
     public function __construct(
         #[ApiProperty(identifier: true)]
@@ -49,6 +52,7 @@ final readonly class PointHebdoNouveauApi
         public ?array $precedent,
         public ?array $pointExistant,
         public array $valeurs,
+        public ?string $statutImpose,
     ) {}
 
     public static function depuis(PointHebdoPreRempli $nouveau): self
@@ -62,7 +66,12 @@ final readonly class PointHebdoNouveauApi
             ['consomme' => $nouveau->chiffres->consomme, 'resteAFaire' => $nouveau->chiffres->resteAFaire, 'atterrissage' => $nouveau->chiffres->atterrissage],
             null === $precedent ? null : ['id' => $precedent->id, 'semaine' => $precedent->semaine->format('Y-m-d'), 'synthese' => $precedent->synthese],
             null === $existant ? null : ['id' => $existant->id, 'semaine' => $existant->semaine->format('Y-m-d')],
-            ['synthese' => $nouveau->synthese],
+            [
+                'synthese' => $nouveau->synthese,
+                'statutGlobal' => $nouveau->statutGlobal?->value,
+                'cotations' => null === $nouveau->cotations ? null : array_map(static fn(Cotation $c): array => ['axe' => $c->axe->value, 'niveau' => $c->niveau->value, 'tendance' => $c->tendance->value], $nouveau->cotations->toutes()),
+            ],
+            $nouveau->seuilCritique ? Statut::Rouge->value : null,
         );
     }
 }

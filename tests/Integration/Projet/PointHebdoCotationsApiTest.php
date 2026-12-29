@@ -56,7 +56,7 @@ final class PointHebdoCotationsApiTest extends WebTestCase
         self::assertSame('Périmètre à arbitrer', $point['justification']);
         self::assertSame(['delais', 'perimetre_qualite', 'budget', 'relation_client'], array_column($this->tableau($point['cotations']), 'axe'));
         self::assertSame('baisse', $this->tableau($point['cotations'])[0]['tendance']);
-        self::assertSame(4, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM cotation')); // phpstan-ignore cast.int
+        self::assertSame(4, $this->compter('cotation'));
 
         $this->client->request('GET', '/api/v1/projets/' . $projet . '/points-hebdo', server: ['HTTP_ACCEPT' => 'application/json']);
         $relus = $this->tableau(json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR));
@@ -86,8 +86,7 @@ final class PointHebdoCotationsApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
         self::assertStringContainsString('justification', $this->texte($this->corps()['detail']));
-        self::assertSame('0', (string) $this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo')); // phpstan-ignore cast.string
-        self::assertSame('0', (string) $this->connexion->fetchOne('SELECT COUNT(*) FROM cotation')); // phpstan-ignore cast.string
+        self::assertSame([0, 0], [$this->compter('point_hebdo'), $this->compter('cotation')]);
     }
 
     public function testLeSeuilCritiqueImposeLeRougeAfficheMemePourUnStatutVertJustifie(): void
@@ -135,7 +134,7 @@ final class PointHebdoCotationsApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
         self::assertStringContainsString('« ' . $champ . ' »', $this->texte($this->corps()['detail']));
-        self::assertSame('0', (string) $this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo')); // phpstan-ignore cast.string
+        self::assertSame(0, $this->compter('point_hebdo'));
     }
 
     public function testLeNouveauPointReprendLesCotationsEtLeStatutDeLaSemainePrecedente(): void
@@ -241,6 +240,14 @@ final class PointHebdoCotationsApiTest extends WebTestCase
 
         /** @var list<array<string, mixed>> $valeur */
         return $valeur;
+    }
+
+    private function compter(string $table): int
+    {
+        $total = $this->connexion->fetchOne('SELECT COUNT(*) FROM ' . $table);
+        self::assertTrue(\is_int($total) || \is_string($total));
+
+        return (int) $total;
     }
 
     private function texte(mixed $valeur): string
