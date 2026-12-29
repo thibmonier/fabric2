@@ -33,6 +33,7 @@ services:
     App\Projet\Domain\LotsDuProjet: '@App\Projet\Infrastructure\Doctrine\DbalLotRepository'
     App\Projet\Domain\ResteAFaireRepository: '@App\Projet\Infrastructure\Doctrine\DoctrineResteAFaireRepository'
     App\Projet\Domain\NoteRepository: '@App\Projet\Infrastructure\Doctrine\DbalNoteRepository'
+    App\Projet\Domain\ArbitrageRepository: '@App\Projet\Infrastructure\Doctrine\DbalArbitrageRepository'
     App\Statistiques\Domain\SourceFaits: '@App\Statistiques\Infrastructure\Doctrine\DbalSourceFaits'
     App\Statistiques\Domain\ContratProjets: '@App\Statistiques\Infrastructure\Doctrine\DbalContratProjets'
     App\Statistiques\Domain\FaitsProjetRepository: '@App\Statistiques\Infrastructure\Doctrine\DbalFaitsProjetRepository'

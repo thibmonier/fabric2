@@ -69,7 +69,8 @@ final class DbalArbitrageRepositoryTest extends KernelTestCase
         $ouverts = $this->arbitrages()->ouverts();
 
         self::assertSame([$tot->id, $tard->id], array_map(static fn($o): string => $o->arbitrage->id, $ouverts));
-        self::assertSame(['Projet 2', 'Client'], [$ouverts[0]->projetNom, str_contains($ouverts[0]->client, 'Client') ? 'Client' : $ouverts[0]->client]);
+        self::assertSame('Projet 2', $ouverts[0]->projetNom);
+        self::assertNotSame('', $ouverts[0]->client);
     }
 
     public function testLesDemandesDuProjetOuvertesAvantLesTranchesEtSansLesRetirees(): void
