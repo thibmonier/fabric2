@@ -12,7 +12,7 @@
             <twig:Bandeau etat="erreur" role="alert" id="erreur-correspondance">{{ erreur }}</twig:Bandeau>
         {% endif %}
 
-        <twig:Carte titre="Identifiants inconnus" sousTitre="Relevés pendant les imports · une fois rattaché, l’identifiant est reconnu aux imports suivants ; rejouez l'import pour appliquer les lignes en anomalie." idTitre="titre-inconnus" data-identifiants-inconnus>
+        <twig:Carte titre="Identifiants inconnus" sousTitre="Relevés pendant les imports · une fois rattaché, l’identifiant est reconnu aux imports suivants" idTitre="titre-inconnus" data-identifiants-inconnus>
             <twig:block name="actions">{% if nombre > 0 %}<twig:Badge etat="a_surveiller" :libelle="nombre ~ ' à traiter'" />{% endif %}</twig:block>
             {% if inconnus is empty %}
                 <p class="vide">Aucun identifiant inconnu à rattacher.</p>
@@ -58,6 +58,7 @@
                         {% endfor %}
                     </tbody>
                 </twig:Tableau>
+                <p class="aide">Pour appliquer les lignes déjà en anomalie, rejouez ensuite l'import depuis son suivi.</p>
             {% endif %}
         </twig:Carte>
 

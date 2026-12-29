@@ -77,4 +77,62 @@ final readonly class EcransAnnexesContext implements Context
         Verifier::egal(1, $page->filter('main a[href="/imports"]')->count(), 'Accès aux imports.');
         Verifier::egal(1, $page->filter('main a[href="/correspondances"]')->count(), 'Accès aux correspondances.');
     }
+
+    // US-038 : les cinq écarts de la démonstration du sprint 3.
+
+    #[Then('sur l\'écran Imports, le champ fichier est un bouton :libelle et le lot :nom est listé dans la colonne « Fichier »')]
+    public function surLEcranImportsLeChampFichier(string $libelle, string $nom): void
+    {
+        $page = $this->navigateur->client()->getCrawler();
+
+        Verifier::egal($libelle, trim($page->filter('label.fichier .fichier__parcourir')->text()), 'Bouton Parcourir.');
+        Verifier::egal('Fichier', trim($page->filter('table.table-donnees thead th')->eq(3)->text()), 'Colonne Fichier.');
+        Verifier::egal($nom, trim($page->filter('table.table-donnees tbody tr')->first()->filter('[data-fichier]')->text()), 'Nom du fichier du dernier lot.');
+    }
+
+    #[Then('sur l\'écran Correspondances, l\'identifiant inconnu :cle est listé avec « Rattacher » et son aide n\'est pas dans le libellé')]
+    public function surLEcranCorrespondancesLIdentifiantEstListe(string $cle): void
+    {
+        $page = $this->navigateur->client()->getCrawler();
+        $ligne = $page->filter('[data-identifiant-inconnu]');
+
+        Verifier::egal(1, $ligne->count(), 'Une ligne par identifiant inconnu.');
+        Verifier::vrai(str_contains($ligne->text(), $cle), 'Clé inconnue listée.');
+        Verifier::egal(1, $ligne->filter('button[type="submit"]')->count(), 'Bouton Rattacher.');
+        Verifier::egal(0, $page->filter('.champ #aide-interne')->count(), 'Aide du champ hors de son libellé.');
+    }
+
+    #[Then('sur l\'en-tête, la mention de fraîcheur indique l\'heure du dernier import')]
+    public function surLEnteteLaMentionIndiqueLHeure(): void
+    {
+        $mention = trim($this->navigateur->client()->getCrawler()->filter('header.coque__entete .coque__donnees-fictives')->text());
+
+        Verifier::vrai(1 === preg_match('#^Données fictives · import du \d{2}/\d{2} à \d{2}:\d{2}$#u', $mention), \sprintf('Mention de fraîcheur inattendue : « %s ».', $mention));
+    }
+
+    #[Then('sur l\'en-tête, la recherche de projets est :presence')]
+    public function surLEnteteLaRecherche(string $presence): void
+    {
+        $nombre = $this->navigateur->client()->getCrawler()->filter('header.coque__entete form[role="search"]')->count();
+
+        Verifier::egal('présente' === $presence ? 1 : 0, $nombre, 'Recherche de projets.');
+    }
+
+    #[Then('sur la liste des projets, aucun chef de projet n\'est affiché par son code de compte')]
+    public function surLaListeAucunCodeDeCompte(): void
+    {
+        $texte = $this->navigateur->client()->getCrawler()->filter('[data-projets] tbody')->text();
+
+        Verifier::egal(0, preg_match('/\b[a-z]+-(cp|dp)\b/', $texte), 'Code de compte affiché.');
+    }
+
+    #[Then('sur l\'accueil administrateur, « Identifiants à rattacher » porte un badge de statut et les boutons une flèche')]
+    public function surLAccueilAdministrateur(): void
+    {
+        $page = $this->navigateur->client()->getCrawler();
+
+        Verifier::vrai(str_contains($page->filter('main')->text(), 'Identifiants à rattacher'), 'Section Identifiants à rattacher.');
+        Verifier::vrai($page->filter('.kpi .badge--a-surveiller svg[aria-hidden="true"]')->count() > 0, 'Badge de statut des identifiants.');
+        Verifier::egal(2, $page->filter('main a.bouton--lien svg[aria-hidden="true"]')->count(), 'Flèche sur chaque bouton d\'accès.');
+    }
 }

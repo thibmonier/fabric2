@@ -35,7 +35,7 @@ for (const profil of ['(connexion)', ...profils]) {
   if (profil === '(connexion)') {
     await auditer(page, 'Page de connexion');
   } else {
-    const [bouton] = await page.$$(`xpath/.//button[normalize-space()="${profil}"]`);
+    const [bouton] = await page.$$(`xpath/.//button[contains(normalize-space(), "${profil}")]`);
     await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), bouton.click()]);
     await auditer(page, `Accueil de « ${profil} »`);
     if (profil !== 'Administrateur démo') {
