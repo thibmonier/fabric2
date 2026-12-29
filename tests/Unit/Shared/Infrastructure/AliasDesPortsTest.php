@@ -13,7 +13,7 @@ final class AliasDesPortsTest extends TestCase
     {
         $lignes = file(__DIR__ . '/../../../../config/services.yaml', FILE_IGNORE_NEW_LINES) ?: [];
 
-        $alias = array_values(array_filter($lignes, static fn (string $l): bool => 1 === preg_match('/^\s+App\\\\\S+: \'@App\\\\\S*\\\\Infrastructure\\\\/', $l)));
+        $alias = array_values(array_filter($lignes, static fn(string $l): bool => 1 === preg_match('/^\s+App\\\\\S+: \'@App\\\\\S*\\\\Infrastructure\\\\/', $l)));
 
         self::assertSame([], $alias, "Utiliser #[AsAlias(Port::class)] sur l'adaptateur.");
     }
@@ -28,7 +28,7 @@ final class AliasDesPortsTest extends TestCase
             }
         }
 
-        $doublons = array_filter($ports, static fn (array $f): bool => \count($f) > 1);
+        $doublons = array_filter($ports, static fn(array $f): bool => \count($f) > 1);
 
         self::assertNotSame([], $ports);
         self::assertSame([], $doublons);
