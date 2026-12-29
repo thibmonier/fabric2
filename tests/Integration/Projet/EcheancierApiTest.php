@@ -69,11 +69,13 @@ final class EcheancierApiTest extends WebTestCase
 
         $echeancier = $this->echeancier($projet);
 
-        self::assertSame('orange', $echeancier['alerte']['niveau'] ?? null);
-        self::assertSame($id, $echeancier['alerte']['echeanceId'] ?? null);
-        self::assertSame(6, $echeancier['alerte']['retardJours'] ?? null);
-        self::assertSame(5, $echeancier['alerte']['seuilJours'] ?? null);
-        self::assertSame('Échéance non facturée : 6 jours pour un seuil à surveiller de 5 jours.', $echeancier['alerte']['message'] ?? null);
+        $alerte = $echeancier['alerte'];
+        self::assertIsArray($alerte);
+        self::assertSame('orange', $alerte['niveau']);
+        self::assertSame($id, $alerte['echeanceId']);
+        self::assertSame(6, $alerte['retardJours']);
+        self::assertSame(5, $alerte['seuilJours']);
+        self::assertSame('Échéance non facturée : 6 jours pour un seuil à surveiller de 5 jours.', $alerte['message']);
         self::assertSame('orange', $echeancier['echeances'][0]['niveau']);
         self::assertSame(1, $this->alertes('orange'), 'L\'alerte est enregistrée une fois.');
         $this->echeancier($projet);
@@ -86,7 +88,7 @@ final class EcheancierApiTest extends WebTestCase
         $id = $this->base->ajouterEcheance($projet, 'Revue trimestrielle', self::jour('-16 days'), '14400');
         $this->ouvrirSession('camille-cp');
 
-        self::assertSame('rouge', $this->echeancier($projet)['alerte']['niveau'] ?? null);
+        self::assertSame('rouge', $this->echeancier($projet)['echeances'][0]['niveau']);
 
         self::getContainer()->get(Connection::class)->update('echeance', ['statut' => 'facturee', 'date_facturation' => self::jour('-1 day')], ['id' => $id]);
         $echeancier = $this->echeancier($projet);
@@ -126,11 +128,12 @@ final class EcheancierApiTest extends WebTestCase
         $echeancier = $this->echeancier($projet);
 
         self::assertNull($echeancier['echeances'][0]['montant']);
-        self::assertIsArray($echeancier['alerte']);
-        self::assertNull($echeancier['alerte']['montant']);
+        $alerte = $echeancier['alerte'];
+        self::assertIsArray($alerte);
+        self::assertNull($alerte['montant']);
         self::assertSame(['montantTotal' => null, 'montantFacture' => null, 'montantEncaisse' => null], $echeancier['totaux']);
         self::assertSame('Masqué : moins de 3 personnes dans le consommé, le coût révélerait celui d\'une personne.', $echeancier['raisonMasquage']);
-        self::assertSame('orange', $echeancier['alerte']['niveau'] ?? null, 'L\'alerte reste visible, sans euro.');
+        self::assertSame('orange', $alerte['niveau'], 'L\'alerte reste visible, sans euro.');
         self::assertStringNotContainsString('14400', (string) $this->client->getResponse()->getContent());
     }
 

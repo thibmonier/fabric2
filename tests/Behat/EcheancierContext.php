@@ -233,7 +233,9 @@ final class EcheancierContext implements Context
     /** « J-6 » : six jours avant aujourd'hui ; « J+20 » : dans vingt jours. */
     private static function jourRelatif(string $jour): string
     {
-        Verifier::vrai(1 === preg_match('/^J([+-]\d+)$/', $jour, $parties), 'Jour relatif attendu (J-6, J+20) : ' . $jour);
+        if (1 !== preg_match('/^J([+-]\d+)$/', $jour, $parties)) {
+            throw new \LogicException('Jour relatif attendu (J-6, J+20) : ' . $jour);
+        }
 
         return self::jour($parties[1] . ' days');
     }

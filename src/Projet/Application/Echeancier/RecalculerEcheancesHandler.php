@@ -8,7 +8,9 @@ namespace App\Projet\Application\Echeancier;
 
 use App\Projet\Domain\Alerte;
 use App\Projet\Domain\AlerteRepository;
+use App\Projet\Domain\Echeance;
 use App\Projet\Domain\EcheanceRepository;
+use App\Projet\Domain\NiveauAlerte;
 use App\Projet\Domain\RegleEcheanceNonFacturee;
 use App\Projet\Domain\SeuilsRepository;
 use App\Shared\Domain\Horloge;
@@ -36,15 +38,26 @@ final readonly class RecalculerEcheancesHandler
         }
 
         foreach ($this->echeances->parProjet($projetId) as $echeance) {
-            $niveau = $regle->niveau($echeance, $maintenant);
-            $existante = $ouvertes[$echeance->id] ?? null;
-            if (null === $niveau && null !== $existante) {
+            $this->synchroniser($echeance, $regle->niveau($echeance, $maintenant), $ouvertes[$echeance->id] ?? null, $maintenant);
+        }
+    }
+
+    private function synchroniser(Echeance $echeance, ?NiveauAlerte $niveau, ?Alerte $existante, \DateTimeImmutable $maintenant): void
+    {
+        if (null === $niveau) {
+            if (null !== $existante) {
                 $this->alertes->clore($existante->id, $maintenant);
-            } elseif (null !== $niveau && null === $existante) {
-                $this->alertes->ouvrir(new Alerte($this->alertes->identifiantSuivant(), $projetId, $echeance->id, RegleEcheanceNonFacturee::CODE, $niveau, $maintenant));
-            } elseif (null !== $niveau && $niveau !== $existante?->niveau) {
-                $this->alertes->changerNiveau($existante->id, $niveau);
             }
+
+            return;
+        }
+        if (null === $existante) {
+            $this->alertes->ouvrir(new Alerte($this->alertes->identifiantSuivant(), $echeance->projetId, $echeance->id, RegleEcheanceNonFacturee::CODE, $niveau, $maintenant));
+
+            return;
+        }
+        if ($niveau !== $existante->niveau) {
+            $this->alertes->changerNiveau($existante->id, $niveau);
         }
     }
 }

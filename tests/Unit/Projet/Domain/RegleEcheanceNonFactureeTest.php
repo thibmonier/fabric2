@@ -59,7 +59,7 @@ final class RegleEcheanceNonFactureeTest extends TestCase
 
     public function testLeStatutSeLitDepuisLImportEtSeDitEnFrancais(): void
     {
-        self::assertSame(StatutEcheance::Encaissee, StatutEcheance::from('encaissee'));
+        self::assertEquals(StatutEcheance::Encaissee, StatutEcheance::tryFrom('encaissee'));
         self::assertSame('À facturer', StatutEcheance::AFacturer->libelle());
         self::assertTrue(StatutEcheance::Facturee->estFacture());
         self::assertFalse(StatutEcheance::Prevue->estFacture());

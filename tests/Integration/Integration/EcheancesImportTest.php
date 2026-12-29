@@ -83,7 +83,8 @@ final class EcheancesImportTest extends KernelTestCase
         self::assertIsArray($anomalie);
         self::assertSame(2, $anomalie['ligne']);
         self::assertSame('valeur', $anomalie['type']);
-        self::assertStringContainsString('date_facturation', (string) $anomalie['message']);
+        self::assertIsString($anomalie['message']);
+        self::assertStringContainsString('date_facturation', $anomalie['message']);
     }
 
     public function testUneEcheanceDUnProjetInconnuEstUneAnomalieIdentifiantInconnu(): void

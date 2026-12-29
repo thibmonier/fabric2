@@ -57,10 +57,15 @@ final readonly class ConsulterEcheancierHandler
         );
     }
 
-    /** @param list<Echeance> $echeances */
+    /**
+     * @param list<Echeance>                 $echeances
+     * @param \Closure(StatutEcheance): bool $retient
+     */
     private static function somme(array $echeances, \Closure $retient): string
     {
-        return Cents::somme(array_map(static fn(Echeance $e): string => $e->montant, array_filter($echeances, static fn(Echeance $e): bool => $retient($e->statut))));
+        $retenues = array_filter($echeances, static fn(Echeance $e): bool => $retient($e->statut));
+
+        return Cents::somme(array_values(array_map(static fn(Echeance $e): string => $e->montant, $retenues)));
     }
 
     /** @param list<LigneEcheancier> $lignes */
