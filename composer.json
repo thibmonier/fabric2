@@ -44,7 +44,7 @@
             "infection/extension-installer": false
         },
         "bump-after-update": true,
-        "process-timeout": 900,
+        "process-timeout": 590,
         "sort-packages": true,
         "platform": {
             "php": "8.6.1"
@@ -79,8 +79,18 @@
         "styles-inline": "@php Tools/verifier-styles-inline.php templates",
         "etapes-behat": "@php Tools/verifier-etapes-behat.php tests/Behat",
         "migrations-ctrl": "@php Tools/verifier-migrations.php migrations",
-        "test": "phpunit",
-        "behat": "@php -d memory_limit=512M vendor/bin/behat --colors --strict --no-interaction --no-snippets",
+        "test:prepare": "Tools/preparer-bases-test.sh 4",
+        "test": [
+            "@test:prepare",
+            "paratest --processes=4"
+        ],
+        "test:seq": "phpunit",
+        "behat:run": "Tools/behat-parallele.sh 4",
+        "behat": [
+            "@test:prepare",
+            "@behat:run"
+        ],
+        "behat:seq": "@php -d memory_limit=512M vendor/bin/behat --colors --strict --no-interaction --no-snippets",
         "mutation": "@php -d pcov.enabled=1 vendor/bin/infection --threads=4 --no-progress",
         "quality": [
             "@cs",
@@ -89,16 +99,18 @@
             "@styles-inline",
             "@etapes-behat",
             "@migrations-ctrl",
-            "@test",
-            "@behat"
+            "@test:cov",
+            "@behat:run"
         ],
         "test:cov": [
-            "@php -d pcov.enabled=1 vendor/bin/phpunit --coverage-text --coverage-clover=var/coverage/clover.xml",
+            "@test:prepare",
+            "@php -d pcov.enabled=1 vendor/bin/paratest --processes=4 --coverage-text --coverage-clover=var/coverage/clover.xml",
             "@php Tools/verifier-couverture.php var/coverage/clover.xml 80"
         ]
     },
     "require-dev": {
         "behat/behat": "^4.1",
+        "brianium/paratest": "^7.31",
         "deptrac/deptrac": "^4.7",
         "friends-of-behat/symfony-extension": "^2.7",
         "friendsofphp/php-cs-fixer": "^3.95",
