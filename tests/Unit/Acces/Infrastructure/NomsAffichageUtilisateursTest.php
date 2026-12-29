@@ -20,10 +20,19 @@ final class NomsAffichageUtilisateursTest extends TestCase
         self::assertSame('Camille Roux', $noms->nom('camille-cp'));
     }
 
-    public function testGardeLeCodeQuandAucunProfilNEstConnu(): void
+    public function testDeduitUnNomLisibleDuCodeQuandAucunProfilNEstConnu(): void
     {
         $noms = new NomsAffichageUtilisateurs(new InMemoryUtilisateurRepository());
 
-        self::assertSame('marc-inconnu', $noms->nom('marc-inconnu'));
+        self::assertSame('Marc Inconnu', $noms->nom('marc-inconnu'));
+        self::assertSame('Sasha', $noms->nom('sasha-cp'));
+        self::assertSame('Anne Claire', $noms->nom('anne-claire-dp'));
+    }
+
+    public function testLeCodeSansSuffixeDeRoleResteEntier(): void
+    {
+        $noms = new NomsAffichageUtilisateurs(new InMemoryUtilisateurRepository());
+
+        self::assertSame('Cp', $noms->nom('cp'));
     }
 }

@@ -54,8 +54,21 @@ Tools/verifier-avant-push.sh
 ```
 
 Reproduit la CI : `KERNEL_CLASS` déclaré dans `phpunit.dist.xml`, fichiers requis par les tests versionnés et non ignorés,
-puis `composer test` **sans `.env.test`** (déplacé le temps du test, toujours restauré). Le script s'exécute sur l'hôte
-(il lance Docker) ; ses propres tests : `Tools/tests/verifier-avant-push.test.sh`.
+puis, dans Docker, `importmap:install`, `asset-map:compile`, migration de la base de test, `composer quality`
+et validation du YAML de statut (`.bmad/sprint-status.yaml`). Chaque étape échoue le script ; `.env.test` n'est plus déplacé.
+Le script s'exécute sur l'hôte (il lance Docker) ; ses propres tests : `Tools/tests/verifier-avant-push.test.sh`.
+
+### Lanes parallèles et aperçu HTTP
+
+```bash
+Tools/creer-worktree-lane.sh lane-a feature/sprint-4-suivi_hebdo   # worktree basé sur la branche du sprint, contrôle merge-base
+Tools/lancer-apercu.sh s4a 8181                                    # http://localhost:8181 (HTTP local, sans certificat)
+docker compose -p s4a run --rm web php bin/console doctrine:fixtures:load --no-interaction --purge-with-truncate
+Tools/lancer-apercu.sh --arreter s4a
+```
+
+Tests des scripts : `Tools/tests/creer-worktree-lane.test.sh`, `Tools/tests/lancer-apercu.test.sh`. Le contrôle
+`composer etapes-behat` (`Tools/verifier-etapes-behat.php`) échoue si deux étapes Behat ont la même phrase.
 
 ## Contrat OpenAPI
 

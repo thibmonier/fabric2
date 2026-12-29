@@ -62,6 +62,7 @@ final readonly class DeposerFichierHandler
 
         $emplacement = $this->stockage->conserver($commande->cheminTemporaire);
         $import = $existant instanceof Import ? $this->rejouer($existant, $emplacement) : $this->recevoir($source, $type, $empreinte, $emplacement);
+        $import->nommer($commande->nomFichier);
         $this->imports->enregistrer($import);
         $this->planificateur->planifier(new ImporterLot($import->id, $emplacement));
 

@@ -24,6 +24,8 @@
                 :theme="theme_courant()"
                 :retour="app.request.requestUri"
                 :recherche="'projets' == app.request.attributes.get('_route') ? app.request.query.get('q', '') : ''"
+                :avecRecherche="'ADMIN' != app.user.utilisateur.role.value"
+                :dernierImport="dernier_import()"
             />
         {% endif %}
         <main id="contenu" tabindex="-1">

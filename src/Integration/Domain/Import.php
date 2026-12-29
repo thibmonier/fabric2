@@ -17,6 +17,9 @@ final class Import
     /** SHA-256 du fichier : un même lot redéposé retrouve son import au lieu d'en créer un autre. */
     public private(set) ?string $empreinte = null;
 
+    /** Nom du fichier tel que le déposant l'a nommé : affiché dans le suivi, jamais utilisé pour le stockage. */
+    public private(set) ?string $nomFichier = null;
+
     private function __construct(
         public readonly string $id,
         public readonly Source $source,
@@ -75,6 +78,11 @@ final class Import
             throw new \LogicException(\sprintf('Seul un import appliqué peut être « déjà appliqué » (statut : %s).', $this->statut->value));
         }
         $this->statut = StatutImport::DejaApplique;
+    }
+
+    public function nommer(?string $nomFichier): void
+    {
+        $this->nomFichier = $nomFichier;
     }
 
     public function conserverFichier(string $emplacement): void

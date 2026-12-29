@@ -27,7 +27,16 @@
 ## Écarts admis avec la maquette
 
 - Mention de fraîcheur : l'heure du dernier import n'est affichée que s'il en existe un ; sinon « Données fictives ».
-- Correspondances : si la liste des identifiants inconnus avec « Rattacher » par ligne ne tient pas dans la story, l'écart reste consigné ici.
+- Correspondances : la liste tient (anomalies `identifiant_inconnu` ouvertes, même commande `EnregistrerCorrespondance`). Écarts restants : libellés de type au pluriel (« Clients ») et « Choisir un objet » au lieu de « Choisir un projet » ; pas de mention « Issus de l'import du … » ; une clé rattachée sort de la liste mais ses lignes ne sont appliquées qu'au rejeu de l'import (indiqué sous le tableau). Le formulaire de saisie libre est conservé sous la liste.
+- En-tête de l'administrateur : sans recherche de projets (la maquette l'affiche), à la demande du compte rendu de démonstration.
+- Accueil administrateur : badge « À traiter » sur « Identifiants à rattacher » (absent de la maquette, demandé par le CA-5) ; le compteur est le nombre de clés inconnues ouvertes, toutes importations confondues.
+- Imports : en-tête de colonne « Reçu le » au lieu de « Date » ; colonne « Anomalies » sans lien « à rattacher ».
+- Liste : colonnes élargies (Marge finale 10,5 %) ; le tableau garde son défilement horizontal dans la carte, comme la maquette.
+- Nom d'affichage sans profil simulé : déduit du code (« sasha-cp » → « Sasha »), faute d'un nom dans les imports.
+
+## Preuves
+
+Comparaison navigateur (Chrome headless, 1280 px, clair et sombre capturés) sur l'aperçu du worker : imports, correspondances, accueil administrateur et liste comparés aux maquettes, écarts ci-dessus. axe-core : 0 violation sur tous les écrans, deux thèmes (`Tools/axe-audit.mjs`, corrigé pour la page de connexion actuelle). Non vérifié en navigateur : le nom du fichier choisi affiché par le contrôleur Stimulus `fichier`.
 
 ## Critères d'Acceptation
 

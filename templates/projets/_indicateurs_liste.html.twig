@@ -22,7 +22,7 @@
         <span data-marge data-statut="non_calculable" class="marge marge--absente">non calculable</span>
     {%- else -%}
         <span data-marge data-statut="calcule" class="marge">{{ marge.valeur|number_format(2, ',', ' ') }} %
-            {%- if indicateurs.margeVendue.valeur is not null %}<br><span class="sous-ligne">vendue {{ indicateurs.margeVendue.valeur|number_format(2, ',', ' ') }} %</span>{% endif -%}
+            {%- if indicateurs.margeVendue.valeur is not null %}<span class="sous-ligne">vendue {{ indicateurs.margeVendue.valeur|number_format(2, ',', ' ') }} %</span>{% endif -%}
         </span>
     {%- endif -%}
 {% endmacro %}

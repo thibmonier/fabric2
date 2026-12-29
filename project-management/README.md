@@ -55,6 +55,12 @@ décision de lancer.
 5. `/bear-workflow:status --board` - Suivre l'avancement
 6. `/bear-project:backlog move task` - Mettre à jour les statuts
 
+### Lanes de workers parallèles
+
+- Créer le worktree d'une lane **depuis la branche du sprint** : `Tools/creer-worktree-lane.sh <lane> feature/<sprint> [chemin]`. Le script refuse la lane (et supprime le worktree) si son HEAD ne descend pas de `origin/feature/<sprint>` : aucun fast-forward manuel côté worker.
+- Aperçu HTTP d'une lane : `Tools/lancer-apercu.sh <projet-compose> <port>` (HTTP local, sans certificat) ; arrêt : `Tools/lancer-apercu.sh --arreter <projet-compose>`.
+- Avant de pousser : `Tools/verifier-avant-push.sh` (assets, base de test, `composer quality`, YAML de statut).
+
 ## Statuts
 
 | Icône | Statut | Description |
