@@ -24,8 +24,9 @@ Thèmes, graphiques et composants accessibles, communs à tous les écrans (WCAG
 | US-035 | Accueils chef de projet et directeur conformes aux maquettes | 5 | Must | US-030 |
 | US-036 | Connexion, accueil administrateur, imports et correspondances dans la charte | 5 | Must | US-026, US-030 |
 | US-037 | Mon compte | 3 | Must | US-026, US-029 |
+| US-038 | Corriger les écarts de la démonstration du sprint 3 | 3 | Must | - |
 
-**Total** : 14 stories, 64 points.
+**Total** : 15 stories, 67 points.
 
 ## Dépendances
 
