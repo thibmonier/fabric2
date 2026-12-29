@@ -75,12 +75,12 @@ final class EcartsDemoSprint3Test extends WebTestCase
         $crawler = $this->client->request('GET', '/correspondances');
 
         self::assertSelectorTextContains('main .titre-page, main h1', 'Correspondances');
-        self::assertSelectorTextContains('[data-identifiants-inconnus]', '1 identifiant inconnu');
+        self::assertSelectorTextContains('main', '1 identifiant inconnu à rattacher à un objet interne');
         self::assertSelectorCount(1, '[data-identifiant-inconnu]');
         $ligne = $crawler->filter('[data-identifiant-inconnu]');
         self::assertStringContainsString('C999', $ligne->text());
         self::assertStringContainsString('2 lignes', $ligne->text());
-        self::assertSame('Rattacher', trim($ligne->filter('button[type=submit]')->text()));
+        self::assertStringStartsWith('Rattacher', trim($ligne->filter('button[type=submit]')->text()));
         self::assertSame('Rattacher C999 à un objet interne', $ligne->filter('select[name=id_interne]')->attr('aria-label'));
         self::assertStringContainsString('Collaborateur 001', $ligne->filter('select')->text());
     }
@@ -110,6 +110,7 @@ final class EcartsDemoSprint3Test extends WebTestCase
 
         $this->client->request('GET', '/correspondances');
 
+        self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('.champ #aide-interne');
         self::assertSelectorExists('form .formulaire__aide#aide-interne');
         self::assertSelectorExists('select#champ-interne[aria-describedby=aide-interne]');
@@ -180,6 +181,8 @@ final class EcartsDemoSprint3Test extends WebTestCase
         $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $import = Import::recevoir(Uuid::v7()->toRfc4122(), $this->source, TypeObjet::Temps, new \DateTimeImmutable());
         $import->nommer($nomFichier);
+        // Appliqué : la contrainte « un seul import en cours par source » interdit deux imports reçus.
+        $import->appliquer(10, new \DateTimeImmutable());
         $entityManager->persist($import);
         $entityManager->flush();
 

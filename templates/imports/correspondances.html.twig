@@ -1,17 +1,67 @@
-{# Story: US-004 #}
+{# Story: US-004, US-038 — maquette correspondances : identifiants inconnus à rattacher, puis saisie libre et correspondances enregistrées. #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Correspondances · Pilotage de La Fabrique{% endblock %}
 
 {% block contenu %}
     <div class="page">
-        <twig:TitrePage titre="Correspondances" sousTitre="Reliez la clé d'un objet dans un outil source à l'objet correspondant de l'application, puis rejouez l'import : les lignes en anomalie « identifiant inconnu » sont alors appliquées." />
+        {% set nombre = inconnus|length %}
+        <twig:TitrePage titre="Correspondances" :sousTitre="nombre == 0 ? 'Aucun identifiant inconnu à rattacher' : (nombre == 1 ? '1 identifiant inconnu à rattacher à un objet interne' : nombre ~ ' identifiants inconnus à rattacher à un objet interne')" />
 
-        <twig:Carte titre="Relier une clé" idTitre="titre-saisie">
-            {% if erreur %}
-                <twig:Bandeau etat="erreur" role="alert" id="erreur-correspondance">{{ erreur }}</twig:Bandeau>
+        {% if erreur %}
+            <twig:Bandeau etat="erreur" role="alert" id="erreur-correspondance">{{ erreur }}</twig:Bandeau>
+        {% endif %}
+
+        <twig:Carte titre="Identifiants inconnus" sousTitre="Relevés pendant les imports · une fois rattaché, l’identifiant est reconnu aux imports suivants ; rejouez l'import pour appliquer les lignes en anomalie." idTitre="titre-inconnus" data-identifiants-inconnus>
+            <twig:block name="actions">{% if nombre > 0 %}<twig:Badge etat="a_surveiller" :libelle="nombre ~ ' à traiter'" />{% endif %}</twig:block>
+            {% if inconnus is empty %}
+                <p class="vide">Aucun identifiant inconnu à rattacher.</p>
+            {% else %}
+                <twig:Tableau legende="Identifiants inconnus à rattacher" class="table-donnees--inconnus">
+                    <thead>
+                        <tr>
+                            <th scope="col">Identifiant inconnu</th>
+                            <th scope="col">Type d’objet</th>
+                            <th scope="col">Source</th>
+                            <th scope="col">Concerne</th>
+                            <th scope="col">Rattacher à</th>
+                            <th scope="col"><span class="sr-only">Action</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inconnu in inconnus %}
+                            {% set formulaire = 'rattacher-' ~ loop.index %}
+                            <tr data-identifiant-inconnu>
+                                <th scope="row">
+                                    <strong>{{ inconnu.cle }}</strong>
+                                    {# Un formulaire par ligne : les contrôles des autres cellules lui sont associés par l'attribut form. #}
+                                    <form id="{{ formulaire }}" method="post" action="{{ path('correspondances_enregistrer') }}">
+                                        <input type="hidden" name="_csrf_token" value="{{ jeton }}">
+                                        <input type="hidden" name="source" value="{{ inconnu.codeSource }}">
+                                        <input type="hidden" name="type" value="{{ inconnu.type.value }}">
+                                        <input type="hidden" name="cle_source" value="{{ inconnu.cle }}">
+                                    </form>
+                                </th>
+                                <td>{{ inconnu.type.libelle }}</td>
+                                <td>{{ inconnu.libelleSource }}</td>
+                                <td class="sous-ligne">{{ inconnu.lignes }} {{ inconnu.lignes == 1 ? 'ligne' : 'lignes' }}</td>
+                                <td>
+                                    <select name="id_interne" form="{{ formulaire }}" required aria-label="Rattacher {{ inconnu.cle }} à un objet interne">
+                                        <option value="">Choisir un objet</option>
+                                        {% for objet in objets[inconnu.type.value] ?? [] %}
+                                            <option value="{{ objet.id }}">{{ objet.libelle }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                <td class="table-donnees__cellule--droite"><button class="bouton bouton--principal" type="submit" form="{{ formulaire }}">Rattacher<span class="sr-only"> {{ inconnu.cle }}</span></button></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </twig:Tableau>
             {% endif %}
+        </twig:Carte>
 
+        <twig:Carte titre="Relier une clé" sousTitre="Pour une clé que les imports n'ont pas encore signalée." idTitre="titre-saisie">
             <form method="post" action="{{ path('correspondances_enregistrer') }}" class="formulaire formulaire--ligne">
                 <input type="hidden" name="_csrf_token" value="{{ jeton }}">
 
@@ -49,10 +99,10 @@
                             </optgroup>
                         {% endfor %}
                     </select>
-                    <span id="aide-interne" class="aide">Choisissez un objet du même type que celui indiqué ci-dessus.</span>
                 </div>
 
                 <button class="bouton bouton--principal" type="submit">Enregistrer</button>
+                <span id="aide-interne" class="aide formulaire__aide">Choisissez un objet du même type que celui indiqué ci-dessus.</span>
             </form>
         </twig:Carte>
 

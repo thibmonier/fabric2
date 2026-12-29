@@ -74,7 +74,7 @@ final class EcransAnnexesTest extends WebTestCase
 
         self::assertSelectorNotExists('.kpi--absent');
         self::assertSelectorExists('.kpi .badge--sous-controle');
-        self::assertSelectorTextContains('main', 'Anomalies à traiter');
+        self::assertSelectorTextContains('main', 'Identifiants à rattacher');
     }
 
     public function testLesImportsUtilisentLesComposantsDeLaCharte(): void
@@ -136,7 +136,7 @@ final class EcransAnnexesTest extends WebTestCase
         $this->client->request('GET', '/correspondances');
 
         self::assertSelectorTextSame('h1', 'Correspondances');
-        self::assertSelectorCount(2, 'main .panneau');
+        self::assertSelectorCount(3, 'main .panneau');
         self::assertSelectorExists('main .panneau form .champ select[name=source]');
         self::assertSelectorTextContains('main', 'Aucune correspondance pour le moment.');
     }

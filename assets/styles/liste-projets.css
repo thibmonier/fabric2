@@ -67,6 +67,15 @@
   font-weight: 600;
 }
 
+/* Marge finale sur une ligne : la valeur et « vendue … » ne se coupent pas (US-038). */
+.marge {
+  white-space: nowrap;
+}
+
+.marge .sous-ligne {
+  display: block;
+}
+
 .derive--absente,
 .marge--absente,
 .marge--masquee {

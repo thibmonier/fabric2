@@ -9,10 +9,11 @@
         <twig:ResumeImports />
         <div class="page__rangee">
             <twig:Carte titre="Imports" sousTitre="Déposer un fichier CSV et suivre l’état de chaque import : appliqué, déjà appliqué, rejeté ou en cours." idTitre="titre-imports">
-                <a class="bouton bouton--principal bouton--lien" href="{{ path('imports') }}">Ouvrir les imports</a>
+                <a class="bouton bouton--principal bouton--lien bouton--icone" href="{{ path('imports') }}">Ouvrir les imports<twig:IconeFleche /></a>
             </twig:Carte>
             <twig:Carte titre="Correspondances" sousTitre="Rattacher à un objet interne les identifiants inconnus relevés pendant les imports." idTitre="titre-correspondances">
-                <a class="bouton bouton--lien" href="{{ path('correspondances') }}">Ouvrir les correspondances</a>
+                {% set aRattacher = identifiants_a_rattacher() %}
+                <a class="bouton bouton--lien bouton--icone" href="{{ path('correspondances') }}">{{ aRattacher > 0 ? (aRattacher == 1 ? 'Rattacher le 1 identifiant' : 'Rattacher les ' ~ aRattacher ~ ' identifiants') : 'Ouvrir les correspondances' }}<twig:IconeFleche /></a>
             </twig:Carte>
         </div>
     </div>

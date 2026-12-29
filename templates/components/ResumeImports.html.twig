@@ -5,10 +5,11 @@
     {% if derniere %}
         {% set etat = {applique: 'sous_controle', rejete: 'critique'}[derniere.statut] ?? null %}
         <twig:CarteKpi libelle="Dernière importation" :valeur="derniere.recuLe|date('d/m · H:i', 'Europe/Paris')" :variation="etat ? derniere.libelleStatut : null" :etat="etat" :note="derniere.source ~ ' · ' ~ derniere.type ~ (etat ? '' : ' · ' ~ derniere.libelleStatut) ~ (derniere.termine ? ' · ' ~ derniere.lignes ~ ' lignes' : '')" />
-        <twig:CarteKpi libelle="Anomalies à traiter" :valeur="derniere.nombreAnomalies" note="Anomalies ouvertes dans la dernière importation" />
+        {% set aRattacher = identifiants_a_rattacher() %}
+        <twig:CarteKpi libelle="Identifiants à rattacher" :valeur="aRattacher" :variation="aRattacher > 0 ? 'À traiter' : null" etat="a_surveiller" note="Identifiants inconnus relevés dans les imports" />
     {% else %}
         <twig:CarteKpi libelle="Dernière importation" absence="Aucun import" note="Déposez un premier fichier CSV" />
-        <twig:CarteKpi libelle="Anomalies à traiter" absence="Aucun import" note="Aucune importation à analyser" />
+        <twig:CarteKpi libelle="Identifiants à rattacher" absence="Aucun import" note="Aucune importation à analyser" />
     {% endif %}
     <twig:CarteKpi libelle="Imports en cours" :valeur="enCours|length" :note="enCours is empty ? 'Aucun import en attente de traitement' : enCours[0].source ~ ' · ' ~ enCours[0].type" />
 </div>

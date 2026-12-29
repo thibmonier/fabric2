@@ -53,6 +53,7 @@ final readonly class ConsulterImportHandler
             $import->appliqueLe,
             $import->source->code,
             $import->statut->estTermine() && null !== $import->emplacement,
+            $import->nomFichier,
         );
     }
 }
