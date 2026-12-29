@@ -50,6 +50,25 @@ final class DeposerFichierHandlerTest extends TestCase
         self::assertSame('/stock/0.csv', $this->planificateur->messages[0]->emplacement);
     }
 
+    public function testLImportGardeLeNomDuFichierDepose(): void
+    {
+        $id = $this->handler()(new DeposerFichier('csv_everwin', 'temps', '/tmp/php1', 'temps-2027-w02.csv'));
+
+        self::assertSame('temps-2027-w02.csv', $this->imports->parId($id)?->nomFichier);
+    }
+
+    public function testLeNomDuFichierRedeposeEstMisAJourAuRejeu(): void
+    {
+        $this->stockage->contenus['/tmp/php1'] = "a\n";
+        $id = $this->handler()(new DeposerFichier('csv_everwin', 'clients', '/tmp/php1', 'ancien.csv'));
+        $this->imports->parId($id)?->rejeter();
+        $this->stockage->contenus['/tmp/php2'] = "a\n";
+
+        $this->handler()(new DeposerFichier('csv_everwin', 'clients', '/tmp/php2', 'nouveau.csv'));
+
+        self::assertSame('nouveau.csv', $this->imports->parId($id)?->nomFichier);
+    }
+
     public function testLImportPorteLEmpreinteSha256DuFichierDepose(): void
     {
         $this->stockage->contenus['/tmp/php1'] = "cle_source;nom\nK1;A\n";
