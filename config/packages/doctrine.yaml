@@ -8,8 +8,8 @@ doctrine:
         #server_version: '16'
 
         # La table des sessions est gérée par PdoSessionHandler, et les faits quotidiens (clé composée avec une date, que l'ORM
-        # ne sait pas porter en identifiant) par DBAL : toutes deux hors du modèle ORM. Les échéances, alertes et seuils (US-009) sont lus et écrits en DBAL comme elles.
-        schema_filter: '~^(?!sessions$|fait_quotidien_projet$|cout_profil$|echeance$|alerte$|seuil$)~'
+        # ne sait pas porter en identifiant) par DBAL : toutes deux hors du modèle ORM. Les échéances, alertes, seuils (US-009), affectations et absences (US-010) sont lus et écrits en DBAL comme elles.
+        schema_filter: '~^(?!sessions$|fait_quotidien_projet$|cout_profil$|echeance$|alerte$|seuil$|affectation$|absence$)~'
 
         profiling_collect_backtrace: '%kernel.debug%'
     orm:

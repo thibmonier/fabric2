@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002, US-008, US-009
+// Story: US-002, US-008, US-009, US-010
 
 namespace App\Integration\Domain;
 
@@ -16,6 +16,8 @@ enum TypeObjet: string
     case Temps = 'temps';
     case CoutsProfil = 'couts_profil';
     case Echeances = 'echeances';
+    case Affectations = 'affectations';
+    case Absences = 'absences';
 
     public const string CLE = 'cle_source';
 
@@ -44,6 +46,12 @@ enum TypeObjet: string
                 'projet' => Regle::Texte, 'libelle' => Regle::Texte, 'date_prevue' => Regle::Date, 'montant' => Regle::Montant,
                 'statut' => Regle::StatutEcheance, 'date_facturation' => Regle::DateOptionnelle,
             ],
+            self::Affectations => [
+                'collaborateur' => Regle::Texte, 'projet' => Regle::Texte, 'semaine' => Regle::Lundi,
+                'jours' => Regle::Jours, 'nature' => Regle::NatureAffectation,
+            ],
+            // Aucune colonne de motif : une absence se dit en jours seulement, jamais par sa raison (US-010 CA-5).
+            self::Absences => ['collaborateur' => Regle::Texte, 'semaine' => Regle::Lundi, 'jours' => Regle::Jours],
         };
     }
 
@@ -70,7 +78,7 @@ enum TypeObjet: string
     /** Un objet que d'autres lignes désignent par sa clé : seuls ceux-là reçoivent une correspondance. */
     public function estReference(): bool
     {
-        return !\in_array($this, [self::Temps, self::CoutsProfil, self::Echeances], true);
+        return !\in_array($this, [self::Temps, self::CoutsProfil, self::Echeances, self::Affectations, self::Absences], true);
     }
 
     public function libelle(): string
@@ -83,6 +91,8 @@ enum TypeObjet: string
             self::Temps => 'Temps',
             self::CoutsProfil => 'Coûts par profil',
             self::Echeances => 'Échéances',
+            self::Affectations => 'Affectations',
+            self::Absences => 'Absences',
         };
     }
 }

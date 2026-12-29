@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002, US-009
+// Story: US-002, US-009, US-010
 
 namespace App\Integration\Domain;
 
@@ -25,6 +25,8 @@ enum Regle
     case MontantOptionnel;
     case TypeProjet;
     case StatutEcheance;
+    case NatureAffectation;
+    case Lundi;
 
     /**
      * @throws \InvalidArgumentException
@@ -47,6 +49,8 @@ enum Regle
             self::TypeProjet => self::controlerChoix($valeur, ['forfait', 'regie']),
             // Mêmes valeurs que App\Projet\Domain\StatutEcheance : les couches Domain ne se connaissent pas (deptrac).
             self::StatutEcheance => self::controlerChoix($valeur, ['prevue', 'a_facturer', 'facturee', 'encaissee']),
+            self::NatureAffectation => self::controlerChoix($valeur, ['ferme', 'provisoire']),
+            self::Lundi => self::controlerLundi($valeur),
             self::Montant, self::MontantOptionnel => self::controlerMontant($valeur),
         };
     }
@@ -73,6 +77,15 @@ enum Regle
         $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $valeur);
         if (false === $date || $date->format('Y-m-d') !== $valeur) {
             throw new \InvalidArgumentException(\sprintf('« %s » n\'est pas une date AAAA-MM-JJ', $valeur));
+        }
+    }
+
+    /** Une semaine se désigne par son lundi : une autre date risquerait de compter deux fois la même semaine. */
+    private static function controlerLundi(string $valeur): void
+    {
+        self::controlerDate($valeur);
+        if ('1' !== (new \DateTimeImmutable($valeur))->format('N')) {
+            throw new \RangeException(\sprintf('« %s » n\'est pas un lundi (la semaine se désigne par son lundi)', $valeur));
         }
     }
 
