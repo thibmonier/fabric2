@@ -40,11 +40,11 @@ final class FicheProjetContext implements Context
         Verifier::vrai(str_contains($note, $texte), 'La note de ' . $libelle . ' contient « ' . $texte . ' » (obtenu « ' . $note . ' »).');
     }
 
-    #[Then('le point hebdomadaire est une action désactivée')]
-    public function lePointHebdomadaireEstDesactive(): void
+    #[Then('le point hebdomadaire est une action qui ouvre le point du projet')]
+    public function lePointHebdomadaireEstActif(): void
     {
-        $action = $this->page()->filter('[data-action-point-hebdomadaire]');
-        Verifier::egal('true', $action->attr('aria-disabled'), 'Le point hebdomadaire n\'existe pas encore : action désactivée.');
+        $action = $this->page()->filter('a[data-action-point-hebdomadaire]');
+        Verifier::vrai(1 === \count($action) && str_ends_with((string) $action->attr('href'), '/point-hebdomadaire'), 'L\'action ouvre l\'écran du point hebdomadaire.');
     }
 
     #[Then('la ligne :ligne du calcul de la marge affiche :valeur')]

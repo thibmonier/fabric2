@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Tests\Behat;
 
 use App\Tests\Support\Projet\BaseProjets;
+use App\Tests\Support\Projet\ComposantLive;
 use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Uid\Uuid;
 
 // Étapes de US-011 à US-013 : point hebdomadaire par l'API (phrases préfixées par l'écran pour éviter les ambiguïtés).
@@ -20,6 +22,7 @@ final class PointHebdoContext implements Context
     private array $projets = [];
     /** @var array<string, mixed> */
     private array $corps = [];
+    private ?Crawler $ecran = null;
 
     public function __construct(private readonly Navigateur $navigateur, private readonly Connection $connexion)
     {
@@ -218,6 +221,80 @@ final class PointHebdoContext implements Context
     private function dans(int $jours): string
     {
         return (new \DateTimeImmutable('monday this week', new \DateTimeZone('Europe/Paris')))->modify('+' . $jours . ' days')->format('Y-m-d');
+    }
+
+    #[When('sur le point hebdomadaire, j\'ouvre l\'écran du projet :nom')]
+    public function jOuvreLEcran(string $nom): void
+    {
+        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom) . '/point-hebdomadaire');
+        $this->ecran = $this->navigateur->client()->getCrawler();
+    }
+
+    #[When('sur le point hebdomadaire, je publie à l\'écran avec le statut :statut, l\'axe :axe rouge et sans justification')]
+    public function jePublieAvecUnAxeRouge(string $statut, string $axe): void
+    {
+        $this->publierALEcran(['statutGlobal' => $statut, 'niveaux.' . $axe => 'rouge']);
+    }
+
+    #[When('sur le point hebdomadaire, je publie à l\'écran avec le statut :statut et la justification :justification')]
+    public function jePublieAvecJustification(string $statut, string $justification): void
+    {
+        $this->publierALEcran(['statutGlobal' => $statut, 'justification' => $justification]);
+    }
+
+    #[When('sur le point hebdomadaire, je publie à l\'écran sans rien changer')]
+    public function jePublieSansRienChanger(): void
+    {
+        $this->publierALEcran([]);
+    }
+
+    #[Then('sur le point hebdomadaire, l\'écran reprend la note :note')]
+    public function lEcranReprendLaNote(string $note): void
+    {
+        Verifier::egal($note, trim($this->ecran()->filter('textarea#synthese')->text()), 'Note reprise à l\'écran.');
+    }
+
+    #[Then('sur le point hebdomadaire, l\'écran propose le point existant à la place du formulaire')]
+    public function lEcranProposeLePointExistant(): void
+    {
+        Verifier::vrai(1 === \count($this->ecran()->filter('[data-point-existant]')) && 0 === \count($this->ecran()->filter('[data-publier]')), 'Le point existant remplace le formulaire.');
+    }
+
+    #[Then('sur le point hebdomadaire, l\'écran désigne le champ :champ')]
+    public function lEcranDesigneLeChamp(string $champ): void
+    {
+        Verifier::vrai(1 === \count($this->ecran()->filter('[data-erreur=' . $champ . ']')), 'Un message est rattaché au champ ' . $champ . '.');
+    }
+
+    #[Then('sur le point hebdomadaire, l\'écran annonce le statut affiché :statut')]
+    public function lEcranAnnonceLeStatutAffiche(string $statut): void
+    {
+        Verifier::egal($statut, $this->ecran()->filter('[data-statut-affiche]')->attr('data-statut-affiche'), 'Statut affiché.');
+    }
+
+    #[Then('sur le point hebdomadaire, l\'écran annonce le rouge imposé')]
+    public function lEcranAnnonceLeRougeImpose(): void
+    {
+        Verifier::vrai(1 === \count($this->ecran()->filter('[data-seuil-critique]')), 'Le rouge imposé est annoncé.');
+    }
+
+    #[Then('sur le point hebdomadaire, l\'écran désactive la confiance avec l\'explication :motif')]
+    public function lEcranDesactiveLaConfiance(string $motif): void
+    {
+        $confiance = $this->ecran()->filter('fieldset[data-confiance]');
+        Verifier::vrai(null !== $confiance->attr('disabled') && str_contains($confiance->text(), $motif), 'La confiance est désactivée avec « ' . $motif . ' ».');
+    }
+
+    /** @param array<string, string> $modifies */
+    private function publierALEcran(array $modifies): void
+    {
+        ComposantLive::appeler($this->navigateur->client(), $this->ecran(), 'publier', $modifies, 'PointHebdo');
+        $this->ecran = new Crawler((string) $this->navigateur->reponse()->getContent());
+    }
+
+    private function ecran(): Crawler
+    {
+        return $this->ecran ?? throw new \LogicException('Aucun écran ouvert.');
     }
 
     private function projet(string $nom): string

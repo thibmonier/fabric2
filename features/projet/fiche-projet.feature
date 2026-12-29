@@ -23,7 +23,7 @@ Fonctionnalité: Fiche projet conforme à la maquette
     Et la note de la carte "Atterrissage" contient "60,00 j consommés + 20,00 j restants, pour 135,00 j vendus"
     Et la carte de la fiche "Marge à terminaison" affiche "58,00 %"
     Et la carte de la fiche "Facturé" affiche "Indisponible"
-    Et le point hebdomadaire est une action désactivée
+    Et le point hebdomadaire est une action qui ouvre le point du projet
     Et la page ne contient pas "style="
 
   @ecran

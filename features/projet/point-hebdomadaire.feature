@@ -110,3 +110,48 @@ Fonctionnalité: Point hebdomadaire prérempli
     Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 98 j consommés et 12,5 j de reste à faire
     Quand sur le point hebdomadaire, j'ouvre le nouveau point du projet "Alpha"
     Alors sur le point hebdomadaire, la confiance est désactivée avec l'explication "aucun jalon à venir"
+
+  @ecran
+  Scénario: US-011 CA-1 écran : la note de la semaine précédente est reprise dans le formulaire
+    Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 98 j consommés et 12,5 j de reste à faire
+    Et sur le point hebdomadaire, le projet "Alpha" a un point de la semaine précédente avec la note "Recette en cours"
+    Quand sur le point hebdomadaire, j'ouvre l'écran du projet "Alpha"
+    Alors la réponse a le statut 200
+    Et sur le point hebdomadaire, l'écran reprend la note "Recette en cours"
+
+  @ecran
+  Scénario: US-011 CA-4 écran : le point existant est proposé à la place d'un doublon
+    Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 98 j consommés et 12,5 j de reste à faire
+    Quand sur le point hebdomadaire, j'ouvre l'écran du projet "Alpha"
+    Et sur le point hebdomadaire, je publie à l'écran sans rien changer
+    Et sur le point hebdomadaire, j'ouvre l'écran du projet "Alpha"
+    Alors sur le point hebdomadaire, l'écran propose le point existant à la place du formulaire
+    Et sur le point hebdomadaire, le projet "Alpha" compte 1 point
+
+  @ecran
+  Scénario: US-011 CA-5 écran : le point d'un projet d'un autre chef de projet est refusé
+    Soit sur le point hebdomadaire, un projet "Beta" de "alex-cp" avec 98 j consommés et 12,5 j de reste à faire
+    Quand sur le point hebdomadaire, j'ouvre l'écran du projet "Beta"
+    Alors la réponse a le statut 403
+
+  @ecran
+  Scénario: US-012 CA-4 écran : la justification manquante est signalée sur le champ
+    Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 98 j consommés et 12,5 j de reste à faire
+    Quand sur le point hebdomadaire, j'ouvre l'écran du projet "Alpha"
+    Et sur le point hebdomadaire, je publie à l'écran avec le statut "orange", l'axe "delais" rouge et sans justification
+    Alors sur le point hebdomadaire, l'écran désigne le champ "justification"
+    Et sur le point hebdomadaire, le projet "Alpha" compte 0 point
+
+  @ecran
+  Scénario: US-012 CA-5 écran : le seuil critique impose le rouge affiché
+    Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 140 j consommés et 5 j de reste à faire
+    Quand sur le point hebdomadaire, j'ouvre l'écran du projet "Alpha"
+    Alors sur le point hebdomadaire, l'écran annonce le rouge imposé
+    Quand sur le point hebdomadaire, je publie à l'écran avec le statut "vert" et la justification "Budget en révision"
+    Alors sur le point hebdomadaire, l'écran annonce le statut affiché "rouge"
+
+  @ecran
+  Scénario: US-013 CA-5 écran : sans jalon la confiance est désactivée avec son explication
+    Soit sur le point hebdomadaire, un projet "Alpha" de "camille-cp" avec 98 j consommés et 12,5 j de reste à faire
+    Quand sur le point hebdomadaire, j'ouvre l'écran du projet "Alpha"
+    Alors sur le point hebdomadaire, l'écran désactive la confiance avec l'explication "aucun jalon à venir"
