@@ -511,6 +511,232 @@
                 "parameters": []
             }
         },
+        "/api/v1/projets/{projetId}/notes": {
+            "get": {
+                "operationId": "api_projets_projetIdnotes_get_collection",
+                "tags": [
+                    "Note"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Type de filtre inconnu : probl\u00e8me RFC 9457 qui d\u00e9signe le champ."
+                    },
+                    "200": {
+                        "description": "Note collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Note"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Note.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Note.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Fil de notes du projet, la plus r\u00e9cente en premier",
+                "description": "Fil de notes du projet, la plus r\u00e9cente en premier",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Mots \u00e0 trouver dans le contenu (recherche plein texte fran\u00e7aise, sans casse).",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Ne liste que ce type de note.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "note",
+                                "decision",
+                                "action"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "Note identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_projets_projetIdnotes_post",
+                "tags": [
+                    "Note"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Projet qui n'est pas dans le p\u00e9rim\u00e8tre de la personne connect\u00e9e (chef de projet d'un autre projet, administrateur) : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Contenu vide ou trop long, type ou \u00e9ch\u00e9ance invalide, corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe chaque champ, rien n'est \u00e9crit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "201": {
+                        "description": "Note resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Note"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Note.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Publie une note, une d\u00e9cision ou une action (non modifiable ensuite)",
+                "description": "Le contenu n'est jamais journalis\u00e9. Le responsable et l'\u00e9ch\u00e9ance ne valent que pour une action.",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "Note identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Note resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "type",
+                                    "contenu"
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "note",
+                                            "decision",
+                                            "action"
+                                        ]
+                                    },
+                                    "contenu": {
+                                        "type": "string",
+                                        "maxLength": 2000
+                                    },
+                                    "responsable": {
+                                        "type": "string",
+                                        "example": "camille-cp",
+                                        "description": "Code de la personne responsable (action seulement)."
+                                    },
+                                    "echeance": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2027-01-14",
+                                        "description": "\u00c9ch\u00e9ance facultative (action seulement)."
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
+        },
         "/api/v1/moi/preferences": {
             "put": {
                 "operationId": "api_moipreferences_put",
@@ -1653,6 +1879,99 @@
                 ],
                 "description": "Profil de la personne connect\u00e9e (GET /api/v1/moi)."
             },
+            "Note": {
+                "type": "object",
+                "description": "Fil de notes d'un projet : note, d\u00e9cision ou action, dat\u00e9e et attribu\u00e9e, non modifiable apr\u00e8s publication. M\u00eames handlers et\nm\u00eames droits (ProjetVoter) que le composant FilNotes de la fiche projet : le chef de projet sur ses projets, le directeur sur tous.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "projetId": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "contenu": {
+                        "type": "string"
+                    },
+                    "auteur": {
+                        "type": "string"
+                    },
+                    "creeLe": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "responsable": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "echeance": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "echueDepuisJours": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "Note.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "projetId": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "type": "string"
+                            },
+                            "contenu": {
+                                "type": "string"
+                            },
+                            "auteur": {
+                                "type": "string"
+                            },
+                            "creeLe": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "responsable": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "echeance": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "echueDepuisJours": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "Fil de notes d'un projet : note, d\u00e9cision ou action, dat\u00e9e et attribu\u00e9e, non modifiable apr\u00e8s publication. M\u00eames handlers et\nm\u00eames droits (ProjetVoter) que le composant FilNotes de la fiche projet : le chef de projet sur ses projets, le directeur sur tous."
+            },
             "Preferences": {
                 "type": "object",
                 "description": "Pr\u00e9f\u00e9rences de la personne connect\u00e9e (PUT /api/v1/moi/preferences).",
@@ -1915,6 +2234,10 @@
         {
             "name": "IndicateursProjet",
             "description": "Vendu, consomm\u00e9, reste \u00e0 faire, atterrissage, d\u00e9rive, avancement et marges d'un projet, avec la formule et les termes de chaque\ncalcul (m\u00eames valeurs que la fiche projet). Une valeur nulle est \u00ab non calcul\u00e9e \u00bb : jamais un z\u00e9ro trompeur.\nMarges (US-008) : `statut` vaut calcule, non_calculable ou masque ; masqu\u00e9e, une marge n'a ni valeur ni terme et dit `raison` (le masquage a lieu\ndans la requ\u00eate des indicateurs, avant cette s\u00e9rialisation)."
+        },
+        {
+            "name": "Note",
+            "description": "Fil de notes d'un projet : note, d\u00e9cision ou action, dat\u00e9e et attribu\u00e9e, non modifiable apr\u00e8s publication. M\u00eames handlers et\nm\u00eames droits (ProjetVoter) que le composant FilNotes de la fiche projet : le chef de projet sur ses projets, le directeur sur tous."
         },
         {
             "name": "Projet",

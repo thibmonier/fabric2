@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-007
+// Story: US-003, US-007, US-014
 
 namespace App\Projet\Presentation;
 
@@ -43,5 +43,19 @@ final readonly class DroitProjets
     public function peutSaisirResteAFaire(ProjetAvecResponsable $projet): bool
     {
         return $this->autorisations->isGranted('PROJET_SAISIR_RESTE_A_FAIRE', $projet);
+    }
+
+    /** @throws AccessDeniedException */
+    public function exigerNoter(ProjetAvecResponsable $projet): void
+    {
+        if (!$this->peutNoter($projet)) {
+            throw new AccessDeniedException();
+        }
+    }
+
+    /** Sans lever d'exception : l'écran n'affiche le formulaire de saisie qu'à qui peut noter. */
+    public function peutNoter(ProjetAvecResponsable $projet): bool
+    {
+        return $this->autorisations->isGranted('PROJET_NOTER', $projet);
     }
 }
