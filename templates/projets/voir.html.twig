@@ -1,4 +1,4 @@
-{# Story: US-003, US-006, US-007, US-008, US-009, US-010, US-014, US-015, US-022, US-032 #}
+{# Story: US-003, US-006, US-007, US-008, US-009, US-010, US-013, US-014, US-015, US-022, US-032 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}{{ projet.nom }} · Pilotage de La Fabrique{% endblock %}
@@ -7,7 +7,7 @@
     <div class="fiche">
         <p class="fiche__retour"><a href="{{ path('projets') }}">← Retour aux projets</a></p>
 
-        <twig:TitrePage :titre="projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code ~ ' · prochain jalon : non renseigné'" :data-projet="projet.id">
+        <twig:TitrePage :titre="projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code ~ ' · prochain jalon : ' ~ (prochainJalon ? prochainJalon.libelle ~ ' ' ~ prochainJalon.datePrevue|date('d/m') : 'non renseigné')" :data-projet="projet.id">
             <twig:block name="badge"><twig:Badge etat="neutre" libelle="Santé non calculée" /></twig:block>
             <twig:block name="actions">
                 {% if peutRemplirPoint %}
