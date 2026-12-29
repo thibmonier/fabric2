@@ -73,6 +73,17 @@ THEN il est réessayé puis placé en file d'échec, visible sur l'écran Import
 | API (API Platform) | statut calculé exposé dans /projets et /alertes ; mêmes voters et mêmes handlers que l'écran, erreurs RFC 9457 |
 | Persistance (Doctrine / PostgreSQL) | alerte (index partiel ouvertes), seuil (historisé), fait_quotidien_projet.statut_calcule ; migration versionnée et réversible |
 
+## Réponses retenues (sprint 5, validées par le PO le 2026-12-29)
+
+- Règles : dérive (orange 5 %, rouge 10 %), consommé au-delà du budget révisé, échéance non facturée, point hebdomadaire manquant, reste à faire non actualisé ; pas d'alerte sur la marge. Tableau et seuils par défaut : [ADR-008](../../../docs/adr/ADR-008-moteur-alertes.md).
+- Une alerte se ferme seule quand sa cause disparaît (date de clôture conservée).
+- La santé calculée va dans la nouvelle colonne `sante_calculee` ; `statut_calcule` garde la complétude du fait.
+- Seuils stockés en base, historisés, modifiables sans redéploiement (non validés par la finance).
+
+## Écarts admis avec la maquette
+
+À renseigner à la revue (TASK-218).
+
 ## Notes techniques
 
 Tests paramétrés sur le tableau des seuils du CDC §10. Messages idempotents.
