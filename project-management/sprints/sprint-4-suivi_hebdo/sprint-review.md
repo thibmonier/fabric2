@@ -8,13 +8,13 @@
 | Période | 2026-12-29 → 2027-01-08 (livré le 2026-12-29) |
 | Engagé | 41 points, 9 stories (capacité 40) |
 | Livré | 41 points, 9 stories en revue, 0 bloquée |
-| PR | #13 (brouillon) |
+| PR | #13, mergée le 2026-12-29 (`f17220c`) |
 
 ## Objectif du sprint
 
 > Le chef de projet remplit son point hebdomadaire prérempli (reste à faire, santé, jalon), suit l'échéancier et le staffing, échange notes et décisions avec le directeur et lui demande des arbitrages, sur demo.
 
-**Statut : ⚠️ atteint sur la branche, pas encore sur demo.** La démonstration sur demo (TASK-192) se fait après le merge.
+**Statut : ✅ atteint sur demo** (démonstration du 2026-12-29, TASK-192).
 
 ## Stories livrées
 
@@ -53,4 +53,14 @@ Non vérifié : écran mobile (375 px) du point hebdomadaire ; contrastes mesur�
 
 ## Démonstration sur demo
 
-_À faire après le merge de la PR #13 (TASK-192) : rechargement des données fictives, parcours Camille (point hebdomadaire, notes, arbitrage) et Dominique (réponse à un arbitrage)._
+2026-12-29, après le déploiement Railway du merge (`f17220c`, SUCCESS, `/sante` 200). Base de demo conservée (pas de rechargement des fixtures) : les CSV fictifs `07-echeances`, `08-affectations` et `09-absences` ont été importés par l'API (12, 40 et 3 lignes, 0 anomalie).
+
+- **Camille (CP), fiche « Application mobile »** : graphique d'atterrissage, staffing à 8 semaines (absences comprises), échéancier avec l'alerte critique « 25 jours pour un seuil de 15 », fil de notes : note publiée et affichée aussitôt, demande d'arbitrage envoyée (« En attente », échéance 15/01).
+- **Camille, point hebdomadaire semaine 53** : prérempli (reste à faire 60 j, atterrissage 65,5 j) ; confiance désactivée faute de jalon (« aucun jalon à venir », US-013 CA-5) ; publication refusée tant que le statut global est plus favorable que le pire axe sans justification (US-012) ; point publié à « À surveiller ».
+- **Dominique (DP), accueil** : la demande apparaît dans « Décisions attendues » ; réponse (option A et commentaire) enregistrée, la demande passe « Tranchée ».
+- **Retour côté CP** : la carte « Arbitrage tranché » affiche l'option retenue, le commentaire, l'auteur et la date.
+- CSP : aucune violation ; aucun attribut `style`.
+
+Données de démonstration laissées sur demo : une note, un arbitrage tranché et un point hebdomadaire sur PRJ-003, préfixés « Démo sprint 4 ».
+
+Non montré : le prochain jalon dans l'en-tête et la confiance, car demo n'a pas de jalon (aucun import, seul le jeu fictif en pose) ; ils sont visibles après un rechargement des fixtures.
