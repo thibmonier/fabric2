@@ -10,8 +10,10 @@ use App\Integration\Domain\ObjetInterne;
 use App\Integration\Domain\ReferentielInterne;
 use App\Integration\Domain\TypeObjet;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Uid\Uuid;
 
+#[AsAlias(ReferentielInterne::class)]
 final readonly class DbalReferentielInterne implements ReferentielInterne
 {
     public function __construct(private Connection $connexion) {}

@@ -10,8 +10,12 @@ use App\Projet\Domain\Echeance;
 use App\Projet\Domain\EcheanceRepository;
 use App\Projet\Domain\StatutEcheance;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Uid\Uuid;
 
+#[AsAlias(EcheanceRepository::class)]
+#[AutoconfigureTag('app.table_dbal', ['table' => 'echeance'])]
 final readonly class DbalEcheanceRepository implements EcheanceRepository
 {
     public function __construct(private Connection $connexion) {}

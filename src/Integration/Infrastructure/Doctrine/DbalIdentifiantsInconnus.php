@@ -11,7 +11,9 @@ use App\Integration\Domain\IdentifiantsInconnus;
 use App\Integration\Domain\TypeAnomalie;
 use App\Integration\Domain\TypeObjet;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
+#[AsAlias(IdentifiantsInconnus::class)]
 final readonly class DbalIdentifiantsInconnus implements IdentifiantsInconnus
 {
     public function __construct(private Connection $connexion) {}

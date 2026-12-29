@@ -16,8 +16,10 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Uid\Uuid;
 
+#[AsAlias(ImportRepository::class)]
 final readonly class DoctrineImportRepository implements ImportRepository
 {
     public function __construct(private EntityManagerInterface $entityManager) {}

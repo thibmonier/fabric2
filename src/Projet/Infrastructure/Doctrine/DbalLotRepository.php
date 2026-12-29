@@ -10,8 +10,11 @@ use App\Projet\Domain\LotRepository;
 use App\Projet\Domain\LotResume;
 use App\Projet\Domain\LotsDuProjet;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Uid\Uuid;
 
+#[AsAlias(LotRepository::class)]
+#[AsAlias(LotsDuProjet::class)]
 final readonly class DbalLotRepository implements LotRepository, LotsDuProjet
 {
     public function __construct(private Connection $connexion) {}

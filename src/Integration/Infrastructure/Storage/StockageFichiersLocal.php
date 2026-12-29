@@ -8,8 +8,10 @@ namespace App\Integration\Infrastructure\Storage;
 
 use App\Integration\Domain\FichierInvalide;
 use App\Integration\Domain\StockageFichiers;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
 /** Dossier hors webroot (var/), nom généré, droits 0600 : le nom d'origine du fichier n'est jamais utilisé. */
+#[AsAlias(StockageFichiers::class)]
 final readonly class StockageFichiersLocal implements StockageFichiers
 {
     public function __construct(private string $dossier) {}

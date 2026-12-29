@@ -9,7 +9,9 @@ namespace App\Integration\Infrastructure\Doctrine;
 use App\Integration\Domain\StatutImport;
 use App\Shared\Application\DernierImport;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
+#[AsAlias(DernierImport::class)]
 final readonly class DbalDernierImport implements DernierImport
 {
     public function __construct(private Connection $connexion) {}

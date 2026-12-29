@@ -11,7 +11,11 @@ use App\Projet\Domain\RegleEcheanceNonFacturee;
 use App\Projet\Domain\SeuilsEcheance;
 use App\Projet\Domain\SeuilsRepository;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
+#[AsAlias(SeuilsRepository::class)]
+#[AutoconfigureTag('app.table_dbal', ['table' => 'seuil'])]
 final readonly class DbalSeuilsRepository implements SeuilsRepository
 {
     public function __construct(private Connection $connexion) {}

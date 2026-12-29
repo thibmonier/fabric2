@@ -9,7 +9,9 @@ namespace App\Integration\Infrastructure\Doctrine;
 use App\Integration\Domain\Source;
 use App\Integration\Domain\SourceRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
+#[AsAlias(SourceRepository::class)]
 final readonly class DoctrineSourceRepository implements SourceRepository
 {
     public function __construct(private EntityManagerInterface $entityManager) {}

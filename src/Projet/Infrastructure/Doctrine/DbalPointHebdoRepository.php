@@ -17,9 +17,14 @@ use App\Projet\Domain\SuiviJalon;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Uid\Uuid;
 
 /** Lecture et écriture en DBAL : l'unicité (projet, semaine) est tenue par la base, y compris sous deux requêtes simultanées. */
+#[AsAlias(PointHebdoRepository::class)]
+#[AutoconfigureTag('app.table_dbal', ['table' => 'point_hebdo'])]
+#[AutoconfigureTag('app.table_dbal', ['table' => 'cotation'])]
 final readonly class DbalPointHebdoRepository implements PointHebdoRepository
 {
     private const string LECTURE = 'SELECT p.id, p.projet_id, p.semaine, p.synthese, p.statut_global, p.statut_affiche, p.justification, p.consomme_jours, p.reste_a_faire_jours, p.atterrissage_jours, p.saisi_par, p.saisi_le, p.jalon_id, p.jalon_date, p.confiance_jalon, p.derive_jalon_jours, j.libelle AS jalon_libelle FROM point_hebdo p LEFT JOIN jalon j ON j.id = p.jalon_id';

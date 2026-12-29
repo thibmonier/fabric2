@@ -12,9 +12,11 @@ use App\Projet\Domain\ProjetLecture;
 use App\Shared\Domain\PerimetreProjets;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Query\QueryBuilder;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Uid\Uuid;
 
 /** Une seule requête (jointure et somme) : pas de N+1, quel que soit le nombre de projets. */
+#[AsAlias(ProjetLecture::class)]
 final readonly class DbalProjetLecture implements ProjetLecture
 {
     public function __construct(private Connection $connexion, private PerimetreExtension $perimetre) {}

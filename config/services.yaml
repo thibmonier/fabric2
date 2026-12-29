@@ -14,45 +14,9 @@ services:
     Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler:
         factory: ['App\Shared\Infrastructure\Session\PdoSessionHandlerFactory', 'creer']
 
-    # Ports du Domain (exclu de l'autowiring) : une seule implémentation chacun.
-    App\Acces\Domain\UtilisateurRepository: '@App\Acces\Infrastructure\Doctrine\DoctrineUtilisateurRepository'
-    App\Acces\Domain\IdentityProvider: '@App\Acces\Infrastructure\ProfilSimuleIdentityProvider'
-    App\Acces\Domain\PreferenceRepository: '@App\Acces\Infrastructure\Doctrine\DoctrinePreferenceRepository'
-
-    App\Integration\Domain\SourceRepository: '@App\Integration\Infrastructure\Doctrine\DoctrineSourceRepository'
-    App\Integration\Domain\ImportRepository: '@App\Integration\Infrastructure\Doctrine\DoctrineImportRepository'
-    App\Integration\Domain\Transaction: '@App\Integration\Infrastructure\Doctrine\DoctrineTransaction'
-    App\Integration\Domain\CorrespondanceRepository: '@App\Integration\Infrastructure\Doctrine\DoctrineCorrespondanceRepository'
-    App\Integration\Domain\ReferentielInterne: '@App\Integration\Infrastructure\Doctrine\DbalReferentielInterne'
-    App\Integration\Domain\IdentifiantsInconnus: '@App\Integration\Infrastructure\Doctrine\DbalIdentifiantsInconnus'
-    App\Shared\Application\DernierImport: '@App\Integration\Infrastructure\Doctrine\DbalDernierImport'
-    App\Integration\Domain\SourceAdapter: '@App\Integration\Infrastructure\Csv\CsvSourceAdapter'
-    App\Integration\Domain\EcritureDonnees: '@App\Integration\Infrastructure\Ecriture\DbalEcritureDonnees'
-    App\Integration\Domain\StockageFichiers: '@App\Integration\Infrastructure\Storage\StockageFichiersLocal'
-    App\Integration\Application\PlanificateurImport: '@App\Integration\Infrastructure\Messenger\MessengerPlanificateurImport'
-    App\Projet\Domain\ProjetLecture: '@App\Projet\Infrastructure\Doctrine\DbalProjetLecture'
-    App\Projet\Domain\LotRepository: '@App\Projet\Infrastructure\Doctrine\DbalLotRepository'
-    App\Projet\Domain\LotsDuProjet: '@App\Projet\Infrastructure\Doctrine\DbalLotRepository'
-    App\Projet\Domain\ResteAFaireRepository: '@App\Projet\Infrastructure\Doctrine\DoctrineResteAFaireRepository'
-    App\Projet\Domain\PointHebdoRepository: '@App\Projet\Infrastructure\Doctrine\DbalPointHebdoRepository'
-    App\Projet\Domain\JalonRepository: '@App\Projet\Infrastructure\Doctrine\DbalJalonRepository'
+    # Ports du Domain (exclu de l'autowiring) : l'adaptateur d'Infrastructure porte #[AsAlias(Port::class)], une seule implémentation par port.
+    # Seul reste ici le port dont l'implémentation est dans l'Application, qui ne dépend pas de Symfony.
     App\Projet\Domain\ChiffresProjet: '@App\Projet\Application\PointHebdoNouveau\ChiffresViaIndicateurs'
-    App\Projet\Domain\EcheanceRepository: '@App\Projet\Infrastructure\Doctrine\DbalEcheanceRepository'
-    App\Projet\Domain\AlerteRepository: '@App\Projet\Infrastructure\Doctrine\DbalAlerteRepository'
-    App\Projet\Domain\SeuilsRepository: '@App\Projet\Infrastructure\Doctrine\DbalSeuilsRepository'
-    App\Projet\Domain\StaffingLecture: '@App\Projet\Infrastructure\Doctrine\DbalStaffingLecture'
-    App\Projet\Domain\NoteRepository: '@App\Projet\Infrastructure\Doctrine\DbalNoteRepository'
-    App\Projet\Domain\ArbitrageRepository: '@App\Projet\Infrastructure\Doctrine\DbalArbitrageRepository'
-    App\Statistiques\Domain\SourceFaits: '@App\Statistiques\Infrastructure\Doctrine\DbalSourceFaits'
-    App\Statistiques\Domain\ContratProjets: '@App\Statistiques\Infrastructure\Doctrine\DbalContratProjets'
-    App\Statistiques\Domain\FaitsProjetRepository: '@App\Statistiques\Infrastructure\Doctrine\DbalFaitsProjetRepository'
-    App\Statistiques\Domain\CoutsConsommes: '@App\Statistiques\Infrastructure\Doctrine\DbalCoutsConsommes'
-    App\Shared\Application\MasquageCouts: '@App\Acces\Infrastructure\Security\SecurityMasquageCouts'
-    App\Shared\Application\NomsAffichage: '@App\Acces\Infrastructure\NomsAffichageUtilisateurs'
-    App\Shared\Application\PerimetreCourant: '@App\Acces\Infrastructure\Security\SecurityPerimetreCourant'
-    App\Shared\Domain\Horloge: '@App\Shared\Infrastructure\HorlogeSysteme'
-
-    App\Acces\Application\UtilisateurCourant: '@App\Acces\Infrastructure\Security\SecurityUtilisateurCourant'
 
     # Un nonce de CSP par requête : réinitialisé entre deux requêtes d'un même processus (worker, tests).
     App\Shared\Application\CspNonce:

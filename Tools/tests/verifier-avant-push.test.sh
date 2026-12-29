@@ -25,7 +25,7 @@ nouveau_depot() {
 lancer() { # $1 dépôt, $2 étape en échec
     : > "$TMP/journal"
     local e
-    for e in importmap assets migrations tests statut; do
+    for e in importmap assets migrations ctrlmigrations syntaxe tests statut; do
         eval "export VERIFIER_COMMANDE_$(echo $e | tr a-z A-Z)=\"\$(printf 'echo %s >> %s; ' $e $TMP/journal)\$([ \"\${2:-}\" = $e ] && echo false || echo true)\""
     done
     VERIFIER_RACINE="$1" VERIFIER_FICHIERS_REQUIS="phpunit.dist.xml tests/bootstrap.php .env.dist" \
@@ -45,7 +45,7 @@ attendre() { # $1 nom, $2 ok|ko, $3 code réel
 d="$(nouveau_depot nominal)"
 lancer "$d" && c=0 || c=$?
 attendre "passe quand tout est en place" ok "$c"
-[ "$(paste -sd' ' "$TMP/journal")" = "importmap assets migrations tests statut" ] || { echo "ECHEC ordre des étapes : $(paste -sd' ' "$TMP/journal")"; echec=1; }
+[ "$(paste -sd' ' "$TMP/journal")" = "importmap assets migrations ctrlmigrations syntaxe tests statut" ] || { echo "ECHEC ordre des étapes : $(paste -sd' ' "$TMP/journal")"; echec=1; }
 [ -f "$d/.env.test" ] || { echo "ECHEC .env.test déplacé ou supprimé"; echec=1; }
 
 d="$(nouveau_depot sans-importmap)"
@@ -60,6 +60,16 @@ attendre "échoue quand asset-map:compile échoue" ko "$c"
 d="$(nouveau_depot tests-en-echec)"
 lancer "$d" tests && c=0 || c=$?
 attendre "échoue quand la suite échoue" ko "$c"
+
+d="$(nouveau_depot migrations-en-double)"
+lancer "$d" ctrlmigrations && c=0 || c=$?
+attendre "échoue quand le contrôle des migrations échoue" ko "$c"
+grep -q tests "$TMP/journal" && { echo "ECHEC les tests ont été lancés malgré des migrations en double"; echec=1; }
+
+d="$(nouveau_depot php-casse)"
+lancer "$d" syntaxe && c=0 || c=$?
+attendre "échoue quand php -l échoue sur un fichier fusionné" ko "$c"
+grep -q tests "$TMP/journal" && { echo "ECHEC les tests ont été lancés malgré une erreur de syntaxe"; echec=1; }
 
 d="$(nouveau_depot statut-invalide)"
 lancer "$d" statut && c=0 || c=$?
