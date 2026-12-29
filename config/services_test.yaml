@@ -29,6 +29,10 @@ services:
         alias: App\Projet\Domain\NoteRepository
     test.App\Projet\Domain\ArbitrageRepository:
         alias: App\Projet\Domain\ArbitrageRepository
+    test.App\Projet\Domain\AlerteRepository:
+        alias: App\Projet\Domain\AlerteRepository
+    test.App\Projet\Domain\SeuilsRepository:
+        alias: App\Projet\Domain\SeuilsRepository
     test.App\Acces\Domain\PreferenceRepository:
         alias: App\Acces\Domain\PreferenceRepository
 
