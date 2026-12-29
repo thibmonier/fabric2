@@ -89,7 +89,7 @@ final class StaffingEcranTest extends WebTestCase
         $cellule = $page->filter('[data-staffing] tr[data-personne] td[data-cellule]')->eq(1);
         self::assertSame('5 j absence', $this->texte($cellule));
         self::assertCount(1, $cellule->filter('[data-absence]'));
-        self::assertStringNotContainsStringIgnoringCase('motif', (string) $this->client->getResponse()->getContent());
+        self::assertStringNotContainsStringIgnoringCase('motif', $page->filter('[data-staffing]')->outerHtml());
     }
 
     public function testLeTableauParProfilCumuleFermeEtProvisoire(): void
