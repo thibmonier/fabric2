@@ -67,3 +67,10 @@ services:
         alias: messenger.transport.async
     test.App\Integration\Infrastructure\Ecriture\DbalEcritureDonnees:
         alias: App\Integration\Infrastructure\Ecriture\DbalEcritureDonnees
+
+    # Compteur de requêtes SQL (budget de requêtes des accueils) : le middleware de journalisation de DBAL écrit dans un journal qui compte.
+    App\Tests\Support\CompteurRequetes: ~
+    test.doctrine.compteur_requetes:
+        class: Doctrine\DBAL\Logging\Middleware
+        arguments: ['@App\Tests\Support\CompteurRequetes']
+        tags: ['doctrine.middleware']

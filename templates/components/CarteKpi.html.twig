@@ -7,7 +7,7 @@
         {% if absent %}
             <span class="kpi__absence">{{ absence }}</span>
         {% else %}
-            <span class="kpi__valeur">{{ valeur }}{% if unite %}<span class="kpi__unite">{{ unite }}</span>{% endif %}</span>
+            <span class="kpi__valeur">{{ valeur }}{% if unite %} <span class="kpi__unite">{{ unite }}</span>{% endif %}</span>
         {% endif %}
         {% if variation and etat %}<twig:Badge :etat="etat" :libelle="variation" />{% endif %}
     </div>

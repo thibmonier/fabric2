@@ -10,6 +10,7 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Uid\Uuid;
 
 // Étapes de US-020 : chiffres de pilotage de la BU par l'API (même handler et même droit que l'écran).
@@ -152,6 +153,78 @@ final class ChiffresBuContext implements Context
     {
         $fraicheur = $this->chiffre($code)['fraicheur'] ?? null;
         Verifier::vrai(\is_string($fraicheur) && str_starts_with($fraicheur, $jour), 'La fraîcheur de ' . $code . ' est le ' . $jour . '.');
+    }
+
+    #[When('sur les chiffres de la BU, j\'ouvre l\'accueil')]
+    public function jOuvreLAccueil(): void
+    {
+        $this->navigateur->appeler('GET', '/accueil');
+        $this->statut = $this->navigateur->reponse()->getStatusCode();
+    }
+
+    #[When('sur les chiffres de la BU, j\'ouvre le détail de :code pour le mois dernier')]
+    public function jOuvreLeDetail(string $code): void
+    {
+        $this->navigateur->appeler('GET', '/bu/chiffres/' . $code . '?mois=' . self::moisDernier());
+        $this->statut = $this->navigateur->reponse()->getStatusCode();
+    }
+
+    #[Then('sur les chiffres de la BU, l\'accueil montre les tuiles :codes')]
+    public function lAccueilMontreLesTuiles(string $codes): void
+    {
+        $tuiles = $this->page()->filter('[data-chiffres-bu] [data-chiffre-bu-tuile]')->each(static fn(Crawler $n): string => (string) $n->attr('data-chiffre-bu-tuile'));
+        Verifier::egal(explode(', ', $codes), $tuiles, 'Tuiles de l\'accueil, dans l\'ordre de la maquette.');
+    }
+
+    #[Then('sur les chiffres de la BU, l\'accueil ne montre aucune tuile')]
+    public function lAccueilNeMontreAucuneTuile(): void
+    {
+        Verifier::egal(0, $this->page()->filter('[data-chiffres-bu]')->count(), 'Pas de bloc des chiffres de la BU.');
+    }
+
+    #[Then('sur les chiffres de la BU, la tuile :code dit :texte')]
+    public function laTuileDit(string $code, string $texte): void
+    {
+        $contenu = $this->texte('[data-chiffre-bu-tuile=' . $code . ']');
+        Verifier::vrai(str_contains($contenu, $texte), \sprintf('La tuile %s dit « %s » (obtenu « %s »).', $code, $texte, $contenu));
+    }
+
+    #[Then('sur les chiffres de la BU, la tuile :code renvoie vers son détail')]
+    public function laTuileRenvoieVersSonDetail(string $code): void
+    {
+        Verifier::egal(1, $this->page()->filter('[data-chiffre-bu-tuile=' . $code . '] a[href="/bu/chiffres/' . $code . '"]')->count(), 'Lien vers le détail de ' . $code . '.');
+    }
+
+    #[Then('sur les chiffres de la BU, le détail dit :texte')]
+    public function leDetailDit(string $texte): void
+    {
+        $contenu = $this->texte('[data-chiffre-bu]');
+        Verifier::vrai(str_contains($contenu, $texte), \sprintf('Le détail dit « %s » (obtenu « %s »).', $texte, $contenu));
+    }
+
+    #[Then('sur les chiffres de la BU, le détail montre une tendance de :nombre mois')]
+    public function leDetailMontreUneTendance(int $nombre): void
+    {
+        Verifier::egal($nombre, $this->page()->filter('[data-tendance] tbody tr')->count(), 'Mois du tableau de tendance.');
+    }
+
+    #[Then('sur les chiffres de la BU, la page répond :statut')]
+    public function laPageRepond(int $statut): void
+    {
+        Verifier::egal($statut, $this->statut, 'Statut de la page.');
+    }
+
+    private function page(): Crawler
+    {
+        return new Crawler($this->navigateur->reponse()->getContent() ?: '');
+    }
+
+    private function texte(string $selecteur): string
+    {
+        $noeud = $this->page()->filter($selecteur);
+        Verifier::vrai($noeud->count() > 0, 'Élément ' . $selecteur . ' présent.');
+
+        return trim((string) preg_replace('/\s+/u', ' ', $noeud->first()->text()));
     }
 
     private function consulter(string $requete): void
