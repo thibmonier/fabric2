@@ -16,7 +16,7 @@
         <twig:Carte titre="Pourquoi cette alerte" idTitre="titre-pourquoi">
             <dl class="alerte-detail">
                 <div><dt>Règle</dt><dd><strong>{{ x.regle }}</strong><span class="sous-ligne">{{ x.description }}</span></dd></div>
-                <div><dt>Valeur constatée</dt><dd><strong class="alerte-detail__valeur">{{ x.valeur }}</strong>{% if a.detail %}<span class="sous-ligne">{{ a.detail }}</span>{% endif %}</dd></div>
+                <div><dt>Valeur constatée</dt><dd><strong class="alerte-detail__valeur">{{ x.valeur }}</strong>{% if x.phrase %}<span class="sous-ligne">{{ x.phrase }}</span>{% endif %}</dd></div>
                 <div><dt>Seuil</dt><dd><strong>{{ x.seuil }}</strong></dd></div>
                 <div><dt>Depuis quand</dt><dd><strong>{{ a.niveau.libelle }} depuis le {{ a.ouverteLe|date('d/m') }}</strong>{% if a.closeLe %}<span class="sous-ligne">Close le {{ a.closeLe|date('d/m') }} : la cause a disparu.</span>{% endif %}</dd></div>
                 <div><dt>Effet sur le projet</dt><dd>{{ x.effet }}</dd></div>

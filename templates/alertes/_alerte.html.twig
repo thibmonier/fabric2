@@ -1,17 +1,17 @@
 {# Story: US-017 — une alerte telle que l'accueil et la liste la disent : gravité (forme + texte), projet, explication, action. #}
 {% macro gravite(niveau) %}{{ component('Badge', {etat: niveau.value == 'rouge' ? 'critique' : 'a_surveiller'}) }}{% endmacro %}
 
+{# Une ligne comme la maquette : gravité, projet en gras, une phrase d'explication, la ligne du seuil, puis le lien d'action. #}
 {% macro ligne(e, maintenant) %}
     {% set a = e.alerte %}
     {% set x = e.explication %}
     <li class="alerte-ligne" data-alerte="{{ a.id }}" data-niveau="{{ a.niveau.value }}">
         <span class="alerte-ligne__gravite">{{ _self.gravite(a.niveau) }}</span>
         <span class="alerte-ligne__texte">
-            <strong><a href="{{ path('alerte_voir', {id: a.id}) }}">{{ a.projetNom }}</a></strong>
-            <span class="sous-ligne">{{ x.regle }} · {{ x.valeur }}</span>
-            {% if a.detail %}<span class="sous-ligne">{{ a.detail }}</span>{% endif %}
+            <strong class="alerte-ligne__projet"><a href="{{ path('alerte_voir', {id: a.id}) }}">{{ a.projetNom }}</a></strong>
+            <span class="alerte-ligne__phrase">{{ x.phrase ?? (x.regle ~ ' : ' ~ x.valeur ~ '.') }}</span>
             <span class="sous-ligne">{{ x.seuil }} · ouverte le {{ a.ouverteLe|date('d/m') }}</span>
         </span>
-        <a class="alerte-ligne__action" href="{{ lien_action_alerte(a, x) }}" data-action-alerte>{{ x.actionLibelle }}</a>
+        <a class="alerte-ligne__action" href="{{ lien_action_alerte(a, x) }}" data-action-alerte>{{ x.actionLibelle }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11M11 6l4 4-4 4"/></svg></a>
     </li>
 {% endmacro %}

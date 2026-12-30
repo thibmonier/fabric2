@@ -20,6 +20,7 @@ final readonly class ExplicationAlerte
         public string $action,
         public string $actionLibelle,
         public string $effet,
+        public ?string $phrase = null,
     ) {}
 
     public static function depuis(AlerteVue $alerte): self
@@ -75,7 +76,7 @@ final readonly class ExplicationAlerte
             default => [$alerte->regle, 'Règle d\'alerte du projet.', self::nombre($valeur), self::nombre($seuil), 'projet', 'Voir le projet'],
         };
 
-        return new self($regle, $description, $valeurTexte, $seuilTexte, $action, $libelle, $effet);
+        return new self($regle, $description, $valeurTexte, $seuilTexte, $action, $libelle, $effet, null === $alerte->detail ? null : self::lisible($alerte->detail));
     }
 
     /** « 12.50 » → « 12,50 » (écran français). */
@@ -88,5 +89,13 @@ final readonly class ExplicationAlerte
     private static function entier(string $decimal): string
     {
         return str_ends_with($decimal, '.00') ? substr($decimal, 0, -3) : self::nombre($decimal);
+    }
+
+    /** La phrase du moteur à l'écran : virgule française et nombres ronds sans « ,00 » (« 360.00 j » → « 360 j », « 14 400,00 € » → « 14 400 € »). */
+    private static function lisible(string $detail): string
+    {
+        $virgule = preg_replace('/(\d)\.(\d{2})(?!\d)/', '$1,$2', $detail) ?? $detail;
+
+        return preg_replace('/(\d),00(?!\d)/', '$1', $virgule) ?? $virgule;
     }
 }
