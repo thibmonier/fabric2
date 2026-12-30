@@ -73,6 +73,17 @@ THEN la réponse est 403
 | API (API Platform) | GET /api/v1/accueil, GET /api/v1/alertes, GET /api/v1/alertes/{id} ; mêmes voters et mêmes handlers que l'écran, erreurs RFC 9457 |
 | Persistance (Doctrine / PostgreSQL) | alerte, fait_quotidien_projet ; cache applicatif étiqueté ; migration versionnée et réversible |
 
+## Écarts admis avec la maquette
+
+- Carte « À faire cette semaine » : points hebdomadaires, temps manquants et actions échues hors périmètre du sprint ; la carte garde son état vide justifié.
+- Cartes « Facturé sur contrat » et « Temps saisis » : sans données, état vide explicite (aucun chiffre inventé).
+- Règle de dérive : libellée « Dérive du budget » et calculée sur le budget **révisé** (la maquette dit « budget vendu »), conformément à l'ADR-008.
+- Détail d'une alerte : pas de tableau d'évolution (aucun historique de valeur n'est conservé) ; « Depuis quand » donne la date d'ouverture, pas le changement de gravité.
+- Liste des alertes : filtre d'ancienneté « 7 jours et plus » et « 30 jours et plus » seulement (pas de « moins de 7 jours ») ; filtres appliqués par un bouton « Filtrer », sans Live Component ; pas de pagination (100 alertes au plus, `shortcut` commenté).
+- Ligne d'alerte : l'explication cite valeur, détail et seuil de la règle, sans le montant d'une échéance (masqué quand la marge l'est, US-008).
+- Jeu fictif : le chef de projet de démonstration a 3 projets (la maquette en montre 4) ; les alertes sont celles que calculent les règles sur les données, pas le portrait exact de la maquette (TASK-224 non reproduit à l'identique).
+- Performance (2 s, 15 requêtes SQL, visibilité à 1 440 px, axe-core) : non mesurées dans un navigateur ; l'accueil fait une requête pour les alertes et une pour leur total.
+
 ## Notes techniques
 
 Test de nombre de requêtes SQL (≤ 15 par page).

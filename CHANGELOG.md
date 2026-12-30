@@ -4,6 +4,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+### Added
+
+- US-016 : moteur d'alertes (ADR-008). Règles de dérive, consommé au-delà du budget révisé, échéance non facturée, point hebdomadaire manquant et reste à faire ancien ; seuils historisés en base ; santé calculée (`sante_calculee`) sur la liste, la fiche et `GET /api/v1/projets` (`statutCalcule`, `sansAnalyse`) ; recalcul asynchrone après import et saisie, file d'échec visible sur l'écran Imports ; une alerte se ferme seule quand sa cause disparaît.
+- US-017 : accueil du chef de projet avec ses cinq alertes les plus graves expliquées, écrans `/alertes` et `/alertes/{id}`, API `GET /api/v1/alertes`, `GET /api/v1/alertes/{id}` et `GET /api/v1/accueil` ; le jeu fictif évalue les règles.
+
 ### Fixed
 
 - US-031, US-032 : revue visuelle des maquettes. Marge masquée en libellé court « Masquée » avec cadenas (motif dans une note sous le tableau), flèche de tri espacée du libellé, santé non calculée en pastille neutre (`Badge` état `neutre`), chef de projet et auteurs des saisies affichés par leur nom (port `NomsAffichage`, filtre Twig `nom_affichage`, code en repli).

@@ -82,7 +82,11 @@ THEN il est réessayé puis placé en file d'échec, visible sur l'écran Import
 
 ## Écarts admis avec la maquette
 
-À renseigner à la revue (TASK-218).
+- Tri de la liste par santé : non fait (la maquette ne le demande pas ; la liste reste triée par dérive).
+- « Aucune analyse du chef de projet » : sous le badge dans la liste et dans le sous-titre de la fiche (la maquette de la fiche n'a pas de zone dédiée).
+- Les projets jamais évalués gardent la pastille neutre « Santé non calculée » : jamais un vert par défaut.
+- Seuils modifiables en base seulement : pas d'écran d'administration des seuils (hors périmètre du sprint).
+- Revue visuelle clair/sombre par comparaison avec les maquettes : non faite dans un navigateur (voir le rapport de la lane).
 
 ## Notes techniques
 
