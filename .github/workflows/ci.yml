@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  HADOLINT_IMAGE: hadolint/hadolint:v2.15.1
-  TRIVY_IMAGE: aquasec/trivy:0.76.2
+  HADOLINT_IMAGE: hadolint/hadolint:v2.19.0
+  TRIVY_IMAGE: aquasec/trivy:0.77.0
 
 jobs:
   qualite:
