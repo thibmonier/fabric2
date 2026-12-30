@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Acces\Application;
 
+use App\Acces\Domain\Role;
 use App\Acces\Domain\Utilisateur;
 use App\Acces\Domain\UtilisateurRepository;
 
@@ -16,6 +17,11 @@ final readonly class ListerProfilsProposesHandler
     /** @return list<Utilisateur> */
     public function __invoke(): array
     {
-        return $this->utilisateurs->tous();
+        $profils = $this->utilisateurs->tous();
+        // Ordre de la maquette : chef de projet, directeur, administrateur (l'ordre des cas de Role), puis par nom.
+        $rang = static fn(Utilisateur $u): int => array_search($u->role, Role::cases(), true);
+        usort($profils, static fn(Utilisateur $a, Utilisateur $b): int => [$rang($a), $a->nom] <=> [$rang($b), $b->nom]);
+
+        return $profils;
     }
 }
