@@ -200,6 +200,30 @@ final class DeposerFichierHandlerTest extends TestCase
         $this->handler()(new DeposerFichier('csv_everwin', 'factures', '/tmp/php1'));
     }
 
+    // La source Float n'a pas de fichier : un CSV déposé avec ce code lancerait l'API au lieu de lire le fichier.
+    public function testUnFichierNePeutPasEtreDeposeSurLaSourceFloat(): void
+    {
+        $sources = new class implements \App\Integration\Domain\SourceRepository {
+            public function parCode(string $code): ?\App\Integration\Domain\Source
+            {
+                return new \App\Integration\Domain\Source('s', $code, 'API Float');
+            }
+
+            public function toutes(): array
+            {
+                return [];
+            }
+        };
+        $handler = new DeposerFichierHandler($sources, $this->adaptateur, $this->stockage, $this->imports, $this->planificateur, new HorlogeFixe());
+
+        try {
+            $handler(new DeposerFichier('float_api', 'affectations', '/tmp/php1'));
+            self::fail('Le dépôt aurait dû être refusé.');
+        } catch (FichierInvalide) {
+            self::assertCount(0, $this->planificateur->messages);
+        }
+    }
+
     private function handler(): DeposerFichierHandler
     {
         return new DeposerFichierHandler(new SourcesEnMemoire(), $this->adaptateur, $this->stockage, $this->imports, $this->planificateur, new HorlogeFixe());
