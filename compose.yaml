@@ -28,7 +28,7 @@ services:
     build:
       context: .
       target: dev
-    command: ["php", "bin/console", "messenger:consume", "async", "--time-limit=3600", "-vv"]
+    command: ["php", "bin/console", "messenger:consume", "async", "scheduler_default", "--time-limit=3600", "-vv"]
     restart: unless-stopped
     environment:
       DATABASE_URL: "postgresql://app:app@db:5432/app?serverVersion=17&charset=utf8"
