@@ -41,6 +41,8 @@ final class EnTetesSecuriteSubscriberTest extends TestCase
         self::assertStringContainsString("script-src 'self' 'nonce-" . $nonce->valeur() . "'", $csp);
         self::assertStringNotContainsString('unsafe-inline', $csp);
         self::assertStringContainsString("style-src 'self';", $csp);
+        self::assertStringContainsString("base-uri 'self'", $csp);
+        self::assertStringContainsString("form-action 'self'", $csp);
     }
 
     public function testLeNonceEstUnTexteBase64DAuMoins128BitsEtStableParInstance(): void

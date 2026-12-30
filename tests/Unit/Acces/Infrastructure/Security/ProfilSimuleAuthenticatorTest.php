@@ -59,7 +59,7 @@ final class ProfilSimuleAuthenticatorTest extends TestCase
 
     public function testLApiLitLeProfilDansLeCorpsJsonSansJetonCsrf(): void
     {
-        $requete = Request::create('/api/v1/session', 'POST', content: '{"profil":"camille-cp"}');
+        $requete = Request::create('/api/v1/session', 'POST', server: ['CONTENT_TYPE' => 'application/json'], content: '{"profil":"camille-cp"}');
 
         $passport = $this->authenticator()->authenticate($requete);
 
@@ -80,7 +80,36 @@ final class ProfilSimuleAuthenticatorTest extends TestCase
     {
         $this->expectException(CustomUserMessageAuthenticationException::class);
 
-        $this->authenticator()->authenticate(Request::create('/api/v1/session', 'POST', content: $corps));
+        $this->authenticator()->authenticate(Request::create('/api/v1/session', 'POST', server: ['CONTENT_TYPE' => 'application/json'], content: $corps));
+    }
+
+    /** @return iterable<string, array{array<string, string>}> */
+    public static function requetesInterSites(): iterable
+    {
+        yield 'formulaire HTML' => [['CONTENT_TYPE' => 'application/x-www-form-urlencoded']];
+        yield 'texte brut' => [['CONTENT_TYPE' => 'text/plain']];
+        yield 'sans type' => [[]];
+        yield 'autre site (Sec-Fetch-Site)' => [['CONTENT_TYPE' => 'application/json', 'HTTP_SEC_FETCH_SITE' => 'cross-site']];
+        yield 'même site mais autre origine' => [['CONTENT_TYPE' => 'application/json', 'HTTP_SEC_FETCH_SITE' => 'same-site']];
+        yield 'autre origine (Origin)' => [['CONTENT_TYPE' => 'application/json', 'HTTP_ORIGIN' => 'https://autre.example']];
+    }
+
+    /** @param array<string, string> $entetes */
+    #[DataProvider('requetesInterSites')]
+    public function testLApiRefuseUneRequeteNonJsonOuVenantDUnAutreSite(array $entetes): void
+    {
+        $this->expectException(CustomUserMessageAuthenticationException::class);
+
+        $this->authenticator()->authenticate(Request::create('https://fabrique.example/api/v1/session', 'POST', server: $entetes, content: '{"profil":"camille-cp"}'));
+    }
+
+    public function testLApiAccepteUneRequeteJsonDeLaMemeOrigine(): void
+    {
+        $entetes = ['CONTENT_TYPE' => 'application/json; charset=utf-8', 'HTTP_ORIGIN' => 'https://fabrique.example', 'HTTP_SEC_FETCH_SITE' => 'same-origin'];
+
+        $passport = $this->authenticator()->authenticate(Request::create('https://fabrique.example/api/v1/session', 'POST', server: $entetes, content: '{"profil":"camille-cp"}'));
+
+        self::assertFalse($passport->hasBadge(CsrfTokenBadge::class));
     }
 
     public function testLeSuccesRedirigeVersLAccueilPourLEcranEtContinuePourLApi(): void
