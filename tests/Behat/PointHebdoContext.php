@@ -35,7 +35,8 @@ final class PointHebdoContext implements Context
         $this->projets[$nom] = $this->base->creerProjet($chef, '94500', '135');
         $lot = $this->base->creerLot($this->projets[$nom], '135');
         $this->base->ajouterTemps($this->projets[$nom], $lot, '2026-01-05', $consomme);
-        $this->base->ajouterResteAFaire($lot, str_replace(',', '.', $reste));
+        // Saisi il y a deux jours : un reste à faire de plus de 28 jours rendrait le projet rouge (règle d'ancienneté) et exigerait une justification.
+        $this->base->ajouterResteAFaire($lot, str_replace(',', '.', $reste), (new \DateTimeImmutable('-2 days', new \DateTimeZone('Europe/Paris')))->format(\DATE_ATOM));
     }
 
     #[Given('sur le point hebdomadaire, le projet :nom a un point de la semaine précédente avec la note :note')]

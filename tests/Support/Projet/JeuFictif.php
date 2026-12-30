@@ -47,7 +47,7 @@ final class JeuFictif
         $import = Import::recevoir($this->imports->prochaineIdentite(), $source, $type, new \DateTimeImmutable());
         $this->imports->enregistrer($import);
 
-        $handler = new ImporterLotHandler($this->imports, $this->adaptateur, new ValidateurLigne(), $this->ecriture, new StockageEnMemoire(), new HorlogeFixe(), new DoctrineTransaction($this->entityManager->getConnection()));
+        $handler = new ImporterLotHandler($this->imports, $this->adaptateur, new ValidateurLigne(), $this->ecriture, new StockageEnMemoire(), new HorlogeFixe(), new DoctrineTransaction($this->entityManager->getConnection()), new ProjetsModifiesEnMemoire());
         $handler(new ImporterLot($import->id, $chemin));
     }
 }

@@ -12,6 +12,7 @@ use App\Projet\Application\ProchainJalon\ProchainJalonHandler;
 use App\Projet\Application\ResteAFaire\HistoriqueResteAFaireHandler;
 use App\Projet\Application\ResteAFaire\LignesHistorique;
 use App\Projet\Application\ResteAFaire\LotsDuProjetHandler;
+use App\Projet\Application\SanteProjet\SanteDuProjetHandler;
 use App\Projet\Application\Staffing\ConsulterStaffingHandler;
 use App\Projet\Application\VoirProjet\VoirProjetHandler;
 use App\Projet\Domain\ColonneTri;
@@ -41,6 +42,7 @@ final readonly class ProjetsController
         private EcheancierProjet $echeancier,
         private ConsulterStaffingHandler $staffing,
         private ProchainJalonHandler $prochainJalon,
+        private SanteDuProjetHandler $sante,
     ) {}
 
     #[Route('/projets', name: 'projets', methods: ['GET'])]
@@ -76,6 +78,7 @@ final readonly class ProjetsController
             'echeancier' => ($this->echeancier)($projet),
             'staffing' => ($this->staffing)($projet->id),
             'prochainJalon' => ($this->prochainJalon)($projet->id),
+            'sante' => ($this->sante)($projet->id),
         ]));
     }
 

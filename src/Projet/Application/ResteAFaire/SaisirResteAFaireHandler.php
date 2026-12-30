@@ -11,18 +11,19 @@ use App\Projet\Domain\LotRepository;
 use App\Projet\Domain\ResteAFaire;
 use App\Projet\Domain\ResteAFaireInvalide;
 use App\Projet\Domain\ResteAFaireRepository;
+use App\Shared\Application\ProjetsModifies;
 use App\Shared\Domain\Horloge;
 use App\Shared\Domain\Jours;
 
 /**
  * Cas d'usage unique de l'écran (Live Component) et de l'API. Le droit PROJET_SAISIR_RESTE_A_FAIRE est exigé par l'appelant.
- * Le recalcul de l'atterrissage n'a pas d'événement : IndicateursProjetHandler relit la dernière saisie à chaque lecture.
+ * Les indicateurs relisent la dernière saisie à chaque lecture ; les alertes du projet sont recalculées en asynchrone (US-016).
  */
 final readonly class SaisirResteAFaireHandler
 {
     public const int COMMENTAIRE_MAX = 500;
 
-    public function __construct(private ResteAFaireRepository $saisies, private LotRepository $lots, private Horloge $horloge) {}
+    public function __construct(private ResteAFaireRepository $saisies, private LotRepository $lots, private Horloge $horloge, private ProjetsModifies $projets) {}
 
     /**
      * @throws LotInconnu
@@ -30,9 +31,10 @@ final readonly class SaisirResteAFaireHandler
      */
     public function __invoke(SaisirResteAFaire $commande): ResteAFaire
     {
-        null !== $this->lots->projetIdDuLot($commande->lotId) || throw LotInconnu::pourId($commande->lotId);
+        $projetId = $this->lots->projetIdDuLot($commande->lotId) ?? throw LotInconnu::pourId($commande->lotId);
         $saisie = new ResteAFaire($this->saisies->identifiantSuivant(), $commande->lotId, null, $this->jours($commande->jours), $this->commentaire($commande->commentaire), $commande->auteur, $this->horloge->maintenant());
         $this->saisies->ajouter($saisie);
+        $this->projets->projet($projetId);
 
         return $saisie;
     }

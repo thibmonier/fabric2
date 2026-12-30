@@ -48,7 +48,7 @@
                             <tr data-projet="{{ projet.id }}">
                                 <th scope="row"><a href="{{ path('projet_voir', {id: projet.id}) }}">{{ projet.nom }}</a><br><span class="sous-ligne">{{ projet.client }}</span></th>
                                 <td>{{ projet.chefProjet|nom_affichage }}<br><span class="sous-ligne">{{ projet.type|capitalize }}</span></td>
-                                <td>{{ f.vide('sante') }}</td>
+                                <td>{{ f.sante(ligne.sante, ligne.sansAnalyse) }}</td>
                                 <td class="nombre" data-vendu>{{ f.jours(indicateurs.venduJours) }}</td>
                                 <td class="nombre" data-consomme>{{ f.jours(indicateurs.consommeJours) }}</td>
                                 <td class="nombre" data-reste>{{ f.jours(indicateurs.resteAFaireJours, 'non saisi') }}</td>

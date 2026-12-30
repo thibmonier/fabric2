@@ -52,4 +52,14 @@ final class PointsHebdoEnMemoire implements PointHebdoRepository
 
         return $points;
     }
+
+    public function projetsAvecPoint(array $projetIds, \DateTimeImmutable $semaine): array
+    {
+        $ids = [];
+        foreach ($this->points as $point) {
+            $point->semaine == $semaine && \in_array($point->projetId, $projetIds, true) && $ids[] = $point->projetId;
+        }
+
+        return array_values(array_unique($ids));
+    }
 }

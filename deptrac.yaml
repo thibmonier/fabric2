@@ -101,7 +101,8 @@ deptrac:
         ProjetDomain: [SharedDomain]
         # La liste des projets porte les indicateurs de la fiche : ProjetApplication appelle le cas d'usage de Statistiques.
         ProjetApplication: [ProjetDomain, SharedDomain, SharedApplication, StatistiquesApplication]
-        ProjetInfrastructure: [ProjetDomain, SharedDomain, Symfony, Doctrine]
+        # Le recalcul asynchrone (message Messenger) est émis par l'infrastructure : elle connaît le message de l'Application et le port de Shared.
+        ProjetInfrastructure: [ProjetDomain, ProjetApplication, SharedDomain, SharedApplication, Symfony, Doctrine]
         ProjetPresentation: [ProjetDomain, ProjetApplication, StatistiquesDomain, StatistiquesApplication, SharedDomain, Symfony, ApiPlatform, Twig]
         StaffingDomain: [SharedDomain]
         # Statistiques : formules et faits. Les écrans (ProjetPresentation) appellent ses cas d'usage.

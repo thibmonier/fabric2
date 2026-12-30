@@ -10,6 +10,7 @@ use App\Projet\Application\ListerProjets\ListerProjetsHandler;
 use App\Projet\Application\ListerProjets\ProjetListe;
 use App\Projet\Domain\ColonneTri;
 use App\Projet\Domain\ProjetConsomme;
+use App\Projet\Domain\StatutCalcule;
 use App\Shared\Application\PerimetreCourant;
 use App\Shared\Domain\PerimetreProjets;
 use App\Statistiques\Application\IndicateursProjetHandler;
@@ -20,6 +21,8 @@ use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\SommesFaits;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Projet\LectureEnMemoire;
+use App\Tests\Support\Projet\PointsHebdoEnMemoire;
+use App\Tests\Support\Projet\SanteEnMemoire;
 use App\Tests\Support\Statistiques\ContratsEnMemoire;
 use App\Tests\Support\Statistiques\CoutsEnMemoire;
 use App\Tests\Support\Statistiques\FaitsEnMemoire;
@@ -36,12 +39,16 @@ final class ListerProjetsEnrichiTest extends TestCase
     /** @var list<ProjetConsomme> */
     private array $projets = [];
     private ?LectureEnMemoire $lecture = null;
+    private SanteEnMemoire $sante;
+    private PointsHebdoEnMemoire $points;
 
     protected function setUp(): void
     {
         $this->source = new SourceFaitsEnMemoire();
         $this->contrats = new ContratsEnMemoire();
         $this->couts = new CoutsEnMemoire();
+        $this->sante = new SanteEnMemoire();
+        $this->points = new PointsHebdoEnMemoire();
         // Dérives : +12,50 % (a), +5,56 % (b), -0,50 % (c) ; d n'a aucun vendu : non calculable.
         $this->projet('a', 'Alpha', '214', '146', '320');
         $this->projet('b', 'Bravo', '96', '94', '180');
@@ -100,6 +107,45 @@ final class ListerProjetsEnrichiTest extends TestCase
         self::assertNotNull($liste[0]->indicateurs->margeATerminaison->raisonMasquage);
     }
 
+    // US-016 CA-1 : la santé calculée accompagne chaque projet ; un projet jamais évalué n'est pas vert par défaut.
+    public function testChaqueProjetPorteSaSanteCalculee(): void
+    {
+        $this->sante->sante = ['a' => StatutCalcule::Rouge, 'b' => StatutCalcule::Orange];
+
+        $liste = $this->handler()(new ListerProjets());
+        $parId = array_column(array_map(static fn(ProjetListe $l): array => [$l->projet->id, $l], $liste), 1, 0);
+
+        self::assertSame(StatutCalcule::Rouge, $parId['a']->sante);
+        self::assertSame(StatutCalcule::Orange, $parId['b']->sante);
+        self::assertNull($parId['c']->sante);
+    }
+
+    public function testUnRougeSansPointDeLaSemaineRemonteSansAnalyseDuChefDeProjet(): void
+    {
+        $this->sante->sante = ['a' => StatutCalcule::Rouge, 'b' => StatutCalcule::Orange];
+
+        $sans = $this->handler()(new ListerProjets())[0];
+
+        self::assertSame('a', $sans->projet->id);
+        self::assertTrue($sans->sansAnalyse);
+    }
+
+    public function testUnRougeAvecSonPointDeLaSemaineEstAnalyse(): void
+    {
+        $this->sante->sante = ['a' => StatutCalcule::Rouge];
+        $this->points->points[] = $this->pointDeLaSemaine('a');
+
+        self::assertFalse($this->handler()(new ListerProjets())[0]->sansAnalyse);
+    }
+
+    private function pointDeLaSemaine(string $projetId): \App\Projet\Domain\PointHebdo
+    {
+        $lundi = \App\Projet\Domain\PointHebdo::lundiDe((new HorlogeFixe())->maintenant());
+        $cotations = \App\Projet\Domain\Cotations::depuis(array_map(static fn(\App\Projet\Domain\Axe $axe): \App\Projet\Domain\Cotation => \App\Projet\Domain\Cotation::depuis($axe->value, 'vert', 'stable'), \App\Projet\Domain\Axe::cases()));
+
+        return new \App\Projet\Domain\PointHebdo('pt', $projetId, $lundi, null, \App\Projet\Domain\StatutGlobal::releve(\App\Projet\Domain\Statut::Rouge, \App\Projet\Domain\Statut::Rouge, null), $cotations, null, null, null, null, 'camille-cp', $lundi);
+    }
+
     /**
      * @param list<ProjetListe> $liste
      *
@@ -127,7 +173,7 @@ final class ListerProjetsEnrichiTest extends TestCase
         };
         $indicateurs = new IndicateursProjetHandler(new RecalculerFaitsHandler($this->source, new FaitsEnMemoire()), $this->contrats, $this->couts, new MasquageEnMemoire($role), new HorlogeFixe(), '5.00');
 
-        return new ListerProjetsHandler($this->lecture(), $perimetre, $indicateurs);
+        return new ListerProjetsHandler($this->lecture(), $perimetre, $indicateurs, $this->sante, $this->points, new HorlogeFixe());
     }
 
     private function lecture(): LectureEnMemoire

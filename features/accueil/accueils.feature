@@ -18,7 +18,7 @@ Fonctionnalité: Accueils du chef de projet et du directeur conformes aux maquet
     Et le projet "Bravo" de "camille-cp" vendu 100 j, 50 j consommés, 55 j de reste à faire
     Et le projet "Charlie" de "camille-cp" vendu 100 j, 40 j consommés, 55 j de reste à faire
     Quand j'ouvre l'accueil
-    Alors le titre de l'accueil est "Vos 3 projets"
+    Alors le titre de l'accueil est "Aucune alerte sur vos 3 projets"
     Et la carte "derive" affiche "+3,33 %"
     Et la carte "derive" dit "310,00 j à terminaison pour 300,00 j vendus"
     Et le tableau "mes-projets" compte 3 projets

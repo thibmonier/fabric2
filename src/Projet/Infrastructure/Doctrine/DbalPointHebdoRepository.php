@@ -78,6 +78,20 @@ final readonly class DbalPointHebdoRepository implements PointHebdoRepository
         return $this->un(self::LECTURE . ' WHERE p.projet_id = :projet AND p.semaine = :semaine', ['projet' => $projetId, 'semaine' => $semaine->format('Y-m-d')]);
     }
 
+    public function projetsAvecPoint(array $projetIds, \DateTimeImmutable $semaine): array
+    {
+        if ([] === $projetIds) {
+            return [];
+        }
+        $ids = $this->connexion->fetchFirstColumn(
+            'SELECT projet_id FROM point_hebdo WHERE semaine = :semaine AND projet_id IN (:ids)',
+            ['semaine' => $semaine->format('Y-m-d'), 'ids' => $projetIds],
+            ['ids' => \Doctrine\DBAL\ArrayParameterType::STRING],
+        );
+
+        return array_values(array_filter($ids, \is_string(...)));
+    }
+
     public function precedent(string $projetId, \DateTimeImmutable $avant): ?PointHebdo
     {
         return $this->un(self::LECTURE . ' WHERE p.projet_id = :projet AND p.semaine < :avant ORDER BY p.semaine DESC LIMIT 1', ['projet' => $projetId, 'avant' => $avant->format('Y-m-d')]);

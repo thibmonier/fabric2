@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-// Story: US-009
+// Story: US-009, US-016
 
 namespace App\Projet\Domain;
+
+use App\Shared\Domain\PerimetreProjets;
 
 interface AlerteRepository
 {
@@ -15,7 +17,23 @@ interface AlerteRepository
 
     public function ouvrir(Alerte $alerte): void;
 
-    public function changerNiveau(string $id, NiveauAlerte $niveau): void;
+    /** Met à jour une alerte déjà ouverte (niveau, valeur, seuil, explication) sans la rouvrir : sa date d'ouverture est conservée. */
+    public function actualiser(string $id, NiveauAlerte $niveau, ?string $valeur, ?string $seuil, ?string $detail): void;
 
     public function clore(string $id, \DateTimeImmutable $le): void;
+
+    /**
+     * Alertes ouvertes des projets du périmètre (appliqué dans la requête), les plus graves d'abord puis les plus anciennes.
+     *
+     * @return list<AlerteVue>
+     */
+    public function ouvertes(PerimetreProjets $perimetre, FiltreAlertes $filtre, \DateTimeImmutable $maintenant, int $limite, int $decalage): array;
+
+    public function compterOuvertes(PerimetreProjets $perimetre, FiltreAlertes $filtre, \DateTimeImmutable $maintenant): int;
+
+    /** @return list<AlerteVue> les plus récemment closes d'abord */
+    public function closes(PerimetreProjets $perimetre, int $limite): array;
+
+    /** Sans filtre de périmètre : le droit PROJET_VOIR est vérifié par le voter sur le résultat. */
+    public function trouver(string $id): ?AlerteVue;
 }

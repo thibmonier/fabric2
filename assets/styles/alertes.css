@@ -1,0 +1,106 @@
+/* Alertes (US-016, US-017) : liste de l'accueil, page des alertes et détail. Seuls les jetons de theme.css. */
+.alertes-liste {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alerte-ligne {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  align-items: start;
+  gap: 8px 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.alerte-ligne:last-child {
+  border-bottom: 0;
+}
+
+.alerte-ligne__texte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.alerte-ligne__action {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: 600;
+  color: var(--color-accent-text);
+}
+
+@media (max-width: 720px) {
+  .alerte-ligne {
+    grid-template-columns: 1fr;
+  }
+}
+
+.alertes-pied {
+  margin: 12px 0 0;
+}
+
+.alertes-pied a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: 600;
+  color: var(--color-accent-text);
+}
+
+.fil-ariane {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.fil-ariane a {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.alerte-detail {
+  margin: -12px 0 0;
+}
+
+.alerte-detail > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.alerte-detail > div:last-child {
+  border-bottom: 0;
+}
+
+.alerte-detail dt {
+  flex: 0 0 170px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.alerte-detail dd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 260px;
+  min-width: 0;
+  margin: 0;
+}
+
+.alerte-detail__valeur {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-critical);
+}

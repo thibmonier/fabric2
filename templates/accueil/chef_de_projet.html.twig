@@ -1,4 +1,4 @@
-{# Story: US-001, US-035 #}
+{# Story: US-001, US-035, US-017 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Accueil du chef de projet · Pilotage de La Fabrique{% endblock %}
@@ -7,11 +7,21 @@
     {% set agregats = synthese.agregats %}
     {% set n = agregats.projets %}
     <div data-accueil="CP" class="accueil">
-        <twig:TitrePage :titre="n == 0 ? 'Aucun projet' : (n == 1 ? 'Votre projet' : 'Vos ' ~ n ~ ' projets')" :sousTitre="'Bonjour ' ~ app.user.utilisateur.nom ~ '.'" />
+        {% set total = alertes.total %}
+        {% set titreAlertes = total == 0 ? 'Aucune alerte' : (total == 1 ? '1 alerte' : total ~ ' alertes') %}
+        <twig:TitrePage :titre="n == 0 ? 'Aucun projet' : titreAlertes ~ (n == 1 ? ' sur votre projet' : ' sur vos ' ~ n ~ ' projets')" :sousTitre="'Bonjour ' ~ app.user.utilisateur.nom ~ '.'" />
 
         <div class="accueil__colonnes">
             <twig:Carte titre="Alertes" sousTitre="Classées par gravité, puis par ancienneté" idTitre="titre-alertes" data-alertes>
-                <p class="etat-vide">Aucune alerte. Les alertes de dérive et de facturation apparaîtront quand leurs seuils seront définis.</p>
+                {% if alertes.alertes is empty %}
+                    <p class="etat-vide">Aucune alerte : vos projets respectent leurs seuils.</p>
+                {% else %}
+                    {% import 'alertes/_alerte.html.twig' as m %}
+                    <ul class="alertes-liste">
+                        {% for e in alertes.alertes %}{{ m.ligne(e, null) }}{% endfor %}
+                    </ul>
+                    <p class="alertes-pied"><a href="{{ path('alertes') }}" data-toutes-les-alertes>Voir les {{ total }} alertes</a></p>
+                {% endif %}
             </twig:Carte>
             <twig:Carte titre="À faire cette semaine" idTitre="titre-a-faire" data-a-faire>
                 <p class="etat-vide">Rien à faire pour le moment. Les points hebdomadaires et les relances de temps arriveront dans un prochain sprint.</p>
@@ -45,7 +55,7 @@
                         {% for ligne in synthese.projets %}
                             <tr data-projet="{{ ligne.projet.id }}">
                                 <th scope="row"><a href="{{ path('projet_voir', {id: ligne.projet.id}) }}">{{ ligne.projet.nom }}</a><br><span class="sous-ligne">{{ ligne.projet.client }}</span></th>
-                                <td>{{ f.vide('sante') }}</td>
+                                <td>{{ f.sante(ligne.sante, ligne.sansAnalyse) }}</td>
                                 <td class="nombre">{{ ligne.indicateurs.consommeJours|number_format(2, ',', ' ') }} / {{ f.jours(ligne.indicateurs.venduJours) }}</td>
                                 <td class="nombre">{{ f.jours(ligne.indicateurs.atterrissage.valeur) }}</td>
                                 <td class="nombre">{{ f.derive(ligne.indicateurs.derivePourcentage) }}</td>

@@ -12,6 +12,56 @@
         }
     ],
     "paths": {
+        "/api/v1/accueil": {
+            "get": {
+                "operationId": "api_accueil_get",
+                "tags": [
+                    "Accueil"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Profil sans acc\u00e8s aux projets (administrateur) : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Accueil resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Accueil"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Accueil.jsonld"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Accueil : nombre de projets et alertes prioritaires du p\u00e9rim\u00e8tre",
+                "description": "Accueil : nombre de projets et alertes prioritaires du p\u00e9rim\u00e8tre",
+                "parameters": []
+            }
+        },
         "/api/v1/bu/activite": {
             "get": {
                 "operationId": "api_buactivite_get",
@@ -77,6 +127,113 @@
                         },
                         "style": "form",
                         "explode": true
+                    }
+                ]
+            }
+        },
+        "/api/v1/alertes": {
+            "get": {
+                "operationId": "api_alertes_get_collection",
+                "tags": [
+                    "Alerte"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Profil sans acc\u00e8s aux projets (administrateur) : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Alerte collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Alerte"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Alerte.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Alerte.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Alertes ouvertes de mes projets, class\u00e9es par gravit\u00e9 puis par anciennet\u00e9, chacune avec sa r\u00e8gle, sa valeur, son seuil et l'action propos\u00e9e",
+                "description": "Alertes ouvertes de mes projets, class\u00e9es par gravit\u00e9 puis par anciennet\u00e9, chacune avec sa r\u00e8gle, sa valeur, son seuil et l'action propos\u00e9e",
+                "parameters": []
+            }
+        },
+        "/api/v1/alertes/{id}": {
+            "get": {
+                "operationId": "api_alertes_id_get",
+                "tags": [
+                    "Alerte"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Alerte d'un projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Alerte inconnue : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Alerte resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Alerte"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Alerte.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Une alerte, ouverte ou close, expliqu\u00e9e",
+                "description": "Une alerte, ouverte ou close, expliqu\u00e9e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Alerte identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
                     }
                 ]
             }
@@ -2141,6 +2298,39 @@
     },
     "components": {
         "schemas": {
+            "Accueil": {
+                "type": "object",
+                "description": "Ce que l'accueil montre en t\u00eate : le nombre de projets du p\u00e9rim\u00e8tre et ses alertes prioritaires (cinq au plus, avec le total ouvert).",
+                "properties": {
+                    "projets": {
+                        "type": "integer"
+                    },
+                    "alertes": {
+                        "type": "array",
+                        "items": {}
+                    }
+                }
+            },
+            "Accueil.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "projets": {
+                                "type": "integer"
+                            },
+                            "alertes": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        }
+                    }
+                ],
+                "description": "Ce que l'accueil montre en t\u00eate : le nombre de projets du p\u00e9rim\u00e8tre et ses alertes prioritaires (cinq au plus, avec le total ouvert)."
+            },
             "ActiviteBu": {
                 "type": "object",
                 "description": "Activit\u00e9 des personnes facturables sur les 4 semaines suivantes (1 \u00e0 12 avec `semaines`) : par semaine, effectifs ferme, provisoire,\nen cong\u00e9s et sans mission, taux d'intercontrat en pourcentage et niveau (normal, orange, rouge). Effectifs seulement : ni nom ni motif d'absence.\nM\u00eames handler et droit (ActiviteVoter, directeur seul) que la carte \u00ab Staffing et ressources \u00bb de l'accueil.\nUne semaine se d\u00e9signe par son lundi ; le taux est null sans personne disponible.",
@@ -2211,6 +2401,171 @@
                     }
                 ],
                 "description": "Activit\u00e9 des personnes facturables sur les 4 semaines suivantes (1 \u00e0 12 avec `semaines`) : par semaine, effectifs ferme, provisoire,\nen cong\u00e9s et sans mission, taux d'intercontrat en pourcentage et niveau (normal, orange, rouge). Effectifs seulement : ni nom ni motif d'absence.\nM\u00eames handler et droit (ActiviteVoter, directeur seul) que la carte \u00ab Staffing et ressources \u00bb de l'accueil.\nUne semaine se d\u00e9signe par son lundi ; le taux est null sans personne disponible."
+            },
+            "Alerte": {
+                "type": "object",
+                "description": "Alertes ouvertes du p\u00e9rim\u00e8tre de la personne connect\u00e9e (les plus graves d'abord, puis les plus anciennes) et d\u00e9tail d'une alerte. M\u00eames handlers et m\u00eames droits que les \u00e9crans.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "projetId": {
+                        "type": "string"
+                    },
+                    "projetNom": {
+                        "type": "string"
+                    },
+                    "client": {
+                        "type": "string"
+                    },
+                    "regle": {
+                        "type": "string"
+                    },
+                    "regleLibelle": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "niveau": {
+                        "type": "string"
+                    },
+                    "niveauLibelle": {
+                        "type": "string"
+                    },
+                    "valeur": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "seuil": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "unite": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "valeurTexte": {
+                        "type": "string"
+                    },
+                    "seuilTexte": {
+                        "type": "string"
+                    },
+                    "detail": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "effet": {
+                        "type": "string"
+                    },
+                    "action": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "ouverteLe": {
+                        "type": "string"
+                    },
+                    "closeLe": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "Alerte.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "projetId": {
+                                "type": "string"
+                            },
+                            "projetNom": {
+                                "type": "string"
+                            },
+                            "client": {
+                                "type": "string"
+                            },
+                            "regle": {
+                                "type": "string"
+                            },
+                            "regleLibelle": {
+                                "type": "string"
+                            },
+                            "description": {
+                                "type": "string"
+                            },
+                            "niveau": {
+                                "type": "string"
+                            },
+                            "niveauLibelle": {
+                                "type": "string"
+                            },
+                            "valeur": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "seuil": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "unite": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "valeurTexte": {
+                                "type": "string"
+                            },
+                            "seuilTexte": {
+                                "type": "string"
+                            },
+                            "detail": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "effet": {
+                                "type": "string"
+                            },
+                            "action": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "ouverteLe": {
+                                "type": "string"
+                            },
+                            "closeLe": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "Alertes ouvertes du p\u00e9rim\u00e8tre de la personne connect\u00e9e (les plus graves d'abord, puis les plus anciennes) et d\u00e9tail d'une alerte. M\u00eames handlers et m\u00eames droits que les \u00e9crans."
             },
             "Anomalie": {
                 "type": "object",
@@ -3437,6 +3792,17 @@
                             "null"
                         ],
                         "items": {}
+                    },
+                    "statutCalcule": {
+                        "description": "Sant\u00e9 calcul\u00e9e par le moteur d'alertes : vert, orange ou rouge ; nulle tant que le projet n'a jamais \u00e9t\u00e9 \u00e9valu\u00e9.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sansAnalyse": {
+                        "description": "Vrai si le projet est rouge sans point hebdomadaire enregistr\u00e9 cette semaine (\u00ab Aucune analyse du chef de projet \u00bb).",
+                        "type": "boolean"
                     }
                 }
             },
@@ -3475,6 +3841,17 @@
                                     "null"
                                 ],
                                 "items": {}
+                            },
+                            "statutCalcule": {
+                                "description": "Sant\u00e9 calcul\u00e9e par le moteur d'alertes : vert, orange ou rouge ; nulle tant que le projet n'a jamais \u00e9t\u00e9 \u00e9valu\u00e9.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "sansAnalyse": {
+                                "description": "Vrai si le projet est rouge sans point hebdomadaire enregistr\u00e9 cette semaine (\u00ab Aucune analyse du chef de projet \u00bb).",
+                                "type": "boolean"
                             }
                         }
                     }
@@ -3706,6 +4083,14 @@
         {
             "name": "Import",
             "description": "Import de donn\u00e9es au format commun : d\u00e9p\u00f4t multipart (202, traitement en t\u00e2che de fond) puis suivi. Droit IMPORTER."
+        },
+        {
+            "name": "Accueil",
+            "description": "Ce que l'accueil montre en t\u00eate : le nombre de projets du p\u00e9rim\u00e8tre et ses alertes prioritaires (cinq au plus, avec le total ouvert)."
+        },
+        {
+            "name": "Alerte",
+            "description": "Alertes ouvertes du p\u00e9rim\u00e8tre de la personne connect\u00e9e (les plus graves d'abord, puis les plus anciennes) et d\u00e9tail d'une alerte. M\u00eames handlers et m\u00eames droits que les \u00e9crans."
         },
         {
             "name": "Arbitrage",

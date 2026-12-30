@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 ### Added
 
 - US-019 : activité des 4 semaines suivantes et alertes de staffing. Carte « Staffing et ressources » (barres empilées ferme / provisoire / congés / sans mission, taux d'intercontrat, semaines orange à 10 % et rouge à 15 % signalées par un libellé) et KPI « Intercontrat » sur l'accueil du directeur ; `GET /api/v1/bu/activite?semaines=4` (directeur seul, `ActiviteVoter`, sans motif d'absence) ; composant `Graphique` en barres empilées ; table `seuil_intercontrat` (migration `Version20261230040000`) ; alertes calculées à l'affichage, jamais enregistrées ; pas de table `fait_quotidien_personne` (`shortcut:` dans `DbalActiviteLecture`).
+- US-016 : moteur d'alertes (ADR-008). Règles de dérive, consommé au-delà du budget révisé, échéance non facturée, point hebdomadaire manquant et reste à faire ancien ; seuils historisés en base ; santé calculée (`sante_calculee`) sur la liste, la fiche et `GET /api/v1/projets` (`statutCalcule`, `sansAnalyse`) ; recalcul asynchrone après import et saisie, file d'échec visible sur l'écran Imports ; une alerte se ferme seule quand sa cause disparaît.
+- US-017 : accueil du chef de projet avec ses cinq alertes les plus graves expliquées, écrans `/alertes` et `/alertes/{id}`, API `GET /api/v1/alertes`, `GET /api/v1/alertes/{id}` et `GET /api/v1/accueil` ; le jeu fictif évalue les règles.
 
 ### Fixed
 

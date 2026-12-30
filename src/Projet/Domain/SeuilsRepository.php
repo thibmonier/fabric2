@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-009
+// Story: US-009, US-016
 
 namespace App\Projet\Domain;
 
@@ -10,4 +10,7 @@ namespace App\Projet\Domain;
 interface SeuilsRepository
 {
     public function echeanceNonFacturee(): SeuilsEcheance;
+
+    /** Seuils en vigueur (la version la plus récente déjà valide de chaque seuil) des règles du moteur. */
+    public function alertes(): SeuilsAlertes;
 }

@@ -1,0 +1,17 @@
+{# Story: US-017 — une alerte telle que l'accueil et la liste la disent : gravité (forme + texte), projet, explication, action. #}
+{% macro gravite(niveau) %}{{ component('Badge', {etat: niveau.value == 'rouge' ? 'critique' : 'a_surveiller'}) }}{% endmacro %}
+
+{% macro ligne(e, maintenant) %}
+    {% set a = e.alerte %}
+    {% set x = e.explication %}
+    <li class="alerte-ligne" data-alerte="{{ a.id }}" data-niveau="{{ a.niveau.value }}">
+        <span class="alerte-ligne__gravite">{{ _self.gravite(a.niveau) }}</span>
+        <span class="alerte-ligne__texte">
+            <strong><a href="{{ path('alerte_voir', {id: a.id}) }}">{{ a.projetNom }}</a></strong>
+            <span class="sous-ligne">{{ x.regle }} · {{ x.valeur }}</span>
+            {% if a.detail %}<span class="sous-ligne">{{ a.detail }}</span>{% endif %}
+            <span class="sous-ligne">{{ x.seuil }} · ouverte le {{ a.ouverteLe|date('d/m') }}</span>
+        </span>
+        <a class="alerte-ligne__action" href="{{ lien_action_alerte(a, x) }}" data-action-alerte>{{ x.actionLibelle }}</a>
+    </li>
+{% endmacro %}

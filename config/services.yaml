@@ -17,6 +17,7 @@ services:
     # Ports du Domain (exclu de l'autowiring) : l'adaptateur d'Infrastructure porte #[AsAlias(Port::class)], une seule implémentation par port.
     # Seul reste ici le port dont l'implémentation est dans l'Application, qui ne dépend pas de Symfony.
     App\Projet\Domain\ChiffresProjet: '@App\Projet\Application\PointHebdoNouveau\ChiffresViaIndicateurs'
+    App\Projet\Domain\StatutCalculeProjets: '@App\Projet\Application\EvaluerRegles\EvaluationProjet'
 
     # Un nonce de CSP par requête : réinitialisé entre deux requêtes d'un même processus (worker, tests).
     App\Shared\Application\CspNonce:
@@ -48,6 +49,8 @@ services:
 
     # Handler Messenger déclaré ici pour garder l'Application sans dépendance à Symfony.
     App\Integration\Application\ImporterLotHandler:
+        tags: [messenger.message_handler]
+    App\Projet\Application\EvaluerRegles\RecalculerProjetMessageHandler:
         tags: [messenger.message_handler]
 
 when@prod:

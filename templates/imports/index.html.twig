@@ -1,4 +1,4 @@
-{# Story: US-002, US-036 — maquette imports : dépôt en ligne et tableau de suivi (statut icône + texte). #}
+{# Story: US-002, US-016, US-036 — maquette imports : dépôt en ligne et tableau de suivi (statut icône + texte). #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Imports · Pilotage de La Fabrique{% endblock %}
@@ -77,6 +77,31 @@
                                 <td class="nombre">{{ import.termine ? import.lignes : '—' }}</td>
                                 <td>{{ import.termine ? import.nombreAnomalies : '—' }}</td>
                                 <td><a href="{{ path('imports_suivi', {id: import.id}) }}">Suivre<span class="sr-only"> l'import du {{ import.recuLe|date('d/m/Y H:i', 'Europe/Paris') }}</span></a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </twig:Tableau>
+            {% endif %}
+        </twig:Carte>
+
+        <twig:Carte titre="Recalculs en échec" sousTitre="Alertes d'un projet qui n'ont pas pu être recalculées après plusieurs essais" idTitre="titre-echecs" data-echecs>
+            {% if echecs is empty %}
+                <p class="vide">Aucun recalcul en échec.</p>
+            {% else %}
+                <twig:Tableau legende="Recalculs d'alertes en échec, du plus récent au plus ancien">
+                    <thead>
+                        <tr>
+                            <th scope="col">Échec le</th>
+                            <th scope="col">Projet</th>
+                            <th scope="col">Motif</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for echec in echecs %}
+                            <tr data-echec>
+                                <th scope="row">{{ echec.date ? echec.date|date('d/m · H:i', 'Europe/Paris') : '—' }}</th>
+                                <td>{{ echec.projetNom ?? 'Projet inconnu' }}</td>
+                                <td>{{ echec.motif }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>

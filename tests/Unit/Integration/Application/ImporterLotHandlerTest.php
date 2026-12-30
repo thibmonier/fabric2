@@ -28,6 +28,7 @@ final class ImporterLotHandlerTest extends TestCase
 {
     private ImportsEnMemoire $imports;
     private AdaptateurFictif $adaptateur;
+    private \App\Tests\Support\Projet\ProjetsModifiesEnMemoire $projets;
     private EcritureEnregistree $ecriture;
     private StockageEnMemoire $stockage;
     private HorlogeFixe $horloge;
@@ -37,6 +38,7 @@ final class ImporterLotHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->imports = new ImportsEnMemoire();
+        $this->projets = new \App\Tests\Support\Projet\ProjetsModifiesEnMemoire();
         $this->adaptateur = new AdaptateurFictif();
         $this->ecriture = new EcritureEnregistree();
         $this->stockage = new StockageEnMemoire();
@@ -57,6 +59,16 @@ final class ImporterLotHandlerTest extends TestCase
         self::assertSame(1000, $this->import->lignes);
         self::assertEquals($this->horloge->instant, $this->import->appliqueLe);
         self::assertSame([], $this->imports->anomalies);
+    }
+
+    // US-016 : les alertes de tous les projets sont recalculées après un import appliqué, jamais après un rejet.
+    public function testUnImportAppliqueDemandeLeRecalculDesProjets(): void
+    {
+        $this->adaptateur->lignes = $this->clients(3);
+
+        $this->traiter();
+
+        self::assertSame(1, $this->projets->tous);
     }
 
     // US-005 CA-5 : tout le lot s'écrit dans une seule transaction ; une erreur en cours de route l'annule en entier.
@@ -205,7 +217,7 @@ final class ImporterLotHandlerTest extends TestCase
 
     private function handler(): ImporterLotHandler
     {
-        return new ImporterLotHandler($this->imports, $this->adaptateur, new ValidateurLigne(), $this->ecriture, $this->stockage, $this->horloge, $this->transaction);
+        return new ImporterLotHandler($this->imports, $this->adaptateur, new ValidateurLigne(), $this->ecriture, $this->stockage, $this->horloge, $this->transaction, $this->projets);
     }
 
     /** @return list<LigneImport> */

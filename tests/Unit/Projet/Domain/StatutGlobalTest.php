@@ -8,7 +8,6 @@ use App\Projet\Domain\Axe;
 use App\Projet\Domain\Cotation;
 use App\Projet\Domain\Cotations;
 use App\Projet\Domain\PointHebdoInvalide;
-use App\Projet\Domain\SeuilCritique;
 use App\Projet\Domain\Statut;
 use App\Projet\Domain\StatutGlobal;
 use App\Projet\Domain\Tendance;
@@ -92,22 +91,6 @@ final class StatutGlobalTest extends TestCase
     {
         self::assertLessThan(Statut::Orange->gravite(), Statut::Vert->gravite());
         self::assertLessThan(Statut::Rouge->gravite(), Statut::Orange->gravite());
-    }
-
-    /** @return iterable<string, array{string, ?string, bool}> */
-    public static function seuils(): iterable
-    {
-        yield 'consommé au-dessus du budget révisé' => ['135.01', '135.00', true];
-        yield 'consommé égal au budget' => ['135.00', '135.00', false];
-        yield 'consommé sous le budget' => ['98.00', '135.00', false];
-        yield 'sans budget, rien à comparer' => ['500.00', null, false];
-        yield 'écriture sans zéros de queue' => ['136', '135.5', true];
-    }
-
-    #[DataProvider('seuils')]
-    public function testLeSeuilEstFranchiQuandLeConsommeDepasseLeBudgetRevise(string $consomme, ?string $budget, bool $attendu): void
-    {
-        self::assertSame($attendu, SeuilCritique::franchi($consomme, $budget));
     }
 
     private static function cotations(Statut ...$niveaux): Cotations

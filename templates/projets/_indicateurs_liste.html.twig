@@ -32,3 +32,14 @@
 
 {# Pourcentage signé des KPI d'accueil : le signe est toujours dit (+ ou −), jamais la couleur seule. #}
 {% macro signe(valeur, unite = '%') %}{%- set nombre = valeur + 0 -%}{{ nombre > 0 ? '+' : (nombre < 0 ? '−' : '') }}{{ nombre|abs|number_format(2, ',', ' ') }} {{ unite }}{% endmacro %}
+
+{# Santé calculée (US-016) : libellé + forme + couleur (Badge), jamais la couleur seule. Jamais évaluée : l'absence est dite, pas un vert par défaut. #}
+{% macro sante(statut, sansAnalyse = false) %}
+    {%- set etats = {rouge: 'critique', orange: 'a_surveiller', vert: 'sous_controle'} -%}
+    {%- if statut is null -%}
+        <span class="vide" data-sante><span aria-hidden="true">—</span><span class="sr-only">Non disponible</span></span>
+    {%- else -%}
+        {{ component('Badge', {etat: etats[statut.value], 'data-sante': statut.value}) }}
+        {%- if sansAnalyse %}<br><span class="sous-ligne sous-ligne--alerte" data-sans-analyse>Aucune analyse du chef de projet</span>{% endif -%}
+    {%- endif -%}
+{% endmacro %}
