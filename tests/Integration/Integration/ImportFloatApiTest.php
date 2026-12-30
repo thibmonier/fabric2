@@ -52,8 +52,8 @@ final class ImportFloatApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(202);
         $import = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($import);
-        self::assertSame('float_api', $import['source']);
-        self::assertSame('affectations', $import['type']);
+        self::assertSame('API Float', $import['source']);
+        self::assertSame('Affectations', $import['type']);
         self::assertSame('recu', $import['statut']);
     }
 

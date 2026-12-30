@@ -21,6 +21,9 @@ final class PlanningImportsTest extends TestCase
         self::assertEquals(new \DateTimeImmutable('2027-01-04 06:00', $paris), $prochain);
         $suivant = $messages[0]->getTrigger()->getNextRunDate(new \DateTimeImmutable('2027-01-04 06:00', $paris));
         self::assertEquals(new \DateTimeImmutable('2027-01-05 06:00', $paris), $suivant);
+        // Changement d'heure (28/03/2027) : l'heure locale reste 06:00.
+        $heureEte = $messages[0]->getTrigger()->getNextRunDate(new \DateTimeImmutable('2027-03-27 07:00', $paris));
+        self::assertEquals(new \DateTimeImmutable('2027-03-28 06:00', $paris), $heureEte);
         $contexte = new \Symfony\Component\Scheduler\Generator\MessageContext('default', 'id', $messages[0]->getTrigger(), new \DateTimeImmutable());
         self::assertInstanceOf(LancerImportFloat::class, iterator_to_array($messages[0]->getMessages($contexte), false)[0]);
     }

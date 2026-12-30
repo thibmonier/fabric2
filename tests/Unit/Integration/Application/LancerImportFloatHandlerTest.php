@@ -59,7 +59,7 @@ final class LancerImportFloatHandlerTest extends TestCase
 
     private function handler(bool $avecSource = true): LancerImportFloatHandler
     {
-        $sources = new class($avecSource) implements SourceRepository {
+        $sources = new class ($avecSource) implements SourceRepository {
             public function __construct(private readonly bool $present) {}
 
             public function parCode(string $code): ?Source

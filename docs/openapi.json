@@ -1052,6 +1052,89 @@
                 }
             }
         },
+        "/api/v1/imports/float": {
+            "post": {
+                "operationId": "api_importsfloat_post",
+                "tags": [
+                    "Import"
+                ],
+                "responses": {
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "409": {
+                        "description": "Un import Float est d\u00e9j\u00e0 en cours : probl\u00e8me RFC 9457."
+                    },
+                    "202": {
+                        "description": "Import resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Import"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Import.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Lance l'import des affectations depuis Float (lecture seule)",
+                "description": "M\u00eame import que celui de 06:00 et de la commande app:importer-float, trait\u00e9 en t\u00e2che de fond : suivre avec GET /api/v1/imports/{id}. Sans corps de requ\u00eate. R\u00e9serv\u00e9 \u00e0 l'administrateur.",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new Import resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Import"
+                            }
+                        },
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Import"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/v1/imports/{id}": {
             "get": {
                 "operationId": "api_imports_id_get",

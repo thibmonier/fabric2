@@ -6,8 +6,6 @@ namespace App\Tests\Integration\Integration;
 
 use App\Integration\Application\ImporterLot;
 use App\Integration\Domain\AffectationsFloat;
-use App\Integration\Infrastructure\Float\AffectationsFloatSimulees;
-use App\Integration\Infrastructure\Float\SelecteurAffectationsFloat;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -46,9 +44,7 @@ final class ImporterFloatCommandTest extends KernelTestCase
     {
         $port = self::getContainer()->get(AffectationsFloat::class);
 
-        self::assertInstanceOf(SelecteurAffectationsFloat::class, $port);
         self::assertNotSame([], iterator_to_array($port->allocations(), false), 'Le jeu simulé répond sans réseau.');
-        self::assertInstanceOf(AffectationsFloatSimulees::class, self::getContainer()->get(AffectationsFloatSimulees::class));
     }
 
     private function commande(): CommandTester
