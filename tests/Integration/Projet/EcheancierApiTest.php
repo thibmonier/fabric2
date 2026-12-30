@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Projet\Application\Echeancier\RecalculerEcheancesHandler;
 use App\Tests\Support\Projet\BaseProjets;
 use App\Tests\Support\Projet\CasMarges;
 use Doctrine\DBAL\Connection;
@@ -66,6 +67,7 @@ final class EcheancierApiTest extends WebTestCase
         [$projet] = $this->cas->avecPersonnes(6);
         $id = $this->base->ajouterEcheance($projet, 'Revue trimestrielle', self::jour('-6 days'), '14400');
         $this->ouvrirSession('camille-cp');
+        $this->recalculer($projet);
 
         $echeancier = $this->echeancier($projet);
 
@@ -87,15 +89,23 @@ final class EcheancierApiTest extends WebTestCase
         [$projet] = $this->cas->avecPersonnes(6);
         $id = $this->base->ajouterEcheance($projet, 'Revue trimestrielle', self::jour('-16 days'), '14400');
         $this->ouvrirSession('camille-cp');
+        $this->recalculer($projet);
 
         self::assertSame('rouge', $this->echeancier($projet)['echeances'][0]['niveau']);
 
         self::getContainer()->get(Connection::class)->update('echeance', ['statut' => 'facturee', 'date_facturation' => self::jour('-1 day')], ['id' => $id]);
+        $this->recalculer($projet);
         $echeancier = $this->echeancier($projet);
 
         self::assertNull($echeancier['alerte']);
         self::assertSame(0, $this->alertes('rouge'));
         self::assertSame(1, self::getContainer()->get(Connection::class)->fetchOne('SELECT COUNT(*) FROM alerte WHERE close_le IS NOT NULL'));
+    }
+
+    /** Le recalcul est déclenché par les événements (import, saisie), jamais par la lecture. */
+    private function recalculer(string $projet): void
+    {
+        (self::getContainer()->get(RecalculerEcheancesHandler::class))($projet);
     }
 
     public function testUnProjetSansEcheanceDonneUneListeVide(): void
