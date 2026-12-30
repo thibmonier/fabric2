@@ -81,7 +81,13 @@ Formules Tace, CaProduit, TjmRealise, CarnetCommandes testées à 100 %. BuVoter
 
 ## Écarts admis avec la maquette
 
-_Aucune maquette n'existe encore pour ce bloc (TASK-270, en attente de validation du PO) : l'écran (TASK-278, TASK-279) et sa revue de fidélité (TASK-281) restent à faire._
+Bloc de l'accueil (`chiffres-bu`) et détail (`chiffre-bu-detail`), clair et sombre : écrans fidèles aux maquettes, aux écarts suivants près.
+
+- **Facturation du mois** : la sous-ligne « 110 000 € prévus au mois · 79 % à date » n'est pas affichée ; elle demande de lire les échéances *prévues* du mois, que la lecture des chiffres ne fait pas aujourd'hui (modification du modèle de lecture et de ses tests). La tuile dit « Échéances facturées dans le mois ».
+- **Intercontrat** : « N personnes sans mission » n'est pas affiché pour la même raison (comptage par personne des affectations du mois, absent de la lecture). La tuile dit « Part des jours disponibles sans affectation ».
+- **TJM** : intitulé « TJM réalisé » (et non « TJM moyen réalisé ») ; la sous-ligne dit « CA produit ÷ jours valorisés » : le TJM est calculé sur le CA produit, non sur le « facturé » de la maquette (ADR-009).
+- **Tuiles** : valeur en 28 px (jeton de `CarteKpi`) au lieu de 30 px ; l'état « non disponible » garde la bordure pointillée mais le message explicatif générique est « Aucune donnée importée pour <mois> » (la maquette cite les échéances).
+- **TJM masqué avec les coûts** (audit de mi-sprint) : le TJM suit le CA produit et la marge quand les coûts sont masqués (valeur, opérandes, tendance), car TJM × jours redonne le CA produit.
 
 ## Limites assumées (`shortcut:`)
 
@@ -103,6 +109,8 @@ _Aucune maquette n'existe encore pour ce bloc (TASK-270, en attente de validatio
 _Les statuts des tasks sont suivis dans `.bmad/sprint-status.yaml`._
 
 ## Progression
+
+TASK-278 (tuiles de l'accueil), TASK-280 (Behat écran, parité écran/API, budget de l'accueil : ≤ 15 requêtes SQL et < 2 s) et TASK-281 (revue de fidélité) faites ; le reste d'US-020 (handler, API, détail) l'était déjà.
 
 0/0 tasks complétées (0%) <!-- dérivé de .bmad/sprint-status.yaml -->
 
