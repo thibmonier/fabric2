@@ -49,6 +49,17 @@ final class ChiffresBuLectureTest extends KernelTestCase
         self::assertSame('5.00', $this->decembreLu()->affectes?->enTexte());
     }
 
+    public function testLIntercontratNeJugeQueLesSemainesDontLeStaffingEstConnu(): void
+    {
+        $this->decembre();
+
+        $mois = $this->decembreLu();
+
+        // Une seule semaine affectée (14/12) : 2 personnes × 5 jours, aucun congé cette semaine-là ; 5 jours affectés, soit 50 % d'intercontrat.
+        self::assertSame('10.00', $mois->disponibleStaffe?->enTexte());
+        self::assertSame('50.00', $mois->intercontrat()?->enTexte());
+    }
+
     public function testLeCaProduitEtLeCoutDesJoursSontCalculesParProjetValorise(): void
     {
         $this->decembre();

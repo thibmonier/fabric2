@@ -187,6 +187,7 @@ final class ChiffresBuHandlerTest extends TestCase
             Quantite::depuis($joursFacturables),
             Quantite::depuis($disponible),
             Quantite::depuis('20'),
+            Quantite::depuis('200'),
             Quantite::depuis('170'),
             10,
             [new ProjetValorise(Quantite::depuis('260000'), Quantite::depuis('400'), Quantite::depuis('400'), Quantite::depuis('156000'))],
