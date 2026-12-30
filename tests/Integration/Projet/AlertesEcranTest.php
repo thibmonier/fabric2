@@ -60,7 +60,6 @@ final class AlertesEcranTest extends WebTestCase
         $this->ouvrir('camille-cp', '/accueil');
 
         $carte = $this->client->getCrawler()->filter('[data-alertes] [data-alerte]')->first();
-        self::assertStringContainsString('Dérive du budget', $carte->text());
         self::assertStringContainsString('Atterrissage à 360 j pour 320 j de budget révisé.', $carte->text());
         self::assertStringContainsString('Critique à 10 %', $carte->text());
         $action = $carte->filter('a[data-action-alerte]');

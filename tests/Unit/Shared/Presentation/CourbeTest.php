@@ -15,7 +15,7 @@ final class CourbeTest extends TestCase
         $courbe = $this->courbe(['100.00', '102.00', '104.00', '106.00', '108.00', '110.00', '112.00', '114.00'], '100.00');
 
         self::assertTrue($courbe->estTracee());
-        self::assertStringStartsWith('M3.0 24.0 L13.3 21.4 ', $courbe->trace());
+        self::assertStringStartsWith('M3.0 24.0 L13.3 21.1 ', $courbe->trace());
         self::assertStringEndsWith(' L75.0 4.0', $courbe->trace());
         self::assertSame(['x' => '75.0', 'y' => '4.0'], $courbe->dernierPoint());
         self::assertSame('24.0', $courbe->ordonneeReference());

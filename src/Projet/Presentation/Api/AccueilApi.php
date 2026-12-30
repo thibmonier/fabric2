@@ -18,7 +18,7 @@ use ApiPlatform\OpenApi\Model\Response;
     operations: [new Get(
         provider: AccueilProvider::class,
         openapi: new Operation(
-            summary: 'Accueil : nombre de projets, alertes prioritaires du périmètre et, pour le directeur, décisions à prendre (nul pour le chef de projet)',
+            summary: 'Accueil : nombre de projets, alertes prioritaires du périmètre et, selon le profil, décisions à prendre (directeur) ou actions de la semaine (chef de projet)',
             responses: [
                 '401' => new Response('Aucune session : problème RFC 9457 (application/problem+json).'),
                 '403' => new Response('Profil sans accès aux projets (administrateur) : problème RFC 9457.'),
@@ -31,6 +31,8 @@ final readonly class AccueilApi
     /**
      * @param array{total: int, alertes: list<AlerteApi>} $alertes
      * @param ?DecisionsApi                                $decisions bloc réservé au directeur (droit DECISIONS_VOIR) : nul pour le chef de projet
+     * @param ?SuiviSemaineApi                             $suivi     facturé sur contrat et temps saisis du chef de projet : nul pour le directeur
+     * @param ?ActionsSemaineApi                           $aFaire    « À faire cette semaine » du chef de projet : nul pour le directeur
      */
-    public function __construct(public int $projets, public array $alertes, public ?DecisionsApi $decisions = null) {}
+    public function __construct(public int $projets, public array $alertes, public ?DecisionsApi $decisions = null, public ?ActionsSemaineApi $aFaire = null, public ?SuiviSemaineApi $suivi = null) {}
 }

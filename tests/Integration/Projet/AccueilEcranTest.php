@@ -87,7 +87,8 @@ final class AccueilEcranTest extends WebTestCase
 
         self::assertSelectorTextContains('[data-alertes]', 'Aucune alerte');
         self::assertSelectorNotExists('[data-alertes] li');
-        self::assertSelectorTextContains('[data-a-faire]', 'Rien à faire pour le moment');
+        self::assertSelectorTextContains('[data-a-faire]', 'Remplir 3 points hebdomadaires');
+        self::assertSelectorTextNotContains('[data-a-faire]', 'prochain sprint');
     }
 
     public function testLesKpiSansDonneesDisentLeurAbsence(): void
@@ -95,8 +96,10 @@ final class AccueilEcranTest extends WebTestCase
         $this->troisProjets();
         $this->ouvrir('camille-cp');
 
+        self::assertStringContainsString('Aucune échéance saisie', $this->texte('[data-kpi=facture]'));
+        self::assertStringContainsString('Aucun jour affecté', $this->texte('[data-kpi=temps-saisis]'));
         foreach (['facture', 'temps-saisis'] as $kpi) {
-            self::assertStringContainsString('Pas encore de données', $this->texte('[data-kpi=' . $kpi . ']'));
+            self::assertStringNotContainsString('arrivera', $this->texte('[data-kpi=' . $kpi . ']'));
         }
         foreach (['sante', 'huit-semaines', 'jalon'] as $colonne) {
             self::assertStringContainsString('Non disponible', $this->texte('[data-mes-projets] tbody tr [data-' . $colonne . ']'));
