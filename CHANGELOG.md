@@ -4,6 +4,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+### Added
+
+- US-019 : activité des 4 semaines suivantes et alertes de staffing. Carte « Staffing et ressources » (barres empilées ferme / provisoire / congés / sans mission, taux d'intercontrat, semaines orange à 10 % et rouge à 15 % signalées par un libellé) et KPI « Intercontrat » sur l'accueil du directeur ; `GET /api/v1/bu/activite?semaines=4` (directeur seul, `ActiviteVoter`, sans motif d'absence) ; composant `Graphique` en barres empilées ; table `seuil_intercontrat` (migration `Version20261230040000`) ; alertes calculées à l'affichage, jamais enregistrées ; pas de table `fait_quotidien_personne` (`shortcut:` dans `DbalActiviteLecture`).
+
 ### Fixed
 
 - US-031, US-032 : revue visuelle des maquettes. Marge masquée en libellé court « Masquée » avec cadenas (motif dans une note sous le tableau), flèche de tri espacée du libellé, santé non calculée en pastille neutre (`Badge` état `neutre`), chef de projet et auteurs des saisies affichés par leur nom (port `NomsAffichage`, filtre Twig `nom_affichage`, code en repli).

@@ -63,6 +63,9 @@ deptrac:
         - name: StatistiquesInfrastructure
           collectors:
               - { type: classLike, value: '^App\\Statistiques\\Infrastructure\\' }
+        - name: StatistiquesPresentation
+          collectors:
+              - { type: classLike, value: '^App\\Statistiques\\Presentation\\' }
         - name: StaffingDomain
           collectors:
               - { type: classLike, value: '^App\\Staffing\\Domain\\' }
@@ -90,7 +93,7 @@ deptrac:
         AccesApplication: [AccesDomain, SharedDomain, SharedApplication]
         AccesInfrastructure: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine, Foundry]
         # L'accueil est le point de composition des écrans : il lit la synthèse des projets (cas d'usage de Projet).
-        AccesPresentation: [AccesDomain, AccesApplication, ProjetApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
+        AccesPresentation: [AccesDomain, AccesApplication, ProjetApplication, StatistiquesApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
         IntegrationDomain: [SharedDomain]
         IntegrationApplication: [IntegrationDomain, SharedDomain, SharedApplication]
         IntegrationInfrastructure: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine]
@@ -104,4 +107,6 @@ deptrac:
         # Statistiques : formules et faits. Les écrans (ProjetPresentation) appellent ses cas d'usage.
         StatistiquesDomain: [SharedDomain]
         StatistiquesApplication: [StatistiquesDomain, SharedDomain, SharedApplication]
+        # Écran et API de l'activité (US-019) : les cas d'usage de Statistiques, le droit par le voter de Symfony.
+        StatistiquesPresentation: [StatistiquesDomain, StatistiquesApplication, SharedDomain, Symfony, ApiPlatform, Twig]
         StatistiquesInfrastructure: [StatistiquesDomain, StatistiquesApplication, SharedDomain, SharedApplication, Symfony, Doctrine]

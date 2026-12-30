@@ -12,6 +12,75 @@
         }
     ],
     "paths": {
+        "/api/v1/bu/activite": {
+            "get": {
+                "operationId": "api_buactivite_get",
+                "tags": [
+                    "ActiviteBu"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 au directeur de projets : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Nombre de semaines hors de 1 \u00e0 12 ou non num\u00e9rique : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "ActiviteBu resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActiviteBu"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActiviteBu.jsonld"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Activit\u00e9 des personnes facturables sur les semaines suivantes et alertes d'intercontrat",
+                "description": "Activit\u00e9 des personnes facturables sur les semaines suivantes et alertes d'intercontrat",
+                "parameters": [
+                    {
+                        "name": "semaines",
+                        "in": "query",
+                        "description": "Nombre de semaines \u00e0 partir du lundi suivant, de 1 \u00e0 12 (4 par d\u00e9faut).",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 12,
+                            "default": 4
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            }
+        },
         "/api/v1/imports/{importId}/anomalies": {
             "get": {
                 "operationId": "api_imports_importIdanomalies_get_collection",
@@ -2072,6 +2141,77 @@
     },
     "components": {
         "schemas": {
+            "ActiviteBu": {
+                "type": "object",
+                "description": "Activit\u00e9 des personnes facturables sur les 4 semaines suivantes (1 \u00e0 12 avec `semaines`) : par semaine, effectifs ferme, provisoire,\nen cong\u00e9s et sans mission, taux d'intercontrat en pourcentage et niveau (normal, orange, rouge). Effectifs seulement : ni nom ni motif d'absence.\nM\u00eames handler et droit (ActiviteVoter, directeur seul) que la carte \u00ab Staffing et ressources \u00bb de l'accueil.\nUne semaine se d\u00e9signe par son lundi ; le taux est null sans personne disponible.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "debut": {
+                        "type": "string"
+                    },
+                    "fin": {
+                        "type": "string"
+                    },
+                    "personnes": {
+                        "type": "integer"
+                    },
+                    "seuils": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "moyenneIntercontrat": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "semaines": {
+                        "type": "array",
+                        "items": {}
+                    }
+                }
+            },
+            "ActiviteBu.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "debut": {
+                                "type": "string"
+                            },
+                            "fin": {
+                                "type": "string"
+                            },
+                            "personnes": {
+                                "type": "integer"
+                            },
+                            "seuils": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "moyenneIntercontrat": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "semaines": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        }
+                    }
+                ],
+                "description": "Activit\u00e9 des personnes facturables sur les 4 semaines suivantes (1 \u00e0 12 avec `semaines`) : par semaine, effectifs ferme, provisoire,\nen cong\u00e9s et sans mission, taux d'intercontrat en pourcentage et niveau (normal, orange, rouge). Effectifs seulement : ni nom ni motif d'absence.\nM\u00eames handler et droit (ActiviteVoter, directeur seul) que la carte \u00ab Staffing et ressources \u00bb de l'accueil.\nUne semaine se d\u00e9signe par son lundi ; le taux est null sans personne disponible."
+            },
             "Anomalie": {
                 "type": "object",
                 "description": "Les anomalies d'un import (r\u00e9solues comprises) : ce qu'il faut relier pour les corriger. Droit IMPORTER.",
@@ -3602,6 +3742,10 @@
         {
             "name": "StaffingProjet",
             "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi."
+        },
+        {
+            "name": "ActiviteBu",
+            "description": "Activit\u00e9 des personnes facturables sur les 4 semaines suivantes (1 \u00e0 12 avec `semaines`) : par semaine, effectifs ferme, provisoire,\nen cong\u00e9s et sans mission, taux d'intercontrat en pourcentage et niveau (normal, orange, rouge). Effectifs seulement : ni nom ni motif d'absence.\nM\u00eames handler et droit (ActiviteVoter, directeur seul) que la carte \u00ab Staffing et ressources \u00bb de l'accueil.\nUne semaine se d\u00e9signe par son lundi ; le taux est null sans personne disponible."
         }
     ],
     "webhooks": {}

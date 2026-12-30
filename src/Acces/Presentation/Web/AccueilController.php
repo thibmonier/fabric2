@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-001, US-015, US-035, US-039
+// Story: US-001, US-015, US-019, US-035, US-039
 
 namespace App\Acces\Presentation\Web;
 
@@ -11,6 +11,7 @@ use App\Acces\Domain\Role;
 use App\Projet\Application\Accueil\SyntheseProjetsHandler;
 use App\Projet\Application\Arbitrage\ArbitragesOuvertsHandler;
 use App\Projet\Application\FacturationEnRetard\FacturationEnRetardHandler;
+use App\Statistiques\Application\ActiviteQuatreSemaines\ConsulterActiviteHandler;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -21,7 +22,7 @@ use Twig\Environment;
 #[AsController]
 final readonly class AccueilController
 {
-    public function __construct(private Environment $twig, private UtilisateurCourant $utilisateurCourant, private SyntheseProjetsHandler $synthese, private ArbitragesOuvertsHandler $arbitrages, private FacturationEnRetardHandler $facturationEnRetard) {}
+    public function __construct(private Environment $twig, private UtilisateurCourant $utilisateurCourant, private SyntheseProjetsHandler $synthese, private ArbitragesOuvertsHandler $arbitrages, private FacturationEnRetardHandler $facturationEnRetard, private ConsulterActiviteHandler $activite) {}
 
     #[Route('/', name: 'racine', methods: ['GET'])]
     public function racine(): RedirectResponse
@@ -46,6 +47,8 @@ final readonly class AccueilController
         if (Role::Directeur === $utilisateur->role) {
             $contexte['arbitrages'] = ($this->arbitrages)();
             $contexte['facturationEnRetard'] = ($this->facturationEnRetard)();
+            // Activité de l'entité (US-019) : droit ACTIVITE_VOIR, donc le directeur seul, comme l'API.
+            $contexte['activite'] = ($this->activite)();
         }
 
         return new Response($this->twig->render($gabarit, $contexte));
