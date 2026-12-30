@@ -1,0 +1,67 @@
+{# Story: US-018 — « Décisions à prendre » de l'accueil du directeur (maquette accueil-directeur-alimente) : une carte par projet critique ou demande d'arbitrage ouverte. Aucun montant : la marge n'y figure pas (US-008). #}
+{% props decisions %}
+{% set critiques = decisions.projetsCritiques %}
+{% set demandes = decisions.arbitragesOuverts %}
+{% set soustitre = decisions.decisions is empty
+    ? 'Aucun projet critique ni demande d\'arbitrage ouverte'
+    : (critiques == 1 ? '1 projet critique' : critiques ~ ' projets critiques') ~ ' sur ' ~ decisions.projets ~ ' et ' ~ (demandes == 0 ? 'aucun arbitrage ouvert' : (demandes == 1 ? '1 arbitrage ouvert' : demandes ~ ' arbitrages ouverts')) ~ ', les projets critiques d\'abord' %}
+<twig:Carte titre="Décisions à prendre" :sousTitre="soustitre" idTitre="titre-decisions" data-section="decisions">
+    <twig:block name="actions"><a class="decision__lien" href="{{ path('projets') }}">Analyser les projets</a></twig:block>
+    {% import 'projets/_indicateurs_liste.html.twig' as f %}
+    {% if decisions.decisions is empty %}
+        <p class="etat-vide" data-decisions-vide>Aucune décision à prendre : aucun projet n'est critique et aucune demande d'arbitrage n'est ouverte.</p>
+    {% else %}
+        <ul class="decisions">
+            {% for d in decisions.decisions %}
+                <li class="decision" data-decision="{{ d.projetId }}" data-nature="{{ d.nature.value }}">
+                    <div class="decision__corps">
+                        <div class="decision__projet">
+                            <a href="{{ path('projet_voir', {id: d.projetId}) }}">{{ d.projetNom }}</a><span class="sous-ligne">· {{ d.client }}</span>
+                            {% if d.sante is not null %}{{ component('Badge', {etat: {rouge: 'critique', orange: 'a_surveiller', vert: 'sous_controle'}[d.sante.value], 'data-sante': d.sante.value}) }}{% endif %}
+                        </div>
+                        <dl class="decision__chiffres">
+                            <div><dt>Dérive</dt><dd>{{ f.derive(d.derivePourcentage) }}</dd></div>
+                            <div><dt>Cette semaine</dt><dd>{{ f.vide('semaine') }}</dd></div>
+                            <div><dt>8 semaines</dt><dd>{{ f.vide('huit-semaines') }}</dd></div>
+                        </dl>
+                        {% if d.nature.value == 'arbitrage' %}
+                            <p class="decision__ligne"><strong>Question</strong> · {{ d.cause }}</p>
+                            <p class="decision__ligne"><strong>Options</strong> · {% for option in d.options %}{{ loop.first ? '' : ' · ' }}{{ ['A', 'B', 'C', 'D', 'E', 'F'][loop.index0] ?? loop.index }}, {{ option }}{% endfor %}</p>
+                        {% elseif d.nature.value == 'analyse' %}
+                            <p class="decision__ligne"><strong>Cause</strong> · {{ d.cause ?? 'non renseignée dans le point hebdomadaire' }}</p>
+                            <p class="decision__ligne"><strong>Options</strong> · aucune option n'est chiffrée dans le point hebdomadaire.</p>
+                        {% else %}
+                            <p class="decision__ligne"><strong>Options</strong> · <strong class="decision__manque" data-sans-analyse>Aucune analyse du chef de projet</strong>, les options ne sont pas encore chiffrées.</p>
+                        {% endif %}
+                    </div>
+                    <div class="decision__suite">
+                        {% if d.nature.value == 'arbitrage' %}
+                            {% if d.enRetard %}
+                                <twig:Badge etat="critique" :libelle="'En retard depuis le ' ~ d.echeance|date('d/m', false)" />
+                            {% else %}
+                                <twig:Badge etat="a_surveiller" :libelle="'Arbitrage ouvert · avant le ' ~ d.echeance|date('d/m', false)" />
+                            {% endif %}
+                        {% elseif d.nature.value == 'analyse' %}
+                            <twig:Badge etat="neutre" :libelle="'Analysé le ' ~ d.analyseLe|date('d/m', 'Europe/Paris')" />
+                        {% else %}
+                            <twig:Badge etat="critique" libelle="Sans analyse cette semaine" />
+                        {% endif %}
+                        <a class="bouton bouton--lien{{ d.nature.value == 'sans_analyse' ? '' : ' bouton--principal' }}" data-decision-action
+                            href="{{ d.nature.value == 'arbitrage' ? '#demande-' ~ d.arbitrageId : path('projet_voir', {id: d.projetId}) }}">{{ d.nature.libelleAction }}<span class="sr-only"> · {{ d.projetNom }}</span></a>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if decisions.aSurveiller is not empty or decisions.aRelancer > 0 %}
+        <div class="decisions__pied">
+            {% if decisions.aSurveiller is not empty %}
+                <p data-a-surveiller><twig:Badge etat="a_surveiller" /> <span class="sous-ligne">Analysés par le chef de projet, sans décision attendue :</span>
+                    {% for p in decisions.aSurveiller %}<a href="{{ path('projet_voir', {id: p.id}) }}">{{ p.nom }}</a>{{ loop.last ? '' : ', ' }}{% endfor %}</p>
+            {% endif %}
+            {% if decisions.aRelancer > 0 %}
+                <p data-a-relancer><strong>À relancer</strong> : {{ decisions.aRelancer == 1 ? '1 point hebdomadaire manquant' : decisions.aRelancer ~ ' points hebdomadaires manquants' }} sur les projets à surveiller.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</twig:Carte>

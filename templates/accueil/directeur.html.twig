@@ -1,4 +1,4 @@
-{# Story: US-001, US-015, US-019, US-035, US-039 #}
+{# Story: US-001, US-015, US-018, US-019, US-035, US-039 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Accueil du directeur de projets · Pilotage de La Fabrique{% endblock %}
@@ -34,6 +34,9 @@
             {% endif %}
         </div>
 
+        {# Les projets critiques et les demandes d'arbitrage ouvertes (l'accès à leur réponse est dans « Décisions attendues », juste dessous) remplacent le tableau « Projets » de la maquette d'origine. #}
+        <twig:DecisionsAPrendre :decisions="decisionsAPrendre" />
+
         <twig:Carte titre="Décisions attendues" :sousTitre="decisions == 0 ? 'Aucune demande ouverte' : (decisions == 1 ? '1 demande ouverte, la plus proche en premier' : decisions ~ ' demandes ouvertes, la plus proche en premier')" idTitre="titre-arbitrages" data-section="arbitrages">
             {% if arbitrages.arbitrages is empty %}
                 <p class="etat-vide">Aucune demande d'arbitrage ouverte pour le moment.</p>
@@ -43,38 +46,6 @@
                         {{ component('ReponseArbitrage', {arbitrageId: vue.arbitrage.id, ouvert: loop.first}) }}
                     {% endfor %}
                 </div>
-            {% endif %}
-        </twig:Carte>
-
-        <twig:Carte titre="Projets" sousTitre="Triés par dérive décroissante · le nom ouvre la fiche du projet" idTitre="titre-projets">
-            {% if synthese.projets is empty %}
-                <p data-projets-vide class="etat-vide">Aucun projet dans le portefeuille pour le moment.</p>
-            {% else %}
-                <twig:Tableau legende="Projets du portefeuille, triés par dérive décroissante" data-projets-directeur>
-                    {% import 'projets/_indicateurs_liste.html.twig' as f %}
-                    <thead>
-                        <tr>
-                            <th scope="col">Projet</th>
-                            <th scope="col" class="table-donnees__entete--droite">Dérive</th>
-                            <th scope="col" class="table-donnees__entete--droite">Marge à terminaison</th>
-                            <th scope="col" class="table-donnees__entete--droite">Cette semaine</th>
-                            <th scope="col">8 semaines</th>
-                            <th scope="col">Ce qui est attendu de vous</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for ligne in synthese.projets %}
-                            <tr data-projet="{{ ligne.projet.id }}">
-                                <th scope="row"><a href="{{ path('projet_voir', {id: ligne.projet.id}) }}">{{ ligne.projet.nom }}</a><br><span class="sous-ligne">{{ ligne.projet.client }}</span></th>
-                                <td class="nombre">{{ f.derive(ligne.indicateurs.derivePourcentage) }}</td>
-                                <td class="nombre">{{ f.marge(ligne.indicateurs) }}</td>
-                                <td class="nombre">{{ f.vide('semaine') }}</td>
-                                <td>{{ f.vide('huit-semaines') }}</td>
-                                <td>{{ f.vide('attendu') }}</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </twig:Tableau>
             {% endif %}
         </twig:Carte>
 

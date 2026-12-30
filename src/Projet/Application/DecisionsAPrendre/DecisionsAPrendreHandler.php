@@ -34,7 +34,9 @@ final readonly class DecisionsAPrendreHandler
         $critiques = array_map(fn(ProjetListe $l): DecisionAPrendre => $this->critique($l, $parProjet[$l->projet->id] ?? null, $points[$l->projet->id] ?? null), $rouges);
         $utilises = array_filter(array_map(static fn(DecisionAPrendre $d): ?string => $d->arbitrageId, $critiques));
         $autres = array_filter($arbitrages->arbitrages, static fn(ArbitrageOuvertVue $v): bool => !\in_array($v->arbitrage->id, $utilises, true));
-        $analyses = array_values(array_filter($oranges, static fn(ProjetListe $l): bool => isset($points[$l->projet->id])));
+        $sansPoint = \count(array_filter($oranges, static fn(ProjetListe $l): bool => !isset($points[$l->projet->id])));
+        // Un orange dont une demande attend une réponse est déjà dans les décisions : il n'est plus seulement à surveiller.
+        $analyses = array_values(array_filter($oranges, static fn(ProjetListe $l): bool => isset($points[$l->projet->id]) && !isset($parProjet[$l->projet->id])));
 
         return new DecisionsAPrendre(
             [...$critiques, ...array_map(fn(ArbitrageOuvertVue $v): DecisionAPrendre => $this->arbitrage($v, $synthese), array_values($autres))],
@@ -42,7 +44,7 @@ final readonly class DecisionsAPrendreHandler
             \count($synthese->projets),
             \count($arbitrages->arbitrages),
             array_map(static fn(ProjetListe $l): ProjetASurveiller => new ProjetASurveiller($l->projet->id, $l->projet->nom), $analyses),
-            \count($oranges) - \count($analyses),
+            $sansPoint,
         );
     }
 
