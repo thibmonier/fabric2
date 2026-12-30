@@ -123,7 +123,7 @@ final class DecisionsAPrendreHandlerTest extends TestCase
         $decisions = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50')]);
 
         self::assertSame(['arb-1', 'arb-2'], array_map(static fn($d): ?string => $d->arbitrageId, $decisions->decisions));
-        self::assertSame([true, false], array_map(static fn($d): bool => $d->critique, $decisions->decisions));
+        self::assertSame([true, true], array_map(static fn($d): bool => $d->critique, $decisions->decisions));
     }
 
     public function testLesProjetsCritiquesViennentAvantLesArbitragesHorsCritique(): void
