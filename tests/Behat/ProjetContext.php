@@ -91,7 +91,7 @@ final class ProjetContext implements Context
         $consommes = $this->navigateur->client()->getCrawler()->filter('[data-projet] [data-consomme]')->each(static fn($cellule): string => $cellule->text());
         Verifier::egal(\count($this->ecran), \count($consommes), 'Cellules de consommé.');
         foreach ($consommes as $consomme) {
-            Verifier::vrai(1 === preg_match('/^\d[\d ]*,\d{2} j$/u', $consomme), \sprintf('Consommé « %s » : format français attendu (ex. 12,50 j).', $consomme));
+            Verifier::vrai(1 === preg_match('/^\d[\d ]*(,\d{1,2})? j$/u', $consomme), \sprintf('Consommé « %s » : format français attendu (ex. 12,5 j ou 12 j).', $consomme));
         }
     }
 

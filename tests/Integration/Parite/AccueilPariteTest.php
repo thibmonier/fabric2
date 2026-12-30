@@ -47,11 +47,11 @@ final class AccueilPariteTest extends WebTestCase
         sort($ecran);
         $attendus = [$a, $b];
         sort($attendus);
-        $ids = array_map(static fn(array $p): string => $p['id'], $api['aFaire']['pointsARemplir']);
+        $ids = array_map(static fn(mixed $v): string => \is_string($v) ? $v : '', array_column($this->liste($api, 'pointsARemplir'), 'id'));
         sort($ids);
         self::assertSame($attendus, $ids);
         self::assertSame($attendus, $ecran);
-        self::assertSame(['Valider le périmètre de recette'], array_map(static fn(array $e): string => $e['contenu'], $api['aFaire']['actionsEchues']));
+        self::assertSame(['Valider le périmètre de recette'], array_map(static fn(mixed $v): string => \is_string($v) ? $v : '', array_column($this->liste($api, 'actionsEchues'), 'contenu')));
         self::assertSelectorTextContains('[data-a-faire-action]', 'Valider le périmètre de recette');
         self::assertSelectorNotExists('[data-a-faire] .etat-vide');
     }
@@ -94,6 +94,7 @@ final class AccueilPariteTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $donnees = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($donnees);
+        /** @var array<string, mixed> $donnees */
 
         return $donnees;
     }
@@ -105,5 +106,21 @@ final class AccueilPariteTest extends WebTestCase
             'cree_le' => (new \DateTimeImmutable('-20 days'))->format('Y-m-d\TH:i:sP'), 'responsable' => 'camille-cp',
             'echeance' => (new \DateTimeImmutable($echeance, new \DateTimeZone('Europe/Paris')))->format('Y-m-d'),
         ]);
+    }
+
+    /**
+     * @param array<string, mixed> $api
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function liste(array $api, string $cle): array
+    {
+        $aFaire = $api['aFaire'];
+        self::assertIsArray($aFaire);
+        $liste = $aFaire[$cle];
+        self::assertIsArray($liste);
+
+        /** @var list<array<string, mixed>> $liste */
+        return $liste;
     }
 }

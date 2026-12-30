@@ -8,10 +8,10 @@ use App\Shared\Presentation\Web\Coque\DernierProjetConsulte;
 use App\Shared\Presentation\Web\Coque\EntreeMenu;
 use App\Shared\Presentation\Web\Coque\Menu;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 

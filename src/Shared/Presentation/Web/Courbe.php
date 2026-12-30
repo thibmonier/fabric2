@@ -71,8 +71,8 @@ final class Courbe
     private function y(float $valeur): string
     {
         $connues = array_map('floatval', array_filter([...$this->valeurs, $this->reference], static fn(?string $v): bool => null !== $v));
-        $min = min($connues);
-        $etendue = max($connues) - $min;
+        $min = [] === $connues ? 0.0 : min($connues);
+        $etendue = [] === $connues ? 0.0 : max($connues) - $min;
         $haut = self::HAUTEUR - 2 * self::MARGE_Y;
 
         return number_format(0.0 === $etendue ? self::HAUTEUR / 2 : self::HAUTEUR - self::MARGE_Y - ($valeur - $min) / $etendue * $haut, 1, '.', '');

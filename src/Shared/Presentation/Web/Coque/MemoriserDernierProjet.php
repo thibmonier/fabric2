@@ -23,7 +23,8 @@ final readonly class MemoriserDernierProjet
         if (!$evenement->isMainRequest() || 200 !== $evenement->getResponse()->getStatusCode() || !\in_array($requete->attributes->get('_route'), self::ROUTES, true)) {
             return;
         }
-        $id = $requete->attributes->get('_route_params')['id'] ?? null;
+        $parametres = $requete->attributes->get('_route_params');
+        $id = \is_array($parametres) ? ($parametres['id'] ?? null) : null;
         if (\is_string($id) && $requete->hasSession()) {
             $this->dernier->memoriser($id);
         }

@@ -9,9 +9,9 @@ use App\Projet\Application\SuiviSemaine\TempsSaisisSemaineHandler;
 use App\Projet\Domain\Echeance;
 use App\Projet\Domain\ProjetConsomme;
 use App\Projet\Domain\StatutEcheance;
-use App\Projet\Domain\TempsSemaineLecture;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Projet\EcheancesEnMemoire;
+use App\Tests\Support\Projet\TempsSemaineEnMemoire;
 use PHPUnit\Framework\TestCase;
 
 // Accueil du chef de projet : « Facturé sur contrat » (échéancier) et « Temps saisis » (temps contre jours affectés, semaine précédente). Horloge : lundi 28/12/2026.
@@ -93,20 +93,9 @@ final class SuiviSemaineHandlersTest extends TestCase
     }
 
     /** @param array<string, array{saisis: string, attendus: string}> $lignes */
-    private function lecture(array $lignes): TempsSemaineLecture
+    /** @param array<string, array{saisis: string, attendus: string}> $lignes */
+    private function lecture(array $lignes): TempsSemaineEnMemoire
     {
-        return new class ($lignes) implements TempsSemaineLecture {
-            public ?\DateTimeImmutable $lundi = null;
-
-            /** @param array<string, array{saisis: string, attendus: string}> $lignes */
-            public function __construct(private readonly array $lignes) {}
-
-            public function parProjet(array $projetIds, \DateTimeImmutable $lundi): array
-            {
-                $this->lundi = $lundi;
-
-                return array_intersect_key($this->lignes, array_flip($projetIds));
-            }
-        };
+        return new TempsSemaineEnMemoire($lignes);
     }
 }

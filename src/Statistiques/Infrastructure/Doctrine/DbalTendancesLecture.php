@@ -34,7 +34,7 @@ final readonly class DbalTendancesLecture implements TendancesLecture
         );
         $faits = [];
         foreach ($lignes as $ligne) {
-            $faits[(string) $ligne['projet_id']][(string) $ligne['jour']] = Quantite::depuis((string) $ligne['consomme_jours'])->plus(Quantite::depuis((string) $ligne['raf_jours']));
+            $faits[self::texte($ligne['projet_id'])][self::texte($ligne['jour'])] = Quantite::depuis(self::texte($ligne['consomme_jours']))->plus(Quantite::depuis(self::texte($ligne['raf_jours'])));
         }
 
         return $this->parJour($faits, $jours);
@@ -72,5 +72,10 @@ final readonly class DbalTendancesLecture implements TendancesLecture
         }
 
         return null;
+    }
+
+    private static function texte(mixed $valeur): string
+    {
+        return \is_scalar($valeur) ? (string) $valeur : '';
     }
 }

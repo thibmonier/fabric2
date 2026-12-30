@@ -32,9 +32,19 @@ final readonly class DbalTempsSemaineLecture implements TempsSemaineLecture
         );
         $resultat = [];
         foreach ($lignes as $ligne) {
-            $resultat[(string) $ligne['id']] = ['saisis' => number_format((float) $ligne['saisis'], 2, '.', ''), 'attendus' => number_format((float) $ligne['attendus'], 2, '.', '')];
+            $resultat[self::texte($ligne['id'])] = ['saisis' => self::jours($ligne['saisis']), 'attendus' => self::jours($ligne['attendus'])];
         }
 
         return $resultat;
+    }
+
+    private static function texte(mixed $valeur): string
+    {
+        return \is_scalar($valeur) ? (string) $valeur : '';
+    }
+
+    private static function jours(mixed $valeur): string
+    {
+        return number_format(\is_numeric($valeur) ? (float) $valeur : 0.0, 2, '.', '');
     }
 }

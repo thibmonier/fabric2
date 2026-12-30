@@ -19,7 +19,7 @@ final readonly class ListerProfilsProposesHandler
     {
         $profils = $this->utilisateurs->tous();
         // Ordre de la maquette : chef de projet, directeur, administrateur (l'ordre des cas de Role), puis par nom.
-        $rang = static fn(Utilisateur $u): int => array_search($u->role, Role::cases(), true);
+        $rang = static fn(Utilisateur $u): int => (int) array_search($u->role, Role::cases(), true);
         usort($profils, static fn(Utilisateur $a, Utilisateur $b): int => [$rang($a), $a->nom] <=> [$rang($b), $b->nom]);
 
         return $profils;

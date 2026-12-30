@@ -13,6 +13,7 @@ use App\Projet\Domain\ColonneTri;
 use App\Projet\Domain\ProjetConsomme;
 use App\Projet\Infrastructure\Doctrine\DbalProjetLecture;
 use App\Projet\Infrastructure\Doctrine\PerimetreExtension;
+use App\Projet\Presentation\Web\JoursExtension;
 use App\Shared\Domain\PerimetreProjets;
 use App\Tests\Support\Projet\JeuFictif;
 use Doctrine\DBAL\Configuration;
@@ -257,7 +258,7 @@ final class ProjetsHttpTest extends WebTestCase
 
     private function enFrancais(string $jours): string
     {
-        return number_format((float) $jours, 2, ',', ' ') . ' j';
+        return JoursExtension::afficher($jours) . ' j';
     }
 
     private function connexion(): Connection
