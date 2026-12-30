@@ -62,4 +62,14 @@ final class PointsHebdoEnMemoire implements PointHebdoRepository
 
         return array_values(array_unique($ids));
     }
+
+    public function deLaSemaineDesProjets(array $projetIds, \DateTimeImmutable $semaine): array
+    {
+        $points = [];
+        foreach ($this->points as $point) {
+            $point->semaine == $semaine && \in_array($point->projetId, $projetIds, true) && $points[$point->projetId] = $point;
+        }
+
+        return $points;
+    }
 }
