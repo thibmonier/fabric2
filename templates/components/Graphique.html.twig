@@ -7,7 +7,7 @@
 {% props titre, unite, enteteCategorie, categories, libelles, series, type = 'lignes', annotations = [], complements = [] %}
 {% set options = {type: type, titre: titre, unite: unite, categories: categories, annotations: annotations, series: series} %}
 <figure {{ attributes.defaults({class: 'graphique', 'data-controller': 'graphique', 'data-graphique-options-value': options|json_encode}) }}>
-    <div class="graphique__zone" data-graphique-target="zone"></div>
+    <div class="graphique__zone" data-graphique-target="zone" role="img" aria-label="{{ titre }}, en {{ unite == 'j' ? 'jours' : unite }}, du {{ libelles|first }} au {{ libelles|last }}"></div>
     <figcaption class="graphique__legende">{{ titre }}, en {{ unite == 'j' ? 'jours' : unite }}, du {{ libelles|first }} au {{ libelles|last }}.</figcaption>
     <details class="graphique__donnees" data-graphique-tableau data-graphique-target="tableau" open>
         <summary>Tableau de données</summary>
