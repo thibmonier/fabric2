@@ -15,29 +15,52 @@ concurrency:
 env:
   HADOLINT_IMAGE: hadolint/hadolint:v2.19.0
   TRIVY_IMAGE: aquasec/trivy:0.77.0
+  # Cache des paquets Composer, dans l'espace de travail (monté dans le conteneur) pour être restauré par actions/cache.
+  COMPOSER_CACHE_DIR: /app/var/composer-cache
 
 jobs:
   qualite:
     name: Qualité, tests et sécurité des dépendances
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # Le projet compose se nomme fabric2 : l'image construite ci-dessous porte le nom attendu par `docker compose run web`.
+    env:
+      COMPOSE_PROJECT_NAME: fabric2
     steps:
       # Actions tierces épinglées par SHA de commit (le tag est en commentaire).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: var/composer-cache
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
       # Le conteneur tourne en utilisateur non-root (uid 10001) : il doit pouvoir écrire dans l'espace de travail.
       - name: Autoriser l'écriture dans l'espace de travail
-        run: chmod -R a+rwX "$GITHUB_WORKSPACE"
+        run: |
+          mkdir -p var/composer-cache
+          chmod -R a+rwX "$GITHUB_WORKSPACE"
 
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Couches de l'image de développement en cache (pcov compilé, extensions PHP) entre deux exécutions.
       - name: Construire l'image de développement
-        run: docker compose build web
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: dev
+          tags: fabric2-web:latest
+          load: true
+          cache-from: type=gha,scope=dev
+          cache-to: type=gha,scope=dev,mode=max
 
       # PostgreSQL réel : le service db de compose.yaml.
       - name: Démarrer PostgreSQL
         run: docker compose up -d --wait db
 
       - name: Installer les dépendances
-        run: docker compose run --rm --no-deps web composer install --no-interaction --prefer-dist
+        run: docker compose run --rm --no-deps -e COMPOSER_CACHE_DIR web composer install --no-interaction --prefer-dist
 
       # composer.json ne branche pas les auto-scripts sur post-install-cmd :
       # les paquets importmap (Stimulus, Live Component) s'installent ici, comme dans le Dockerfile.
@@ -96,8 +119,17 @@ jobs:
       - name: hadolint
         run: docker run --rm -i "$HADOLINT_IMAGE" < Dockerfile
 
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
       - name: Construire l'image de production
-        run: docker build --target prod --tag fabric2:ci .
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: prod
+          tags: fabric2:ci
+          load: true
+          cache-from: type=gha,scope=prod
+          cache-to: type=gha,scope=prod,mode=max
 
       - name: Vérifier l'utilisateur non-root
         run: test "$(docker run --rm fabric2:ci id -u)" != "0"
