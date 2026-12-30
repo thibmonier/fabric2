@@ -37,7 +37,9 @@ final readonly class RepondreArbitrageProcessor implements ProcessorInterface
     {
         $id = \is_string($uriVariables['id'] ?? null) ? $uriVariables['id'] : '';
         try {
-            $this->droit->exigerRepondreArbitrage(($this->voir)(($this->consulter)($id)->projetId));
+            $projet = ($this->voir)(($this->consulter)($id)->projetId);
+            $this->droit->exigerVoirOuIgnorer($projet);
+            $this->droit->exigerRepondreArbitrage($projet);
             $corps = Corps::json($context['request'] ?? null);
             $option = $corps['option'] ?? null;
             $commentaire = $corps['commentaire'] ?? null;
