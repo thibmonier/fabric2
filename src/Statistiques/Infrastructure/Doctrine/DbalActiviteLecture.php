@@ -24,13 +24,28 @@ final readonly class DbalActiviteLecture implements ActiviteLecture
     public function personnes(\DateTimeImmutable $debut, \DateTimeImmutable $fin): array
     {
         // Aucune colonne de motif n'existe dans `absence` : seuls des jours sortent d'ici.
+        // Agrégats calculés une fois par table puis joints : des sous-requêtes corrélées gonflaient le coût estimé
+        // au point de déclencher la compilation JIT de PostgreSQL, plus chère que la requête elle-même.
         $lignes = $this->connexion->fetchAllAssociative(
-            "SELECT s.semaine::date::text AS semaine, c.capacite_hebdo_jours::text AS capacite,
-                    COALESCE((SELECT SUM(a.jours) FROM affectation a WHERE a.collaborateur_id = c.id AND a.semaine = s.semaine AND a.nature = 'ferme'), 0)::text AS ferme,
-                    COALESCE((SELECT SUM(a.jours) FROM affectation a WHERE a.collaborateur_id = c.id AND a.semaine = s.semaine AND a.nature = 'provisoire'), 0)::text AS provisoire,
-                    COALESCE((SELECT SUM(b.jours) FROM absence b WHERE b.collaborateur_id = c.id AND b.semaine = s.semaine), 0)::text AS conges
+            "WITH semaines AS (
+                 SELECT jour::date AS semaine FROM generate_series(CAST(:debut AS date), CAST(:fin AS date), INTERVAL '7 days') AS g(jour)
+             ), affectations AS (
+                 SELECT collaborateur_id, semaine,
+                        SUM(jours) FILTER (WHERE nature = 'ferme') AS ferme,
+                        SUM(jours) FILTER (WHERE nature = 'provisoire') AS provisoire
+                 FROM affectation WHERE semaine BETWEEN CAST(:debut AS date) AND CAST(:fin AS date)
+                 GROUP BY collaborateur_id, semaine
+             ), absences AS (
+                 SELECT collaborateur_id, semaine, SUM(jours) AS conges
+                 FROM absence WHERE semaine BETWEEN CAST(:debut AS date) AND CAST(:fin AS date)
+                 GROUP BY collaborateur_id, semaine
+             )
+             SELECT s.semaine::text AS semaine, c.capacite_hebdo_jours::text AS capacite,
+                    COALESCE(a.ferme, 0)::text AS ferme, COALESCE(a.provisoire, 0)::text AS provisoire, COALESCE(b.conges, 0)::text AS conges
              FROM collaborateur c
-             CROSS JOIN generate_series(CAST(:debut AS date), CAST(:fin AS date), INTERVAL '7 days') AS s(semaine)
+             CROSS JOIN semaines s
+             LEFT JOIN affectations a ON a.collaborateur_id = c.id AND a.semaine = s.semaine
+             LEFT JOIN absences b ON b.collaborateur_id = c.id AND b.semaine = s.semaine
              WHERE c.facturable
              ORDER BY s.semaine, c.id",
             ['debut' => $debut->format('Y-m-d'), 'fin' => $fin->format('Y-m-d')],
