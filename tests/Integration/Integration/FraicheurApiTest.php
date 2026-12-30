@@ -60,10 +60,12 @@ final class FraicheurApiTest extends WebTestCase
         $obtenu = [];
         foreach ($reponse as $ligne) {
             self::assertIsArray($ligne);
+            self::assertIsString($ligne['code']);
             $obtenu[$ligne['code']] = [$ligne['derniereImportLe'], $ligne['ancienne']];
         }
         self::assertSame($attendu, $obtenu);
         self::assertNotNull($obtenu['float_api'][0]);
+        self::assertIsArray($reponse[0]);
         self::assertSame(['code', 'libelle', 'derniereImportLe', 'ancienne', 'aucunImport'], array_keys($reponse[0]));
     }
 }
