@@ -22,6 +22,7 @@ API Platform, Doctrine / PostgreSQL, Twig + Live Components (voir [tech-spec.md]
 - [ ] Tests parallèles : un test n'écrit que dans sa base (`TEST_TOKEN`) et son dossier de dépôts (`var/imports/test<N>`), sans dépendre d'un ordre ; `composer quality` reste sous 5 minutes (référence : README)
 - [ ] Phrases Behat préfixées par l'écran (« Sur la fiche projet, … », « sur le point hebdomadaire, … ») pour éviter les `Ambiguous step` entre contextes ; `composer etapes-behat` (dans `composer quality`) échoue si deux définitions ont la même phrase
 - [ ] Écran : comparé à sa maquette (clair et sombre) sur l'aperçu HTTP du worker (`Tools/lancer-apercu.sh <projet> <port>`, voir README) ; les écarts observés sont listés dans la fiche, section « Écarts admis avec la maquette »
+- [ ] Écran : `Tools/verifier-mobile.sh` lancé sur l'écran à 375 px en clair et en sombre (README, « Vérification mobile ») : aucun défilement horizontal, aucun débordement, cibles tactiles ≥ 44 px
 
 ## Critères par couche
 

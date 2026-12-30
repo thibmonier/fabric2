@@ -49,6 +49,17 @@ docker compose run --rm web php bin/console doctrine:database:create --env=test 
 docker compose run --rm web php bin/console doctrine:migrations:migrate --env=test --no-interaction
 ```
 
+### Vérification mobile (TASK-248)
+
+Playwright (Chromium) dans l'image officielle `mcr.microsoft.com/playwright:v1.49.1-noble`, service Compose `mobile` à la demande (profil `mobile`) : aucune dépendance dans `composer.json`. L'application doit tourner (`docker compose up -d web`, données fictives chargées).
+
+```bash
+Tools/verifier-mobile.sh                      # captures dans var/mobile/ (ignoré par git)
+Tools/verifier-mobile.sh --forcer-defilement  # essai de non-régression : l'outil doit échouer
+```
+
+L'outil se connecte avec Camille, Dominique et l'Administrateur démo, parcourt connexion, accueils, projets, fiche, point hebdomadaire, historique, alertes, imports, correspondances et Mon compte, puis capture chaque écran à 375 et 1 470 px en clair et en sombre. Il sort en erreur (code 1) si une page défile horizontalement, si un badge ou une carte (`.badge`, `.panneau`, `.carte`, `.kpi`) déborde de son conteneur, si une réponse est en erreur (≥ 400, hors 403 signalé en information) ou, à 375 px, si une cible tactile visible fait moins de 44 px. Exceptions documentées dans `Tools/verifier-mobile.mjs` : liens en ligne dans un texte courant et lien d'évitement. Variables : `MOBILE_COMPOSE` (ex. `docker compose -p mon-projet`), `MOBILE_URL`, `MOBILE_CAPTURES`. Pas intégré à `composer quality` ni à la CI (durée d'environ 90 s, image de 1,5 Go, dépendance au réseau).
+
 ### Durée de `composer quality` (TASK-197 à TASK-199)
 
 Mesures dans Docker (10 CPU, 16 Go), base et caches chauds, sur 1137 tests PHPUnit et 149 scénarios Behat. `composer quality`
