@@ -8,6 +8,7 @@ use App\Integration\Application\ImporterLot;
 use App\Integration\Application\ImporterLotHandler;
 use App\Integration\Domain\EcritureDonnees;
 use App\Integration\Domain\ImportRepository;
+use App\Integration\Domain\LigneImport;
 use App\Integration\Domain\Source;
 use App\Integration\Domain\SourceRepository;
 use App\Integration\Domain\StockageFichiers;
@@ -76,7 +77,12 @@ final class FloatContext implements Context
         }
         $source = $this->sources->parCode(Source::FLOAT_API) ?? throw new \RuntimeException('float_api absente.');
         $this->ecriture->appliquer($source, TypeObjet::Clients, JeuDeDonnees::clients());
-        $this->ecriture->appliquer($source, TypeObjet::Collaborateurs, JeuDeDonnees::collaborateurs());
+        // Trois personnes : 250 allocations tiennent en 84 semaines, dans la fenêtre de ±2 ans de l'adaptateur.
+        $this->ecriture->appliquer($source, TypeObjet::Collaborateurs, [
+            ...JeuDeDonnees::collaborateurs(),
+            new LigneImport(3, ['cle_source' => 'C2', 'code' => 'C002', 'nom_affiche' => 'Collaborateur 002', 'facturable' => 'oui', 'capacite_hebdo_jours' => '5', 'profil' => 'dev']),
+            new LigneImport(4, ['cle_source' => 'C3', 'code' => 'C003', 'nom_affiche' => 'Collaborateur 003', 'facturable' => 'oui', 'capacite_hebdo_jours' => '5', 'profil' => 'dev']),
+        ]);
         $this->ecriture->appliquer($source, TypeObjet::Projets, JeuDeDonnees::projets());
     }
 
@@ -97,10 +103,10 @@ final class FloatContext implements Context
     #[Given('sur l\'import Float, Float répond :nombre allocations réparties sur 2 pages')]
     public function floatRepondEnPages(int $nombre): void
     {
-        // Une allocation par semaine distincte : 250 affectations attendues, une par allocation.
+        // Une allocation par couple (personne, semaine) distinct : 250 affectations attendues, une par allocation.
         for ($i = 0; $i < $nombre; ++$i) {
-            $lundi = (new \DateTimeImmutable('2027-01-04'))->modify(\sprintf('+%d weeks', $i));
-            $this->allocations[] = $this->allocation('F' . ($i + 1), 'C1', 'P1', $lundi->format('Y-m-d'));
+            $lundi = (new \DateTimeImmutable('2027-01-04'))->modify(\sprintf('+%d weeks', intdiv($i, 3)));
+            $this->allocations[] = $this->allocation('F' . ($i + 1), 'C' . (1 + $i % 3), 'P1', $lundi->format('Y-m-d'));
         }
     }
 
@@ -283,7 +289,7 @@ final class FloatContext implements Context
             }
         };
 
-        return new AdaptateurParSource(new CsvSourceAdapter(), new FloatSourceAdapter($float, $journal));
+        return new AdaptateurParSource(new CsvSourceAdapter(), new FloatSourceAdapter($float, $this->horloge, $journal));
     }
 
     /** Float simulé : pages de 200 allocations, en-tête de pagination, 401 si le jeton est refusé ; chaque requête reçue est gardée. */
