@@ -26,6 +26,11 @@ framework:
             policy: sliding_window
             limit: 20
             interval: '10 minutes'
+        # Échecs d'authentification de la barrière d'accès de la démo (BarriereDemo).
+        acces_demo:
+            policy: sliding_window
+            limit: 10
+            interval: '1 minute'
 
 when@test:
     framework:

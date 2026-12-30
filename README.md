@@ -188,6 +188,8 @@ production) viennent des variables d'environnement ; `.env.local` est ignoré pa
 | `APP_ENV` | `dev`, `test`, `demo` ou `prod`. La connexion par profil simulé est absente en `prod` (404). |
 | `APP_SECRET` | secret Symfony, obligatoire |
 | `DATABASE_URL` | PostgreSQL (base, sessions, file Messenger) |
+| `TRUSTED_PROXIES` | proxy TLS de l'hébergeur ; obligatoire derrière un proxy (voir « Demo sur Railway ») |
+| `DEMO_ACCES_UTILISATEUR`, `DEMO_ACCES_MOT_DE_PASSE_HASH` | barrière d'accès de la demo (voir « Demo sur Railway ») ; sans elles, aucune barrière |
 
 ## Déploiement
 
@@ -203,6 +205,23 @@ décrite dans `.railway/railway.ts` (IaC Railway : `railway config plan` puis `r
 déploiement ; `docker/demarrer-demo.sh` lance FrankenPHP et le consommateur Messenger dans le même conteneur, car le
 dépôt CSV (`var/imports`) doit être lisible par les deux (un worker séparé exigera un stockage objet). Variables :
 `APP_ENV=demo`, `APP_SECRET`, `DATABASE_URL` (référence au service PostgreSQL), `TRUSTED_PROXIES`, `DEFAULT_URI`.
+
+`TRUSTED_PROXIES=REMOTE_ADDR` sur Railway : le conteneur n'est joignable que par le proxy de Railway, qui est donc le seul pair à
+croire sur `X-Forwarded-Proto` et `X-Forwarded-For`. Sans lui, Symfony voit du HTTP (pas de HSTS, barrière d'accès qui refuse tout)
+et l'adresse du proxy pour tous les visiteurs (les limiteurs de débit de la connexion et du dépôt d'import partageraient un seul compteur).
+
+**Barrière d'accès de la demo.** La demo est publique ; devant toute l'application (sauf `/sante`, la sonde Railway), une
+authentification HTTP basique s'active quand les deux variables `DEMO_ACCES_UTILISATEUR` et `DEMO_ACCES_MOT_DE_PASSE_HASH` sont
+définies (et seulement avec `APP_ENV=demo`). Elle exige HTTPS et limite les échecs à 10 par minute et par adresse. Le hash est
+un `password_hash` Argon2id ; pour le générer sans laisser le mot de passe dans l'historique du shell :
+
+```bash
+docker compose run --rm --no-deps web php -r '$mdp = trim(fgets(STDIN)); echo password_hash($mdp, PASSWORD_ARGON2ID, ["memory_cost" => 131072, "time_cost" => 3, "threads" => 1]), PHP_EOL;'
+```
+
+(taper le mot de passe puis Entrée), puis, dans les variables du service `web` de Railway : `DEMO_ACCES_UTILISATEUR` (le nom
+d'utilisateur choisi) et `DEMO_ACCES_MOT_DE_PASSE_HASH` (le hash, qui commence par `$argon2id$`, sans guillemets). Aucun mot de
+passe ni hash n'est dans le dépôt.
 Données de démonstration, une fois après le premier déploiement :
 `railway ssh --service web -- runuser -u app -- php bin/console doctrine:fixtures:load --no-interaction --purge-with-truncate`
 (vide la base). `--purge-with-truncate` est requis : les clés étrangères entre modules ne sont pas mappées dans

@@ -107,7 +107,7 @@ final class BarriereDemoTest extends TestCase
             $serveur += ['PHP_AUTH_USER' => $utilisateur, 'PHP_AUTH_PW' => (string) $motDePasse];
         }
 
-        return Request::create('https://demo.example' . $chemin, 'GET', server: $serveur);
+        return Request::create($https ? 'https://demo.example' . $chemin : 'http://demo.example' . $chemin, 'GET', server: $serveur);
     }
 
     private function repondre(BarriereDemo $barriere, Request $requete): ?Response
