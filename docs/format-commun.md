@@ -50,6 +50,12 @@ sont ajoutées, les autres ne sont pas dupliquées, et l'anomalie corrigée pass
   `GET /api/v1/imports/{id}` (statut `recu`, `valide`, `applique` ou `rejete`, nombre de lignes, anomalies).
 - Fichier invalide (en-têtes manquants, plus de 10 Mo, pas un CSV, source ou type inconnus) : `422` au format RFC 9457, rien n'est écrit.
 
+## Source Float (US-024)
+
+La source `float_api` n'a pas de fichier : l'API Float est lue en GET seulement et chaque allocation devient des lignes `affectations`
+(une par semaine, `cle_source` = `<allocation_id>-<lundi>`) ; mappage et hypothèses dans [ADR-010](adr/ADR-010-connecteur-float.md).
+`POST /api/v1/imports/float` (administrateur, sans corps) lance l'import, puis `GET /api/v1/imports/{id}` le suit.
+
 ## Exemples, un par type
 
 Le jeu fictif complet est dans [`fixtures/csv/`](../fixtures/csv/) (à importer dans l'ordre des préfixes). Ses dates sont des jetons relatifs à la semaine de chargement : `{S0}` est le lundi de la semaine courante, `{S-3}` celui trois semaines avant, `{S0+4}` le vendredi ; `JeuFictifFixtures` les résout avant l'import (les fichiers déposés par un import réel contiennent toujours des dates `AAAA-MM-JJ`).
