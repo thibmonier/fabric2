@@ -70,6 +70,8 @@ when@test:
     services:
         # Jamais d'appel réel en test, même si une clé traîne dans l'environnement ; l'instance simulée est celle que les tests relisent.
         App\Projet\Domain\Ia\AssistantRedaction: '@App\Projet\Infrastructure\Ia\AssistantRedactionSimule'
+        App\Projet\Infrastructure\Ia\AssistantRedactionSimule:
+            public: true
 
 when@prod:
     parameters:
