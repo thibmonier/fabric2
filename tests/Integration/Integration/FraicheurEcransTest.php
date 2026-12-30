@@ -14,6 +14,7 @@ use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Uid\Uuid;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -31,7 +32,13 @@ final class FraicheurEcransTest extends WebTestCase
         $this->client = self::createClient([], ['HTTPS' => 'on']);
         UtilisateurFactory::createOne(['code' => 'camille-cp', 'nom' => 'Camille', 'role' => Role::ChefDeProjet]);
         UtilisateurFactory::createOne(['code' => 'dominique-dp', 'nom' => 'Dominique', 'role' => Role::Directeur]);
-        $this->projet = (new BaseProjets(self::getContainer()->get(Connection::class)))->creerProjet('camille-cp', '100000', '100');
+        $connexion = self::getContainer()->get(Connection::class);
+        foreach (['csv_everwin' => 'Export CSV Everwin', 'float_api' => 'API Float'] as $code => $libelle) {
+            if (false === $connexion->fetchOne('SELECT id FROM source WHERE code = ?', [$code])) {
+                $connexion->insert('source', ['id' => Uuid::v7()->toRfc4122(), 'code' => $code, 'libelle' => $libelle]);
+            }
+        }
+        $this->projet = (new BaseProjets($connexion))->creerProjet('camille-cp', '100000', '100');
     }
 
     /** @return iterable<string, array{string, string}> */
