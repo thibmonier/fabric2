@@ -121,6 +121,18 @@ final class ArbitragesApiTest extends WebTestCase
         self::assertSame('ouverte', $this->connexion->fetchOne('SELECT statut FROM arbitrage'));
     }
 
+    public function testUneReponseDUnChefDeProjetHorsPerimetreRepond404SansRevelerLaDemande(): void
+    {
+        UtilisateurFactory::createOne(['code' => 'alex-cp', 'nom' => 'Alex', 'role' => Role::ChefDeProjet]);
+        $id = $this->demandeOuverte();
+        $this->ouvrirSession('alex-cp');
+
+        $this->repondre($id, ['option' => 1]);
+
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame('ouverte', $this->connexion->fetchOne('SELECT statut FROM arbitrage'));
+    }
+
     public function testUneOptionHorsDemandeOuUneDemandeDejaTrancheeSontRefusees(): void
     {
         $id = $this->demandeOuverte();

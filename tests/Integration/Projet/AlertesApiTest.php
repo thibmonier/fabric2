@@ -57,7 +57,7 @@ final class AlertesApiTest extends WebTestCase
         self::assertSame(['code' => 'reste_a_faire', 'libelle' => 'Revoir le reste à faire'], $premiere['action']);
     }
 
-    public function testLeDetailEstRefuseSurLAlerteDUnAutreProjet(): void
+    public function testLeDetailDUneAlerteHorsPerimetreRepond404CommeUneAlerteInconnue(): void
     {
         $autre = $this->projets->creerProjet('alex-cp', '100000', '100');
         $id = $this->alertes->ouvrir($autre, 'derive_budget', 'rouge', '2027-01-03');
@@ -65,7 +65,7 @@ final class AlertesApiTest extends WebTestCase
 
         $this->client->request('GET', '/api/v1/alertes/' . $id, server: ['HTTP_ACCEPT' => 'application/json']);
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
     }
 
