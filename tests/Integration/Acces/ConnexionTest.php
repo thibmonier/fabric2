@@ -90,6 +90,23 @@ final class ConnexionTest extends WebTestCase
         self::assertSelectorExists('[data-accueil=ADMIN]');
     }
 
+    public function testLaPageDeConnexionNAfficheNiMenuNiEnTete(): void
+    {
+        $this->client->request('GET', '/connexion');
+
+        self::assertSelectorNotExists('nav[aria-label="Navigation principale"]');
+        self::assertSelectorNotExists('[data-utilisateur]');
+    }
+
+    public function testUnUtilisateurConnecteQuiOuvreLaConnexionRevientSurSonAccueil(): void
+    {
+        $this->connecter('Camille');
+
+        $this->client->request('GET', '/connexion');
+
+        self::assertResponseRedirects('/accueil');
+    }
+
     public function testLaRacineRenvoieVersLAccueil(): void
     {
         $this->connecter('Camille');
