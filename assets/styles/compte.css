@@ -80,7 +80,7 @@
 }
 
 /* Puce neutre « Profil simulé » : icône + texte, jamais la couleur seule. */
-.puce {
+.puce-neutre {
   display: inline-flex;
   align-items: center;
   gap: 6px;
