@@ -52,7 +52,7 @@ final class SyntheseEcranTest extends WebTestCase
         self::assertCount(0, $page->filter('[data-proposition]'));
         self::assertCount(1, $page->filter('textarea#synthese'));
         self::assertCount(1, $page->filter('[data-chargement-synthese] [data-annonce-synthese]'));
-        self::assertCount(1, $page->filter('[data-chargement-synthese] [hidden]:not([data-annonce-synthese])'));
+        self::assertCount(2, $page->filter('[data-chargement-synthese] [hidden]:not([data-annonce-synthese])'));
     }
 
     public function testLaPropositionEstAReliredEtRienNEstEnregistre(): void
