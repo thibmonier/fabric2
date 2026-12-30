@@ -3451,6 +3451,10 @@
                     "marges": {
                         "type": "array",
                         "items": {}
+                    },
+                    "facture": {
+                        "type": "array",
+                        "items": {}
                     }
                 }
             },
@@ -3494,6 +3498,10 @@
                                 "items": {}
                             },
                             "marges": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "facture": {
                                 "type": "array",
                                 "items": {}
                             }

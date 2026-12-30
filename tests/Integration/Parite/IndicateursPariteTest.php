@@ -69,6 +69,49 @@ final class IndicateursPariteTest extends WebTestCase
         self::assertSame($this->affiche($api['resteAFaire']['jours'], 'reste_a_faire', 'non saisi'), $this->texte($crawler, 'reste-a-faire'));
     }
 
+    // US-040 CA-3 et CA-4 : « Facturé » de l'écran et de l'API disent la même chose, masqué comme la marge.
+    public function testLEcranEtLApiDonnentLeMemeFactureEtLaMemePartDuContrat(): void
+    {
+        [$projet] = $this->valorise(6);
+        $this->base->ajouterEcheance($projet, 'Commande', '2026-10-15', '20000.00', 'encaissee', '2026-10-15');
+        $this->base->ajouterEcheance($projet, 'Avancement', '2026-12-14', '30000.00', 'facturee', '2026-12-14');
+        $this->base->ajouterEcheance($projet, 'Solde', '2027-03-12', '50000.00', 'prevue');
+
+        $this->client->request('GET', '/projets/' . $projet);
+        $ecran = $this->client->getCrawler();
+        $this->client->request('GET', '/api/v1/projets/' . $projet . '/indicateurs', server: ['HTTP_ACCEPT' => 'application/json']);
+        /** @var array{facture: array{euros: ?string, partContrat: ?string, raison: ?string}} $api */
+        $api = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+
+        self::assertSame('50000.00', $api['facture']['euros']);
+        self::assertSame('50.00', $api['facture']['partContrat']);
+        self::assertNull($api['facture']['raison']);
+        self::assertSame('50 000,00 €', $this->texte($ecran, 'facture'));
+        self::assertSame('50,00 % du contrat de 100 000,00 €', $this->texte($ecran, 'facture-part-contrat'));
+    }
+
+    public function testMasqueeLApiNeDonneNiMontantNiPart(): void
+    {
+        [$projet] = $this->valorise(2);
+        $this->base->ajouterEcheance($projet, 'Commande', '2026-10-15', '20000.00', 'encaissee', '2026-10-15');
+
+        $this->client->request('GET', '/api/v1/projets/' . $projet . '/indicateurs', server: ['HTTP_ACCEPT' => 'application/json']);
+        /** @var array{facture: array{euros: ?string, partContrat: ?string, raison: ?string}} $api */
+        $api = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+
+        self::assertNull($api['facture']['euros']);
+        self::assertNull($api['facture']['partContrat']);
+        self::assertNotNull($api['facture']['raison']);
+    }
+
+    /** @return array{string, string} */
+    private function valorise(int $personnes): array
+    {
+        $this->base->definirCoutProfil('dev', '400');
+
+        return $this->base->creerProjetValorise('camille-cp', array_fill(0, $personnes, 'dev'), '100000', '70000', '10000');
+    }
+
     private function projet(string $cas): string
     {
         $projet = $this->base->creerProjet(budgetJoursRevise: 'vide' === $cas ? null : '135');

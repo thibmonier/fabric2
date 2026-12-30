@@ -6,9 +6,11 @@ declare(strict_types=1);
 
 namespace App\Projet\Presentation\Web;
 
+use App\Projet\Application\Echeancier\Echeancier;
 use App\Projet\Application\VoirProjet\VoirProjetHandler;
 use App\Projet\Domain\ProjetInconnu;
 use App\Projet\Presentation\DroitProjets;
+use App\Projet\Presentation\EcheancierProjet;
 use App\Statistiques\Application\IndicateursProjet;
 use App\Statistiques\Application\IndicateursProjetHandler;
 use App\Statistiques\Domain\ProjetIntrouvable;
@@ -34,11 +36,18 @@ final class FicheIndicateurs
         private readonly DroitProjets $droit,
         private readonly VoirProjetHandler $voir,
         private readonly IndicateursProjetHandler $indicateurs,
+        private readonly EcheancierProjet $echeancier,
     ) {}
 
     /** L'événement émis par la saisie du reste à faire : le rendu qui suit relit les indicateurs, rien d'autre à faire. */
     #[LiveListener('resteAFaireEnregistre')]
     public function rafraichir(): void {}
+
+    /** Échéancier déjà masqué (US-008) quand la marge l'est : aucun euro ne sort pour « Facturé ». */
+    public function echeancier(): Echeancier
+    {
+        return ($this->echeancier)(($this->voir)($this->projetId));
+    }
 
     public function indicateurs(): IndicateursProjet
     {
