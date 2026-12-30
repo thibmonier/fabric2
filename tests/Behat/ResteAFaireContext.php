@@ -63,7 +63,7 @@ final class ResteAFaireContext implements Context
     #[When('je choisis le lot :libelle dans le sélecteur de la fiche du projet :nom')]
     public function jeChoisisLeLotSurLaFiche(string $libelle, string $nom): void
     {
-        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom));
+        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom) . '/reste-a-faire');
         $this->jeChoisisLeLotAvecLaFiche($libelle, $nom);
     }
 
@@ -141,7 +141,7 @@ final class ResteAFaireContext implements Context
     #[When('j\'affiche la fiche du projet :nom')]
     public function jOuvreLaFiche(string $nom): void
     {
-        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom));
+        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom) . '/reste-a-faire');
         $this->fiche = $this->navigateur->client()->getCrawler();
     }
 
@@ -243,7 +243,7 @@ final class ResteAFaireContext implements Context
 
     private function saisirSur(string $lot, string $nom, string $jours): void
     {
-        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom));
+        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom) . '/reste-a-faire');
         $this->ficheAvant = $this->navigateur->client()->getCrawler();
         ComposantLive::appeler($this->navigateur->client(), $this->ficheAvant, 'saisir', ['valeurs.' . $lot => $jours], 'SaisieResteAFaire', ['lot' => $lot]);
         $this->fiche = $this->navigateur->client()->getCrawler();

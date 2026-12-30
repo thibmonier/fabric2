@@ -75,7 +75,7 @@ final class NotesContext implements Context
     #[When('sur le fil de notes, j\'ouvre la fiche du projet :nom')]
     public function jOuvreLaFiche(string $nom): void
     {
-        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom));
+        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom) . '/notes');
     }
 
     #[When('sur le fil de notes, j\'appelle l\'API pour publier une :type :contenu')]
@@ -145,7 +145,7 @@ final class NotesContext implements Context
 
     private function ouvrir(): void
     {
-        $this->navigateur->appeler('GET', '/projets/' . $this->projet($this->courant));
+        $this->navigateur->appeler('GET', '/projets/' . $this->projet($this->courant) . '/notes');
         $this->fiche = $this->navigateur->client()->getCrawler();
     }
 

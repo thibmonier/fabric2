@@ -223,7 +223,7 @@ final class ResteAFaireEcranTest extends WebTestCase
     private function ouvrir(string $profil, string $projet, int $statut = 200): void
     {
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => $profil]);
-        $this->client->request('GET', '/projets/' . $projet);
+        $this->client->request('GET', '/projets/' . $projet . '/reste-a-faire');
         self::assertResponseStatusCodeSame($statut);
     }
 }
