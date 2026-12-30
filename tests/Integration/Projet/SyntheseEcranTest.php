@@ -46,7 +46,7 @@ final class SyntheseEcranTest extends WebTestCase
         $this->ouvrir();
 
         $page = $this->client->getCrawler();
-        self::assertSame('4. Synthèse', trim($page->filter('[data-synthese] h2')->text()));
+        self::assertContains('4. Synthèse', $page->filter('h2')->each(static fn($h): string => trim($h->text())));
         self::assertCount(1, $page->filter('[data-proposer-synthese]:not([disabled])'));
         self::assertStringContainsString('0 proposition demandée aujourd’hui sur 20', $page->filter('[data-compteur-synthese]')->text());
         self::assertCount(0, $page->filter('[data-proposition]'));

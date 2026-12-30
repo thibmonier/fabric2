@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-011, US-012, US-013
+// Story: US-011, US-012, US-013, US-025
 
 namespace App\Projet\Presentation\Web;
 
@@ -12,8 +12,16 @@ use App\Projet\Application\EnregistrerPointHebdo\EnregistrerPointHebdoHandler;
 use App\Projet\Application\PointHebdoNouveau\PointHebdoNouveau;
 use App\Projet\Application\PointHebdoNouveau\PointHebdoNouveauHandler;
 use App\Projet\Application\PointHebdoNouveau\PointHebdoPreRempli;
+use App\Projet\Application\ProposerSynthese\ProposerSynthese;
+use App\Projet\Application\ProposerSynthese\ProposerSyntheseHandler;
 use App\Projet\Application\VoirProjet\VoirProjetHandler;
 use App\Projet\Domain\Axe;
+use App\Projet\Domain\Ia\ConfigurationIa;
+use App\Projet\Domain\Ia\FournisseurIndisponible;
+use App\Projet\Domain\Ia\IaDesactivee;
+use App\Projet\Domain\Ia\JournalAppelsIa;
+use App\Projet\Domain\Ia\PlafondAppelsIa;
+use App\Projet\Domain\Ia\PlafondIaAtteint;
 use App\Projet\Domain\PointHebdo as PointEnregistre;
 use App\Projet\Domain\PointHebdoDejaEnregistre;
 use App\Projet\Domain\PointHebdoInvalide;
@@ -22,6 +30,7 @@ use App\Projet\Domain\ProjetInconnu;
 use App\Projet\Domain\Statut;
 use App\Projet\Presentation\AuteurConnecte;
 use App\Projet\Presentation\DroitProjets;
+use App\Shared\Domain\Horloge;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -65,6 +74,16 @@ final class PointHebdo
     #[LiveProp(writable: true)]
     public string $dateJalon = '';
 
+    /** Proposition de synthèse à relire : elle ne remplace la synthèse du point qu'à « Utiliser cette proposition ». */
+    #[LiveProp(writable: true)]
+    public string $proposition = '';
+
+    #[LiveProp]
+    public bool $propositionAffichee = false;
+
+    /** `plafond` ou `indisponible` après la dernière demande de synthèse. */
+    public ?string $etatSynthese = null;
+
     /** @var array<string, string> message par champ, posé par la dernière action */
     public array $erreurs = [];
 
@@ -76,6 +95,10 @@ final class PointHebdo
         private readonly VoirProjetHandler $voir,
         private readonly PointHebdoNouveauHandler $nouveau,
         private readonly EnregistrerPointHebdoHandler $enregistrer,
+        private readonly ProposerSyntheseHandler $proposer,
+        private readonly ConfigurationIa $configurationIa,
+        private readonly JournalAppelsIa $journalIa,
+        private readonly Horloge $horloge,
     ) {}
 
     /** Les valeurs de la semaine précédente préremplissent le formulaire ; au premier point, tout est « sous contrôle ». */
@@ -106,7 +129,7 @@ final class PointHebdo
                 $this->auteur->code(),
                 $this->statutGlobal,
                 $this->justification,
-                array_map(fn(Axe $axe): CotationSaisie => new CotationSaisie($axe->value, $this->niveaux[$axe->value] ?? '', $this->tendances[$axe->value] ?? ''), Axe::cases()),
+                $this->cotationsSaisies(),
                 $this->entierOuNull($this->confiance),
                 '' === $this->dateJalon ? null : $this->dateJalon,
             ));
@@ -115,6 +138,61 @@ final class PointHebdo
         } catch (PointHebdoDejaEnregistre $erreur) {
             $this->erreurs['existant'] = $erreur->getMessage();
         }
+    }
+
+    #[LiveAction]
+    public function proposerSynthese(): void
+    {
+        $this->droit->exigerSaisirPointHebdo($this->projet());
+        $this->erreurs = [];
+        $this->etatSynthese = null;
+        try {
+            $this->proposition = ($this->proposer)(new ProposerSynthese($this->auteur->code(), $this->statutGlobal, $this->justification, $this->cotationsSaisies(), $this->synthese))->texte;
+            $this->propositionAffichee = true;
+        } catch (PlafondIaAtteint) {
+            $this->etatSynthese = 'plafond';
+        } catch (FournisseurIndisponible) {
+            $this->etatSynthese = 'indisponible';
+        } catch (IaDesactivee) {
+            // La fonction a été coupée depuis l'affichage : le rendu suivant n'a plus de bouton.
+        } catch (PointHebdoInvalide $erreur) {
+            $this->erreurs[$this->champDe($erreur->champ)] = $erreur->getMessage();
+        }
+    }
+
+    #[LiveAction]
+    public function utiliserProposition(): void
+    {
+        $this->droit->exigerSaisirPointHebdo($this->projet());
+        $this->synthese = $this->proposition;
+        $this->ignorerProposition();
+    }
+
+    #[LiveAction]
+    public function ignorerProposition(): void
+    {
+        $this->proposition = '';
+        $this->propositionAffichee = false;
+    }
+
+    public function syntheseActive(): bool
+    {
+        return $this->configurationIa->active();
+    }
+
+    public function propositionsDuJour(): int
+    {
+        return $this->journalIa->appelsDepuis($this->auteur->code(), PlafondAppelsIa::debutDeJournee($this->horloge->maintenant()));
+    }
+
+    public function plafondParJour(): int
+    {
+        return PlafondAppelsIa::PAR_JOUR;
+    }
+
+    public function plafondAtteint(): bool
+    {
+        return 'plafond' === $this->etatSynthese || $this->propositionsDuJour() >= $this->plafondParJour();
     }
 
     /** Le reste à faire d'un lot vient d'être enregistré : le rendu relit les chiffres importés. */
@@ -176,6 +254,12 @@ final class PointHebdo
         $plancher = $this->preRempli()->seuilCritique ? Statut::Rouge : $this->pireAxe();
 
         return (Statut::tryFrom($this->statutGlobal) ?? Statut::Vert)->gravite() < $plancher->gravite();
+    }
+
+    /** @return list<CotationSaisie> */
+    private function cotationsSaisies(): array
+    {
+        return array_map(fn(Axe $axe): CotationSaisie => new CotationSaisie($axe->value, $this->niveaux[$axe->value] ?? '', $this->tendances[$axe->value] ?? ''), Axe::cases());
     }
 
     /** Les erreurs du Domain sont rattachées au champ de l'écran qui porte la valeur fautive. */

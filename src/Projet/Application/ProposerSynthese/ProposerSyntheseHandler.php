@@ -42,7 +42,7 @@ final readonly class ProposerSyntheseHandler
         $this->configuration->active() || throw new IaDesactivee('La synthèse automatique est désactivée.');
         $consigne = $this->consigne($commande);
         $debut = $this->horloge->maintenant();
-        PlafondAppelsIa::exigerSousLePlafond($this->journal->appelsDepuis($commande->profil, self::minuitDeParis($debut)));
+        PlafondAppelsIa::exigerSousLePlafond($this->journal->appelsDepuis($commande->profil, PlafondAppelsIa::debutDeJournee($debut)));
 
         try {
             $texte = $this->assistant->proposer($consigne);
@@ -71,10 +71,5 @@ final readonly class ProposerSyntheseHandler
     private static function millisecondesDepuis(\DateTimeImmutable $debut, \DateTimeImmutable $fin): int
     {
         return max(0, (int) round(((float) $fin->format('U.u') - (float) $debut->format('U.u')) * 1000));
-    }
-
-    private static function minuitDeParis(\DateTimeImmutable $instant): \DateTimeImmutable
-    {
-        return new \DateTimeImmutable($instant->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'), new \DateTimeZone('Europe/Paris'));
     }
 }

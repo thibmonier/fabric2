@@ -11,6 +11,12 @@ final readonly class PlafondAppelsIa
 {
     public const int PAR_JOUR = 20;
 
+    /** La journée se compte à l'heure de Paris : minuit, pour le journal comme pour l'affichage du compteur. */
+    public static function debutDeJournee(\DateTimeImmutable $instant): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable($instant->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'), new \DateTimeZone('Europe/Paris'));
+    }
+
     /** @throws PlafondIaAtteint */
     public static function exigerSousLePlafond(int $appelsDuJour): void
     {

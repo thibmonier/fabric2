@@ -85,19 +85,28 @@ Port AssistantRedaction, adaptateur simulé en test et en démonstration sans fo
 - Le chef de projet relit et modifie la proposition avant publication ; l'auteur est enregistré à la publication du point (CA-2), pas à la proposition.
 - Plafond de 20 par jour compté en heure de Paris, y compris les appels en échec.
 
+## Écarts admis avec la maquette
+
+- **Numérotation** : la maquette numérote « 4. Synthèse » après trois sections ; l'écran réel a quatre sections, le bloc remplace donc « 4. Note pour le directeur de projet » (même champ `synthese`, même `id`). Le texte libre de la note devient « Synthèse de la semaine ».
+- **Brouillon** : « Garder en brouillon » et « brouillon enregistré à 09:12 » de la maquette n'existent pas dans l'écran livré (hors périmètre US-025).
+- **Colonne « Importé cette semaine »** : inchangée par rapport à l'écran livré (la maquette l'abrège).
+- **Chargement** : bouton désactivé et libellé « Rédaction en cours… », lignes grisées fixes (sans animation), annoncé par `role="status"` ; géré par `data-loading` de Live Components.
+- **Compteur** : « n propositions demandées aujourd’hui sur 20 » est affiché avant la demande ; il est remplacé par le bandeau de plafond ou d'indisponibilité, comme dans les états de la maquette.
+- **Comparaison** : faite sur le HTML et les classes (jetons de `theme.css`), sans navigateur : clair et sombre par les mêmes jetons, 375 px par `flex-basis` pleine largeur des boutons ; non vérifiée visuellement.
+
 ## Tasks
 
 | ID | Type | Description | Estimation |
 |----|------|-------------|------------|
 | TASK-297 | DOC | ADR-011 : section « Synthèse IA » | fait |
-| TASK-298 | UX | Maquette du bloc Synthèse | à part |
+| TASK-298 | UX | Maquette du bloc Synthèse | fait (validée par le PO) |
 | TASK-299 | DB | Journal `appel_ia` (migration `Version20261231040000`) | fait |
 | TASK-300 | BE | Pseudonymiseur et consigne | fait |
 | TASK-301 | BE | Port, adaptateurs simulé et Anthropic | fait |
 | TASK-302 | BE | `ProposerSyntheseHandler` | fait |
 | TASK-303 | BE | API de proposition | fait |
-| TASK-304 | FE-WEB | Bouton et bloc Proposition (attend TASK-298) | à faire |
-| TASK-305 | TEST | Behat et parité écran/API (Behat attend TASK-304) | partiel : intégration API faite |
+| TASK-304 | FE-WEB | Bouton et bloc Proposition | fait |
+| TASK-305 | TEST | Behat et parité écran/API (Behat attend TASK-304) | partiel : intégration API et écran faites, Behat et axe-core non faits |
 | TASK-306 | REV | Revue DoD et fidélité | à faire |
 
 _Les statuts des tasks sont suivis dans `.bmad/sprint-status.yaml`._
