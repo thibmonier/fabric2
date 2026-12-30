@@ -34,6 +34,38 @@ final class ConnexionTest extends WebTestCase
         self::assertSelectorTextContains('main', 'Camille');
     }
 
+    public function testLaPageProposeLaBasculeClairSombreParDeuxLiensSansSession(): void
+    {
+        $this->client->request('GET', '/connexion');
+
+        self::assertSelectorCount(2, '[role=group][aria-label="Thème de l\'application"] a');
+        self::assertSelectorExists('[role=group] a[aria-current=true][href="/connexion?theme=clair"]');
+        self::assertSelectorExists('[role=group] a[href="/connexion?theme=sombre"]');
+        self::assertSelectorExists('html[data-theme=light]');
+    }
+
+    public function testLeLienSombreAffichePageEnThemeSombre(): void
+    {
+        $this->client->request('GET', '/connexion?theme=sombre');
+
+        self::assertSelectorExists('html[data-theme=dark]');
+        self::assertSelectorExists('[role=group] a[aria-current=true][href="/connexion?theme=sombre"]');
+    }
+
+    public function testUnThemeInconnuRetombeSurLeThemeClair(): void
+    {
+        $this->client->request('GET', '/connexion?theme=<script>');
+
+        self::assertSelectorExists('html[data-theme=light]');
+    }
+
+    public function testLePiedDePageDitQueLesDonneesSontFictives(): void
+    {
+        $this->client->request('GET', '/connexion');
+
+        self::assertSelectorTextContains('.connexion__fraicheur', 'Données fictives');
+    }
+
     public function testUnJetonCsrfInvalideRenvoieVersLaConnexionSansSession(): void
     {
         $this->client->request('POST', '/connexion', ['profil' => 'camille-cp', '_csrf_token' => 'faux']);
