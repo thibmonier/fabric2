@@ -7,7 +7,7 @@
     {% set agregats = synthese.agregats %}
     {% set n = agregats.projets %}
     <div data-accueil="DP" class="accueil">
-        <twig:TitrePage :titre="n == 0 ? 'Aucun projet dans le portefeuille' : (n == 1 ? '1 projet dans le portefeuille' : n ~ ' projets dans le portefeuille')" :sousTitre="'Bonjour ' ~ app.user.utilisateur.nom ~ '.'" />
+        <twig:TitrePage :titre="n == 0 ? 'Aucun projet dans le portefeuille' : (n == 1 ? '1 projet dans le portefeuille' : n ~ ' projets dans le portefeuille')" :sousTitre="date_du_jour()" />
 
         <div class="accueil__kpis">
             {% set decisions = arbitrages.arbitrages|length %}

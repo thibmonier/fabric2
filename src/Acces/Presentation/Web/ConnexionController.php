@@ -38,6 +38,8 @@ final readonly class ConnexionController
         return new Response($this->twig->render('acces/connexion.html.twig', [
             'profils' => ($this->profils)(),
             'erreur' => $request->query->has('erreur'),
+            // Sans session, pas de préférence enregistrée : le thème de la page de connexion se choisit par le lien (?theme=), clair par défaut.
+            'theme' => 'sombre' === $request->query->getString('theme') ? 'sombre' : 'clair',
         ]));
     }
 }

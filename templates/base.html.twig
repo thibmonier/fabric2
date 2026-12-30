@@ -1,6 +1,6 @@
 {# Story: US-001, US-021, US-029 #}
 <!DOCTYPE html>
-<html lang="fr" data-theme="{{ theme_courant() }}">
+<html lang="fr" data-theme="{% block theme %}{{ theme_courant() }}{% endblock %}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

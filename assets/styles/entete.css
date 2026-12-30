@@ -84,6 +84,7 @@
 }
 
 .coque__theme-option {
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -97,7 +98,8 @@
   cursor: pointer;
 }
 
-.coque__theme-option[aria-pressed='true'] {
+.coque__theme-option[aria-pressed='true'],
+.coque__theme-option[aria-current='true'] {
   background: var(--color-surface);
   box-shadow: 0 0 0 1px var(--color-border);
   color: var(--color-text);
