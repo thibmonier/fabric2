@@ -18,3 +18,11 @@ for (const gabarit of ['templates/imports/index.html.twig', 'templates/component
     assert.doesNotMatch(lire(gabarit), /class="puce"/);
   });
 }
+
+test('la puce neutre peut revenir à la ligne : « Reçu, en attente de traitement » ne dépasse pas à 375 px', () => {
+  const css = lire('assets/styles/compte.css');
+  const regle = css.slice(css.indexOf('.puce-neutre {'), css.indexOf('}', css.indexOf('.puce-neutre {')));
+
+  assert.match(regle, /white-space:\s*normal/);
+  assert.match(regle, /max-width:\s*100%/);
+});
