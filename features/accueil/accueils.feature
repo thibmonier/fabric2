@@ -20,7 +20,7 @@ Fonctionnalité: Accueils du chef de projet et du directeur conformes aux maquet
     Quand j'ouvre l'accueil
     Alors le titre de l'accueil est "Aucune alerte sur vos 3 projets"
     Et la carte "derive" affiche "+3,33 %"
-    Et la carte "derive" dit "310,00 j à terminaison pour 300,00 j vendus"
+    Et la carte "derive" dit "310 j à terminaison pour 300 j vendus"
     Et le tableau "mes-projets" compte 3 projets
 
   @ecran

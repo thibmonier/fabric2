@@ -17,8 +17,12 @@ final class JoursExtension extends AbstractExtension
         return [new TwigFilter('jours', self::afficher(...))];
     }
 
-    public static function afficher(string $jours): string
+    /** Au plus deux décimales, zéros de fin retirés, séparateur de milliers espace, vrai signe moins : la même mise en forme pour la liste, les accueils et le staffing. */
+    public static function afficher(string|int|float $jours): string
     {
-        return str_replace('.', ',', rtrim(rtrim($jours, '0'), '.'));
+        $nombre = round((float) $jours, 2);
+        $texte = rtrim(rtrim(number_format(abs($nombre), 2, ',', ' '), '0'), ',');
+
+        return ($nombre < 0 ? '−' : '') . $texte;
     }
 }
