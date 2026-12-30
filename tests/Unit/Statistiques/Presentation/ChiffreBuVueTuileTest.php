@@ -21,7 +21,7 @@ final class ChiffreBuVueTuileTest extends TestCase
         self::assertSame('80,1', $vue->nombre());
         self::assertSame('%', $vue->uniteAffichee());
         self::assertSame('Sous la cible de 85 %', $vue->badge());
-        self::assertSame('a_surveiller', $vue->badgeEtat());
+        self::assertSame('a_surveiller', $vue->etat());
         self::assertSame('Cible 85 % · écart de 4,9 points · décembre : 82,3 %', $vue->note());
     }
 
@@ -32,7 +32,7 @@ final class ChiffreBuVueTuileTest extends TestCase
         self::assertSame('258', $vue->nombre());
         self::assertSame('k€', $vue->uniteAffichee());
         self::assertSame('Dans la cible de 240 à 320 k€', $vue->badge());
-        self::assertSame('sous_controle', $vue->badgeEtat());
+        self::assertSame('sous_controle', $vue->etat());
         self::assertSame('Mois en cours, à date · décembre : 301 k€', $vue->note());
     }
 
@@ -48,7 +48,7 @@ final class ChiffreBuVueTuileTest extends TestCase
         $vue = $this->vue('marge', 'pct', '21.8', null, null, null, ['22.4', '21.8'], 'temps', true);
 
         self::assertSame('Sans cible', $vue->badge());
-        self::assertSame('neutre', $vue->badgeEtat());
+        self::assertSame('neutre', $vue->etat());
         self::assertSame('Sur le CA produit à date · décembre : 22,4 %', $vue->note());
     }
 
@@ -74,7 +74,7 @@ final class ChiffreBuVueTuileTest extends TestCase
         self::assertSame('—', $vue->nombre());
         self::assertSame('', $vue->uniteAffichee());
         self::assertSame('Non disponible', $vue->badge());
-        self::assertSame('neutre', $vue->badgeEtat());
+        self::assertSame('neutre', $vue->etat());
         self::assertTrue($vue->indisponible());
         self::assertSame('Aucune donnée importée pour janvier 2027.', $vue->note());
     }

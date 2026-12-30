@@ -51,11 +51,11 @@ final class AccueilChiffresBuTest extends WebTestCase
         self::assertSelectorExists('[data-chiffre-bu-tuile="carnet"].kpi--absent');
     }
 
-    public function testUneCibleManquanteEstDiteSansCibleEtJamaisParLaSeuleCouleur(): void
+    public function testSansDonneeChaqueTuileLeDitEnToutesLettresMemeSansCible(): void
     {
         $this->ouvrir('dominique-dp');
 
-        self::assertStringContainsString('Sans cible', $this->texte('[data-chiffre-bu-tuile="conges"]'));
+        self::assertStringContainsString('Non disponible', $this->texte('[data-chiffre-bu-tuile="conges"]'));
         self::assertStringContainsString('Non disponible', $this->texte('[data-chiffre-bu-tuile="tace"]'));
     }
 

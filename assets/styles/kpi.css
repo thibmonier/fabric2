@@ -64,3 +64,29 @@
   font-weight: 600;
   color: var(--color-accent-text);
 }
+
+/* Tuile de chiffre de la BU (US-020) : le badge passe sous la valeur, l'unité est plus petite, « sans donnée » est en pointillés. */
+.kpi--empile .kpi__ligne {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.kpi__unite {
+  margin-left: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.kpi--pointille {
+  border-style: dashed;
+  border-color: var(--color-text-muted);
+}
+
+.kpi__source {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}

@@ -66,3 +66,14 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
 }
+
+/* Bloc « Chiffres de la BU » de l'accueil du directeur : grille de tuiles de 250 px minimum. */
+.chiffres-bu__grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 18px;
+}
+
+.chiffres-bu__pied {
+  margin: 14px 0 0;
+}

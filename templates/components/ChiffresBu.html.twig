@@ -1,0 +1,16 @@
+{# Story: US-020 — bloc « Chiffres de la BU » de l'accueil du directeur, maquette chiffres-bu (clair et sombre). #}
+{# Dans le contenu de Carte, `this` désigne la carte : le bloc est repris sous un autre nom. #}
+{% set bloc = this %}
+<twig:Carte titre="Chiffres de la BU" :sousTitre="bloc.sousTitre" idTitre="titre-chiffres-bu" data-chiffres-bu>
+    <div class="chiffres-bu__grille">
+        {% for vue in bloc.tuiles %}
+            {% set c = vue.chiffre %}
+            <twig:CarteKpi class="kpi--empile{{ vue.indisponible and not c.masque ? ' kpi--pointille' : '' }}" data-chiffre-bu-tuile="{{ c.code }}" aria-label="{{ c.libelle }}"
+                :libelle="c.libelle" :valeur="vue.indisponible ? null : vue.nombre" :unite="vue.uniteAffichee" absence="—"
+                :variation="vue.badge" :etat="vue.etat" :note="vue.note"
+                :source="vue.indisponible and not c.masque ? (c.fraicheur ? 'Dernier import des ' ~ vue.sourceLibelle ~ ' : ' ~ c.fraicheur|date('d/m H:i', 'Europe/Paris') : 'Aucun import des ' ~ vue.sourceLibelle) : null"
+                :lien="path('bu_chiffre', {indicateur: c.code})" :libelleLien="'Voir le détail · ' ~ c.libelle" />
+        {% endfor %}
+    </div>
+    <p class="aide chiffres-bu__pied">{{ bloc.periode }} Les cibles sont modifiables par l’administrateur, sans redéploiement.</p>
+</twig:Carte>
