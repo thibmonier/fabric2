@@ -140,3 +140,42 @@ test('barres : un segment pâle (« contour ») est cerné par la couleur des ax
   assert.equal(options.series[0].itemStyle.borderWidth, 1);
   assert.equal(options.series[1].itemStyle.borderWidth, 0);
 });
+
+// US-041 : infobulle lisible et totaux de fin de barre non coupés (écarts de la démonstration du sprint 5).
+test('barres : l\'infobulle sépare chaque libellé de sa valeur et ignore la série d\'annotations sans nom', () => {
+  const options = construireOptions(barres, couleurs);
+  const html = options.tooltip.formatter([
+    { axisValueLabel: 'S1 · 4 janv.', seriesName: 'Ferme', value: 10 },
+    { axisValueLabel: 'S1 · 4 janv.', seriesName: 'Sans mission', value: 2 },
+    { axisValueLabel: 'S1 · 4 janv.', seriesName: '', value: 0 },
+  ]);
+
+  assert.match(html, /Ferme : 10 personnes/);
+  assert.match(html, /Sans mission : 2 personnes/);
+  assert.doesNotMatch(html, /(^|>)\s*:?\s*0 personnes/);
+  assert.equal((html.match(/personnes/g) || []).length, 2);
+  assert.match(html, /S1 · 4 janv\./);
+});
+
+test('barres : l\'infobulle échappe les libellés du serveur et n\'utilise aucun style en ligne', () => {
+  const options = construireOptions(barres, couleurs);
+  const html = options.tooltip.formatter([{ axisValueLabel: 'S1', seriesName: '<b>x</b>', value: 1 }]);
+
+  assert.doesNotMatch(html, /<b>/);
+  assert.doesNotMatch(html, /style=/);
+  assert.equal(options.tooltip.className, 'graphique-infobulle');
+});
+
+test('barres : la marge droite suit la plus longue annotation pour que le total ne soit pas coupé', () => {
+  const courte = construireOptions({ ...barres, annotations: ['7 %'] }, couleurs).grid.right;
+  const longue = construireOptions(barres, couleurs).grid.right;
+
+  assert.ok(longue > courte);
+  assert.ok(longue >= '12,5 % · à surveiller'.length * 7);
+});
+
+test('barres : sans annotation, la marge droite reste minimale', () => {
+  const { annotations, ...sansAnnotation } = barres;
+
+  assert.equal(construireOptions(sansAnnotation, couleurs).grid.right, 8);
+});
