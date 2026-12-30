@@ -165,7 +165,7 @@ stories:
       validated: 0
     tasks:
       total: 8
-      completed: 7
+      completed: 8
       list: ["TASK-236", "TASK-237", "TASK-238", "TASK-239", "TASK-240", "TASK-241", "TASK-242", "TASK-243"]
       status:
         TASK-236: "done"
@@ -175,7 +175,7 @@ stories:
         TASK-240: "done"
         TASK-241: "done"
         TASK-242: "done"
-        TASK-243: "to-do"
+        TASK-243: "done"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
