@@ -15,8 +15,9 @@ const CIBLE_MIN = 44;
 // et lien d'évitement masqué hors focus. Tout autre cas est un défaut.
 const EXCEPTIONS_CIBLES = { lienEnLigne: true, selecteursIgnores: ['.lien-evitement', '.sr-only', '.visually-hidden'] };
 
+// /projets/{id}/historique est un fragment de cadre Turbo (sans gabarit) : il se mesure dans l'écran du reste à faire.
 const PROFILS = [
-  { nom: 'Camille', ecrans: ['/accueil', '/projets', '@projet', '@projet/point-hebdomadaire', '@projet/historique', '/alertes', '@alerte', '/mon-compte'] },
+  { nom: 'Camille', ecrans: ['/accueil', '/projets', '@projet', '@projet/point-hebdomadaire', '@projet/reste-a-faire', '@projet/notes', '@projet/echeancier', '@projet/staffing', '@projet/arbitrage', '/alertes', '@alerte', '/mon-compte'] },
   { nom: 'Dominique', ecrans: ['/accueil', '/projets', '@projet', '@projet/point-hebdomadaire', '/alertes', '/mon-compte'] },
   { nom: 'Administrateur démo', ecrans: ['/accueil', '/imports', '@import', '/correspondances', '/alertes', '/mon-compte'] },
 ];

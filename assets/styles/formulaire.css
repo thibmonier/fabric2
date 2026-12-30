@@ -8,6 +8,8 @@
 
 .champ {
   display: grid;
+  /* minmax(0, 1fr) : la piste ne s'élargit pas à la largeur intrinsèque d'une liste d'options longue. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
 
@@ -153,4 +155,11 @@
 
 .icone-televerser {
   flex: none;
+}
+
+/* Une liste d'options longue ne doit pas élargir le formulaire au-delà de son panneau (375 px). */
+.formulaire--ligne .champ select,
+.formulaire--ligne .champ input {
+  max-width: 100%;
+  box-sizing: border-box;
 }
