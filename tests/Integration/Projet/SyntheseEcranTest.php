@@ -66,8 +66,8 @@ final class SyntheseEcranTest extends WebTestCase
         self::assertStringContainsString('Proposition simulée', trim($page->filter('textarea#proposition')->text()));
         self::assertCount(1, $page->filter('[data-utiliser-proposition]'));
         self::assertCount(1, $page->filter('[data-ignorer-proposition]'));
-        self::assertSame('0', (string) $this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo'));
-        self::assertSame('1', (string) $this->connexion->fetchOne('SELECT COUNT(*) FROM appel_ia'));
+        self::assertSame(0, $this->compter('point_hebdo'));
+        self::assertSame(1, $this->compter('appel_ia'));
     }
 
     public function testUtiliserLaPropositionLaCopieDansLaSyntheseDuPoint(): void
@@ -80,7 +80,7 @@ final class SyntheseEcranTest extends WebTestCase
         $page = $this->client->getCrawler();
         self::assertSame('Texte relu et corrigé par la cheffe de projet.', trim($page->filter('textarea#synthese')->text()));
         self::assertCount(0, $page->filter('[data-proposition]'));
-        self::assertSame('0', (string) $this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo'));
+        self::assertSame(0, $this->compter('point_hebdo'));
 
         $this->appeler('publier', ['synthese' => 'Texte relu et corrigé par la cheffe de projet.']);
         self::assertSame('Texte relu et corrigé par la cheffe de projet.', $this->connexion->fetchOne('SELECT synthese FROM point_hebdo'));
@@ -139,7 +139,7 @@ final class SyntheseEcranTest extends WebTestCase
         self::assertStringContainsString('La proposition est momentanément indisponible.', $page->filter('[data-synthese-indisponible]')->text());
         self::assertSame('Ma note', trim($page->filter('textarea#synthese')->text()));
         self::assertStringContainsString('Réessayer', $page->filter('[data-proposer-synthese]')->text());
-        self::assertSame('0', (string) $this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo'));
+        self::assertSame(0, $this->compter('point_hebdo'));
     }
 
     public function testFonctionCoupeeSansBoutonAvecSonMessage(): void
@@ -164,6 +164,14 @@ final class SyntheseEcranTest extends WebTestCase
     private function appeler(string $action, array $modifies): void
     {
         ComposantLive::appeler($this->client, $this->client->getCrawler(), $action, $modifies, 'PointHebdo');
+    }
+
+    private function compter(string $table): int
+    {
+        $n = $this->connexion->fetchOne('SELECT COUNT(*) FROM ' . $table);
+        self::assertTrue(\is_int($n) || \is_string($n));
+
+        return (int) $n;
     }
 
     private function ouvrir(): void
