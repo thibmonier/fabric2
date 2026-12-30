@@ -13,6 +13,7 @@ use App\Integration\Application\DeposerFichierHandler;
 use App\Integration\Domain\FichierInvalide;
 use App\Integration\Domain\ImportEnCours;
 use App\Integration\Domain\SourceInconnue;
+use App\Integration\Presentation\LimiteDepot;
 use App\Integration\Presentation\RequeteDepot;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -25,6 +26,7 @@ final readonly class DeposerImportProcessor implements ProcessorInterface
     public function __construct(
         private DroitImporter $droit,
         private RequeteDepot $depot,
+        private LimiteDepot $limite,
         private DeposerFichierHandler $deposer,
         private ConsulterImportHandler $consulter,
     ) {}
@@ -37,6 +39,7 @@ final readonly class DeposerImportProcessor implements ProcessorInterface
             throw new BadRequestHttpException('Requête multipart attendue.');
         }
 
+        $this->limite->exiger($requete);
         try {
             $id = ($this->deposer)($this->depot->commande($requete));
         } catch (FichierInvalide|SourceInconnue $erreur) {

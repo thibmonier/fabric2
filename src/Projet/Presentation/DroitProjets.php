@@ -7,8 +7,8 @@ declare(strict_types=1);
 namespace App\Projet\Presentation;
 
 use App\Shared\Domain\ProjetAvecResponsable;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /** Mêmes droits (ProjetVoter) pour le contrôleur de l'écran et les providers de l'API. */

@@ -125,7 +125,7 @@ final class ProfilSimuleAuthenticatorTest extends TestCase
 
         $autreAdresse = $authenticator->authenticate($requete('203.0.113.2'));
 
-        self::assertNotNull($autreAdresse);
+        self::assertTrue($autreAdresse->hasBadge(CsrfTokenBadge::class));
         $this->expectException(TooManyLoginAttemptsAuthenticationException::class);
         $authenticator->authenticate($requete('203.0.113.1'));
     }
