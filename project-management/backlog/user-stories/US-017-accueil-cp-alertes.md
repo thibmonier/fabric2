@@ -62,7 +62,7 @@ THEN il répond en moins de 2 s (p95) avec les alertes visibles sans défilement
 ```gherkin
 GIVEN le profil CP
 WHEN il ouvre GET /api/v1/alertes/{id} d'un projet qui n'est pas le sien
-THEN la réponse est 403
+THEN la réponse est 404 (sprint 5 : elle ne révèle pas l'existence de l'alerte ; le refus par défaut du voter reste 403 pour le reste)
 ```
 
 ## Critères par couche

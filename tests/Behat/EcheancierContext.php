@@ -11,6 +11,7 @@ use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\SourceRepository;
 use App\Integration\Domain\StockageFichiers;
 use App\Integration\Domain\TypeObjet;
+use App\Projet\Application\Echeancier\RecalculerEcheancesHandler;
 use App\Shared\Domain\Horloge;
 use App\Tests\Support\Projet\BaseProjets;
 use App\Tests\Support\Projet\CasMarges;
@@ -48,6 +49,7 @@ final class EcheancierContext implements Context
         private readonly SourceRepository $sources,
         private readonly StockageFichiers $stockage,
         private readonly Horloge $horloge,
+        private readonly RecalculerEcheancesHandler $recalculer,
     ) {
         $this->base = new BaseProjets($connexion);
     }
@@ -70,18 +72,27 @@ final class EcheancierContext implements Context
         $code = self::STATUTS[$statut] ?? throw new \LogicException('Statut inconnu : ' . $statut);
         $facturation = \in_array($code, ['facturee', 'encaissee'], true) ? self::jour('-1 day') : null;
         $this->echeances[$nom . '/' . $libelle] = $this->base->ajouterEcheance($this->projet($nom), $libelle, self::jourRelatif($jour), $montant, $code, $facturation);
+        $this->recalculerAlertes($nom);
     }
 
     #[When('sur l\'échéancier, l\'échéance :libelle du projet :nom est reportée à :jour')]
     public function lEcheanceEstReportee(string $libelle, string $nom, string $jour): void
     {
         $this->connexion->update('echeance', ['date_prevue' => self::jourRelatif($jour)], ['id' => $this->echeance($nom, $libelle)]);
+        $this->recalculerAlertes($nom);
     }
 
     #[When('sur l\'échéancier, l\'échéance :libelle du projet :nom est facturée')]
     public function lEcheanceEstFacturee(string $libelle, string $nom): void
     {
         $this->connexion->update('echeance', ['statut' => 'facturee', 'date_facturation' => self::jour('-1 day')], ['id' => $this->echeance($nom, $libelle)]);
+        $this->recalculerAlertes($nom);
+    }
+
+    /** Le moteur d'alertes recalcule après une saisie ou un import ; la lecture de l'échéancier, elle, n'écrit rien. */
+    private function recalculerAlertes(string $nom): void
+    {
+        ($this->recalculer)($this->projet($nom));
     }
 
     #[When('sur l\'échéancier, j\'ouvre la fiche du projet :nom')]
