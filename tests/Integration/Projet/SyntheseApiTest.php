@@ -137,6 +137,29 @@ final class SyntheseApiTest extends WebTestCase
         self::assertSame(0, $this->compter('appel_ia'));
     }
 
+    // Sécurité 2 : justification et notes bornées à 2 000 caractères (comme l'OpenAPI), 422 RFC 9457, aucun appel ni ligne de journal.
+    /** @return iterable<string, array{string}> */
+    public static function champsLibres(): iterable
+    {
+        yield 'justification' => ['justification'];
+        yield 'notes' => ['notes'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('champsLibres')]
+    public function testUnTexteLibreDePlusDeDeuxMilleCaracteresRepond422SansAppel(string $champ): void
+    {
+        $projet = $this->base->creerProjet();
+        $this->ouvrirSession('camille-cp');
+
+        $this->demander($projet, [$champ => str_repeat('a', 2001)]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertResponseHeaderSame('content-type', 'application/problem+json');
+        self::assertStringContainsString('« ' . $champ . ' »', (string) $this->client->getResponse()->getContent());
+        self::assertSame(0, $this->compter('appel_ia'));
+        self::assertNull(self::getContainer()->get(AssistantRedactionSimule::class)->derniereConsigne);
+    }
+
     /** @param array<string, mixed> $corps complété : statut vert, quatre axes verts */
     private function demander(string $projet, array $corps): void
     {

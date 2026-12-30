@@ -121,10 +121,64 @@ final class ProposerSyntheseHandlerTest extends TestCase
         ($this->handler)(new ProposerSynthese('camille-cp', 'vert', null, [new CotationSaisie('delais', 'vert', 'stable')], null));
     }
 
+    // Sécurité 4 : la ligne du journal est réservée AVANT l'appel (des demandes simultanées ne dépassent pas le plafond) puis terminée.
+    public function testLaLigneDuJournalEstReserveeAvantLAppelPuisTerminee(): void
+    {
+        ($this->handler)($this->commande());
+
+        self::assertSame(1, $this->ia->entreesPendantAppel);
+        self::assertSame(1, \count($this->ia->appels));
+        self::assertSame('ok', $this->ia->appels[0]['resultat']);
+    }
+
+    public function testLesAppelsEnCoursComptentDansLePlafond(): void
+    {
+        for ($i = 0; $i < 20; ++$i) {
+            $this->ia->reserver('camille-cp', new \DateTimeImmutable('2026-12-30T09:00:00+01:00'), new \DateTimeImmutable('2026-12-30T00:00:00+01:00'), 20, 10);
+        }
+
+        $this->expectException(PlafondIaAtteint::class);
+        ($this->handler)($this->commande());
+    }
+
+    // Sécurité 2 : texte libre borné avant tout appel à l'IA.
+    /** @return iterable<string, array{string}> */
+    public static function champsLibres(): iterable
+    {
+        yield 'justification' => ['justification'];
+        yield 'notes' => ['notes'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('champsLibres')]
+    public function testUnTexteLibreDeDeuxMilleUnCaracteresEstRefuseSansAppel(string $champ): void
+    {
+        $commande = new ProposerSynthese('camille-cp', 'orange', 'justification' === $champ ? str_repeat('é', 2001) : null, $this->commande()->cotations, 'notes' === $champ ? str_repeat('é', 2001) : null);
+
+        try {
+            ($this->handler)($commande);
+            self::fail('Le texte trop long devait être refusé.');
+        } catch (PointHebdoInvalide $erreur) {
+            self::assertSame($champ, $erreur->champ);
+            self::assertStringContainsString('2000', $erreur->getMessage());
+        }
+        self::assertSame([], $this->ia->recues);
+        self::assertSame([], $this->ia->appels);
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('champsLibres')]
+    public function testUnTexteLibreDeDeuxMilleCaracteresPasse(string $champ): void
+    {
+        $commande = new ProposerSynthese('camille-cp', 'orange', 'justification' === $champ ? str_repeat('é', 2000) : null, $this->commande()->cotations, 'notes' === $champ ? str_repeat('é', 2000) : null);
+
+        ($this->handler)($commande);
+
+        self::assertSame(1, \count($this->ia->recues));
+    }
+
     private function remplirJournal(int $nombre, string $profil = 'camille-cp', ?\DateTimeImmutable $quand = null): void
     {
         for ($i = 0; $i < $nombre; ++$i) {
-            $this->ia->enregistrer($profil, $quand ?? new \DateTimeImmutable('2026-12-30T08:00:00+01:00'), 10, 5, 'ok');
+            $this->ia->remplir($profil, $quand ?? new \DateTimeImmutable('2026-12-30T08:00:00+01:00'), 1);
         }
     }
 

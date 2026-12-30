@@ -87,7 +87,7 @@ final class ImportFloatTest extends KernelTestCase
             {
                 return $this->allocations;
             }
-        });
+        }, new HorlogeFixe());
 
         return $this->importer('float_api', TypeObjet::Affectations, new AdaptateurParSource(new CsvSourceAdapter(), $float));
     }
@@ -99,7 +99,7 @@ final class ImportFloatTest extends KernelTestCase
             {
                 throw \App\Integration\Domain\JetonFloatRefuse::refuse();
             }
-        });
+        }, new HorlogeFixe());
 
         return $this->importer('float_api', TypeObjet::Affectations, new AdaptateurParSource(new CsvSourceAdapter(), $float));
     }

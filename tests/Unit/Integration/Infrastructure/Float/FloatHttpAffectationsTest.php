@@ -43,6 +43,39 @@ final class FloatHttpAffectationsTest extends TestCase
         self::assertCount(2, $this->requetes);
     }
 
+    // Sécurité 7 : une pagination qui ne finit pas échoue au lieu de tronquer l'import en silence.
+    public function testUnePaginationSansFinEchoue(): void
+    {
+        $pages = [];
+        for ($i = 1; $i <= 101; ++$i) {
+            $pages[] = $this->page(1, $i, 5000);
+        }
+
+        $this->expectException(FloatIndisponible::class);
+        try {
+            iterator_to_array($this->source($pages)->allocations(), false);
+        } finally {
+            self::assertCount(100, $this->requetes);
+        }
+    }
+
+    public function testUneReponseDemesureeEstRefusee(): void
+    {
+        $source = $this->source([new MockResponse(str_repeat(' ', 6 * 1024 * 1024) . '[]')]);
+
+        $this->expectException(FloatIndisponible::class);
+        iterator_to_array($source->allocations(), false);
+    }
+
+    public function testLeClientFloatABorneLaDureeTotaleDesRequetes(): void
+    {
+        $config = \Symfony\Component\Yaml\Yaml::parseFile(\dirname(__DIR__, 5) . '/config/packages/framework.yaml');
+        $client = $config['framework']['http_client']['scoped_clients']['float.client'];
+
+        self::assertSame(60, $client['max_duration']);
+        self::assertSame(0, $client['max_redirects']);
+    }
+
     public function testLaRequeteEstEnLectureSeuleAvecJetonEtIdentification(): void
     {
         iterator_to_array($this->source([$this->page(1, 1, 1)])->allocations());
