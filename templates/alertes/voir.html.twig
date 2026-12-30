@@ -10,9 +10,10 @@
         <nav aria-label="Fil d’Ariane" class="fil-ariane"><a href="{{ path('accueil') }}">Accueil</a><span aria-hidden="true">›</span><a href="{{ path('alertes') }}">Alertes</a><span aria-hidden="true">›</span><span aria-current="page">{{ a.projetNom }} · {{ x.regle|lower }}</span></nav>
         <twig:TitrePage :titre="a.projetNom ~ ' : ' ~ x.regle|lower" :sousTitre="a.client ~ ' · alerte ' ~ (a.closeLe ? 'close le ' ~ a.closeLe|date('d/m') : 'ouverte depuis le ' ~ a.ouverteLe|date('d/m'))">
             <twig:block name="badge">{% import 'alertes/_alerte.html.twig' as m %}{{ m.gravite(a.niveau) }}</twig:block>
-            <twig:block name="actions"><a class="bouton bouton--lien" href="{{ path('alertes') }}">Retour aux alertes</a></twig:block>
+            <twig:block name="actions"><a class="alerte-ligne__action" href="{{ path('alertes') }}">Retour aux alertes</a></twig:block>
         </twig:TitrePage>
 
+        <div class="accueil__colonnes">
         <twig:Carte titre="Pourquoi cette alerte" idTitre="titre-pourquoi">
             <dl class="alerte-detail">
                 <div><dt>Règle</dt><dd><strong>{{ x.regle }}</strong><span class="sous-ligne">{{ x.description }}</span></dd></div>
@@ -25,6 +26,8 @@
 
         <twig:Carte titre="Action proposée" idTitre="titre-action">
             <a class="bouton bouton--principal bouton--lien" href="{{ lien_action_alerte(a, x) }}" data-action-alerte>{{ x.actionLibelle }}</a>
+            <p class="aide alerte-detail__cloture">L'alerte se ferme seule quand sa cause disparaît ({{ x.causeDeCloture|lower }}), avec sa date de clôture.</p>
         </twig:Carte>
+        </div>
     </div>
 {% endblock %}

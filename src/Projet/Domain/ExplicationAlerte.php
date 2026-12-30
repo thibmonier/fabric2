@@ -21,6 +21,7 @@ final readonly class ExplicationAlerte
         public string $actionLibelle,
         public string $effet,
         public ?string $phrase = null,
+        public string $causeDeCloture = 'Cause disparue',
     ) {}
 
     public static function depuis(AlerteVue $alerte): self
@@ -76,7 +77,7 @@ final readonly class ExplicationAlerte
             default => [$alerte->regle, 'Règle d\'alerte du projet.', self::nombre($valeur), self::nombre($seuil), 'projet', 'Voir le projet'],
         };
 
-        return new self($regle, $description, $valeurTexte, $seuilTexte, $action, $libelle, $effet, null === $alerte->detail ? null : self::lisible($alerte->detail));
+        return new self($regle, $description, $valeurTexte, $seuilTexte, $action, $libelle, $effet, null === $alerte->detail ? null : self::lisible($alerte->detail), self::cause($alerte->regle));
     }
 
     /** « 12.50 » → « 12,50 » (écran français). */
@@ -97,5 +98,18 @@ final readonly class ExplicationAlerte
         $virgule = preg_replace('/(\d)\.(\d{2})(?!\d)/', '$1,$2', $detail) ?? $detail;
 
         return preg_replace('/(\d),00(?!\d)/', '$1', $virgule) ?? $virgule;
+    }
+
+    /** Une alerte se ferme seule quand sa cause disparaît : la cause de la clôture se lit dans la règle. */
+    private static function cause(string $regle): string
+    {
+        return match ($regle) {
+            RegleDeriveBudget::CODE => 'Dérive repassée sous le seuil',
+            RegleConsommeSuperieurBudget::CODE => 'Consommé repassé sous le budget',
+            RegleEcheanceNonFacturee::CODE => 'Échéance facturée',
+            RegleSansPointHebdo::CODE => 'Point hebdomadaire saisi',
+            RegleResteAFaireAncien::CODE => 'Reste à faire mis à jour',
+            default => 'Cause disparue',
+        };
     }
 }

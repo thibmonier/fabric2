@@ -15,3 +15,19 @@
         <a class="alerte-ligne__action" href="{{ lien_action_alerte(a, x) }}" data-action-alerte>{{ x.actionLibelle }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11M11 6l4 4-4 4"/></svg></a>
     </li>
 {% endmacro %}
+
+{# Une ligne du tableau des alertes ouvertes (maquette alertes) : gravité, projet et client, règle, valeur et phrase, seuil, ancienneté, lien vers le détail. #}
+{% macro rangee(e, maintenant) %}
+    {% set a = e.alerte %}
+    {% set x = e.explication %}
+    {% set jours = ((maintenant|date('U') - a.ouverteLe|date('U')) / 86400)|round(0, 'floor') %}
+    <tr data-alerte="{{ a.id }}" data-niveau="{{ a.niveau.value }}">
+        <td data-label="Gravité">{{ _self.gravite(a.niveau) }}</td>
+        <th scope="row"><a href="{{ path('alerte_voir', {id: a.id}) }}">{{ a.projetNom }}</a><br><span class="sous-ligne">{{ a.client }}</span></th>
+        <td data-label="Règle">{{ x.regle }}</td>
+        <td data-label="Valeur constatée"><strong class="alerte-valeur alerte-valeur--{{ a.niveau.value }}">{{ x.valeur }}</strong>{% if x.phrase %}<br><span class="sous-ligne">{{ x.phrase }}</span>{% endif %}</td>
+        <td data-label="Seuil">{{ x.seuil }}</td>
+        <td data-label="Ouverte depuis">{{ a.ouverteLe|date('d/m') }}<br><span class="sous-ligne">{{ jours < 1 ? 'aujourd\'hui' : jours ~ ' j' }}</span></td>
+        <td><a class="alerte-ligne__action" href="{{ path('alerte_voir', {id: a.id}) }}" data-voir-alerte>Voir le détail<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11M11 6l4 4-4 4"/></svg></a></td>
+    </tr>
+{% endmacro %}

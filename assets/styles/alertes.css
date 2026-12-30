@@ -116,3 +116,22 @@
   font-weight: 700;
   color: var(--color-critical);
 }
+
+/* Valeur constatée du tableau des alertes : la gravité se lit aussi par la couleur, jamais par elle seule (le badge la dit). */
+.alerte-valeur--rouge {
+  color: var(--color-critical);
+}
+
+.alerte-valeur--orange {
+  color: var(--color-warning);
+}
+
+.table-donnees--cartes td[data-label='Gravité'] {
+  white-space: nowrap;
+}
+
+.alerte-detail__cloture {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}

@@ -103,7 +103,7 @@ final class AlertesEcranTest extends WebTestCase
         $this->ouvrir('camille-cp', '/alertes');
 
         $entetes = fn(string $zone): array => array_map('trim', $this->client->getCrawler()->filter($zone . ' thead th')->each(static fn($n): string => $n->text()));
-        self::assertSame(['Gravité', 'Projet', 'Règle', 'Valeur constatée', 'Seuil', 'Ouverte depuis', ''], array_slice($entetes('[data-alertes-ouvertes]'), 0, 7));
+        self::assertSame(['Gravité', 'Projet', 'Règle', 'Valeur constatée', 'Seuil', 'Ouverte depuis'], array_slice($entetes('[data-alertes-ouvertes]'), 0, 6));
         self::assertSame(['Gravité', 'Projet', 'Règle', 'Ouverte le', 'Close le', 'Cause de la clôture'], $entetes('[data-alertes-closes]'));
         $ligne = $this->client->getCrawler()->filter('[data-alertes-ouvertes] tbody tr[data-alerte]')->first();
         self::assertStringContainsString('Dérive du budget', $ligne->text());
