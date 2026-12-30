@@ -203,6 +203,8 @@ final class DecisionsContext implements Context
         $d = $this->decisionApi($nom);
         Verifier::egal($variation, $d['variationSemaineJours'] ?? null, 'Variation API de ' . $nom . '.');
         $tendance = $d['tendance'] ?? [];
+        Verifier::vrai(\is_array($tendance), 'La tendance est une liste.');
+        /** @var list<?string> $tendance */
         Verifier::egal(8, \count($tendance), 'Huit points de tendance.');
         Verifier::egal([$avant, $dernier], \array_slice($tendance, -2), 'Deux derniers points.');
     }
@@ -212,13 +214,15 @@ final class DecisionsContext implements Context
     {
         $d = $this->decisionApi($nom);
         Verifier::vrai(null === ($d['variationSemaineJours'] ?? null), 'Pas de variation inventée.');
-        Verifier::vrai([] === array_filter($d['tendance'] ?? [], static fn(mixed $v): bool => null !== $v), 'Aucun point de tendance connu.');
+        $tendance = $d['tendance'] ?? [];
+        Verifier::vrai(\is_array($tendance) && [] === array_filter($tendance, static fn(mixed $v): bool => null !== $v), 'Aucun point de tendance connu.');
     }
 
     /** @return array<string, mixed> */
     private function decisionApi(string $nom): array
     {
-        $bloc = $this->api['decisions']['decisions'] ?? [];
+        $decisions = $this->api['decisions'] ?? [];
+        $bloc = \is_array($decisions) ? ($decisions['decisions'] ?? []) : [];
         foreach (\is_array($bloc) ? $bloc : [] as $d) {
             if (\is_array($d) && ($d['projetId'] ?? null) === $this->projets[$nom]) {
                 /** @var array<string, mixed> $d */

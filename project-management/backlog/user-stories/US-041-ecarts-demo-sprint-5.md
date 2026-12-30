@@ -27,6 +27,10 @@
 ## Écarts admis avec la maquette
 
 - Aucune maquette à produire : l'écart est entre l'application et des maquettes déjà validées.
+- Variation affichée avec le filtre `jours` (« +8 j », « −2,5 j ») comme la maquette `accueil-directeur-alimente.html` ; le signe est toujours dit, jamais la couleur seule. La courbe reprend le composant `Courbe` (80 × 28 px) et non le tracé 92 × 32 px de la maquette, pour rester identique à la liste des projets.
+- Infobulle du graphique d'activité : libellés en texte seul, sans pastille de couleur (la pastille d'ECharts est un style en ligne, refusé par la CSP) ; la légende sous le graphique porte déjà les couleurs.
+- Marge droite du graphique : estimée par nombre de caractères de l'annotation (`shortcut`, à mesurer si la police change).
+- Vérification à 375 px : `Tools/verifier-mobile.sh` (TASK-248, lane T) n'existait pas à la fin de la lane A ; la garde `tests/Js/kpi-debordement.test.mjs` porte sur la feuille de style, le rendu à 1 470 px a été relevé dans le navigateur (aucun enfant de `.kpi` ne dépasse). Le test à 375 px reste à lancer avec l'outil de la lane T.
 - « Cette semaine » est la variation de l'atterrissage depuis le dimanche précédent (jours, signée) ; « 8 semaines » réutilise la courbe `Courbe` de la liste des projets : même source (`TendancesAtterrissageHandler`).
 
 ## Critères d'Acceptation
@@ -75,3 +79,31 @@ THEN les deux colonnes indiquent « Non disponible » (tiret et texte pour lecte
 ## Notes techniques
 
 Écarts constatés sur demo (30/12/2026), consignés dans `sprint-5-alertes_accueils/sprint-review.md`. Aucun changement de schéma.
+
+## Tasks
+
+| ID | Type | Description | Estimation |
+|----|------|-------------|------------|
+| TASK-253 | FE-WEB | Infobulle et totaux du graphique d'activité | 2,5h |
+| TASK-254 | FE-WEB | Badge de la carte Facturation en retard dans la carte | 1,5h |
+| TASK-255 | BE | Variation et tendance dans les décisions à prendre | 3h |
+| TASK-256 | FE-WEB | Colonnes « Cette semaine » et « 8 semaines » alimentées | 1,5h |
+| TASK-257 | TEST | Behat des trois écarts de la démonstration | 1,5h |
+| TASK-258 | REV | Revue DoD et comparaison à la maquette | 1h |
+
+_Les statuts des tasks sont suivis dans `.bmad/sprint-status.yaml`._
+
+## Progression
+
+6/6 tasks réalisées (100 %) <!-- dérivé de .bmad/sprint-status.yaml, à y reporter par le coordinateur -->
+
+## Definition of Done
+
+Voir [definition-of-done.md](../../definition-of-done.md).
+
+- [x] Tous les critères d'acceptation validés (CA-1 par `tests/Js`, CA-2 par `tests/Js/kpi-debordement.test.mjs` et relevé navigateur, CA-3 et CA-4 par Behat et PHPUnit)
+- [x] Test rouge d'abord : commits `test(...)` avant chaque `feat/fix(...)`
+- [x] Tests unitaires et Behat passent (`composer quality`)
+- [x] API : décisions de `GET /api/v1/accueil` portent `variationSemaineJours`, `tendance`, `venduJours` (le schéma OpenAPI exporté n'expose pas ce bloc : `docs/openapi.json` inchangé)
+- [x] Aucun `style=` dans templates/ (`composer styles-inline`)
+- [ ] Revue du Product Owner et démonstration sur demo
