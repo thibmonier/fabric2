@@ -9,7 +9,8 @@ namespace App\Statistiques\Domain;
 /**
  * Données brutes d'un mois et valeurs des huit chiffres qui s'en déduisent (ADR-009). Une donnée nulle n'a pas été importée : le chiffre est absent, jamais nul.
  * `disponible` = personnes facturables × jours ouvrés − congés (nul sans personne facturable) ; `joursFacturables` nul sans aucun temps importé ;
- * `affectes` nul sans aucune affectation ; `facture` nul sans échéance facturée.
+ * `affectes` nul sans aucune affectation, `disponibleStaffe` = le disponible des seules semaines qui ont au moins une affectation (l'intercontrat ne juge pas
+ * une semaine dont le staffing n'est pas connu) ; `facture` nul sans échéance facturée.
  */
 final readonly class MoisChiffres
 {
@@ -23,6 +24,7 @@ final readonly class MoisChiffres
         public ?Quantite $disponible,
         public Quantite $conges,
         public ?Quantite $affectes,
+        public ?Quantite $disponibleStaffe,
         public int $personnes,
         public array $projets,
         public array $carnet,
@@ -31,7 +33,7 @@ final readonly class MoisChiffres
 
     public static function vide(Periode $periode): self
     {
-        return new self($periode, null, null, Quantite::zero(), null, 0, [], [], null);
+        return new self($periode, null, null, Quantite::zero(), null, null, 0, [], [], null);
     }
 
     public function tace(): ?Quantite
@@ -41,13 +43,13 @@ final readonly class MoisChiffres
 
     public function intercontrat(): ?Quantite
     {
-        if (null === $this->affectes || null === $this->disponible || $this->disponible->estNul() || $this->disponible->estNegatif()) {
+        if (null === $this->affectes || null === $this->disponibleStaffe || $this->disponibleStaffe->estNul() || $this->disponibleStaffe->estNegatif()) {
             return null;
         }
-        $sansAffectation = $this->disponible->moins($this->affectes);
+        $sansAffectation = $this->disponibleStaffe->moins($this->affectes);
 
         // shortcut: les jours affectés ne sont pas plafonnés par personne ; un sur-staffing masque de l'intercontrat. À reprendre avec fait_quotidien_personne.
-        return Quantite::depuis(($sansAffectation->estNegatif() ? Quantite::zero() : $sansAffectation)->enPourcentDe($this->disponible));
+        return Quantite::depuis(($sansAffectation->estNegatif() ? Quantite::zero() : $sansAffectation)->enPourcentDe($this->disponibleStaffe));
     }
 
     public function conges(): ?Quantite

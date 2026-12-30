@@ -34,13 +34,19 @@ final readonly class DbalChiffresBuLecture implements ChiffresBuLecture
             SELECT m.rang, SUM(a.jours) AS jours
             FROM mois m JOIN absence a ON a.semaine BETWEEN m.debut AND m.fin JOIN collaborateur c ON c.id = a.collaborateur_id AND c.facturable GROUP BY m.rang
         ), affectes AS (
-            SELECT m.rang, SUM(a.jours) AS jours
+            SELECT m.rang, SUM(a.jours) AS jours, COUNT(DISTINCT a.semaine) AS semaines
             FROM mois m JOIN affectation a ON a.semaine BETWEEN m.debut AND m.fin JOIN collaborateur c ON c.id = a.collaborateur_id AND c.facturable GROUP BY m.rang
-        ), facturables AS (SELECT COUNT(*) AS n FROM collaborateur WHERE facturable)
+        ), conges_staffes AS (
+            SELECT m.rang, SUM(b.jours) AS jours
+            FROM mois m JOIN absence b ON b.semaine BETWEEN m.debut AND m.fin JOIN collaborateur c ON c.id = b.collaborateur_id AND c.facturable
+            WHERE EXISTS (SELECT 1 FROM affectation a WHERE a.semaine = b.semaine)
+            GROUP BY m.rang
+        ), facturables AS (SELECT COUNT(*) AS n, COALESCE(SUM(capacite_hebdo_jours), 0) AS capacite FROM collaborateur WHERE facturable)
         SELECT m.rang, t.facturables::text AS jours_facturables, COALESCE(t.personnes, 0) AS personnes, COALESCE(c.jours, 0)::text AS conges, a.jours::text AS affectes,
-               CASE WHEN f.n > 0 THEN (f.n * m.ouvres - COALESCE(c.jours, 0))::text END AS disponible
+               CASE WHEN f.n > 0 THEN (f.n * m.ouvres - COALESCE(c.jours, 0))::text END AS disponible,
+               CASE WHEN a.semaines > 0 THEN (f.capacite * a.semaines - COALESCE(cs.jours, 0))::text END AS disponible_staffe
         FROM mois m CROSS JOIN facturables f
-        LEFT JOIN temps_mois t ON t.rang = m.rang LEFT JOIN conges c ON c.rang = m.rang LEFT JOIN affectes a ON a.rang = m.rang
+        LEFT JOIN temps_mois t ON t.rang = m.rang LEFT JOIN conges c ON c.rang = m.rang LEFT JOIN affectes a ON a.rang = m.rang LEFT JOIN conges_staffes cs ON cs.rang = m.rang
         SQL;
 
     private const string PROJETS = <<<'SQL'
@@ -101,6 +107,7 @@ final readonly class DbalChiffresBuLecture implements ChiffresBuLecture
                 self::quantite($ligne['disponible']),
                 self::quantite($ligne['conges']) ?? Quantite::zero(),
                 self::quantite($ligne['affectes']),
+                self::quantite($ligne['disponible_staffe']),
                 self::entier($ligne['personnes']),
                 array_map(static fn(array $l): ProjetValorise => new ProjetValorise(self::exiger($l['montant']), self::exiger($l['budget']), self::exiger($l['jours']), self::quantite($l['cout'])), $projets[$rang] ?? []),
                 array_map(static fn(array $l): ProjetCarnet => new ProjetCarnet(self::exiger($l['montant']), self::exiger($l['consomme']), self::quantite($l['reste'])), $carnet[$rang] ?? []),
