@@ -45,9 +45,10 @@
                             </dd>
                         </div>
                     {% endif %}
+                    {% if vue.precision %}<div data-calcul-precision><dt>{{ vue.precision[0] }}</dt><dd>{{ vue.precision[1] }}</dd></div>{% endif %}
                     <div>
-                        <dt>Source</dt>
-                        <dd data-fraicheur>{% if c.fraicheur %}Dernier import des {{ vue.sourceLibelle }} : {{ c.fraicheur|date('d/m H:i', 'Europe/Paris') }}{% else %}Aucun import des {{ vue.sourceLibelle }}{% endif %}</dd>
+                        <dt>Sources</dt>
+                        <dd><twig:Fraicheur :sources="fraicheur_sources()" /></dd>
                     </div>
                 </dl>
                 {% if aDate %}<p class="aide">Mois en cours, à date : {{ donnees.joursOuvresEcoules }} jours ouvrés sur {{ donnees.joursOuvresDuMois }} sont écoulés, le chiffre peut encore bouger jusqu’à la clôture du mois.</p>{% endif %}

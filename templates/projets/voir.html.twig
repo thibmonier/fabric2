@@ -24,6 +24,7 @@
                 {% endif %}
             </twig:block>
         </twig:TitrePage>
+        <twig:Fraicheur :sources="fraicheur_sources()" />
 
         {# Bloc 1 : les quatre indicateurs (US-040, ordre de la maquette fiche-projet). #}
         {{ component('FicheIndicateurs', {projetId: projet.id}) }}

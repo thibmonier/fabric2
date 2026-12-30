@@ -80,7 +80,7 @@ Fonctionnalité: Chiffres de pilotage de la BU
     Soit je suis connecté avec le profil "Dominique"
     Quand sur les chiffres de la BU, j'ouvre l'accueil
     Alors sur les chiffres de la BU, la tuile "carnet" dit "Non disponible"
-    Et sur les chiffres de la BU, la tuile "carnet" dit "Aucun import des temps"
+    Et sur les chiffres de la BU, la tuile "carnet" dit "Everwin : aucun import"
 
   Scénario: CA-4 Le chef de projet ne voit pas le bloc, ni le détail
     Soit je suis connecté avec le profil "Camille"

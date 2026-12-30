@@ -178,6 +178,17 @@ final readonly class ChiffreBuVue
         return $series;
     }
 
+    /** @return ?array{string, string} titre et phrase lisible du terme du calcul qui demande une explication (maquette chiffre-bu-detail) */
+    public function precision(): ?array
+    {
+        return match ($this->chiffre->code) {
+            'tace' => ['Jours disponibles', 'Effectif × jours ouvrés écoulés, moins les congés (source Float).'],
+            'intercontrat' => ['Jours disponibles', 'Effectif × jours ouvrés des semaines staffées, moins les congés (source Float).'],
+            'conges' => ['Jours ouvrés de l\'effectif', 'Effectif × jours ouvrés écoulés (congés : source Float).'],
+            default => null,
+        };
+    }
+
     public function aUneTendance(): bool
     {
         return array_any($this->chiffre->tendance, static fn($p): bool => null !== $p->valeur);
