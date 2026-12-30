@@ -54,6 +54,16 @@ final class EcheancierHandlersTest extends TestCase
         self::assertNull($echeancier->montantTotal);
     }
 
+    public function testConsulterNEcritRien(): void
+    {
+        $this->base->avec($this->echeance('e1', '2027-01-12', '14400', StatutEcheance::AFacturer));
+
+        $echeancier = $this->consulter();
+
+        self::assertCount(0, $this->base->alertes);
+        self::assertSame(NiveauAlerte::Orange, $echeancier->alerte?->niveau);
+    }
+
     public function testUneEcheanceDepasseeDe6JoursNonFactureeCreeUneAlerteOrange(): void
     {
         $this->base->avec($this->echeance('e1', '2027-01-12', '14400', StatutEcheance::AFacturer));
