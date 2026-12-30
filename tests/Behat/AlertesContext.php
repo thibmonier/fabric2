@@ -145,7 +145,8 @@ final class AlertesContext implements Context
     {
         $close = $this->connexion->fetchOne("SELECT close_le FROM alerte WHERE projet_id = :p AND regle = 'derive_budget'", ['p' => $this->projets[$nom]]);
         Verifier::vrai(\is_string($close) && '' !== $close, 'L\'alerte de dérive a une date de clôture.');
-        Verifier::egal(0, (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM alerte WHERE projet_id = :p AND regle = 'derive_budget' AND close_le IS NULL", ['p' => $this->projets[$nom]]), 'Plus aucune alerte de dérive ouverte.');
+        $ouvertes = $this->connexion->fetchOne("SELECT COUNT(*) FROM alerte WHERE projet_id = :p AND regle = 'derive_budget' AND close_le IS NULL", ['p' => $this->projets[$nom]]);
+        Verifier::egal('0', \is_scalar($ouvertes) ? (string) $ouvertes : '?', 'Plus aucune alerte de dérive ouverte.');
     }
 
     #[Then('sur les alertes, le point enregistré garde le statut affiché :statut')]

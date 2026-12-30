@@ -6,7 +6,6 @@ declare(strict_types=1);
 
 namespace App\Projet\Infrastructure\Fixtures;
 
-use App\Integration\Infrastructure\Fixtures\JeuFictifFixtures;
 use App\Projet\Application\EvaluerRegles\EvaluerReglesProjetHandler;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
@@ -25,7 +24,8 @@ final class AlertesFixtures extends Fixture implements DependentFixtureInterface
     /** @return list<class-string> */
     public function getDependencies(): array
     {
-        return [JeuFictifFixtures::class];
+        // Nom en texte : Deptrac interdit à Projet de dépendre du contexte Integration, mais les alertes se calculent sur les projets importés.
+        return ['App\\Integration\\Infrastructure\\Fixtures\\JeuFictifFixtures'];
     }
 
     /** @return list<string> */

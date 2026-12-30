@@ -25,11 +25,11 @@ final class AlertesFixturesTest extends KernelTestCase
         (new SourcesFixtures())->load($manager);
         $conteneur->get(JeuFictifFixtures::class)->load($manager);
         $connexion = $conteneur->get(Connection::class);
-        self::assertSame(0, (int) $connexion->fetchOne('SELECT COUNT(*) FROM alerte'));
+        self::assertEquals(0, $connexion->fetchOne('SELECT COUNT(*) FROM alerte'));
 
         $conteneur->get(AlertesFixtures::class)->load($manager);
 
-        self::assertGreaterThan(0, (int) $connexion->fetchOne('SELECT COUNT(*) FROM alerte WHERE close_le IS NULL'));
-        self::assertSame((int) $connexion->fetchOne('SELECT COUNT(*) FROM projet'), (int) $connexion->fetchOne('SELECT COUNT(DISTINCT projet_id) FROM fait_quotidien_projet WHERE sante_calculee IS NOT NULL'));
+        self::assertGreaterThan(0, $connexion->fetchOne('SELECT COUNT(*) FROM alerte WHERE close_le IS NULL'));
+        self::assertEquals($connexion->fetchOne('SELECT COUNT(*) FROM projet'), $connexion->fetchOne('SELECT COUNT(DISTINCT projet_id) FROM fait_quotidien_projet WHERE sante_calculee IS NOT NULL'));
     }
 }
