@@ -8,8 +8,12 @@ namespace App\Projet\Infrastructure\Doctrine;
 
 use App\Projet\Domain\Alerte;
 use App\Projet\Domain\AlerteRepository;
+use App\Projet\Domain\AlerteVue;
+use App\Projet\Domain\FiltreAlertes;
 use App\Projet\Domain\NiveauAlerte;
+use App\Shared\Domain\PerimetreProjets;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Query\QueryBuilder;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Uid\Uuid;
@@ -20,7 +24,7 @@ final readonly class DbalAlerteRepository implements AlerteRepository
 {
     private const string FORMAT_DATE = 'Y-m-d H:i:sP';
 
-    public function __construct(private Connection $connexion) {}
+    public function __construct(private Connection $connexion, private PerimetreExtension $perimetre) {}
 
     public function ouvertesDuProjet(string $projetId): array
     {
@@ -75,6 +79,89 @@ final readonly class DbalAlerteRepository implements AlerteRepository
     public function clore(string $id, \DateTimeImmutable $le): void
     {
         $this->connexion->update('alerte', ['close_le' => $le->format(self::FORMAT_DATE)], ['id' => $id]);
+    }
+
+    public function ouvertes(PerimetreProjets $perimetre, FiltreAlertes $filtre, \DateTimeImmutable $maintenant, int $limite, int $decalage): array
+    {
+        $requete = $this->vues($perimetre, $filtre, $maintenant)->andWhere('a.close_le IS NULL')
+            // Rouge d'abord, puis la plus ancienne ; l'identifiant départage les ex æquo pour un ordre stable.
+            ->orderBy("CASE a.niveau WHEN 'rouge' THEN 0 ELSE 1 END", 'ASC')->addOrderBy('a.ouverte_le', 'ASC')->addOrderBy('a.id', 'ASC')
+            ->setMaxResults($limite)->setFirstResult($decalage);
+
+        return array_map($this->vue(...), $requete->executeQuery()->fetchAllAssociative());
+    }
+
+    public function compterOuvertes(PerimetreProjets $perimetre, FiltreAlertes $filtre, \DateTimeImmutable $maintenant): int
+    {
+        $requete = $this->vues($perimetre, $filtre, $maintenant)->select('COUNT(*)')->andWhere('a.close_le IS NULL');
+        $nombre = $requete->executeQuery()->fetchOne();
+
+        return \is_numeric($nombre) ? (int) $nombre : 0;
+    }
+
+    public function closes(PerimetreProjets $perimetre, int $limite): array
+    {
+        $requete = $this->vues($perimetre, new FiltreAlertes(), new \DateTimeImmutable())->andWhere('a.close_le IS NOT NULL')
+            ->orderBy('a.close_le', 'DESC')->addOrderBy('a.id', 'ASC')->setMaxResults($limite);
+
+        return array_map($this->vue(...), $requete->executeQuery()->fetchAllAssociative());
+    }
+
+    public function trouver(string $id): ?AlerteVue
+    {
+        if (!Uuid::isValid($id)) {
+            return null;
+        }
+        $ligne = $this->base()->andWhere('a.id = :id')->setParameter('id', $id)->executeQuery()->fetchAssociative();
+
+        return false === $ligne ? null : $this->vue($ligne);
+    }
+
+    private function base(): QueryBuilder
+    {
+        return $this->connexion->createQueryBuilder()
+            ->select('a.id', 'a.projet_id', 'p.nom AS projet_nom', 'c.nom AS client', 'p.chef_projet_code', 'a.regle', 'a.niveau', 'a.valeur', 'a.seuil', 'a.unite', 'a.detail', 'a.ouverte_le', 'a.close_le')
+            ->from('alerte', 'a')
+            ->innerJoin('a', 'projet', 'p', 'p.id = a.projet_id')
+            ->innerJoin('p', 'client', 'c', 'c.id = p.client_id');
+    }
+
+    /** Une seule requête : périmètre et filtres sont dans le SQL, jamais appliqués après coup. */
+    private function vues(PerimetreProjets $perimetre, FiltreAlertes $filtre, \DateTimeImmutable $maintenant): QueryBuilder
+    {
+        $requete = $this->base();
+        $this->perimetre->appliquer($requete, $perimetre, 'p');
+        if (null !== $filtre->niveau) {
+            $requete->andWhere('a.niveau = :niveau')->setParameter('niveau', $filtre->niveau->value);
+        }
+        if (null !== $filtre->projetId && Uuid::isValid($filtre->projetId)) {
+            $requete->andWhere('a.projet_id = :projet')->setParameter('projet', $filtre->projetId);
+        }
+        if (null !== $filtre->ancienneteMinJours) {
+            $requete->andWhere('a.ouverte_le <= :limite')->setParameter('limite', $maintenant->modify(\sprintf('-%d days', $filtre->ancienneteMinJours))->format(self::FORMAT_DATE));
+        }
+
+        return $requete;
+    }
+
+    /** @param array<string, mixed> $l */
+    private function vue(array $l): AlerteVue
+    {
+        return new AlerteVue(
+            self::texte($l['id']),
+            self::texte($l['projet_id']),
+            self::texte($l['projet_nom']),
+            self::texte($l['client']),
+            self::texte($l['chef_projet_code']),
+            self::texte($l['regle']),
+            NiveauAlerte::from(self::texte($l['niveau'])),
+            self::texteOuNul($l['valeur']),
+            self::texteOuNul($l['seuil']),
+            self::texteOuNul($l['unite']),
+            self::texteOuNul($l['detail']),
+            new \DateTimeImmutable(self::texte($l['ouverte_le'])),
+            null === $l['close_le'] ? null : new \DateTimeImmutable(self::texte($l['close_le'])),
+        );
     }
 
     private static function texteOuNul(mixed $valeur): ?string

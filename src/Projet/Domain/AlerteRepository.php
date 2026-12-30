@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace App\Projet\Domain;
 
+use App\Shared\Domain\PerimetreProjets;
+
 interface AlerteRepository
 {
     /** @return list<Alerte> */
@@ -19,4 +21,19 @@ interface AlerteRepository
     public function actualiser(string $id, NiveauAlerte $niveau, ?string $valeur, ?string $seuil, ?string $detail): void;
 
     public function clore(string $id, \DateTimeImmutable $le): void;
+
+    /**
+     * Alertes ouvertes des projets du périmètre (appliqué dans la requête), les plus graves d'abord puis les plus anciennes.
+     *
+     * @return list<AlerteVue>
+     */
+    public function ouvertes(PerimetreProjets $perimetre, FiltreAlertes $filtre, \DateTimeImmutable $maintenant, int $limite, int $decalage): array;
+
+    public function compterOuvertes(PerimetreProjets $perimetre, FiltreAlertes $filtre, \DateTimeImmutable $maintenant): int;
+
+    /** @return list<AlerteVue> les plus récemment closes d'abord */
+    public function closes(PerimetreProjets $perimetre, int $limite): array;
+
+    /** Sans filtre de périmètre : le droit PROJET_VOIR est vérifié par le voter sur le résultat. */
+    public function trouver(string $id): ?AlerteVue;
 }
