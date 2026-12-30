@@ -120,11 +120,13 @@ final class AccueilEcranTest extends WebTestCase
         $this->troisProjets('alex-cp');
         $this->ouvrir('dominique-dp');
 
-        self::assertSelectorTextContains('[data-accueil=DP] h1', '3 projets');
-        self::assertStringContainsString('+3,33 %', $this->texte('[data-kpi=derive]'));
-        foreach (['marge-perdue', 'intercontrat'] as $kpi) {
-            self::assertStringContainsString('Pas encore de données', $this->texte('[data-kpi=' . $kpi . ']'));
-        }
+        self::assertSelectorTextContains('[data-accueil=DP] h1', 'Rien ne demande votre intervention');
+        // Maquette : quatre cartes sur une ligne (décisions, marge perdue, intercontrat, facturation en retard) ; dérive et marge restent à l'accueil du chef de projet.
+        self::assertSelectorCount(4, '.accueil__kpis [data-kpi]');
+        self::assertSelectorNotExists('[data-kpi=derive]');
+        self::assertSelectorNotExists('[data-kpi=marge]');
+        self::assertStringContainsString('Aucun projet critique', $this->texte('[data-kpi=marge-perdue]'));
+        self::assertStringContainsString('Pas encore de données', $this->texte('[data-kpi=intercontrat]'));
         // US-018 : le tableau « Projets » cède la place aux décisions à prendre ; aucun projet critique ici, donc aucune décision.
         self::assertSelectorNotExists('[data-projets-directeur]');
         self::assertSelectorTextContains('[data-section=decisions] [data-decisions-vide]', 'Aucune décision à prendre');

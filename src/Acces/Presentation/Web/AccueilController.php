@@ -49,6 +49,7 @@ final readonly class AccueilController
             'activite' => $accueil->activite,
             'facture' => $accueil->facture,
             'tempsSaisis' => $accueil->tempsSaisis,
+            'margePerdue' => $accueil->margePerdue,
         ]));
     }
 }

@@ -26,6 +26,7 @@ final readonly class AccueilProvider implements ProviderInterface
             null === $accueil->decisions ? null : DecisionsApi::depuis($accueil->decisions),
             null === $accueil->aFaire ? null : ActionsSemaineApi::depuis($accueil->aFaire),
             null === $accueil->facture || null === $accueil->tempsSaisis ? null : SuiviSemaineApi::depuis($accueil->facture, $accueil->tempsSaisis),
+            null === $accueil->margePerdue ? null : MargePerdueApi::depuis($accueil->margePerdue),
         );
     }
 }

@@ -12,6 +12,7 @@ use App\Projet\Application\Alertes\AlertesPrioritaires;
 use App\Projet\Application\Arbitrage\ArbitragesOuverts;
 use App\Projet\Application\DecisionsAPrendre\DecisionsAPrendre;
 use App\Projet\Application\FacturationEnRetard\FacturationEnRetard;
+use App\Projet\Application\MargePerdue\MargePerdue;
 use App\Projet\Application\SuiviSemaine\FactureSurContrat;
 use App\Projet\Application\SuiviSemaine\TempsSaisisSemaine;
 use App\Statistiques\Application\ActiviteQuatreSemaines\ActiviteQuatreSemaines;
@@ -33,5 +34,6 @@ final readonly class AccueilCompose
         public ?ActiviteQuatreSemaines $activite = null,
         public ?FactureSurContrat $facture = null,
         public ?TempsSaisisSemaine $tempsSaisis = null,
+        public ?MargePerdue $margePerdue = null,
     ) {}
 }

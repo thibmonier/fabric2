@@ -12,6 +12,7 @@ use App\Projet\Application\Alertes\AlertesPrioritairesHandler;
 use App\Projet\Application\Arbitrage\ArbitragesOuvertsHandler;
 use App\Projet\Application\DecisionsAPrendre\DecisionsAPrendreHandler;
 use App\Projet\Application\FacturationEnRetard\FacturationEnRetardHandler;
+use App\Projet\Application\MargePerdue\MargePerdueHandler;
 use App\Projet\Application\SuiviSemaine\FactureSurContratHandler;
 use App\Projet\Application\SuiviSemaine\TempsSaisisSemaineHandler;
 use App\Projet\Domain\ProjetConsomme;
@@ -39,6 +40,7 @@ final readonly class ComposerAccueil
         private ConsulterActiviteHandler $activite,
         private FactureSurContratHandler $facture,
         private TempsSaisisSemaineHandler $tempsSaisis,
+        private MargePerdueHandler $margePerdue,
     ) {}
 
     /** @throws AccessDeniedException */
@@ -71,6 +73,7 @@ final readonly class ComposerAccueil
             ($this->decisions)($synthese, $arbitrages),
             ($this->facturationEnRetard)(),
             $this->autorisations->isGranted('ACTIVITE_VOIR') ? ($this->activite)() : null,
+            margePerdue: ($this->margePerdue)($synthese->projets),
         );
     }
 }
