@@ -51,6 +51,8 @@ final class ConnexionContext implements Context
     #[When('je choisis le profil :nom sur la page de connexion')]
     public function jeChoisisLeProfil(string $nom): void
     {
+        // La page de connexion est réservée aux visiteurs : changer de profil, c'est repartir d'un navigateur sans session.
+        $this->navigateur->client()->getCookieJar()->clear();
         $this->navigateur->appeler('GET', '/connexion');
         $formulaire = $this->navigateur->client()->getCrawler()->selectButton($nom)->form();
         $this->navigateur->client()->submit($formulaire);
