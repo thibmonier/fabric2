@@ -150,6 +150,46 @@ final class DecisionsAPrendreHandlerTest extends TestCase
         self::assertSame([0, 2], [$decisions->projetsCritiques, $decisions->projets]);
     }
 
+    // US-041 CA-3 : « Cette semaine » est l'atterrissage d'aujourd'hui moins celui du dimanche précédent, signé ; « 8 semaines » reprend la courbe de la liste.
+    public function testUneDecisionPorteLaVariationSigneeDeLaSemaineEtLaTendanceDeLaListe(): void
+    {
+        $tendance = ['70.00', '71.00', '72.00', '73.00', '74.00', '75.00', '80.00', '77.50'];
+
+        $d = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50', false, $tendance)])->decisions[0];
+
+        self::assertSame('-2.50', $d->variationSemaineJours);
+        self::assertSame($tendance, $d->tendance);
+        self::assertSame('100.00', $d->venduJours);
+    }
+
+    public function testUneVariationNulleResteUnZeroConnuEtNonUneAbsence(): void
+    {
+        $d = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50', false, ['1.00', '1.00', '1.00', '1.00', '1.00', '1.00', '5.00', '5.00'])])->decisions[0];
+
+        self::assertSame('0.00', $d->variationSemaineJours);
+    }
+
+    // US-041 CA-4 : sans historique, ni variation ni tendance inventées.
+    public function testSansHistoriqueLaVariationEstNulleJamaisZero(): void
+    {
+        $sansHistorique = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50')])->decisions[0];
+        $dimancheManquant = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50', false, [null, null, null, null, null, null, null, '77.50'])])->decisions[0];
+
+        self::assertNull($sansHistorique->variationSemaineJours);
+        self::assertSame([], $sansHistorique->tendance);
+        self::assertNull($dimancheManquant->variationSemaineJours);
+    }
+
+    public function testUnArbitrageHorsProjetCritiquePorteAussiLaVariationDeSonProjet(): void
+    {
+        $this->arbitrages->avecProjet('b', 'Intranet', 'Valmer');
+        $this->arbitrages->ajouter($this->arbitrage('arb-2', 'b', 'Décaler ?', ['Oui', 'Non'], '2027-01-04'));
+
+        $d = $this->decisions([$this->ligne('b', 'Intranet', StatutCalcule::Orange, '6.00', false, [null, null, null, null, null, null, '10.00', '12.00'])])->decisions[0];
+
+        self::assertSame('2.00', $d->variationSemaineJours);
+    }
+
     /** @param list<ProjetListe> $lignes */
     private function decisions(array $lignes): \App\Projet\Application\DecisionsAPrendre\DecisionsAPrendre
     {
@@ -159,12 +199,13 @@ final class DecisionsAPrendreHandlerTest extends TestCase
         return (new DecisionsAPrendreHandler($this->points, $horloge))($synthese, (new ArbitragesOuvertsHandler($this->arbitrages, $horloge))());
     }
 
-    private function ligne(string $id, string $nom, ?StatutCalcule $sante, ?string $derive, bool $sansAnalyse = false): ProjetListe
+    /** @param list<?string> $tendance */
+    private function ligne(string $id, string $nom, ?StatutCalcule $sante, ?string $derive, bool $sansAnalyse = false, array $tendance = []): ProjetListe
     {
         $vide = new IndicateurCalcule('', [], null);
         $indicateurs = new IndicateursProjet($id, new \DateTimeImmutable('2027-01-06'), '100.00', null, '100.00', null, $vide, $vide, $derive, $vide, $vide, $vide, new EcartMargeIndicateur(null, 'inconnu', ''));
 
-        return new ProjetListe(new ProjetConsomme($id, strtoupper($id), $nom, 'Client', 'forfait', 'camille-cp', '100.00'), $indicateurs, $sante, $sansAnalyse);
+        return new ProjetListe(new ProjetConsomme($id, strtoupper($id), $nom, 'Client', 'forfait', 'camille-cp', '100.00'), $indicateurs, $sante, $sansAnalyse, $tendance);
     }
 
     /** @param list<string> $options */

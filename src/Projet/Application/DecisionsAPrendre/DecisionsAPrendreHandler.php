@@ -14,6 +14,7 @@ use App\Projet\Domain\PointHebdo;
 use App\Projet\Domain\PointHebdoRepository;
 use App\Projet\Domain\StatutCalcule;
 use App\Shared\Domain\Horloge;
+use App\Statistiques\Domain\Quantite;
 
 /**
  * Compose l'accueil du directeur à partir de ce que l'écran a déjà lu (projets et demandes ouvertes) : seule la lecture des points de la semaine s'ajoute.
@@ -77,24 +78,40 @@ final readonly class DecisionsAPrendreHandler
     {
         $projet = $ligne->projet;
         if (null !== $arbitrage) {
-            return $this->depuisArbitrage($arbitrage, $projet->id, $projet->nom, $projet->client, $ligne->sante, $ligne->indicateurs->derivePourcentage, true);
+            return $this->depuisArbitrage($arbitrage, $projet->id, $projet->nom, $projet->client, $ligne->sante, $ligne->indicateurs->derivePourcentage, true, $ligne);
         }
         $nature = null === $point ? NatureDecision::SansAnalyse : NatureDecision::Analyse;
 
-        return new DecisionAPrendre($projet->id, $projet->nom, $projet->client, $ligne->sante, $ligne->indicateurs->derivePourcentage, $nature, true, $point?->synthese, [], null, false, null, $point?->saisiLe);
+        return new DecisionAPrendre($projet->id, $projet->nom, $projet->client, $ligne->sante, $ligne->indicateurs->derivePourcentage, $nature, true, $point?->synthese, [], null, false, null, $point?->saisiLe, ...$this->evolution($ligne));
     }
 
     private function arbitrage(ArbitrageOuvertVue $vue, SyntheseProjets $synthese): DecisionAPrendre
     {
         $ligne = array_find($synthese->projets, static fn(ProjetListe $l): bool => $l->projet->id === $vue->arbitrage->projetId);
 
-        return $this->depuisArbitrage($vue, $vue->arbitrage->projetId, $vue->projetNom, $vue->client, $ligne?->sante, $ligne?->indicateurs->derivePourcentage, StatutCalcule::Rouge === $ligne?->sante);
+        return $this->depuisArbitrage($vue, $vue->arbitrage->projetId, $vue->projetNom, $vue->client, $ligne?->sante, $ligne?->indicateurs->derivePourcentage, StatutCalcule::Rouge === $ligne?->sante, $ligne);
     }
 
-    private function depuisArbitrage(ArbitrageOuvertVue $vue, string $projetId, string $nom, string $client, ?StatutCalcule $sante, ?string $derive, bool $critique): DecisionAPrendre
+    private function depuisArbitrage(ArbitrageOuvertVue $vue, string $projetId, string $nom, string $client, ?StatutCalcule $sante, ?string $derive, bool $critique, ?ProjetListe $ligne): DecisionAPrendre
     {
         $a = $vue->arbitrage;
+        $evolution = null === $ligne ? [] : $this->evolution($ligne);
 
-        return new DecisionAPrendre($projetId, $nom, $client, $sante, $derive, NatureDecision::Arbitrage, $critique, $a->cause, $a->options, $a->echeance, $vue->enRetard, $a->id);
+        return new DecisionAPrendre($projetId, $nom, $client, $sante, $derive, NatureDecision::Arbitrage, $critique, $a->cause, $a->options, $a->echeance, $vue->enRetard, $a->id, null, ...$evolution);
+    }
+
+    /**
+     * Variation de la semaine (aujourd'hui moins le dimanche précédent : les deux derniers points de la tendance) ; nulle si l'un des deux manque.
+     *
+     * @return array{variationSemaineJours: ?string, tendance: list<?string>, venduJours: string}
+     */
+    private function evolution(ProjetListe $ligne): array
+    {
+        $tendance = $ligne->tendance;
+        $dimanche = $tendance[\count($tendance) - 2] ?? null;
+        $aujourdhui = $tendance[\count($tendance) - 1] ?? null;
+        $variation = null === $dimanche || null === $aujourdhui ? null : Quantite::depuis($aujourdhui)->moins(Quantite::depuis($dimanche))->enTexte();
+
+        return ['variationSemaineJours' => $variation, 'tendance' => $tendance, 'venduJours' => $ligne->indicateurs->venduJours];
     }
 }

@@ -240,7 +240,7 @@ final class ArbitrageEcranTest extends WebTestCase
     private function ouvrirFiche(string $profil, string $projet): void
     {
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => $profil]);
-        $this->client->request('GET', '/projets/' . $projet);
+        $this->client->request('GET', '/projets/' . $projet . '/arbitrage');
         self::assertResponseIsSuccessful();
     }
 

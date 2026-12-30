@@ -22,7 +22,7 @@ Fonctionnalité: Fiche projet conforme à la maquette
     Et la carte de la fiche "Atterrissage" affiche "80,00 j"
     Et la note de la carte "Atterrissage" contient "60,00 j consommés + 20,00 j restants, pour 135,00 j vendus"
     Et la carte de la fiche "Marge à terminaison" affiche "58,00 %"
-    Et la carte de la fiche "Facturé" affiche "Indisponible"
+    Et la carte de la fiche "Facturé" affiche "Aucune échéance"
     Et le point hebdomadaire est une action qui ouvre le point du projet
     Et la page ne contient pas "style="
 
@@ -49,3 +49,23 @@ Fonctionnalité: Fiche projet conforme à la maquette
     Quand j'ouvre la fiche du projet "Alpha"
     Alors le détail "atterrissage" affiche la formule "consomme + reste_a_faire"
     Et le détail "atterrissage" affiche le terme "consomme" à "60,00 j"
+
+  # US-040 CA-3 : l'indicateur « Facturé » est alimenté par l'échéancier.
+  @ecran
+  Scénario: US-040 CA-3 « Facturé » donne le montant facturé et sa part du contrat
+    Soit sur l'échéancier, le projet "Alpha" de "camille-cp" valorisé à 6 personnes
+    Et sur l'échéancier, le projet "Alpha" a l'échéance "Commande" de 20000 € prévue à "J-100", "encaissée"
+    Et sur l'échéancier, le projet "Alpha" a l'échéance "Avancement" de 30000 € prévue à "J-40", "facturée"
+    Et sur l'échéancier, le projet "Alpha" a l'échéance "Solde" de 50000 € prévue à "J+60", "prévue"
+    Quand sur l'échéancier, j'ouvre la fiche du projet "Alpha"
+    Alors la carte de la fiche "Facturé" affiche "50 000,00 €"
+    Et la note de la carte "Facturé" contient "50,00 % du contrat de 100 000,00 €"
+
+  @ecran
+  Scénario: US-040 CA-3 « Facturé » est masqué comme la marge, sans euro ni part du contrat
+    Soit sur l'échéancier, le projet "Alpha" de "camille-cp" valorisé à 2 personnes
+    Et sur l'échéancier, le projet "Alpha" a l'échéance "Commande" de 20000 € prévue à "J-100", "encaissée"
+    Quand sur l'échéancier, j'ouvre la fiche du projet "Alpha"
+    Alors la carte de la fiche "Facturé" affiche "Masqué"
+    Et le HTML de la fiche ne contient aucun euro
+

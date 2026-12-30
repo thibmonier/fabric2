@@ -15,8 +15,10 @@
   color: var(--color-text-muted);
 }
 
+/* Le badge de variation passe à la ligne sous la valeur quand le libellé est long : rien ne dépasse la carte (US-041). */
 .kpi__ligne {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
@@ -28,7 +30,13 @@
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.kpi .badge {
+  max-width: 100%;
+  white-space: normal;
 }
 
 .kpi__absence {

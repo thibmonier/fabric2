@@ -81,13 +81,14 @@ function construireOptionsBarres(donnees, couleurs) {
     backgroundColor: couleurs['--chart-surface'],
     textStyle: { color: texte, fontFamily: 'inherit' },
     aria: { enabled: true, label: { description: decrire(donnees) } },
-    grid: { left: 8, right: 8, top: 8, bottom: 40, containLabel: true },
+    grid: { left: 8, right: margeDroite(annotations), top: 8, bottom: 40, containLabel: true },
     legend: { data: noms, bottom: 0, textStyle: { color: texte }, itemWidth: 14, itemHeight: 10 },
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
       confine: true,
-      valueFormatter: (valeur) => `${valeur} ${donnees.unite}`,
+      className: 'graphique-infobulle',
+      formatter: (points) => construireInfobulle(points, donnees.unite),
       backgroundColor: couleurs['--chart-surface'],
       borderColor: couleurs['--chart-grid'],
       textStyle: { color: texte },
@@ -127,4 +128,28 @@ function construireBarre(serie, couleurs) {
     itemStyle: { color: couleurs[serie.jeton], borderRadius: 3, borderColor: couleurs['--chart-axis'], borderWidth: serie.contour ? 1 : 0 },
     label: { show: true, position: 'inside', color: couleurs[serie.etiquette] || couleurs['--chart-text'], fontWeight: 600, formatter: (point) => (point.value ? String(point.value) : '') },
   };
+}
+
+// Largeur approchée d'un caractère de l'annotation (13 px gras) : la marge droite laisse le texte entier dans le canevas.
+// shortcut: estimation par nombre de caractères, mesurer le texte (canvas) si la police change.
+const LARGEUR_CARACTERE = 8;
+
+function margeDroite(annotations) {
+  const plusLongue = annotations.reduce((max, texte) => Math.max(max, texte.length), 0);
+
+  return 0 === plusLongue ? 8 : plusLongue * LARGEUR_CARACTERE + 16;
+}
+
+// Infobulle en HTML sans style en ligne (CSP) : une ligne « nom : valeur unité » par série nommée ; la série d'annotations (nom vide) est ignorée.
+function construireInfobulle(points, unite) {
+  const lignes = points
+    .filter((point) => '' !== point.seriesName)
+    .map((point) => `<div class="graphique-infobulle__ligne">${echapper(point.seriesName)} : ${echapper(point.value)} ${echapper(unite)}</div>`);
+  const titre = points.length > 0 ? `<div class="graphique-infobulle__titre">${echapper(points[0].axisValueLabel)}</div>` : '';
+
+  return titre + lignes.join('');
+}
+
+function echapper(valeur) {
+  return String(valeur).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }

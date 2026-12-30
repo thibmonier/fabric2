@@ -1,0 +1,19 @@
+{# Story: US-040 — barres de staffing du projet : jours ferme et provisoire par semaine ; le tableau de données est rendu par Graphique. Variable : staffing. #}
+{% if not staffing.estVide %}
+    {% set semaines = staffing.semaines %}
+    {% set libelles = semaines|map(s => 'S' ~ s.numero ~ ' · ' ~ s.debut|date('d/m', false)) %}
+    <twig:Graphique
+        type="barres"
+        titre="Staffing du projet"
+        unite="j"
+        decimales="2"
+        enteteCategorie="Semaine"
+        :categories="libelles"
+        :libelles="libelles"
+        :series="[
+            {nom: 'Ferme', jeton: '--chart-1', valeurs: semaines|map(s => s.ferme + 0)},
+            {nom: 'Provisoire', jeton: '--chart-2', valeurs: semaines|map(s => s.provisoire + 0)},
+        ]"
+        :annotations="semaines|map(s => s.total|jours ~ ' j')"
+    />
+{% endif %}

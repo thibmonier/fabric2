@@ -1,0 +1,6 @@
+{# Story: US-040, US-015 — demande d'arbitrage et réponses du projet (maquette arbitrage) ; le lien « Décisions à prendre » du directeur mène aux demandes (#demande-{id}). #}
+{% extends 'projets/sous_ecran.html.twig' %}
+
+{% block corps %}
+    {{ component('DemandeArbitrage', {projetId: projet.id}) }}
+{% endblock %}

@@ -6,6 +6,9 @@ declare(strict_types=1);
 
 namespace App\Projet\Presentation\Web;
 
+use App\Projet\Application\Arbitrage\ArbitragesDuProjetHandler;
+use App\Projet\Application\FilNotes\FilNotes;
+use App\Projet\Application\FilNotes\FilNotesHandler;
 use App\Projet\Application\ListerProjets\ListerProjets;
 use App\Projet\Application\ListerProjets\ListerProjetsHandler;
 use App\Projet\Application\ProchainJalon\ProchainJalonHandler;
@@ -43,6 +46,8 @@ final readonly class ProjetsController
         private ConsulterStaffingHandler $staffing,
         private ProchainJalonHandler $prochainJalon,
         private SanteDuProjetHandler $sante,
+        private FilNotesHandler $notes,
+        private ArbitragesDuProjetHandler $arbitrages,
     ) {}
 
     #[Route('/projets', name: 'projets', methods: ['GET'])]
@@ -67,18 +72,17 @@ final readonly class ProjetsController
     public function voir(string $id): Response
     {
         $projet = $this->projet($id);
-        $lots = ($this->lots)($projet->id);
 
         return new Response($this->twig->render('projets/voir.html.twig', [
             'projet' => $projet,
             'peutRemplirPoint' => $this->droit->peutSaisirPointHebdo($projet),
-            'lots' => $lots,
-            'lotHistorique' => $lots[0] ?? null,
-            'lignes' => [] === $lots ? [] : LignesHistorique::depuis(($this->historique)($lots[0]->id)),
             'echeancier' => ($this->echeancier)($projet),
             'staffing' => ($this->staffing)($projet->id),
             'prochainJalon' => ($this->prochainJalon)($projet->id),
             'sante' => ($this->sante)($projet->id),
+            'dernieresNotes' => \array_slice(($this->notes)(new FilNotes($projet->id))->notes, 0, 3),
+            'arbitrages' => ($this->arbitrages)($projet->id),
+            'peutDemanderArbitrage' => $this->droit->peutDemanderArbitrage($projet),
         ]));
     }
 
@@ -111,6 +115,10 @@ final readonly class ProjetsController
     /** @param list<LotResume> $lots */
     private function lotChoisi(array $lots, string $id): LotResume
     {
+        // Sans `lot`, le premier lot : c'est celui que la fiche et la saisie montrent d'abord (l'adresse seule ne doit pas répondre 404).
+        if ('' === $id && [] !== $lots) {
+            return $lots[0];
+        }
         foreach ($lots as $lot) {
             if ($lot->id === $id) {
                 return $lot;

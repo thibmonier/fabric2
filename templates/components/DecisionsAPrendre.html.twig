@@ -21,8 +21,8 @@
                         </div>
                         <dl class="decision__chiffres">
                             <div><dt>Dérive</dt><dd>{{ f.derive(d.derivePourcentage) }}</dd></div>
-                            <div><dt>Cette semaine</dt><dd>{{ f.vide('semaine') }}</dd></div>
-                            <div><dt>8 semaines</dt><dd>{{ f.vide('huit-semaines') }}</dd></div>
+                            <div><dt>Cette semaine</dt><dd>{{ f.variation(d.variationSemaineJours) }}</dd></div>
+                            <div><dt>8 semaines</dt><dd>{{ f.courbe(d.tendance, d.venduJours) }}</dd></div>
                         </dl>
                         {% if d.nature.value == 'arbitrage' %}
                             <p class="decision__ligne"><strong>Question</strong> · {{ d.cause }}</p>

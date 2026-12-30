@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace App\Projet\Application\Echeancier;
 
+use App\Statistiques\Domain\Quantite;
+
 /**
  * Échéancier d'un projet : lignes, alerte la plus grave et totaux (décimaux en texte). Mêmes données pour l'écran et l'API.
  * Masqué (US-008), aucun montant ne sort d'ici et `raisonMasquage` dit pourquoi : jamais seulement caché dans un gabarit.
@@ -21,6 +23,17 @@ final readonly class Echeancier
         public ?string $montantEncaisse,
         public ?string $raisonMasquage = null,
     ) {}
+
+    /** Part facturée (facturé et encaissé) du montant du contrat, en % à deux décimales ; nulle sans échéance, sans contrat ou masquée : jamais un zéro inventé. */
+    public function partDuContrat(?string $montantContrat): ?string
+    {
+        if (null === $this->montantFacture || null === $montantContrat) {
+            return null;
+        }
+        $contrat = Quantite::depuis($montantContrat);
+
+        return $contrat->estNul() ? null : Quantite::depuis($this->montantFacture)->enPourcentDe($contrat);
+    }
 
     public function masquer(string $raison): self
     {

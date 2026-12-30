@@ -28,35 +28,24 @@
         <span class="statut{{ ecart.statut == 'rouge' ? ' statut--rejete' : (ecart.statut == 'normal' ? ' statut--applique' : '') }}">{{ ecart.libelle }}</span></span>{% endif %}
 {% endset %}
 
+{# « Facturé » : facturé et encaissé de l'échéancier, masqué comme la marge (US-008) ; sans échéance, l'absence est dite, jamais un zéro. #}
+{% if this.partie == 'kpis' %}
+{% set echeancier = this.echeancier %}
+{% set facture = echeancier.montantFacture %}
+{% set partContrat = echeancier.partDuContrat(i.venduEuros) %}
+{% set valeurFacture %}<span data-indicateur="facture">{{ m.nombre(facture, '€', '') }}</span>{% endset %}
+{% set absenceFacture %}<span data-indicateur="facture" data-statut="{{ masquee ? 'masque' : 'absent' }}">{{ masquee ? 'Masqué' : 'Aucune échéance' }}</span>{% endset %}
 {% set noteFacture %}
-    {%- if not masquee %}Montant du contrat : <span data-indicateur="vendu-euros">{{ m.nombre(i.venduEuros, '€', 'non renseigné') }}</span>. {% endif %}La facturation n'est pas encore suivie.
+    {%- if masquee %}{{ marge.raisonMasquage }}
+    {%- elseif facture is null %}L'échéancier de ce projet est vide.
+    {%- else %}<span data-indicateur="facture-part-contrat">{{ partContrat is null ? 'Part du contrat non calculable' : partContrat|number_format(2, ',', ' ') ~ ' % du contrat de ' ~ m.nombre(i.venduEuros, '€', 'non renseigné') }}</span>{% endif %}
 {% endset %}
+{% endif %}
 
 {% set valeurAvancement %}<span data-indicateur="avancement">{{ m.nombre(i.avancement.valeur, '%', 'non calculé') }}</span>{% endset %}
 
+{% if this.partie == 'marge' %}
 <div {{ attributes.defaults({class: 'fiche__indicateurs', 'data-indicateurs': ''}) }}>
-    <div class="fiche__kpis">
-        {% if i.atterrissage.valeur is null %}
-            <twig:CarteKpi libelle="Atterrissage" :absence="valeurAtterrissage" :note="noteAtterrissage" />
-        {% else %}
-            <twig:CarteKpi libelle="Atterrissage" :valeur="valeurAtterrissage" :note="noteAtterrissage" />
-        {% endif %}
-        {% if masquee %}
-            <twig:CarteKpi libelle="Marge à terminaison" :absence="absenceMasquee" :note="noteMarge" />
-        {% elseif marge.valeur is null %}
-            <twig:CarteKpi libelle="Marge à terminaison" :absence="valeurMarge" :note="noteMarge" />
-        {% else %}
-            <twig:CarteKpi libelle="Marge à terminaison" :valeur="valeurMarge" :note="noteMarge" />
-        {% endif %}
-        <twig:CarteKpi libelle="Facturé" absence="Indisponible" :note="noteFacture" />
-        {% if i.avancement.valeur is null %}
-            <twig:CarteKpi libelle="Avancement" :absence="valeurAvancement" note="Consommé rapporté à l'atterrissage" />
-        {% else %}
-            <twig:CarteKpi libelle="Avancement" :valeur="valeurAvancement" note="Consommé rapporté à l'atterrissage" />
-        {% endif %}
-    </div>
-
-    <div class="fiche__rangee">
         <twig:Carte titre="Calcul de la marge" sousTitre="Coût moyen par profil, jamais par personne" idTitre="titre-calcul-marge" data-calcul-marge>
             {% import 'projets/_indicateurs.html.twig' as m %}
             {% if masquee %}
@@ -76,15 +65,42 @@
                     </div>
                 </dl>
             {% endif %}
+            <details class="formules" data-formules>
+                <summary>Détail des formules</summary>
+                {% import 'projets/_indicateurs.html.twig' as m %}
+                {{ m.detail('atterrissage', 'l\'atterrissage', i.atterrissage, {consomme: 'j', reste_a_faire: 'j'}, {consomme: 'non renseigné', reste_a_faire: 'non saisi'}) }}
+                {{ m.detail('derive', 'la dérive', i.derive, {atterrissage: 'j', budget_revise: 'j'}, {atterrissage: 'non calculé', budget_revise: 'non défini'}) }}
+                {{ m.detail('avancement', 'l\'avancement', i.avancement, {consomme: 'j', atterrissage: 'j'}, {consomme: 'non renseigné', atterrissage: 'non calculé'}) }}
+                {{ m.detailMarge('marge-vendue', 'la marge vendue', i.margeVendue, masquee) }}
+                {{ m.detailMarge('marge-a-terminaison', 'la marge à terminaison', marge) }}
+            </details>
         </twig:Carte>
-
-        <twig:Carte titre="Détail des formules" sousTitre="Formule et termes de chaque indicateur" idTitre="titre-formules">
-            {% import 'projets/_indicateurs.html.twig' as m %}
-            {{ m.detail('atterrissage', 'l\'atterrissage', i.atterrissage, {consomme: 'j', reste_a_faire: 'j'}, {consomme: 'non renseigné', reste_a_faire: 'non saisi'}) }}
-            {{ m.detail('derive', 'la dérive', i.derive, {atterrissage: 'j', budget_revise: 'j'}, {atterrissage: 'non calculé', budget_revise: 'non défini'}) }}
-            {{ m.detail('avancement', 'l\'avancement', i.avancement, {consomme: 'j', atterrissage: 'j'}, {consomme: 'non renseigné', atterrissage: 'non calculé'}) }}
-            {{ m.detailMarge('marge-vendue', 'la marge vendue', i.margeVendue, masquee) }}
-            {{ m.detailMarge('marge-a-terminaison', 'la marge à terminaison', marge) }}
-        </twig:Carte>
+</div>
+{% else %}
+<div {{ attributes.defaults({class: 'fiche__indicateurs', 'data-indicateurs': ''}) }}>
+    <div class="fiche__kpis">
+        {% if i.atterrissage.valeur is null %}
+            <twig:CarteKpi libelle="Atterrissage" :absence="valeurAtterrissage" :note="noteAtterrissage" />
+        {% else %}
+            <twig:CarteKpi libelle="Atterrissage" :valeur="valeurAtterrissage" :note="noteAtterrissage" />
+        {% endif %}
+        {% if masquee %}
+            <twig:CarteKpi libelle="Marge à terminaison" :absence="absenceMasquee" :note="noteMarge" />
+        {% elseif marge.valeur is null %}
+            <twig:CarteKpi libelle="Marge à terminaison" :absence="valeurMarge" :note="noteMarge" />
+        {% else %}
+            <twig:CarteKpi libelle="Marge à terminaison" :valeur="valeurMarge" :note="noteMarge" />
+        {% endif %}
+        {% if masquee or facture is null %}
+            <twig:CarteKpi libelle="Facturé" :absence="absenceFacture" :note="noteFacture" />
+        {% else %}
+            <twig:CarteKpi libelle="Facturé" :valeur="valeurFacture" :note="noteFacture" />
+        {% endif %}
+        {% if i.avancement.valeur is null %}
+            <twig:CarteKpi libelle="Avancement" :absence="valeurAvancement" note="Consommé rapporté à l'atterrissage" />
+        {% else %}
+            <twig:CarteKpi libelle="Avancement" :valeur="valeurAvancement" note="Consommé rapporté à l'atterrissage" />
+        {% endif %}
     </div>
 </div>
+{% endif %}

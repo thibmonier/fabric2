@@ -52,7 +52,7 @@ final class ArbitrageContext implements Context
     #[When('sur l\'arbitrage, j\'envoie à l\'écran la demande :cause avec les options :a et :b pour le :echeance')]
     public function jEnvoieLaDemande(string $cause, string $a, string $b, string $echeance): void
     {
-        $this->navigateur->appeler('GET', '/projets/' . $this->projet);
+        $this->navigateur->appeler('GET', '/projets/' . $this->projet . '/arbitrage');
         ComposantLive::appeler($this->navigateur->client(), $this->navigateur->client()->getCrawler(), 'envoyer', ['cause' => $cause, 'optionA' => $a, 'optionB' => $b, 'echeance' => $echeance], 'DemandeArbitrage');
         $this->page = $this->navigateur->client()->getCrawler();
     }

@@ -95,6 +95,15 @@ final class EcheancierContext implements Context
         ($this->recalculer)($this->projet($nom));
     }
 
+    // US-040 : l'échéancier complet a son sous-écran ; la fiche n'en garde qu'un résumé.
+    #[When('sur l\'échéancier, j\'ouvre l\'échéancier complet du projet :nom')]
+    public function jOuvreLEcheancierComplet(string $nom): void
+    {
+        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom) . '/echeancier');
+        Verifier::egal(200, $this->navigateur->reponse()->getStatusCode(), 'Statut du sous-écran de l\'échéancier.');
+        $this->fiche = $this->navigateur->client()->getCrawler();
+    }
+
     #[When('sur l\'échéancier, j\'ouvre la fiche du projet :nom')]
     public function jOuvreLaFiche(string $nom): void
     {
