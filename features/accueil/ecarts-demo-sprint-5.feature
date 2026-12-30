@@ -15,7 +15,7 @@ Fonctionnalité: Décisions à prendre : variation de la semaine et tendance
     Et sur les décisions, le projet "Portail" de "camille-cp" est "critique"
     Et sur l'accueil du directeur, l'atterrissage du projet "Portail" est de "80.00" jours dimanche dernier et de "77.50" jours aujourd'hui
     Quand sur les décisions, j'ouvre l'accueil
-    Alors sur l'accueil du directeur, la décision du projet "Portail" donne la variation "−2,50 j"
+    Alors sur l'accueil du directeur, la décision du projet "Portail" donne la variation "−2,5 j"
     Et sur l'accueil du directeur, la décision du projet "Portail" montre la courbe d'atterrissage
 
   @ecran @api
