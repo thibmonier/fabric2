@@ -51,11 +51,9 @@ final class AlertesFixturesTest extends KernelTestCase
 
         self::assertGreaterThanOrEqual(1, $connexion->fetchOne("SELECT COUNT(*) FROM projet p WHERE $derniere = 'rouge'"), 'Au moins un projet critique.');
         self::assertGreaterThanOrEqual(1, $connexion->fetchOne("SELECT COUNT(*) FROM projet p WHERE $derniere = 'orange' AND EXISTS (SELECT 1 FROM point_hebdo h WHERE h.projet_id = p.id AND h.semaine = :lundi)", ['lundi' => $lundi]), 'Au moins un orange analysé cette semaine.');
-        self::assertGreaterThanOrEqual(1, $connexion->fetchOne("SELECT COUNT(*) FROM point_hebdo WHERE semaine = :lundi", ['lundi' => $lundi]));
-        self::assertLessThan(
-            (int) $connexion->fetchOne('SELECT COUNT(*) FROM projet'),
-            (int) $connexion->fetchOne("SELECT COUNT(DISTINCT projet_id) FROM alerte WHERE regle = 'point_hebdo_manquant' AND close_le IS NULL"),
-            'Tous les projets ne sont pas en alerte de point hebdomadaire manquant.',
-        );
+        self::assertGreaterThanOrEqual(1, $connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo WHERE semaine = :lundi', ['lundi' => $lundi]));
+        $manquants = $connexion->fetchOne("SELECT COUNT(DISTINCT projet_id) FROM alerte WHERE regle = 'point_hebdo_manquant' AND close_le IS NULL");
+        $projets = $connexion->fetchOne('SELECT COUNT(*) FROM projet');
+        self::assertTrue(is_numeric($manquants) && is_numeric($projets) && $manquants < $projets, 'Tous les projets ne sont pas en alerte de point hebdomadaire manquant.');
     }
 }
