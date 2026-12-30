@@ -6,12 +6,15 @@ namespace App\Tests\Support\Projet;
 
 use App\Projet\Domain\Alerte;
 use App\Projet\Domain\AlerteRepository;
+use App\Projet\Domain\AlerteVue;
+use App\Projet\Domain\FiltreAlertes;
 use App\Projet\Domain\Echeance;
 use App\Projet\Domain\EcheanceRepository;
 use App\Projet\Domain\NiveauAlerte;
 use App\Projet\Domain\SeuilsAlertes;
 use App\Projet\Domain\SeuilsEcheance;
 use App\Projet\Domain\SeuilsRepository;
+use App\Shared\Domain\PerimetreProjets;
 
 /** Les trois ports de l'échéancier (échéances, alertes, seuils) en mémoire. */
 final class EcheancesEnMemoire implements EcheanceRepository, AlerteRepository, SeuilsRepository
@@ -73,5 +76,25 @@ final class EcheancesEnMemoire implements EcheanceRepository, AlerteRepository, 
     public function alertes(): SeuilsAlertes
     {
         return SeuilsAlertes::parDefaut();
+    }
+
+    public function ouvertes(PerimetreProjets $perimetre, FiltreAlertes $filtre, \DateTimeImmutable $maintenant, int $limite, int $decalage): array
+    {
+        return [];
+    }
+
+    public function compterOuvertes(PerimetreProjets $perimetre, FiltreAlertes $filtre, \DateTimeImmutable $maintenant): int
+    {
+        return 0;
+    }
+
+    public function closes(PerimetreProjets $perimetre, int $limite): array
+    {
+        return [];
+    }
+
+    public function trouver(string $id): ?AlerteVue
+    {
+        return null;
     }
 }
