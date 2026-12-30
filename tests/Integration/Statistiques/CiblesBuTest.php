@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Statistiques;
 
 use App\Statistiques\Domain\CiblesBu;
-use App\Statistiques\Domain\CiblesBuRepository;
+use App\Statistiques\Infrastructure\Doctrine\DbalCiblesBuRepository;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -53,7 +53,7 @@ final class CiblesBuTest extends KernelTestCase
 
     private function cibles(): CiblesBu
     {
-        return self::getContainer()->get(CiblesBuRepository::class)->cibles();
+        return (new DbalCiblesBuRepository($this->connexion()))->cibles();
     }
 
     private function poser(string $regle, string $valeur, string $unite, string $depuis): void
