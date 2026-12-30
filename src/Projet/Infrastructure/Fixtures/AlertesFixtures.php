@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-016, US-017
+// Story: US-016, US-017, US-018
 
 namespace App\Projet\Infrastructure\Fixtures;
 
@@ -24,8 +24,9 @@ final class AlertesFixtures extends Fixture implements DependentFixtureInterface
     /** @return list<class-string> */
     public function getDependencies(): array
     {
-        // Nom en texte : Deptrac interdit à Projet de dépendre du contexte Integration, mais les alertes se calculent sur les projets importés.
-        return ['App\\Integration\\Infrastructure\\Fixtures\\JeuFictifFixtures'];
+        // Noms en texte : Deptrac interdit à Projet de dépendre du contexte Integration, mais les alertes se calculent sur les projets importés
+        // et sur leurs points hebdomadaires (le point manquant n'existe que pour un projet déjà suivi).
+        return ['App\\Integration\\Infrastructure\\Fixtures\\JeuFictifFixtures', 'App\\Integration\\Infrastructure\\Fixtures\\PointsHebdoFixtures'];
     }
 
     /** @return list<string> */

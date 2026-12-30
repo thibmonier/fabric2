@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-007, US-011, US-014, US-015
+// Story: US-003, US-007, US-011, US-014, US-015, US-018
 
 namespace App\Projet\Presentation;
 
@@ -21,6 +21,12 @@ final readonly class DroitProjets
         if (!$this->autorisations->isGranted('PROJETS_LISTER')) {
             throw new AccessDeniedException();
         }
+    }
+
+    /** Le bloc « Décisions à prendre » : le directeur seul, à l'écran comme dans l'API. */
+    public function peutVoirDecisions(): bool
+    {
+        return $this->autorisations->isGranted('DECISIONS_VOIR');
     }
 
     /** @throws AccessDeniedException */

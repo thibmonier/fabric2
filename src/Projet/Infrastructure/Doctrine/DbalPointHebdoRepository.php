@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-011, US-012, US-013
+// Story: US-011, US-012, US-013, US-018
 
 namespace App\Projet\Infrastructure\Doctrine;
 
@@ -90,6 +90,20 @@ final readonly class DbalPointHebdoRepository implements PointHebdoRepository
         );
 
         return array_values(array_filter($ids, \is_string(...)));
+    }
+
+    public function deLaSemaineDesProjets(array $projetIds, \DateTimeImmutable $semaine): array
+    {
+        if ([] === $projetIds) {
+            return [];
+        }
+        $lignes = $this->connexion->fetchAllAssociative(
+            self::LECTURE . ' WHERE p.semaine = :semaine AND p.projet_id IN (:ids)',
+            ['semaine' => $semaine->format('Y-m-d'), 'ids' => $projetIds],
+            ['ids' => ArrayParameterType::STRING],
+        );
+
+        return array_column(array_map(static fn(PointHebdo $p): array => [$p->projetId, $p], $this->hydrater($lignes)), 1, 0);
     }
 
     public function precedent(string $projetId, \DateTimeImmutable $avant): ?PointHebdo

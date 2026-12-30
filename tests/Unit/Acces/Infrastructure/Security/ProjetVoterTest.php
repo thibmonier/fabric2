@@ -58,6 +58,9 @@ final class ProjetVoterTest extends TestCase
         yield 'CP liste' => [Role::ChefDeProjet, 'PROJETS_LISTER', null, $accorde];
         yield 'DP liste' => [Role::Directeur, 'PROJETS_LISTER', null, $accorde];
         yield 'administrateur ne liste pas' => [Role::Administrateur, 'PROJETS_LISTER', null, $refuse];
+        yield 'DP voit les décisions à prendre' => [Role::Directeur, 'DECISIONS_VOIR', null, $accorde];
+        yield 'CP ne voit pas les décisions à prendre' => [Role::ChefDeProjet, 'DECISIONS_VOIR', null, $refuse];
+        yield 'administrateur ne voit pas les décisions à prendre' => [Role::Administrateur, 'DECISIONS_VOIR', null, $refuse];
     }
 
     public function testSansSessionToutEstRefuse(): void

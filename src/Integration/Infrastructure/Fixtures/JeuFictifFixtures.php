@@ -97,7 +97,7 @@ final class JeuFictifFixtures extends Fixture implements DependentFixtureInterfa
             return;
         }
         $lots = $this->connexion->fetchAllAssociative(
-            'SELECT l.id, ROUND(l.budget_jours / 3, 2) AS jours, p.chef_projet_code FROM lot l JOIN projet p ON p.id = l.projet_id WHERE p.code IN (:codes) AND l.budget_jours IS NOT NULL',
+            'SELECT l.id, ROUND(l.budget_jours / 3, 2) AS jours, p.chef_projet_code, p.code FROM lot l JOIN projet p ON p.id = l.projet_id WHERE p.code IN (:codes) AND l.budget_jours IS NOT NULL',
             ['codes' => self::PROJETS_AVEC_RESTE_A_FAIRE],
             ['codes' => \Doctrine\DBAL\ArrayParameterType::STRING],
         );
@@ -108,7 +108,8 @@ final class JeuFictifFixtures extends Fixture implements DependentFixtureInterfa
                 'jours' => $lot['jours'],
                 'commentaire' => 'Reste à faire de démonstration',
                 'saisi_par' => $lot['chef_projet_code'],
-                'saisi_le' => $this->horloge->maintenant()->format('Y-m-d H:i:sP'),
+                // PRJ-008 : saisie ancienne de 20 jours, donc « reste à faire non actualisé » (à surveiller, seuils 14 et 28 jours) pour la démonstration (US-018).
+                'saisi_le' => $this->horloge->maintenant()->modify('PRJ-008' === $lot['code'] ? '-20 days' : 'now')->format('Y-m-d H:i:sP'),
             ]);
         }
     }
