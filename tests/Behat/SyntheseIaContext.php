@@ -118,7 +118,7 @@ final class SyntheseIaContext implements Context
     #[When('sur la synthèse du point, je note le texte proposé')]
     public function jeNoteLeTexte(): void
     {
-        $this->texteApi = (string) $this->navigateur->reponseJson()['texte'];
+        $this->texteApi = $this->texte($this->navigateur->reponseJson()['texte'] ?? null);
     }
 
     #[Then('sur la synthèse du point, l\'écran affiche une proposition marquée :etiquette')]
@@ -139,8 +139,8 @@ final class SyntheseIaContext implements Context
     #[Then('sur la synthèse du point, le projet :nom compte :points point(s) et :appels appel(s) d\'IA')]
     public function leProjetCompte(string $nom, int $points, int $appels): void
     {
-        Verifier::egal($points, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo WHERE projet_id = :p', ['p' => $this->projet($nom)]), 'Points du projet.');
-        Verifier::egal($appels, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM appel_ia'), 'Appels d\'IA journalisés.');
+        Verifier::egal($points, $this->entier($this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo WHERE projet_id = :p', ['p' => $this->projet($nom)])), 'Points du projet.');
+        Verifier::egal($appels, $this->entier($this->connexion->fetchOne('SELECT COUNT(*) FROM appel_ia')), 'Appels d\'IA journalisés.');
     }
 
     #[Then('sur la synthèse du point, le texte de l\'écran est celui de l\'API')]
@@ -197,7 +197,7 @@ final class SyntheseIaContext implements Context
     #[Then('sur la synthèse du point, :nombre appels d\'IA sont journalisés')]
     public function desAppelsJournalises(int $nombre): void
     {
-        Verifier::egal($nombre, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM appel_ia'), 'Appels d\'IA journalisés.');
+        Verifier::egal($nombre, $this->entier($this->connexion->fetchOne('SELECT COUNT(*) FROM appel_ia')), 'Appels d\'IA journalisés.');
     }
 
     #[Then('sur la synthèse du point, rien n\'a été envoyé au fournisseur')]
@@ -227,10 +227,17 @@ final class SyntheseIaContext implements Context
 
     private function assistant(): AssistantRedactionSimule
     {
-        $assistant = $this->navigateur->client()->getContainer()->get(AssistantRedactionSimule::class);
-        \assert($assistant instanceof AssistantRedactionSimule);
+        return $this->navigateur->client()->getContainer()->get(AssistantRedactionSimule::class);
+    }
 
-        return $assistant;
+    private function entier(mixed $valeur): int
+    {
+        return \is_int($valeur) || \is_string($valeur) ? (int) $valeur : throw new \LogicException('Entier attendu.');
+    }
+
+    private function texte(mixed $valeur): string
+    {
+        return \is_string($valeur) ? $valeur : throw new \LogicException('Texte attendu.');
     }
 
     private function ecran(): Crawler

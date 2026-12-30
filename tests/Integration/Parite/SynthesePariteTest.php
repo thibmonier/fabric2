@@ -63,7 +63,7 @@ final class SynthesePariteTest extends WebTestCase
 
         self::assertCount(1, $page->filter('[data-synthese-plafond]'));
         self::assertCount(0, $page->filter('[data-proposition]'));
-        self::assertSame(20, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM appel_ia'));
+        self::assertEquals(20, $this->connexion->fetchOne('SELECT COUNT(*) FROM appel_ia'));
     }
 
     public function testLaFonctionCoupeeEstRefuseeParLesDeuxCanaux(): void
@@ -85,7 +85,10 @@ final class SynthesePariteTest extends WebTestCase
         $this->client->jsonRequest('POST', '/api/v1/projets/' . $this->projet . '/points-hebdo/synthese', ['statutGlobal' => 'vert', 'cotations' => $axes], ['HTTP_ACCEPT' => 'application/json']);
         $corps = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
 
-        return \is_array($corps) ? $corps : [];
+        self::assertIsArray($corps);
+
+        /** @var array<string, mixed> $corps */
+        return $corps;
     }
 
     private function ecran(string $action): \Symfony\Component\DomCrawler\Crawler

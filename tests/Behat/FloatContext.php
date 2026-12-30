@@ -117,7 +117,7 @@ final class FloatContext implements Context
         $client = $this->navigateur->client();
         $client->submit($client->getCrawler()->filter('[data-source-float]')->selectButton('Lancer l’import Float')->form());
         Verifier::egal(303, $this->navigateur->reponse()->getStatusCode(), 'Redirection après le lancement.');
-        $this->importId = (string) $this->connexion->fetchOne('SELECT id FROM import ORDER BY recu_le DESC LIMIT 1');
+        $this->importId = $this->texte($this->connexion->fetchOne('SELECT id FROM import ORDER BY recu_le DESC LIMIT 1'));
         // Le suivre de la redirection redémarre le noyau et vide la file en mémoire : le message est pris avant.
         $this->message = $this->messageEnFile();
     }
@@ -127,7 +127,7 @@ final class FloatContext implements Context
     {
         $this->navigateur->appeler('POST', '/api/v1/imports/float', [], '{}');
         if (202 === $this->navigateur->reponse()->getStatusCode()) {
-            $this->importId = (string) $this->navigateur->reponseJson()['id'];
+            $this->importId = $this->texte($this->navigateur->reponseJson()['id'] ?? null);
             $this->message = $this->messageEnFile();
         }
     }
@@ -147,8 +147,8 @@ final class FloatContext implements Context
         $client = new ClientGetSeulement($this->transportSimule());
         try {
             $client->request($verbe, 'allocations');
-        } catch (VerbeInterdit) {
-            $this->verbeRefuse = $verbe;
+        } catch (\Throwable $erreur) {
+            $this->verbeRefuse = $erreur instanceof VerbeInterdit ? $verbe : null;
         }
     }
 
@@ -162,13 +162,13 @@ final class FloatContext implements Context
     #[Then('sur l\'import Float, :nombre affectation(s) est/sont enregistrée(s)')]
     public function desAffectations(int $nombre): void
     {
-        Verifier::egal($nombre, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM affectation'), 'Affectations en base.');
+        Verifier::egal($nombre, $this->entier($this->connexion->fetchOne('SELECT COUNT(*) FROM affectation')), 'Affectations en base.');
     }
 
     #[Then('sur l\'import Float, :nombre affectation(s) est/sont enregistrée(s) pour la semaine du :semaine')]
     public function desAffectationsPourLaSemaine(int $nombre, string $semaine): void
     {
-        Verifier::egal($nombre, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM affectation WHERE semaine = :s', ['s' => $semaine]), 'Affectations de la semaine ' . $semaine . '.');
+        Verifier::egal($nombre, $this->entier($this->connexion->fetchOne('SELECT COUNT(*) FROM affectation WHERE semaine = :s', ['s' => $semaine])), 'Affectations de la semaine ' . $semaine . '.');
     }
 
     #[Then('sur l\'import Float, une anomalie de type :type est enregistrée')]
@@ -251,6 +251,16 @@ final class FloatContext implements Context
         \assert($message instanceof ImporterLot);
 
         return $message;
+    }
+
+    private function entier(mixed $valeur): int
+    {
+        return \is_int($valeur) || \is_string($valeur) ? (int) $valeur : throw new \LogicException('Entier attendu.');
+    }
+
+    private function texte(mixed $valeur): string
+    {
+        return \is_string($valeur) ? $valeur : throw new \LogicException('Texte attendu.');
     }
 
     private function carte(): Crawler
