@@ -1,0 +1,175 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Integration\Projet;
+
+use App\Acces\Domain\Role;
+use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Projet\Domain\Ia\AssistantRedaction;
+use App\Tests\Support\Projet\BaseProjets;
+use App\Tests\Support\Projet\ComposantLive;
+use App\Tests\Support\Projet\IaEnMemoire;
+use Doctrine\DBAL\Connection;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Uid\Uuid;
+use Zenstruck\Foundry\Test\Factories;
+use Zenstruck\Foundry\Test\ResetDatabase;
+
+// US-025 : bloc « 4. Synthèse » du point hebdomadaire (Live Component PointHebdo), mêmes handlers que l'API ; six états de la maquette.
+final class SyntheseEcranTest extends WebTestCase
+{
+    use Factories;
+    use ResetDatabase;
+
+    private KernelBrowser $client;
+    private Connection $connexion;
+    private string $projet;
+
+    protected function setUp(): void
+    {
+        $_SERVER['IA_ACTIVE'] = '1';
+        $this->client = self::createClient([], ['HTTPS' => 'on']);
+        UtilisateurFactory::createOne(['code' => 'camille-cp', 'nom' => 'Camille', 'role' => Role::ChefDeProjet]);
+        $this->connexion = self::getContainer()->get(Connection::class);
+        $this->projet = (new BaseProjets($this->connexion))->creerProjet('camille-cp', '94500', '135');
+    }
+
+    protected function tearDown(): void
+    {
+        $_SERVER['IA_ACTIVE'] = '1';
+    }
+
+    public function testAvantLaDemandeLeBoutonEtLeCompteurSontAffiches(): void
+    {
+        $this->ouvrir();
+
+        $page = $this->client->getCrawler();
+        self::assertSame('4. Synthèse', trim($page->filter('[data-synthese] h2')->text()));
+        self::assertCount(1, $page->filter('[data-proposer-synthese]:not([disabled])'));
+        self::assertStringContainsString('0 proposition demandée aujourd’hui sur 20', $page->filter('[data-compteur-synthese]')->text());
+        self::assertCount(0, $page->filter('[data-proposition]'));
+        self::assertCount(1, $page->filter('textarea#synthese'));
+        self::assertCount(1, $page->filter('[data-chargement-synthese][hidden]'));
+    }
+
+    public function testLaPropositionEstAReliredEtRienNEstEnregistre(): void
+    {
+        $this->ouvrir();
+
+        $this->appeler('proposerSynthese', ['synthese' => '']);
+
+        self::assertResponseIsSuccessful();
+        $page = $this->client->getCrawler();
+        self::assertStringContainsString('Proposition générée, à relire', $page->filter('[data-proposition-etiquette]')->text());
+        self::assertStringContainsString('Proposition simulée', trim($page->filter('textarea#proposition')->text()));
+        self::assertCount(1, $page->filter('[data-utiliser-proposition]'));
+        self::assertCount(1, $page->filter('[data-ignorer-proposition]'));
+        self::assertSame('0', (string) $this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo'));
+        self::assertSame('1', (string) $this->connexion->fetchOne('SELECT COUNT(*) FROM appel_ia'));
+    }
+
+    public function testUtiliserLaPropositionLaCopieDansLaSyntheseDuPoint(): void
+    {
+        $this->ouvrir();
+        $this->appeler('proposerSynthese', []);
+
+        $this->appeler('utiliserProposition', ['proposition' => 'Texte relu et corrigé par la cheffe de projet.']);
+
+        $page = $this->client->getCrawler();
+        self::assertSame('Texte relu et corrigé par la cheffe de projet.', trim($page->filter('textarea#synthese')->text()));
+        self::assertCount(0, $page->filter('[data-proposition]'));
+        self::assertSame('0', (string) $this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo'));
+
+        $this->appeler('publier', ['synthese' => 'Texte relu et corrigé par la cheffe de projet.']);
+        self::assertSame('Texte relu et corrigé par la cheffe de projet.', $this->connexion->fetchOne('SELECT synthese FROM point_hebdo'));
+        self::assertSame('camille-cp', $this->connexion->fetchOne('SELECT saisi_par FROM point_hebdo'));
+    }
+
+    public function testIgnorerLaPropositionLaisseLaSyntheseTelleQuelle(): void
+    {
+        $this->ouvrir();
+        $this->appeler('proposerSynthese', ['synthese' => 'Ma note']);
+
+        $this->appeler('ignorerProposition', []);
+
+        $page = $this->client->getCrawler();
+        self::assertCount(0, $page->filter('[data-proposition]'));
+        self::assertSame('Ma note', trim($page->filter('textarea#synthese')->text()));
+    }
+
+    public function testLePlafondAtteintDesactiveLeBoutonEtLeDit(): void
+    {
+        for ($i = 0; $i < 20; ++$i) {
+            $this->connexion->insert('appel_ia', ['id' => Uuid::v7()->toRfc4122(), 'profil' => 'camille-cp', 'appele_le' => (new \DateTimeImmutable())->format('c'), 'taille_entree' => 10, 'duree_ms' => 1, 'resultat' => 'ok']);
+        }
+        $this->ouvrir();
+
+        $page = $this->client->getCrawler();
+        self::assertStringContainsString('Plafond atteint : 20 propositions demandées aujourd’hui.', $page->filter('[data-synthese-plafond]')->text());
+        self::assertCount(1, $page->filter('[data-proposer-synthese][disabled]'));
+        self::assertCount(1, $page->filter('textarea#synthese'));
+    }
+
+    public function testLePlafondAtteintEnCoursDeSaisieEstAnnonce(): void
+    {
+        $this->ouvrir();
+        for ($i = 0; $i < 20; ++$i) {
+            $this->connexion->insert('appel_ia', ['id' => Uuid::v7()->toRfc4122(), 'profil' => 'camille-cp', 'appele_le' => (new \DateTimeImmutable())->format('c'), 'taille_entree' => 10, 'duree_ms' => 1, 'resultat' => 'ok']);
+        }
+
+        $this->appeler('proposerSynthese', []);
+
+        self::assertCount(1, $this->client->getCrawler()->filter('[data-synthese-plafond]'));
+        self::assertCount(0, $this->client->getCrawler()->filter('[data-proposition]'));
+    }
+
+    public function testUnFournisseurIndisponibleDitQueLePointNEstPasModifie(): void
+    {
+        $this->client->disableReboot();
+        $panne = new IaEnMemoire();
+        $panne->enPanne = true;
+        self::getContainer()->set(AssistantRedaction::class, $panne);
+        $this->ouvrir();
+
+        $this->appeler('proposerSynthese', ['synthese' => 'Ma note']);
+
+        $page = $this->client->getCrawler();
+        self::assertStringContainsString('La proposition est momentanément indisponible.', $page->filter('[data-synthese-indisponible]')->text());
+        self::assertSame('Ma note', trim($page->filter('textarea#synthese')->text()));
+        self::assertStringContainsString('Réessayer', $page->filter('[data-proposer-synthese]')->text());
+        self::assertSame('0', (string) $this->connexion->fetchOne('SELECT COUNT(*) FROM point_hebdo'));
+    }
+
+    public function testFonctionCoupeeSansBoutonAvecSonMessage(): void
+    {
+        $_SERVER['IA_ACTIVE'] = '0';
+        $this->ouvrir();
+
+        $page = $this->client->getCrawler();
+        self::assertCount(0, $page->filter('[data-proposer-synthese]'));
+        self::assertStringContainsString('La proposition de synthèse est désactivée sur cette instance', $page->filter('[data-synthese-desactivee]')->text());
+        self::assertCount(1, $page->filter('textarea#synthese'));
+    }
+
+    public function testAucunStyleEnLigne(): void
+    {
+        $this->ouvrir();
+
+        self::assertStringNotContainsString('style=', (string) $this->client->getResponse()->getContent());
+    }
+
+    /** @param array<string, string> $modifies */
+    private function appeler(string $action, array $modifies): void
+    {
+        ComposantLive::appeler($this->client, $this->client->getCrawler(), $action, $modifies, 'PointHebdo');
+    }
+
+    private function ouvrir(): void
+    {
+        $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'camille-cp']);
+        $this->client->request('GET', '/projets/' . $this->projet . '/point-hebdomadaire');
+        self::assertResponseIsSuccessful();
+    }
+}

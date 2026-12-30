@@ -44,7 +44,7 @@ final class PointHebdoEcranTest extends WebTestCase
 
         $page = $this->client->getCrawler();
         $titres = $page->filter('h2')->each(static fn(Crawler $h): string => trim($h->text()));
-        foreach (['1. Reste à faire', '2. Santé du projet', '3. Statut global', '4. Note pour le directeur de projet', 'Importé cette semaine'] as $titre) {
+        foreach (['1. Reste à faire', '2. Santé du projet', '3. Statut global', '4. Synthèse', 'Importé cette semaine'] as $titre) {
             self::assertContains($titre, $titres);
         }
         self::assertSame('98,00 j', trim($page->filter('[data-importe=consomme]')->text()));
