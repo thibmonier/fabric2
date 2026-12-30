@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Integration\Application;
 
 use App\Integration\Application\ListerEchecs\ListerEchecsHandler;
-use App\Integration\Domain\EchecTraitement;
 use App\Integration\Domain\EchecsTraitement;
+use App\Integration\Domain\EchecTraitement;
 use PHPUnit\Framework\TestCase;
 
 // US-016 CA-5 : l'écran Imports liste les traitements en échec, le plus récent d'abord.

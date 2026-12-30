@@ -29,5 +29,5 @@ use ApiPlatform\OpenApi\Model\Response;
 final readonly class AccueilApi
 {
     /** @param array{total: int, alertes: list<AlerteApi>} $alertes */
-    public function __construct(public string $profil, public int $projets, public array $alertes) {}
+    public function __construct(public int $projets, public array $alertes) {}
 }

@@ -32,7 +32,11 @@ final class BaseAlertes
         return $id;
     }
 
-    /** Huit alertes sur deux projets : 3 critiques et 5 à surveiller, de dates distinctes. @return list<string> identifiants dans l'ordre de gravité puis d'ancienneté */
+    /**
+     * Huit alertes sur deux projets : 3 critiques et 5 à surveiller, de dates distinctes.
+     *
+     * @return list<string> identifiants dans l'ordre de gravité puis d'ancienneté
+     */
     public function huit(string $projetA, string $projetB): array
     {
         $ouvertes = [

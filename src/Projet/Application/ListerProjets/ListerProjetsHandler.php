@@ -7,9 +7,9 @@ declare(strict_types=1);
 namespace App\Projet\Application\ListerProjets;
 
 use App\Projet\Domain\ColonneTri;
-use App\Projet\Domain\ProjetConsomme;
 use App\Projet\Domain\PointHebdo;
 use App\Projet\Domain\PointHebdoRepository;
+use App\Projet\Domain\ProjetConsomme;
 use App\Projet\Domain\ProjetLecture;
 use App\Projet\Domain\SanteProjets;
 use App\Projet\Domain\StatutCalcule;

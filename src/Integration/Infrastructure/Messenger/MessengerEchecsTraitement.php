@@ -6,8 +6,8 @@ declare(strict_types=1);
 
 namespace App\Integration\Infrastructure\Messenger;
 
-use App\Integration\Domain\EchecTraitement;
 use App\Integration\Domain\EchecsTraitement;
+use App\Integration\Domain\EchecTraitement;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
@@ -35,14 +35,14 @@ final readonly class MessengerEchecsTraitement implements EchecsTraitement
 
     public function tous(): array
     {
-        $enveloppes = [...$this->file->all(self::MAX)];
+        $enveloppes = array_values([...$this->file->all(self::MAX)]);
         $projets = $this->nomsDesProjets($enveloppes);
         $echecs = [];
         foreach ($enveloppes as $enveloppe) {
             $message = $enveloppe->getMessage();
             $projetId = property_exists($message, 'projetId') && \is_string($message->projetId) ? $message->projetId : null;
             $echecs[] = new EchecTraitement(
-                (string) $enveloppe->last(TransportMessageIdStamp::class)?->getId(),
+                \is_scalar($id = $enveloppe->last(TransportMessageIdStamp::class)?->getId()) ? (string) $id : '',
                 (new \ReflectionClass($message))->getShortName(),
                 $projetId,
                 null === $projetId ? null : ($projets[$projetId] ?? null),

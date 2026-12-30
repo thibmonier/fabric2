@@ -89,11 +89,10 @@ final class AlertesApiTest extends WebTestCase
 
         $accueil = $this->json('/api/v1/accueil');
 
-        self::assertSame('CP', $accueil['profil']);
         self::assertSame(2, $accueil['projets']);
         self::assertIsArray($accueil['alertes']);
         self::assertSame(8, $accueil['alertes']['total']);
-        self::assertSame(\array_slice($ids, 0, 5), array_map(static fn($a): mixed => \is_array($a) ? $a['id'] : null, $accueil['alertes']['alertes']));
+        self::assertSame(\array_slice($ids, 0, 5), array_column((array) $accueil['alertes']['alertes'], 'id'));
     }
 
     public function testSansSessionOuSansPerimetreLApiRefuse(): void

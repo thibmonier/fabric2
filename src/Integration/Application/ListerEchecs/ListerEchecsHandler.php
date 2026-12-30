@@ -6,8 +6,8 @@ declare(strict_types=1);
 
 namespace App\Integration\Application\ListerEchecs;
 
-use App\Integration\Domain\EchecTraitement;
 use App\Integration\Domain\EchecsTraitement;
+use App\Integration\Domain\EchecTraitement;
 
 /** Échecs de traitement affichés sur l'écran Imports (droit IMPORTER exigé par l'appelant), le plus récent d'abord. */
 final readonly class ListerEchecsHandler

@@ -8,7 +8,6 @@ use App\Integration\Application\ListerEchecs\ListerEchecsHandler;
 use App\Projet\Application\EvaluerRegles\RecalculerProjetMessage;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\Event\WorkerRunningEvent;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
@@ -29,15 +28,16 @@ final class RecalculEnEchecTest extends KernelTestCase
         $bus = $conteneur->get(MessageBusInterface::class);
         $transport = $conteneur->get('test.messenger.transport.async');
         $evenements = $conteneur->get('event_dispatcher');
-        self::assertInstanceOf(MessageBusInterface::class, $bus);
         self::assertInstanceOf(InMemoryTransport::class, $transport);
-        self::assertInstanceOf(EventDispatcherInterface::class, $evenements);
         $bus->dispatch(new RecalculerProjetMessage(self::PROJET_INCONNU));
 
         // Comme « messenger:consume » : réessais par les écouteurs de Messenger (avec leur délai), arrêt dès que le message est en file d'échec (1 + 3 réessais, soit 7 s de délais).
         $debut = time();
-        $evenements->addListener(WorkerRunningEvent::class, static function (WorkerRunningEvent $e) use ($conteneur, $debut): void {
-            ('0' !== (string) $conteneur->get(Connection::class)->fetchOne("SELECT COUNT(*) FROM messenger_messages WHERE queue_name = 'failed'") || time() - $debut > 20) && $e->getWorker()->stop();
+        /** @var Connection $connexion */
+        $connexion = $conteneur->get(Connection::class);
+        $evenements->addListener(WorkerRunningEvent::class, static function (WorkerRunningEvent $e) use ($connexion, $debut): void {
+            $enEchec = $connexion->fetchOne("SELECT COUNT(*) FROM messenger_messages WHERE queue_name = 'failed'");
+            (\is_numeric($enEchec) && 0 < (int) $enEchec || time() - $debut > 20) && $e->getWorker()->stop();
         });
         (new Worker(['async' => $transport], $bus, $evenements))->run(['sleep' => 200000]);
 
@@ -49,6 +49,6 @@ final class RecalculEnEchecTest extends KernelTestCase
         self::assertSame('RecalculerProjetMessage', $echecs[0]->type);
         self::assertStringNotContainsString(self::PROJET_INCONNU, $echecs[0]->motif);
         self::assertStringContainsString('ProjetIntrouvable', $echecs[0]->motif);
-        self::assertEquals(0, $conteneur->get(Connection::class)->fetchOne('SELECT COUNT(*) FROM alerte'));
+        self::assertEquals(0, $connexion->fetchOne('SELECT COUNT(*) FROM alerte'));
     }
 }

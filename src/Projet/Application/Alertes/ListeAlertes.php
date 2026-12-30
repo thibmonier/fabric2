@@ -6,12 +6,12 @@ declare(strict_types=1);
 
 namespace App\Projet\Application\Alertes;
 
-/**
- * @param list<AlerteExpliquee> $ouvertes alertes ouvertes correspondant au filtre
- * @param int                   $totalOuvertes alertes ouvertes du périmètre, filtre ignoré
- * @param list<AlerteExpliquee> $closes les plus récemment closes (le filtre ne s'y applique pas)
- */
+/** Alertes ouvertes correspondant au filtre, total ouvert du périmètre (filtre ignoré) et alertes les plus récemment closes (le filtre ne s'y applique pas). */
 final readonly class ListeAlertes
 {
+    /**
+     * @param list<AlerteExpliquee> $ouvertes
+     * @param list<AlerteExpliquee> $closes
+     */
     public function __construct(public array $ouvertes, public int $totalOuvertes, public array $closes) {}
 }
