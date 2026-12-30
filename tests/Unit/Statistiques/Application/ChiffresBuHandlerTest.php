@@ -41,7 +41,7 @@ final class ChiffresBuHandlerTest extends TestCase
         self::assertSame(['tace', 'intercontrat', 'conges', 'ca_produit', 'marge', 'tjm_realise', 'carnet', 'facturation'], array_map(static fn(ChiffreBu $c): string => $c->code, $chiffres->chiffres));
         self::assertSame('82.00', $this->chiffre($chiffres, 'tace')->valeur?->enTexte());
         self::assertSame('15.00', $this->chiffre($chiffres, 'intercontrat')->valeur?->enTexte());
-        self::assertSame('10.00', $this->chiffre($chiffres, 'conges')->valeur?->enTexte());
+        self::assertSame('9.09', $this->chiffre($chiffres, 'conges')->valeur?->enTexte());
         self::assertSame('260000.00', $this->chiffre($chiffres, 'ca_produit')->valeur?->enTexte());
         self::assertSame('40.00', $this->chiffre($chiffres, 'marge')->valeur?->enTexte());
         self::assertSame('650.00', $this->chiffre($chiffres, 'tjm_realise')->valeur?->enTexte());
@@ -74,7 +74,7 @@ final class ChiffresBuHandlerTest extends TestCase
 
     public function testCA3LaTendanceCouvreSixMoisDuPlusAncienAuMoisDemande(): void
     {
-        $this->lecture->declarer('2026-12', $this->decembre())->declarer('2026-10', $this->decembre(joursFacturables: '90', disponible: '100'));
+        $this->lecture->declarer('2026-12', $this->decembre())->declarer('2026-10', $this->decembre(joursFacturables: '90', disponible: '100', mois: '2026-10'));
 
         $tace = $this->chiffre($this->handler()(), 'tace');
 
@@ -90,7 +90,7 @@ final class ChiffresBuHandlerTest extends TestCase
 
     public function testUnMoisPasseSeDemandeParSonIdentifiant(): void
     {
-        $this->lecture->declarer('2026-10', $this->decembre(joursFacturables: '90', disponible: '100'));
+        $this->lecture->declarer('2026-10', $this->decembre(joursFacturables: '90', disponible: '100', mois: '2026-10'));
 
         $chiffres = $this->handler()('2026-10');
 
@@ -177,11 +177,11 @@ final class ChiffresBuHandlerTest extends TestCase
         return new ChiffresBuHandler($this->lecture, CiblesBuEnMemoire::parDefaut(), new MasquageEnMemoire($role), new HorlogeFixe());
     }
 
-    private function decembre(string $joursFacturables = '164', string $disponible = '200'): MoisChiffres
+    private function decembre(string $joursFacturables = '164', string $disponible = '200', string $mois = '2026-12'): MoisChiffres
     {
-        $periode = Periode::mois(new \DateTimeImmutable('2026-12-01'), new \DateTimeImmutable('2026-12-28'));
+        $periode = Periode::mois(new \DateTimeImmutable($mois . '-01'), new \DateTimeImmutable('2026-12-28'));
 
-        // 10 personnes × 20 jours ouvrés = 200 ; 20 jours de congés ; 30 jours affectés de moins que le disponible.
+        // 200 jours disponibles (congés déduits), 20 jours de congés (20 ÷ 220), 170 jours affectés : 30 jours sans affectation.
         return new MoisChiffres(
             $periode,
             Quantite::depuis($joursFacturables),

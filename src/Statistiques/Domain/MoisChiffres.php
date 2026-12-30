@@ -1,0 +1,106 @@
+<?php
+
+declare(strict_types=1);
+
+// Story: US-020
+
+namespace App\Statistiques\Domain;
+
+/**
+ * Données brutes d'un mois et valeurs des huit chiffres qui s'en déduisent (ADR-009). Une donnée nulle n'a pas été importée : le chiffre est absent, jamais nul.
+ * `disponible` = personnes facturables × jours ouvrés − congés (nul sans personne facturable) ; `joursFacturables` nul sans aucun temps importé ;
+ * `affectes` nul sans aucune affectation ; `facture` nul sans échéance facturée.
+ */
+final readonly class MoisChiffres
+{
+    /**
+     * @param list<ProjetValorise> $projets
+     * @param list<ProjetCarnet>   $carnet
+     */
+    public function __construct(
+        public Periode $periode,
+        public ?Quantite $joursFacturables,
+        public ?Quantite $disponible,
+        public Quantite $conges,
+        public ?Quantite $affectes,
+        public int $personnes,
+        public array $projets,
+        public array $carnet,
+        public ?Quantite $facture,
+    ) {}
+
+    public static function vide(Periode $periode): self
+    {
+        return new self($periode, null, null, Quantite::zero(), null, 0, [], [], null);
+    }
+
+    public function tace(): ?Quantite
+    {
+        return null === $this->joursFacturables || null === $this->disponible ? null : Tace::calculer($this->joursFacturables, $this->disponible);
+    }
+
+    public function intercontrat(): ?Quantite
+    {
+        if (null === $this->affectes || null === $this->disponible || $this->disponible->estNul() || $this->disponible->estNegatif()) {
+            return null;
+        }
+        $sansAffectation = $this->disponible->moins($this->affectes);
+
+        // shortcut: les jours affectés ne sont pas plafonnés par personne ; un sur-staffing masque de l'intercontrat. À reprendre avec fait_quotidien_personne.
+        return Quantite::depuis(($sansAffectation->estNegatif() ? Quantite::zero() : $sansAffectation)->enPourcentDe($this->disponible));
+    }
+
+    public function conges(): ?Quantite
+    {
+        if (null === $this->disponible) {
+            return null;
+        }
+        $capacite = $this->disponible->plus($this->conges);
+
+        return $capacite->estNul() ? null : Quantite::depuis($this->conges->enPourcentDe($capacite));
+    }
+
+    public function caProduit(): ?Quantite
+    {
+        return CaProduit::total(array_map(static fn(ProjetValorise $p): ?Quantite => CaProduit::deProjet($p->montant, $p->budgetJours, $p->jours), $this->projets));
+    }
+
+    public function marge(): ?Quantite
+    {
+        return MargeBu::pourcentage($this->caProduit(), $this->coutDesJoursValorises());
+    }
+
+    public function tjmRealise(): ?Quantite
+    {
+        $valorises = array_filter($this->projets, static fn(ProjetValorise $p): bool => null !== CaProduit::deProjet($p->montant, $p->budgetJours, $p->jours));
+
+        return TjmRealise::calculer($this->caProduit(), array_reduce($valorises, static fn(Quantite $somme, ProjetValorise $p): Quantite => $somme->plus($p->jours), Quantite::zero()));
+    }
+
+    public function carnet(): ?Quantite
+    {
+        return CarnetCommandes::total(array_map(static fn(ProjetCarnet $p): ?Quantite => CarnetCommandes::deProjet($p->montant, $p->consomme, $p->resteAFaire), $this->carnet));
+    }
+
+    public function facturation(): ?Quantite
+    {
+        return $this->facture;
+    }
+
+    /** Un seul tarif manquant rend le coût, donc la marge, non calculables : jamais une marge trompeuse. */
+    private function coutDesJoursValorises(): ?Quantite
+    {
+        $couts = [];
+        foreach ($this->projets as $projet) {
+            if (null === CaProduit::deProjet($projet->montant, $projet->budgetJours, $projet->jours)) {
+                continue;
+            }
+            if (null === $projet->cout) {
+                return null;
+            }
+            $couts[] = $projet->cout;
+        }
+
+        return Somme::des($couts);
+    }
+}
