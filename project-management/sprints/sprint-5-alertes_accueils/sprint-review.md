@@ -14,7 +14,7 @@
 
 > Chaque profil arrive sur un accueil qui montre ses alertes expliquées ou ses décisions à prendre, avec le rouge automatique, l'activité des 4 semaines et la facturation en retard ; les fichiers d'agrégation sont découpés par module et la suite de qualité tient sous 5 minutes.
 
-**Statut : ⚠️ atteint en code, pas encore sur demo.** Les 28 points sont livrés et vérifiés en local ; la démonstration sur demo (TASK-243) ne peut avoir lieu qu'après le merge et le rechargement des données fictives. L'objectif, formulé « sur demo », n'est donc pas encore atteint.
+**Statut : ✅ atteint.** Les 28 points sont livrés (PR #17, `8474093`) et la démonstration a eu lieu sur demo le 30/12/2026 (TASK-243), sur le jeu fictif rechargé.
 
 ## Stories livrées
 
@@ -70,11 +70,16 @@ Non vérifié : rendu mobile à 375 px (fenêtre non redimensionnable, iframes i
 
 ## Démonstration sur demo
 
-**Pas encore faite** (TASK-243). À faire après le merge de la PR #17 :
+Faite le 30/12/2026 (TASK-243) sur https://web-production-3a8342bf.up.railway.app, après le merge de la PR #17 (déploiement Railway en SUCCESS, `/sante` 200) et le rechargement du jeu fictif (`doctrine:fixtures:load --purge-with-truncate`) : 3 projets rouges, 3 orange, 6 verts.
 
-1. Poser sur Railway `DEMO_ACCES_UTILISATEUR` et `DEMO_ACCES_MOT_DE_PASSE_HASH` (commande dans le README) ; `TRUSTED_PROXIES` est déjà posée.
-2. Recharger le jeu fictif sur demo (nécessaire aux alertes, à la tendance et aux jalons).
-3. Parcours : Camille (CP) voit ses alertes expliquées et ouvre le détail ; Dominique (DP) voit les décisions à prendre, la facturation en retard et l'activité des 4 semaines.
+- **Connexion** : page sans menu ni en-tête ; une personne connectée qui ouvre `/connexion` revient sur son accueil.
+- **Camille, cheffe de projet** : « 4 alertes sur vos 3 projets », alertes classées par gravité avec leur explication et leur action, « À faire cette semaine », cartes dérive, marge, facturé et temps saisis ; liste `/alertes` avec filtres ; menu utilisateur et déconnexion.
+- **Dominique, directeur** : 4 cartes (décisions attendues, marge perdue 30,4 k€, intercontrat en S4, facturation en retard 48 450 €), « Décisions à prendre » (projets critiques non analysés, analysés, arbitrages ouverts, ligne « À surveiller »), réponse aux arbitrages, activité des 4 semaines avec intercontrat moyen 6,8 % et alerte de seuil sur la semaine 4.
+
+Écarts constatés, à reprendre au sprint 6 :
+- infobulle du graphique d'activité : libellés collés aux valeurs (« Ferme10 personnes ») et ligne « 0 personnes » en trop ; totaux en bout de barre coupés par le bord du graphique ;
+- carte « Facturation en retard » : le badge déborde de la carte à 1 470 px ;
+- « Décisions à prendre » : colonnes « Cette semaine » et « 8 semaines » vides (« — ») pour tous les projets.
 
 ## Reporté
 
