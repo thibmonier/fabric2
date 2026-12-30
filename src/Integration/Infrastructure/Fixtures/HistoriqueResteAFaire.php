@@ -31,20 +31,21 @@ final readonly class HistoriqueResteAFaire
     public function saisir(\DateTimeImmutable $maintenant): void
     {
         $lundi = $maintenant->setTimezone(new \DateTimeZone('Europe/Paris'))->modify('monday this week')->setTime(0, 0);
-        foreach (self::PLAN as $code => [$debut, $fin, $derniere]) {
-            $projet = $this->connexion->fetchAssociative('SELECT id, chef_projet_code FROM projet WHERE code = :code', ['code' => $code]);
-            if (false === $projet) {
-                continue;
+        foreach (self::PLAN as $code => $plan) {
+            $projet = $this->connexion->fetchNumeric('SELECT id, chef_projet_code FROM projet WHERE code = :code', ['code' => $code]);
+            if (false !== $projet && \is_string($projet[0]) && \is_string($projet[1])) {
+                $this->projet($projet[0], $projet[1], $lundi, $plan);
             }
-            $this->projet((string) $projet['id'], (string) $projet['chef_projet_code'], $lundi, $debut, $fin, $derniere);
         }
     }
 
-    private function projet(string $projet, string $saisiPar, \DateTimeImmutable $lundi, int $debut, int $fin, int $derniere): void
+    /** @param array{int, int, int} $plan dérive du début, dérive finale, dernière semaine saisie */
+    private function projet(string $projet, string $saisiPar, \DateTimeImmutable $lundi, array $plan): void
     {
-        $lots = $this->connexion->fetchAllAssociative('SELECT id, libelle, budget_jours FROM lot WHERE projet_id = :p ORDER BY libelle', ['p' => $projet]);
-        $vendu = (float) array_sum(array_column($lots, 'budget_jours'));
-        $consomme = fn(int $semaine): float => (float) $this->connexion->fetchOne('SELECT COALESCE(SUM(jours), 0) FROM temps WHERE projet_id = :p AND jour <= :j', ['p' => $projet, 'j' => $this->vendredi($lundi, $semaine)->format('Y-m-d')]);
+        [$debut, $fin, $derniere] = $plan;
+        $lots = $this->connexion->fetchAllAssociative('SELECT id, libelle FROM lot WHERE projet_id = :p ORDER BY libelle', ['p' => $projet]);
+        $vendu = $this->nombre('SELECT SUM(budget_jours) FROM lot WHERE projet_id = :p', ['p' => $projet]);
+        $consomme = fn(int $semaine): float => $this->nombre('SELECT COALESCE(SUM(jours), 0) FROM temps WHERE projet_id = :p AND jour <= :j', ['p' => $projet, 'j' => $this->vendredi($lundi, $semaine)->format('Y-m-d')]);
         $final = $consomme(self::SEMAINES - 1);
         $atterrissageFinal = $vendu * (1 + $fin / 10000);
         // Dernier reste saisi : il ferme l'atterrissage final avec le consommé de la fin ; avant lui, l'atterrissage suit sa trajectoire.
@@ -55,6 +56,14 @@ final readonly class HistoriqueResteAFaire
             $reste = $derniere === $semaine ? $dernierReste : max(0.0, $atterrissage - $consomme($semaine));
             $this->poser($lots, $saisiPar, $this->vendredi($lundi, $semaine)->setTime(16, 0), $reste);
         }
+    }
+
+    /** @param array<string, string> $parametres */
+    private function nombre(string $sql, array $parametres): float
+    {
+        $valeur = $this->connexion->fetchOne($sql, $parametres);
+
+        return is_numeric($valeur) ? (float) $valeur : throw new \UnexpectedValueException('Nombre attendu.');
     }
 
     private function trajectoire(float $vendu, int $debut, float $cible, int $semaine, int $derniere): float

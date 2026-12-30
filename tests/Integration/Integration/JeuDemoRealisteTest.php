@@ -39,31 +39,34 @@ final class JeuDemoRealisteTest extends KernelTestCase
 
         self::assertCount(12, $lignes);
         foreach ($lignes as $ligne) {
-            $vendu = (float) $ligne['vendu'];
-            $part = (float) $ligne['consomme'] / $vendu;
-            $derive = ((float) $ligne['consomme'] + (float) $ligne['reste'] - $vendu) / $vendu;
-            self::assertGreaterThanOrEqual(0.20, $part, $ligne['code'] . ' : consommé trop faible');
-            self::assertLessThanOrEqual(0.90, $part, $ligne['code'] . ' : consommé trop fort');
-            self::assertGreaterThanOrEqual(-0.05, $derive, $ligne['code'] . ' : dérive trop basse');
-            self::assertLessThanOrEqual(0.15, $derive, $ligne['code'] . ' : dérive trop haute');
+            $code = self::texte($ligne['code']);
+            $vendu = self::nombre($ligne['vendu']);
+            $consomme = self::nombre($ligne['consomme']);
+            $part = $consomme / $vendu;
+            $derive = ($consomme + self::nombre($ligne['reste']) - $vendu) / $vendu;
+            self::assertGreaterThanOrEqual(0.20, $part, $code . ' : consommé trop faible');
+            self::assertLessThanOrEqual(0.90, $part, $code . ' : consommé trop fort');
+            self::assertGreaterThanOrEqual(-0.05, $derive, $code . ' : dérive trop basse');
+            self::assertLessThanOrEqual(0.15, $derive, $code . ' : dérive trop haute');
         }
     }
 
     public function testLePortraitDeCamilleEtDuDirecteurRessembleAuxMaquettes(): void
     {
         $sante = "(SELECT sante_calculee FROM fait_quotidien_projet q WHERE q.projet_id = p.id AND q.sante_calculee IS NOT NULL ORDER BY q.jour DESC LIMIT 1)";
-        $parNiveau = static fn(array $lignes): array => array_count_values(array_column($lignes, 'sante'));
-        $tous = $parNiveau($this->connexion->fetchAllAssociative("SELECT $sante AS sante FROM projet p"));
-        $camille = $parNiveau($this->connexion->fetchAllAssociative("SELECT $sante AS sante FROM projet p WHERE chef_projet_code = 'camille-cp'"));
+        $niveaux = fn(string $filtre): array => array_map(static fn(array $l): string => self::texte($l['sante']), $this->lignes($filtre));
+        $compte = static fn(array $santes, string $niveau): int => \count(array_keys($santes, $niveau, true));
+        $tous = $niveaux('SELECT ' . $sante . ' AS sante FROM projet p');
+        $camille = $niveaux('SELECT ' . $sante . " AS sante FROM projet p WHERE chef_projet_code = 'camille-cp'");
 
-        self::assertSame(1, $camille['rouge'] ?? 0, 'Camille : un projet critique.');
-        self::assertGreaterThanOrEqual(1, $camille['orange'] ?? 0, 'Camille : au moins un projet à surveiller.');
-        self::assertLessThanOrEqual(2, $camille['orange'] ?? 0, 'Camille : deux projets à surveiller au plus.');
-        self::assertGreaterThanOrEqual(1, $camille['vert'] ?? 0, 'Camille : un projet sous contrôle.');
-        self::assertGreaterThanOrEqual(2, $tous['rouge'] ?? 0, 'Directeur : deux à trois projets critiques.');
-        self::assertLessThanOrEqual(3, $tous['rouge'] ?? 0, 'Directeur : deux à trois projets critiques.');
-        self::assertGreaterThanOrEqual(2, $tous['orange'] ?? 0, 'Directeur : quelques projets à surveiller.');
-        self::assertGreaterThanOrEqual($tous['rouge'] + $tous['orange'], $tous['vert'] ?? 0, 'Directeur : au moins la moitié des projets est verte.');
+        self::assertSame(1, $compte($camille, 'rouge'), 'Camille : un projet critique.');
+        self::assertGreaterThanOrEqual(1, $compte($camille, 'orange'), 'Camille : au moins un projet à surveiller.');
+        self::assertLessThanOrEqual(2, $compte($camille, 'orange'), 'Camille : deux projets à surveiller au plus.');
+        self::assertGreaterThanOrEqual(1, $compte($camille, 'vert'), 'Camille : un projet sous contrôle.');
+        self::assertGreaterThanOrEqual(2, $compte($tous, 'rouge'), 'Directeur : deux à trois projets critiques.');
+        self::assertLessThanOrEqual(3, $compte($tous, 'rouge'), 'Directeur : deux à trois projets critiques.');
+        self::assertGreaterThanOrEqual(2, $compte($tous, 'orange'), 'Directeur : quelques projets à surveiller.');
+        self::assertGreaterThanOrEqual($compte($tous, 'rouge') + $compte($tous, 'orange'), $compte($tous, 'vert'), 'Directeur : au moins la moitié des projets est verte.');
     }
 
     public function testLesCourbesOntHuitSemainesDHistoriqueDeTempsDeResteAFaireEtDeFaits(): void
@@ -97,5 +100,21 @@ final class JeuDemoRealisteTest extends KernelTestCase
         self::assertLessThan(15.0, (float) $moyenne->pourcentage->enTexte(), 'Intercontrat moyen sous le seuil critique.');
         self::assertSame(1, \count(array_filter($activite->semaines, static fn($s): bool => NiveauIntercontrat::Orange === $s->niveau)), 'Une semaine orange.');
         self::assertSame([], array_filter($activite->semaines, static fn($s): bool => NiveauIntercontrat::Rouge === $s->niveau), 'Aucune semaine critique.');
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function lignes(string $sql): array
+    {
+        return $this->connexion->fetchAllAssociative($sql);
+    }
+
+    private static function texte(mixed $valeur): string
+    {
+        return \is_string($valeur) ? $valeur : throw new \UnexpectedValueException('Texte attendu.');
+    }
+
+    private static function nombre(mixed $valeur): float
+    {
+        return is_numeric($valeur) ? (float) $valeur : throw new \UnexpectedValueException('Nombre attendu.');
     }
 }
