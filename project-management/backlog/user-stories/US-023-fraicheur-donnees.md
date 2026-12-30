@@ -76,6 +76,11 @@ THEN la date affichée est celle du dernier import appliqué
 
 Aucune note supplémentaire.
 
+## Décisions du PO (sprint 6)
+
+- Une source est « ancienne » au-delà de 2 jours ; le seuil est la ligne `source_ancienne` de la table `seuil`, modifiable sans redéploiement.
+- Domaine, lecture et API faits (`FraicheurSources`, `GET /api/v1/sources/fraicheur`) ; la mention sur les écrans (TASK-285) reste à faire après la fusion des autres lanes.
+
 ## Tasks
 
 | ID | Type | Description | Estimation |

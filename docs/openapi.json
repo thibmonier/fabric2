@@ -1015,6 +1015,60 @@
                 ]
             }
         },
+        "/api/v1/sources/fraicheur": {
+            "get": {
+                "operationId": "api_sourcesfraicheur_get_collection",
+                "tags": [
+                    "FraicheurSource"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "200": {
+                        "description": "FraicheurSource collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/FraicheurSource"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "FraicheurSource.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/FraicheurSource.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Fra\u00eecheur des donn\u00e9es : dernier import appliqu\u00e9 de chaque source",
+                "description": "`derniereImportLe` est la date du dernier import appliqu\u00e9 (un import rejet\u00e9 ne compte pas), `null` avec `aucunImport` \u00e0 vrai si la source n'a jamais abouti. `ancienne` est vrai au-del\u00e0 du seuil (2 jours, table `seuil`).",
+                "parameters": []
+            }
+        },
         "/api/v1/imports": {
             "post": {
                 "operationId": "api_imports_post",
@@ -1116,6 +1170,89 @@
                         }
                     },
                     "required": false
+                }
+            }
+        },
+        "/api/v1/imports/float": {
+            "post": {
+                "operationId": "api_importsfloat_post",
+                "tags": [
+                    "Import"
+                ],
+                "responses": {
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "409": {
+                        "description": "Un import Float est d\u00e9j\u00e0 en cours : probl\u00e8me RFC 9457."
+                    },
+                    "202": {
+                        "description": "Import resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Import"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Import.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Lance l'import des affectations depuis Float (lecture seule)",
+                "description": "M\u00eame import que celui de 06:00 et de la commande app:importer-float, trait\u00e9 en t\u00e2che de fond : suivre avec GET /api/v1/imports/{id}. Sans corps de requ\u00eate. R\u00e9serv\u00e9 \u00e0 l'administrateur.",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new Import resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Import"
+                            }
+                        },
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Import"
+                            }
+                        }
+                    },
+                    "required": true
                 }
             }
         },
@@ -3459,6 +3596,63 @@
                     }
                 }
             },
+            "FraicheurSource": {
+                "type": "object",
+                "description": "Date du dernier import appliqu\u00e9 de chaque source. Aucune donn\u00e9e sensible : toute session ouverte (pas de droit particulier).",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "libelle": {
+                        "type": "string"
+                    },
+                    "derniereImportLe": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "ancienne": {
+                        "type": "boolean"
+                    },
+                    "aucunImport": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "FraicheurSource.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "code": {
+                                "type": "string"
+                            },
+                            "libelle": {
+                                "type": "string"
+                            },
+                            "derniereImportLe": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "ancienne": {
+                                "type": "boolean"
+                            },
+                            "aucunImport": {
+                                "type": "boolean"
+                            }
+                        }
+                    }
+                ],
+                "description": "Date du dernier import appliqu\u00e9 de chaque source. Aucune donn\u00e9e sensible : toute session ouverte (pas de droit particulier)."
+            },
             "HydraCollectionBaseSchema": {
                 "allOf": [
                     {
@@ -4634,6 +4828,10 @@
         {
             "name": "Correspondance",
             "description": "Correspondances saisies \u00e0 la main entre la cl\u00e9 d'un outil source et l'identifiant interne. Droit IMPORTER (administrateur)."
+        },
+        {
+            "name": "FraicheurSource",
+            "description": "Date du dernier import appliqu\u00e9 de chaque source. Aucune donn\u00e9e sensible : toute session ouverte (pas de droit particulier)."
         },
         {
             "name": "Import",

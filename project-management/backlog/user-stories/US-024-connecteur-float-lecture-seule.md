@@ -77,6 +77,18 @@ THEN il échoue proprement, sans journaliser le jeton, et l'échec est visible s
 
 Jeton en variable d'environnement uniquement. Client HTTP simulé en test.
 
+## Décisions du PO (sprint 6)
+
+- Import quotidien à 06:00 (Europe/Paris) par `symfony/scheduler`, lancement manuel par la commande `app:importer-float`, `POST /api/v1/imports/float` et le bouton de l'écran Imports.
+- Adaptateur simulé en dev, test et demo ; réel seulement si `FLOAT_API_TOKEN` existe (posé par le PO). Essai sur échantillon réel hors dépôt (PT-03) : à faire par le PO, contrat Float à confirmer (ADR-010).
+
+## Écarts admis avec la maquette (imports-float*, clair et sombre)
+
+- Le message d'échec ne dit pas « erreur 401 » en dur : l'import rejeté ne conserve pas sa cause (pas de colonne dédiée) ; il dit « jeton refusé (401) ou Float n'a pas répondu » et renvoie au journal.
+- La colonne « Anomalies » du tableau garde le nombre et le lien « Suivre » existants (pas le lien « à rattacher »).
+- La carte « Fichiers CSV » de la maquette est le formulaire de dépôt existant (la source Float n'y est pas proposée : elle n'a pas de fichier).
+- Comparaison faite sur le HTML/CSS (sans navigateur) : gabarit, textes et classes de la charte ; jetons de `theme.css` pour le clair et le sombre.
+
 ## Tasks
 
 | ID | Type | Description | Estimation |

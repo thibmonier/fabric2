@@ -32,6 +32,15 @@ framework:
             limit: 10
             interval: '1 minute'
 
+    # US-024 : client de l'API Float. URL de base fixée ici (jamais fournie par l'utilisateur : SSRF), aucune redirection suivie.
+    # Seul `ClientGetSeulement` l'utilise, et il ne laisse passer que GET (ADR-010).
+    http_client:
+        scoped_clients:
+            float.client:
+                base_uri: 'https://api.float.com/v3/'
+                timeout: 20
+                max_redirects: 0
+
 when@test:
     framework:
         test: true

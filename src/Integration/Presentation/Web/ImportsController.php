@@ -2,12 +2,15 @@
 
 declare(strict_types=1);
 
-// Story: US-002, US-004, US-016
+// Story: US-002, US-004, US-016, US-024
 
 namespace App\Integration\Presentation\Web;
 
 use App\Integration\Application\ConsulterImportHandler;
+use App\Integration\Application\ConsulterSourceFloatHandler;
 use App\Integration\Application\DeposerFichierHandler;
+use App\Integration\Application\LancerImportFloat;
+use App\Integration\Application\LancerImportFloatHandler;
 use App\Integration\Application\ListerEchecs\ListerEchecsHandler;
 use App\Integration\Application\ListerImportsHandler;
 use App\Integration\Application\ListerSourcesHandler;
@@ -17,6 +20,7 @@ use App\Integration\Domain\FichierInvalide;
 use App\Integration\Domain\ImportEnCours;
 use App\Integration\Domain\ImportInconnu;
 use App\Integration\Domain\ImportNonRejouable;
+use App\Integration\Domain\Source;
 use App\Integration\Domain\SourceInconnue;
 use App\Integration\Domain\TypeObjet;
 use App\Integration\Presentation\LimiteDepot;
@@ -39,6 +43,7 @@ final readonly class ImportsController
 {
     private const string JETON_CSRF = 'import';
     private const string JETON_REJEU = 'rejeu';
+    private const string JETON_FLOAT = 'import_float';
 
     public function __construct(
         private Environment $twig,
@@ -52,6 +57,8 @@ final readonly class ImportsController
         private RejouerImportHandler $rejouer,
         private CsrfTokenManagerInterface $jetons,
         private ListerEchecsHandler $echecs,
+        private ConsulterSourceFloatHandler $sourceFloat,
+        private LancerImportFloatHandler $lancerFloat,
     ) {}
 
     #[Route('/imports', name: 'imports', methods: ['GET'])]
@@ -77,6 +84,23 @@ final readonly class ImportsController
         }
 
         return new RedirectResponse('/imports/' . $id, Response::HTTP_SEE_OTHER);
+    }
+
+    // Même handler que la commande, le Scheduler et POST /api/v1/imports/float : l'import se traite ensuite dans le worker.
+    #[Route('/imports/float', name: 'imports_float', methods: ['POST'])]
+    public function lancerFloat(Request $requete): Response
+    {
+        if (!$this->jetons->isTokenValid(new CsrfToken(self::JETON_FLOAT, $requete->request->getString('_csrf_token')))) {
+            return $this->afficherDepot('Le formulaire a expiré : rechargez la page et recommencez.', Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        try {
+            ($this->lancerFloat)(new LancerImportFloat());
+        } catch (ImportEnCours|SourceInconnue $erreur) {
+            return $this->afficherDepot($erreur->getMessage(), $erreur instanceof ImportEnCours ? Response::HTTP_CONFLICT : Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        return new RedirectResponse('/imports', Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/imports/{id}', name: 'imports_suivi', methods: ['GET'])]
@@ -125,7 +149,10 @@ final readonly class ImportsController
     {
         return new Response($this->twig->render('imports/index.html.twig', [
             'erreur' => $erreur,
-            'sources' => ($this->sources)(),
+            // Les sources lues par API n'ont pas de fichier à déposer : elles ont leur propre carte.
+            'sources' => array_values(array_filter(($this->sources)(), static fn(Source $source): bool => !$source->estUneApi())),
+            'float' => ($this->sourceFloat)(),
+            'jetonFloat' => $this->jetons->getToken(self::JETON_FLOAT)->getValue(),
             'types' => TypeObjet::cases(),
             'imports' => ($this->lister)(),
             'echecs' => ($this->echecs)(),
