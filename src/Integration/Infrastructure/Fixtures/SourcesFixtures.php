@@ -16,7 +16,7 @@ final class SourcesFixtures extends Fixture
 {
     public function load(ObjectManager $manager): void
     {
-        foreach (['csv_everwin' => 'Export CSV Everwin', 'csv_float' => 'Export CSV Float'] as $code => $libelle) {
+        foreach (['csv_everwin' => 'Export CSV Everwin', 'csv_float' => 'Export CSV Float', 'float_api' => 'API Float'] as $code => $libelle) {
             $manager->persist(new Source(Uuid::v7()->toRfc4122(), $code, $libelle));
         }
         $manager->flush();
