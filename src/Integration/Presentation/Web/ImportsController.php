@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-// Story: US-002, US-004
+// Story: US-002, US-004, US-016
 
 namespace App\Integration\Presentation\Web;
 
 use App\Integration\Application\ConsulterImportHandler;
 use App\Integration\Application\DeposerFichierHandler;
+use App\Integration\Application\ListerEchecs\ListerEchecsHandler;
 use App\Integration\Application\ListerImportsHandler;
 use App\Integration\Application\ListerSourcesHandler;
 use App\Integration\Application\ProposerObjetsHandler;
@@ -18,6 +19,7 @@ use App\Integration\Domain\ImportInconnu;
 use App\Integration\Domain\ImportNonRejouable;
 use App\Integration\Domain\SourceInconnue;
 use App\Integration\Domain\TypeObjet;
+use App\Integration\Presentation\LimiteDepot;
 use App\Integration\Presentation\RequeteDepot;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -41,6 +43,7 @@ final readonly class ImportsController
     public function __construct(
         private Environment $twig,
         private RequeteDepot $depot,
+        private LimiteDepot $limite,
         private DeposerFichierHandler $deposer,
         private ConsulterImportHandler $consulter,
         private ListerImportsHandler $lister,
@@ -48,6 +51,7 @@ final readonly class ImportsController
         private ProposerObjetsHandler $objets,
         private RejouerImportHandler $rejouer,
         private CsrfTokenManagerInterface $jetons,
+        private ListerEchecsHandler $echecs,
     ) {}
 
     #[Route('/imports', name: 'imports', methods: ['GET'])]
@@ -63,6 +67,7 @@ final readonly class ImportsController
             return $this->afficherDepot('Le formulaire a expiré : rechargez la page et recommencez.', Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        $this->limite->exiger($requete);
         try {
             $id = ($this->deposer)($this->depot->commande($requete));
         } catch (FichierInvalide|SourceInconnue $erreur) {
@@ -123,6 +128,7 @@ final readonly class ImportsController
             'sources' => ($this->sources)(),
             'types' => TypeObjet::cases(),
             'imports' => ($this->lister)(),
+            'echecs' => ($this->echecs)(),
             'jeton' => $this->jetons->getToken(self::JETON_CSRF)->getValue(),
         ]), $statut);
     }

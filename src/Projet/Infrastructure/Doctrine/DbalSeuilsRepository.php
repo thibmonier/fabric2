@@ -2,26 +2,62 @@
 
 declare(strict_types=1);
 
-// Story: US-009
+// Story: US-009, US-016
 
 namespace App\Projet\Infrastructure\Doctrine;
 
+use App\Projet\Domain\Centiemes;
 use App\Projet\Domain\NiveauAlerte;
 use App\Projet\Domain\RegleEcheanceNonFacturee;
+use App\Projet\Domain\SeuilsAlertes;
 use App\Projet\Domain\SeuilsEcheance;
+use App\Projet\Domain\SeuilsRegle;
 use App\Projet\Domain\SeuilsRepository;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
+/** Seuils historisés : pour chaque (règle, niveau), la ligne la plus récente dont `valide_depuis` est passée. */
+#[AsAlias(SeuilsRepository::class)]
+#[AutoconfigureTag('app.table_dbal', ['table' => 'seuil'])]
 final readonly class DbalSeuilsRepository implements SeuilsRepository
 {
     public function __construct(private Connection $connexion) {}
 
     public function echeanceNonFacturee(): SeuilsEcheance
     {
-        /** @var array<string, int|string> $jours */
-        $jours = $this->connexion->fetchAllKeyValue('SELECT niveau, jours FROM seuil WHERE regle = :regle', ['regle' => RegleEcheanceNonFacturee::CODE]);
+        $regle = $this->enVigueur()[RegleEcheanceNonFacturee::CODE] ?? [];
 
         // Sans ligne en base (seuils effacés), les valeurs du CDC § 10 s'appliquent : jamais d'alerte muette.
-        return new SeuilsEcheance((int) ($jours[NiveauAlerte::Orange->value] ?? 5), (int) ($jours[NiveauAlerte::Rouge->value] ?? 15));
+        return new SeuilsEcheance(intdiv($regle[NiveauAlerte::Orange->value] ?? 500, 100), intdiv($regle[NiveauAlerte::Rouge->value] ?? 1500, 100));
+    }
+
+    public function alertes(): SeuilsAlertes
+    {
+        $reglages = [];
+        foreach ($this->enVigueur() as $regle => $niveaux) {
+            $reglages[$regle] = new SeuilsRegle($niveaux[NiveauAlerte::Orange->value] ?? null, $niveaux[NiveauAlerte::Rouge->value] ?? null);
+        }
+
+        return new SeuilsAlertes($reglages);
+    }
+
+    /** @return array<string, array<string, int>> centièmes par règle puis niveau */
+    private function enVigueur(): array
+    {
+        $lignes = $this->connexion->fetchAllAssociative(
+            'SELECT DISTINCT ON (regle, niveau) regle, niveau, valeur FROM seuil WHERE valide_depuis <= now() ORDER BY regle, niveau, valide_depuis DESC',
+        );
+        $seuils = [];
+        foreach ($lignes as $ligne) {
+            $seuils[self::texte($ligne['regle'])][self::texte($ligne['niveau'])] = Centiemes::depuis(self::texte($ligne['valeur']));
+        }
+
+        return $seuils;
+    }
+
+    private static function texte(mixed $valeur): string
+    {
+        return \is_scalar($valeur) ? (string) $valeur : throw new \UnexpectedValueException('Colonne de texte attendue.');
     }
 }

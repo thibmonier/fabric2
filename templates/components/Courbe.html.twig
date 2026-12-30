@@ -1,0 +1,11 @@
+{# Story: US-031, US-035 — courbe de la colonne « 8 semaines » ; sans historique, un tiret dit aux lecteurs d'écran « Non disponible ». #}
+{% if this.estTracee %}
+    {% set dernier = this.dernierPoint %}
+    <svg {{ attributes.defaults({class: 'courbe'}) }} role="img" aria-label="{{ this.libelle }}" width="80" height="28" viewBox="0 0 80 28">
+        {% if this.reference is not null %}<line class="courbe__reference" x1="0" x2="80" y1="{{ this.ordonneeReference }}" y2="{{ this.ordonneeReference }}" stroke-width="1" stroke-dasharray="3 3"/>{% endif %}
+        <path class="courbe__ligne" d="{{ this.trace }}" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle class="courbe__point" cx="{{ dernier.x }}" cy="{{ dernier.y }}" r="3"/>
+    </svg>
+{% else %}
+    <span class="vide" data-huit-semaines><span aria-hidden="true">—</span><span class="sr-only">Historique insuffisant</span></span>
+{% endif %}

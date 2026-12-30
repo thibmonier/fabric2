@@ -5,10 +5,49 @@
   gap: 18px;
 }
 
+/* Maquette : Alertes (1,75) à côté de « À faire cette semaine » (1), la seconde passe dessous quand la place manque. */
 .accueil__colonnes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
   gap: var(--gap-cards);
+}
+
+.accueil__colonnes > :first-child {
+  flex: 1.75 1 480px;
+}
+
+.accueil__colonnes > :last-child {
+  flex: 1 1 320px;
+}
+
+/* « À faire cette semaine » : une action, son contexte, son bouton. */
+.a-faire {
+  display: flex;
+  flex-direction: column;
+  margin: -4px 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.a-faire__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.a-faire__ligne:last-child {
+  border-bottom: 0;
+}
+
+.a-faire__texte {
+  display: flex;
+  flex: 1 1 190px;
+  flex-direction: column;
 }
 
 .accueil__kpis {
@@ -21,4 +60,112 @@
 .etat-vide {
   margin: 0;
   color: var(--color-text-muted);
+}
+
+/* Décisions à prendre (US-018) : une carte par projet critique ou demande ouverte, d'après la maquette de l'accueil du directeur. */
+.decisions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.decision {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: var(--padding-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.decision__corps {
+  display: flex;
+  flex: 1 1 520px;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.decision__projet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.decision__projet a {
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.decision__projet a:hover,
+.decision__projet a:focus-visible {
+  text-decoration: underline;
+}
+
+.decision__chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 28px;
+  margin: 0;
+}
+
+.decision__chiffres dt {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.decision__chiffres dd {
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.decision__ligne {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.decision__manque {
+  color: var(--color-critical);
+  font-weight: 600;
+}
+
+.decision__suite {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.decision__lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--color-accent-text);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.decisions__pied {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.decisions__pied p {
+  margin: 0;
 }

@@ -33,19 +33,46 @@ Chaque commande s'exécute dans Docker. Préfixe utilisé ci-dessous : `docker c
 | Style (PER-CS 3.0) | `composer cs` (correction : `composer cs:fix`) |
 | Analyse statique (niveau max) | `php bin/console cache:warmup && composer stan` |
 | Frontières des modules | `composer deptrac` |
-| Tests unitaires et d'intégration | `composer test` |
-| Couverture (seuil 80 %) | `composer test:cov` |
-| Scénarios Behat | `composer behat` |
+| Tests unitaires et d'intégration (4 processus) | `composer test` (séquentiel : `composer test:seq`) |
+| Couverture (seuil 80 %, suite entière, 4 processus) | `composer test:cov` |
+| Scénarios Behat (4 processus) | `composer behat` (séquentiel : `composer behat:seq`) |
 | Tests de mutation (domaine) | `composer mutation` |
 | Tout d'un coup | `composer quality` |
 | Dockerfile | `docker run --rm -i hadolint/hadolint:v2.15.1 < Dockerfile` |
 
-Les tests ont besoin de PostgreSQL (`docker compose up -d db`) et de la base de test :
+Les tests ont besoin de PostgreSQL (`docker compose up -d db`). `composer test`, `test:cov` et `behat` préparent
+eux-mêmes une base par processus (`app_test1` à `app_test4`, `composer test:prepare`). Pour les commandes séquentielles
+(`test:seq`, `behat:seq`), la base `app_test` se prépare ainsi :
 
 ```bash
 docker compose run --rm web php bin/console doctrine:database:create --env=test --if-not-exists
 docker compose run --rm web php bin/console doctrine:migrations:migrate --env=test --no-interaction
 ```
+
+### Durée de `composer quality` (TASK-197 à TASK-199)
+
+Mesures dans Docker (10 CPU, 16 Go), base et caches chauds, sur 1137 tests PHPUnit et 149 scénarios Behat. `composer quality`
+enchaîne désormais `test:cov` (PHPUnit parallèle **avec** couverture pcov, une seule exécution) puis `behat:run`.
+
+| Étape | Avant (séquentiel) | Après (4 processus) |
+|-------|-------------------:|--------------------:|
+| cs | 17 s | 17 s |
+| stan | 12 s | 12 s |
+| deptrac | 6 s | 6 s |
+| styles-inline, etapes-behat, migrations-ctrl | 5 s | 5 s |
+| PHPUnit sans couverture (`test`) | 164 s | 64 s |
+| PHPUnit avec couverture (`test:cov`) | 186 s | 61 s |
+| Behat | 55 s | 13 s |
+| **`composer quality`** | **281 s** (avec couverture) | **105 à 132 s** (3 exécutions : 132, 105, 120 s) |
+
+L'étape la plus longue était PHPUnit (59 % du total). Le `process-timeout` de Composer passe de 900 à 590 s.
+Durée CI : à relever sur la première exécution de la branche (runner de 4 vCPU).
+
+Parallélisation : `brianium/paratest` (dépendance de **développement** seulement, extension de PHPUnit qui lance un
+processus par cœur et fusionne la couverture). Chaque processus a sa base (`TEST_TOKEN`, `dbname_suffix` de `doctrine.yaml`)
+et son dossier de dépôts (`var/imports/testN`). Behat, qui n'a pas d'exécution parallèle native, est réparti par
+`Tools/behat-parallele.sh` : les fichiers `.feature` sont distribués entre 4 processus Behat, un par base. Les tests restent
+indépendants (aucun ordre imposé).
 
 ### Avant de pousser
 
@@ -161,6 +188,8 @@ production) viennent des variables d'environnement ; `.env.local` est ignoré pa
 | `APP_ENV` | `dev`, `test`, `demo` ou `prod`. La connexion par profil simulé est absente en `prod` (404). |
 | `APP_SECRET` | secret Symfony, obligatoire |
 | `DATABASE_URL` | PostgreSQL (base, sessions, file Messenger) |
+| `TRUSTED_PROXIES` | proxy TLS de l'hébergeur ; obligatoire derrière un proxy (voir « Demo sur Railway ») |
+| `DEMO_ACCES_UTILISATEUR`, `DEMO_ACCES_MOT_DE_PASSE_HASH` | barrière d'accès de la demo (voir « Demo sur Railway ») ; sans elles, aucune barrière |
 
 ## Déploiement
 
@@ -176,6 +205,23 @@ décrite dans `.railway/railway.ts` (IaC Railway : `railway config plan` puis `r
 déploiement ; `docker/demarrer-demo.sh` lance FrankenPHP et le consommateur Messenger dans le même conteneur, car le
 dépôt CSV (`var/imports`) doit être lisible par les deux (un worker séparé exigera un stockage objet). Variables :
 `APP_ENV=demo`, `APP_SECRET`, `DATABASE_URL` (référence au service PostgreSQL), `TRUSTED_PROXIES`, `DEFAULT_URI`.
+
+`TRUSTED_PROXIES=REMOTE_ADDR` sur Railway : le conteneur n'est joignable que par le proxy de Railway, qui est donc le seul pair à
+croire sur `X-Forwarded-Proto` et `X-Forwarded-For`. Sans lui, Symfony voit du HTTP (pas de HSTS, barrière d'accès qui refuse tout)
+et l'adresse du proxy pour tous les visiteurs (les limiteurs de débit de la connexion et du dépôt d'import partageraient un seul compteur).
+
+**Barrière d'accès de la demo.** La demo est publique ; devant toute l'application (sauf `/sante`, la sonde Railway), une
+authentification HTTP basique s'active quand les deux variables `DEMO_ACCES_UTILISATEUR` et `DEMO_ACCES_MOT_DE_PASSE_HASH` sont
+définies (et seulement avec `APP_ENV=demo`). Elle exige HTTPS et limite les échecs à 10 par minute et par adresse. Le hash est
+un `password_hash` Argon2id ; pour le générer sans laisser le mot de passe dans l'historique du shell :
+
+```bash
+docker compose run --rm --no-deps web php -r '$mdp = trim(fgets(STDIN)); echo password_hash($mdp, PASSWORD_ARGON2ID, ["memory_cost" => 131072, "time_cost" => 3, "threads" => 1]), PHP_EOL;'
+```
+
+(taper le mot de passe puis Entrée), puis, dans les variables du service `web` de Railway : `DEMO_ACCES_UTILISATEUR` (le nom
+d'utilisateur choisi) et `DEMO_ACCES_MOT_DE_PASSE_HASH` (le hash, qui commence par `$argon2id$`, sans guillemets). Aucun mot de
+passe ni hash n'est dans le dépôt.
 Données de démonstration, une fois après le premier déploiement :
 `railway ssh --service web -- runuser -u app -- php bin/console doctrine:fixtures:load --no-interaction --purge-with-truncate`
 (vide la base). `--purge-with-truncate` est requis : les clés étrangères entre modules ne sont pas mappées dans

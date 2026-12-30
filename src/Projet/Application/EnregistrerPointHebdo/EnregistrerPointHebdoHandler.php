@@ -15,22 +15,24 @@ use App\Projet\Domain\PointHebdo;
 use App\Projet\Domain\PointHebdoDejaEnregistre;
 use App\Projet\Domain\PointHebdoInvalide;
 use App\Projet\Domain\PointHebdoRepository;
-use App\Projet\Domain\SeuilCritique;
 use App\Projet\Domain\Statut;
+use App\Projet\Domain\StatutCalcule;
+use App\Projet\Domain\StatutCalculeProjets;
 use App\Projet\Domain\StatutGlobal;
 use App\Projet\Domain\SuiviJalon;
+use App\Shared\Application\ProjetsModifies;
 use App\Shared\Domain\Horloge;
 
 /**
  * Cas d'usage unique de l'écran et de l'API. Le droit PROJET_SAISIR_POINT_HEBDO est exigé par l'appelant.
  * Les chiffres sont relus ici, jamais reçus du client : le point fige ce que la fiche projet affiche à cet instant.
- * Le statut global suit la règle du Domain (StatutGlobal) : plus favorable que le pire axe, il demande une justification ; le seuil critique impose le rouge affiché.
+ * Le statut global suit la règle du Domain (StatutGlobal) : plus favorable que le pire axe, il demande une justification ; un rouge calculé (US-016) impose le rouge affiché, quoi que le chef de projet saisisse.
  */
 final readonly class EnregistrerPointHebdoHandler
 {
     public const int SYNTHESE_MAX = 2000;
 
-    public function __construct(private PointHebdoRepository $points, private ChiffresProjet $chiffres, private Horloge $horloge, private JalonRepository $jalons) {}
+    public function __construct(private PointHebdoRepository $points, private ChiffresProjet $chiffres, private Horloge $horloge, private JalonRepository $jalons, private StatutCalculeProjets $statuts, private ProjetsModifies $projets) {}
 
     /**
      * @throws PointHebdoInvalide
@@ -47,12 +49,13 @@ final readonly class EnregistrerPointHebdoHandler
         null === $existant || throw new PointHebdoDejaEnregistre($existant);
 
         $chiffres = $this->chiffres->duProjet($commande->projetId);
-        $statut = StatutGlobal::evaluer($saisi, $commande->justification, $cotations, SeuilCritique::franchi($chiffres->consomme, $chiffres->budgetRevise));
+        $statut = StatutGlobal::evaluer($saisi, $commande->justification, $cotations, StatutCalcule::Rouge === $this->statuts->duProjet($commande->projetId));
         $jalon = $this->jalons->prochain($commande->projetId, $semaine);
         $dateJalon = $this->dateJalon($commande->dateJalon, $jalon);
         $suivi = $this->suivi($commande->confianceJalon, $jalon, $dateJalon, $this->points->precedent($commande->projetId, $semaine)?->jalon);
         $point = new PointHebdo($this->points->identifiantSuivant(), $commande->projetId, $semaine, $synthese, $statut, $cotations, $suivi, $chiffres->consomme, $chiffres->resteAFaire, $chiffres->atterrissage, $commande->auteur, $maintenant);
         $this->points->ajouter($point);
+        $this->projets->projet($commande->projetId);
         // shortcut : le décalage suit l'enregistrement sans transaction commune, un échec entre les deux laisserait le jalon à son ancienne date ; à regrouper quand un port de transaction existera dans Projet.
         null !== $jalon && null !== $dateJalon && $dateJalon != $jalon->datePrevue && $this->jalons->deplacer($jalon, $dateJalon);
 

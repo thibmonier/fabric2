@@ -1,9 +1,17 @@
 /* Écran de connexion (maquette connexion). Aucune couleur en dur : tout vient des jetons de theme.css. */
 
+.connexion__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 20px 32px 0;
+}
+
 .connexion__marque {
   display: flex;
   flex-direction: column;
-  padding: 20px 32px 0;
 }
 
 .connexion__marque strong {
@@ -18,7 +26,12 @@
   color: var(--color-text-muted);
 }
 
+/* En-tête en haut, carte centrée verticalement dans la hauteur restante (maquette connexion) :
+   les marges automatiques de la colonne absorbent l'espace libre sous l'en-tête. */
 .connexion main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: 0;
 }
 
@@ -33,7 +46,7 @@
   gap: 18px;
   width: 100%;
   max-width: 480px;
-  margin: 0 auto;
+  margin: auto;
   padding: 24px 32px 56px;
 }
 

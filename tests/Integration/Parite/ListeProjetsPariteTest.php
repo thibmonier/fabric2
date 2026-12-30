@@ -55,7 +55,7 @@ final class ListeProjetsPariteTest extends WebTestCase
         $api = array_map(static fn(array $projet): array => [
             'id' => $projet['id'],
             'nom' => $projet['nom'],
-            'consomme' => number_format(is_numeric($projet['consomme']) ? (float) $projet['consomme'] : 0.0, 2, ',', ' ') . ' j',
+            'consomme' => \App\Projet\Presentation\Web\JoursExtension::afficher(is_numeric($projet['consomme']) ? $projet['consomme'] : '0') . ' j',
             'derive' => self::statutDerive($projet),
         ], $this->projetsApi());
 

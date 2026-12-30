@@ -47,7 +47,7 @@ final class SyntheseProjetsHandlerTest extends TestCase
         };
         $lecture = new LectureEnMemoire([new ProjetConsomme('b', 'B', 'Bravo', 'K', 'forfait', 'x', '50.00'), new ProjetConsomme('a', 'A', 'Alpha', 'K', 'forfait', 'x', '60.00')]);
 
-        $synthese = (new SyntheseProjetsHandler(new ListerProjetsHandler($lecture, $perimetre, $indicateurs)))();
+        $synthese = (new SyntheseProjetsHandler(new ListerProjetsHandler($lecture, $perimetre, $indicateurs, new \App\Tests\Support\Projet\SanteEnMemoire(), new \App\Tests\Support\Projet\PointsHebdoEnMemoire(), new HorlogeFixe(), new \App\Statistiques\Application\TendancesAtterrissageHandler(new \App\Tests\Support\Statistiques\TendancesEnMemoire(), new HorlogeFixe()), new \App\Projet\Application\ProchainJalon\ProchainJalonHandler(new \App\Tests\Support\Projet\JalonsEnMemoire(), new HorlogeFixe()))))();
 
         self::assertSame(['a', 'b'], array_map(static fn($ligne): string => $ligne->projet->id, $synthese->projets));
         self::assertSame(2, $synthese->agregats->projets);

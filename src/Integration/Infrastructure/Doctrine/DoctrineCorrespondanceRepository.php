@@ -11,8 +11,10 @@ use App\Integration\Domain\CorrespondanceRepository;
 use App\Integration\Domain\Source;
 use App\Integration\Domain\TypeObjet;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Uid\Uuid;
 
+#[AsAlias(CorrespondanceRepository::class)]
 final readonly class DoctrineCorrespondanceRepository implements CorrespondanceRepository
 {
     public function __construct(private EntityManagerInterface $entityManager) {}

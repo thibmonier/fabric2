@@ -10,8 +10,10 @@ use App\Statistiques\Domain\ContratProjet;
 use App\Statistiques\Domain\ContratProjets;
 use App\Statistiques\Domain\Quantite;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Uid\Uuid;
 
+#[AsAlias(ContratProjets::class)]
 final readonly class DbalContratProjets implements ContratProjets
 {
     public function __construct(private Connection $connexion) {}

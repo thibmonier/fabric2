@@ -21,6 +21,11 @@ final class FichierInvalide extends \DomainException
         return new self('Le fichier est illisible ou vide.');
     }
 
+    public static function ligneTropLongue(): self
+    {
+        return new self('Une ligne du fichier est trop longue (65 535 octets au plus).');
+    }
+
     public static function nonUtf8(): self
     {
         return new self('Le fichier doit être encodé en UTF-8.');

@@ -44,4 +44,14 @@ final class ResteAFaireEnMemoire implements ResteAFaireRepository, LotRepository
 
         return array_reverse($saisies);
     }
+
+    public function derniereSaisieDuProjet(string $projetId): ?\DateTimeImmutable
+    {
+        $dates = [];
+        foreach ($this->saisies as $saisie) {
+            ($this->lots[$saisie->lotId] ?? null) === $projetId && $dates[] = $saisie->saisiLe;
+        }
+
+        return [] === $dates ? null : max($dates);
+    }
 }

@@ -1,0 +1,3 @@
+{# Story: US-019 — mises en forme communes au KPI « Intercontrat » et à la carte de staffing. #}
+{% macro etat(niveau) %}{{ {normal: 'sous_controle', orange: 'a_surveiller', rouge: 'critique'}[niveau.value] }}{% endmacro %}
+{% macro pourcent(taux) %}{{ taux.pourcentage.enTexte|number_format(1, ',', ' ') }} %{% endmacro %}

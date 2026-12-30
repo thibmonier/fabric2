@@ -4,9 +4,11 @@
 #  2. les fichiers requis par les tests sont versionnés et non ignorés par Git ;
 #  3. les assets sont prêts (importmap:install puis asset-map:compile), comme dans la CI et le Dockerfile ;
 #  4. la base de test est migrée, puis la suite complète passe (composer quality) ;
-#  5. le YAML de statut du sprint, s'il existe, reste valide après une écriture scriptée.
+#  5. migrations sans doublon ni version hors plage de la lane, et `php -l` sur les fichiers PHP de la branche (TASK-196) ;
+#  6. le YAML de statut du sprint, s'il existe, reste valide après une écriture scriptée.
 # Le script s'exécute sur l'hôte (il lance Docker). Commandes remplaçables pour les tests :
-# VERIFIER_RACINE, VERIFIER_FICHIERS_REQUIS, VERIFIER_COMMANDE_{IMPORTMAP,ASSETS,MIGRATIONS,TESTS,STATUT}.
+# VERIFIER_RACINE, VERIFIER_FICHIERS_REQUIS, VERIFIER_COMMANDE_{IMPORTMAP,ASSETS,MIGRATIONS,CTRLMIGRATIONS,SYNTAXE,TESTS,STATUT}.
+# VERIFIER_BASE (origin/main par défaut) : référence de la fusion ; VERIFIER_PLAGE_MIGRATIONS : préfixe de version de la lane (ex. 2026123001), facultatif.
 set -euo pipefail
 
 racine="${VERIFIER_RACINE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -16,6 +18,12 @@ sans_db="docker compose run --rm --no-deps web"
 commande_importmap="${VERIFIER_COMMANDE_IMPORTMAP:-$sans_db php bin/console importmap:install}"
 commande_assets="${VERIFIER_COMMANDE_ASSETS:-$sans_db php bin/console asset-map:compile}"
 commande_migrations="${VERIFIER_COMMANDE_MIGRATIONS:-docker compose up -d --wait db && $web php bin/console doctrine:database:create --env=test --if-not-exists && $web php bin/console doctrine:migrations:migrate --env=test --no-interaction}"
+base="${VERIFIER_BASE:-origin/main}"
+plage="${VERIFIER_PLAGE_MIGRATIONS:-}"
+option_plage="${plage:+--plage=$plage}"
+# Les listes de fichiers sont établies sur l'hôte : dans un worktree, le .git n'est pas monté dans le conteneur.
+commande_ctrlmigrations="${VERIFIER_COMMANDE_CTRLMIGRATIONS:-$sans_db php Tools/verifier-migrations.php migrations $option_plage \$(git diff --name-only --diff-filter=A $base...HEAD -- migrations)}"
+commande_syntaxe="${VERIFIER_COMMANDE_SYNTAXE:-fichiers=\$(git diff --name-only --diff-filter=ACMR $base...HEAD -- '*.php'); if [ -n \"\$fichiers\" ]; then $sans_db bash Tools/verifier-syntaxe-php.sh \$fichiers; fi}"
 commande_tests="${VERIFIER_COMMANDE_TESTS:-$web composer quality}"
 commande_statut="${VERIFIER_COMMANDE_STATUT:-if [ -f .bmad/sprint-status.yaml ]; then $sans_db php bin/console lint:yaml .bmad/sprint-status.yaml; fi}"
 cd "$racine"
@@ -45,6 +53,8 @@ etape() { # $1 libellé, $2 commande
 etape "importmap:install" "$commande_importmap"
 etape "asset-map:compile" "$commande_assets"
 etape "base de test" "$commande_migrations"
+etape "migrations (doublons, plage de la lane)" "$commande_ctrlmigrations"
+etape "php -l sur les fichiers PHP de la branche" "$commande_syntaxe"
 etape "suite de tests (comme la CI)" "$commande_tests"
 etape "YAML de statut" "$commande_statut"
 echo "OK : prêt à pousser."

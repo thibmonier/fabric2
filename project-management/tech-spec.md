@@ -362,7 +362,7 @@ Platform, Live Components). Deptrac vérifie en CI que `Domain` ne dépend que d
 |-----------|--------|------|
 | `Formule` (une classe par indicateur §10 : `Atterrissage`, `Derive`, `Avancement`, `CaProduitForfait`, `MargeVendue`, `MargeATerminaison`, `TauxIntercontrat`, `Tace`, `CarnetCommandes`, `TjmRealise`…) | Statistiques | Formule unique, pure, testée à 100 % (NFR-020) |
 | `RecalculerFaits` | Statistiques | Recalcule les faits quotidiens d'un projet ou d'une personne après un événement |
-| `EvaluerRegles` | Alertes | Applique les seuils (orange/rouge) aux faits, crée ou clôt des alertes |
+| `EvaluerRegles` | Alertes | Applique les seuils (orange/rouge) aux faits, crée ou clôt des alertes (règles, seuils par défaut et cycle de vie : ADR-008) |
 | `StatutCalcule` | Alertes | Rouge imposé par un seuil critique, qu'aucune saisie ne masque (FR-016) |
 | `ImporterLot` | Integration | Validation → correspondance → anomalies → écriture idempotente |
 | `SourceAdapter` (port) | Integration | `CsvSourceAdapter` (P0), `FloatReadOnlyClient` (P1) |

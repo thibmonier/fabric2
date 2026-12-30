@@ -83,17 +83,17 @@
    En sombre, les jetons --chart-* restent ceux de la surface claire des graphiques (DES-03) : un
    bleu pensé pour du blanc y mesurait 4,1:1 quand la bordure « absence » montait à 12,4:1, soit
    la hiérarchie inversée (audit du 26/12/2026). Chaque thème a donc ses repères, mesurés dans le
-   navigateur : clair 4,4 / 3,1 / 1,5 et sombre 7,6 / 5,6 / 2,4, du ferme au provisoire à l'absence. */
+   navigateur : clair 4,4 / 3,1 / 3,3 et sombre 7,6 / 5,6 / 4,0, du ferme au provisoire à l'absence (≥ 3:1, WCAG 1.4.11). */
 :root {
   --mark-firm: var(--chart-1);
   --mark-provisional: var(--chart-3);
-  --mark-absence: var(--chart-neutral);
+  --mark-absence: #80859F;
 }
 
 :root[data-theme='dark'] {
   --mark-firm: #7BA7F7;
   --mark-provisional: #2F9E8A;
-  --mark-absence: #4A5079;
+  --mark-absence: #6B73A8;
 }
 
 /* Option « graphiques sombres », active seulement avec le thème sombre : la carte du graphique porte data-charts="dark"

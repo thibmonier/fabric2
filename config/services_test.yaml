@@ -1,3 +1,8 @@
+# Un dossier de dépôts par processus parallèle (TEST_TOKEN de ParaTest, ou de Tools/behat-parallele.sh) : sans lui,
+# les processus se videraient mutuellement leurs fichiers.
+parameters:
+    app.dossier_depots_test: '%kernel.project_dir%/var/imports/test%env(default::TEST_TOKEN)%'
+
 # Contextes Behat : services publics tagués, instanciés par l'extension Symfony.
 services:
     _defaults:
@@ -10,7 +15,10 @@ services:
         tags: ['fob.context']
         bind:
             Symfony\Bundle\FrameworkBundle\KernelBrowser $client: '@test.client'
-            string $dossierDepots: '%kernel.project_dir%/var/imports/%kernel.environment%'
+            string $dossierDepots: '%app.dossier_depots_test%'
+
+    App\Integration\Infrastructure\Storage\StockageFichiersLocal:
+        arguments: ['%app.dossier_depots_test%']
 
     # Accès direct au port depuis les tests d'intégration.
     test.App\Acces\Domain\UtilisateurRepository:
@@ -29,6 +37,10 @@ services:
         alias: App\Projet\Domain\NoteRepository
     test.App\Projet\Domain\ArbitrageRepository:
         alias: App\Projet\Domain\ArbitrageRepository
+    test.App\Projet\Domain\AlerteRepository:
+        alias: App\Projet\Domain\AlerteRepository
+    test.App\Projet\Domain\SeuilsRepository:
+        alias: App\Projet\Domain\SeuilsRepository
     test.App\Acces\Domain\PreferenceRepository:
         alias: App\Acces\Domain\PreferenceRepository
 
@@ -47,6 +59,10 @@ services:
         alias: App\Integration\Domain\SourceAdapter
     test.App\Integration\Domain\StockageFichiers:
         alias: App\Integration\Domain\StockageFichiers
+    test.App\Integration\Application\ListerEchecs\ListerEchecsHandler:
+        alias: App\Integration\Application\ListerEchecs\ListerEchecsHandler
+    test.messenger.transport.failed:
+        alias: messenger.transport.failed
     test.messenger.transport.async:
         alias: messenger.transport.async
     test.App\Integration\Infrastructure\Ecriture\DbalEcritureDonnees:

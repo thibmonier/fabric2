@@ -5,53 +5,15 @@
   gap: 18px;
 }
 
-.table-donnees--projets {
-  min-width: 1060px;
-  table-layout: fixed;
+/* Colonnes sans retour à la ligne (« 100 j », « Critique ») ; seule la colonne du projet peut passer à la ligne.
+   Sous 760 px le tableau devient une pile de cartes (voir tableau.css) : jamais de défilement horizontal imposé (WCAG 1.4.10). */
+.table-donnees--projets td,
+.table-donnees--projets thead th {
+  white-space: nowrap;
 }
 
-.table-donnees--projets th:nth-child(1) {
-  width: 16%;
-}
-
-.table-donnees--projets th:nth-child(2) {
-  width: 11%;
-}
-
-.table-donnees--projets th:nth-child(3) {
-  width: 11%;
-}
-
-.table-donnees--projets th:nth-child(4) {
-  width: 6%;
-}
-
-.table-donnees--projets th:nth-child(5) {
-  width: 8%;
-}
-
-.table-donnees--projets th:nth-child(6) {
-  width: 6%;
-}
-
-.table-donnees--projets th:nth-child(7) {
-  width: 8.5%;
-}
-
-.table-donnees--projets th:nth-child(8) {
-  width: 7%;
-}
-
-.table-donnees--projets th:nth-child(9) {
-  width: 8.5%;
-}
-
-.table-donnees--projets th:nth-child(10) {
-  width: 10.5%;
-}
-
-.table-donnees--projets th:nth-child(11) {
-  width: 7.5%;
+.table-donnees--projets tbody th[scope='row'] {
+  min-width: 150px;
 }
 
 .table-donnees--projets th[scope='row'] {
@@ -70,6 +32,11 @@
 /* Marge finale sur une ligne : la valeur et « vendue … » ne se coupent pas (US-038). */
 .marge {
   white-space: nowrap;
+}
+
+.sous-ligne--alerte {
+  color: var(--color-critical);
+  font-weight: 600;
 }
 
 .marge .sous-ligne {

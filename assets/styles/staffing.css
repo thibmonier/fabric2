@@ -54,3 +54,70 @@
   font-weight: 600;
   color: var(--color-text-muted);
 }
+
+/* Carte « Staffing et ressources » de l'accueil du directeur (US-019) : graphique à gauche, tuiles à droite, alertes dessous. */
+.activite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 36px;
+  align-items: center;
+}
+
+.activite__graphique {
+  flex: 1.35 1 460px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--chart-border);
+  border-radius: var(--radius-card);
+  background: var(--chart-surface);
+  color: var(--chart-text);
+}
+
+.activite__synthese {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 26px;
+}
+
+.activite__tuile {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.activite__tuile p {
+  margin: 0;
+}
+
+.activite__tuile-libelle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.activite__tuile-valeur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 2px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.activite__tuile-note {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.activite__alertes {
+  flex: 1 0 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

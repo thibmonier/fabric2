@@ -36,10 +36,10 @@ final class AccueilEcranTest extends WebTestCase
         $this->troisProjets();
         $this->ouvrir('camille-cp');
 
-        self::assertSelectorTextContains('[data-accueil=CP] h1', 'Vos 3 projets');
+        self::assertSelectorTextContains('[data-accueil=CP] h1', 'Aucune alerte sur vos 3 projets');
         // Atterrissages 110 + 105 + 95 = 310 j pour 300 j vendus.
         self::assertStringContainsString('+3,33 %', $this->texte('[data-kpi=derive]'));
-        self::assertStringContainsString('310,00 j à terminaison pour 300,00 j vendus', $this->texte('[data-kpi=derive]'));
+        self::assertStringContainsString('310 j à terminaison pour 300 j vendus', $this->texte('[data-kpi=derive]'));
         self::assertCount(3, $this->client->getCrawler()->filter('[data-mes-projets] tbody tr'));
         self::assertSame('+10,00 %', $this->client->getCrawler()->filter('[data-mes-projets] tbody tr')->first()->filter('[data-derive]')->text());
     }
@@ -87,7 +87,8 @@ final class AccueilEcranTest extends WebTestCase
 
         self::assertSelectorTextContains('[data-alertes]', 'Aucune alerte');
         self::assertSelectorNotExists('[data-alertes] li');
-        self::assertSelectorTextContains('[data-a-faire]', 'Rien à faire pour le moment');
+        self::assertSelectorTextContains('[data-a-faire]', 'Remplir 3 points hebdomadaires');
+        self::assertSelectorTextNotContains('[data-a-faire]', 'prochain sprint');
     }
 
     public function testLesKpiSansDonneesDisentLeurAbsence(): void
@@ -95,8 +96,10 @@ final class AccueilEcranTest extends WebTestCase
         $this->troisProjets();
         $this->ouvrir('camille-cp');
 
+        self::assertStringContainsString('Aucune échéance saisie', $this->texte('[data-kpi=facture]'));
+        self::assertStringContainsString('Aucun jour affecté', $this->texte('[data-kpi=temps-saisis]'));
         foreach (['facture', 'temps-saisis'] as $kpi) {
-            self::assertStringContainsString('Pas encore de données', $this->texte('[data-kpi=' . $kpi . ']'));
+            self::assertStringNotContainsString('arrivera', $this->texte('[data-kpi=' . $kpi . ']'));
         }
         foreach (['sante', 'huit-semaines', 'jalon'] as $colonne) {
             self::assertStringContainsString('Non disponible', $this->texte('[data-mes-projets] tbody tr [data-' . $colonne . ']'));
@@ -117,14 +120,72 @@ final class AccueilEcranTest extends WebTestCase
         $this->troisProjets('alex-cp');
         $this->ouvrir('dominique-dp');
 
-        self::assertSelectorTextContains('[data-accueil=DP] h1', '3 projets');
-        self::assertStringContainsString('+3,33 %', $this->texte('[data-kpi=derive]'));
-        foreach (['marge-perdue', 'intercontrat', 'facturation-retard'] as $kpi) {
-            self::assertStringContainsString('Pas encore de données', $this->texte('[data-kpi=' . $kpi . ']'));
-        }
-        self::assertCount(3, $this->client->getCrawler()->filter('[data-projets-directeur] tbody tr'));
+        self::assertSelectorTextContains('[data-accueil=DP] h1', 'Rien ne demande votre intervention');
+        // Maquette : quatre cartes sur une ligne (décisions, marge perdue, intercontrat, facturation en retard) ; dérive et marge restent à l'accueil du chef de projet.
+        self::assertSelectorCount(4, '.accueil__kpis [data-kpi]');
+        self::assertSelectorNotExists('[data-kpi=derive]');
+        self::assertSelectorNotExists('[data-kpi=marge]');
+        self::assertStringContainsString('Aucun projet critique', $this->texte('[data-kpi=marge-perdue]'));
+        self::assertStringContainsString('Pas encore de données', $this->texte('[data-kpi=intercontrat]'));
+        // US-018 : le tableau « Projets » cède la place aux décisions à prendre ; aucun projet critique ici, donc aucune décision.
+        self::assertSelectorNotExists('[data-projets-directeur]');
+        self::assertSelectorTextContains('[data-section=decisions] [data-decisions-vide]', 'Aucune décision à prendre');
         self::assertSelectorTextContains('[data-section=staffing]', 'Aucune donnée de staffing');
         self::assertSelectorTextContains('[data-section=finance]', 'Aucune donnée de finance');
+    }
+
+    // US-039 CA-1 : montant cumulé, nombre d'échéances et ancienneté de la plus ancienne, avec un lien vers son échéancier.
+    public function testLaCarteFacturationEnRetardMontreLeMontantEtLaPlusAncienne(): void
+    {
+        $projet = $this->base->creerProjet('alex-cp', '100000', '100', '70000');
+        $this->enAlerte($projet, 'Revue trimestrielle', '-8 days', '14400');
+        $this->enAlerte($projet, 'Solde', '-6 days', '3600.50');
+        $this->ouvrir('dominique-dp');
+
+        $carte = $this->texte('[data-kpi=facturation-retard]');
+        self::assertStringContainsString('18 000,50 €', $carte);
+        self::assertStringContainsString('2 échéances · 8 jours de retard', $carte);
+        self::assertStringContainsString('la plus ancienne', $carte);
+        self::assertSame('/projets/' . $projet . '#titre-echeancier', $this->client->getCrawler()->filter('[data-kpi=facturation-retard] a')->attr('href'));
+    }
+
+    // US-039 CA-2 : rien en retard, et plus de promesse « arrivera dans un prochain sprint ».
+    public function testSansEcheanceEnRetardLaCarteLeDit(): void
+    {
+        $this->ouvrir('dominique-dp');
+
+        $carte = $this->texte('[data-kpi=facturation-retard]');
+        self::assertStringContainsString('Aucune facturation en retard', $carte);
+        self::assertStringNotContainsString('prochain sprint', $carte);
+    }
+
+    // US-039 CA-3 : une échéance facturée n'est plus comptée.
+    public function testUneEcheanceFactureeNEstPlusCompteeDansLaCarte(): void
+    {
+        $projet = $this->base->creerProjet('alex-cp', '100000', '100', '70000');
+        $id = $this->enAlerte($projet, 'Revue trimestrielle', '-8 days', '14400');
+        $this->base->marquerFacturee($id);
+        $this->ouvrir('dominique-dp');
+
+        self::assertStringContainsString('Aucune facturation en retard', $this->texte('[data-kpi=facturation-retard]'));
+    }
+
+    // US-039 CA-4 : la carte n'existe pas sur l'accueil du chef de projet.
+    public function testLeChefDeProjetNAPasLaCarteFacturationEnRetard(): void
+    {
+        $projet = $this->base->creerProjet('camille-cp', '100000', '100', '70000');
+        $this->enAlerte($projet, 'Revue trimestrielle', '-8 days', '14400');
+        $this->ouvrir('camille-cp');
+
+        self::assertSelectorNotExists('[data-kpi=facturation-retard]');
+    }
+
+    private function enAlerte(string $projet, string $libelle, string $decalage, string $montant): string
+    {
+        $id = $this->base->ajouterEcheance($projet, $libelle, (new \DateTimeImmutable('today', new \DateTimeZone('Europe/Paris')))->modify($decalage)->format('Y-m-d'), $montant);
+        $this->base->ouvrirAlerteEcheance($projet, $id);
+
+        return $id;
     }
 
     public function testLeChefDeProjetNAPasLaMargePerdue(): void

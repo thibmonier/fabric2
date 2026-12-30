@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-007, US-011, US-014, US-015
+// Story: US-003, US-007, US-011, US-014, US-015, US-018
 
 namespace App\Projet\Presentation;
 
 use App\Shared\Domain\ProjetAvecResponsable;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
@@ -23,11 +24,33 @@ final readonly class DroitProjets
         }
     }
 
+    /** Le bloc « Décisions à prendre » : le directeur seul, à l'écran comme dans l'API. */
+    public function peutVoirDecisions(): bool
+    {
+        return $this->autorisations->isGranted('DECISIONS_VOIR');
+    }
+
     /** @throws AccessDeniedException */
     public function exigerVoir(ProjetAvecResponsable $projet): void
     {
         if (!$this->autorisations->isGranted('PROJET_VOIR', $projet)) {
             throw new AccessDeniedException();
+        }
+    }
+
+    /**
+     * Pour une ressource qu'on atteint par son propre identifiant (alerte, arbitrage) : hors périmètre, elle « n'existe pas » (404),
+     * pour ne pas révéler son existence. Le refus par défaut reste celui du voter.
+     *
+     * @throws NotFoundHttpException
+     */
+    public function exigerVoirOuIgnorer(ProjetAvecResponsable $projet): void
+    {
+        try {
+            $this->exigerVoir($projet);
+        } catch (AccessDeniedException) {
+            // Sans `previous` : le pare-feu remonte la chaîne et rétablirait un 403.
+            throw new NotFoundHttpException('Ressource introuvable.');
         }
     }
 

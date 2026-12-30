@@ -15,6 +15,7 @@ use App\Projet\Domain\ProjetLecture;
 use App\Projet\Domain\ResteAFaireInvalide;
 use App\Shared\Domain\PerimetreProjets;
 use App\Tests\Support\Integration\HorlogeFixe;
+use App\Tests\Support\Projet\ProjetsModifiesEnMemoire;
 use App\Tests\Support\Projet\ResteAFaireEnMemoire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -27,11 +28,13 @@ final class ResteAFaireHandlersTest extends TestCase
 
     private ResteAFaireEnMemoire $base;
     private HorlogeFixe $horloge;
+    private ProjetsModifiesEnMemoire $modifies;
 
     protected function setUp(): void
     {
         $this->base = (new ResteAFaireEnMemoire())->avecLot(self::LOT, self::PROJET);
         $this->horloge = new HorlogeFixe();
+        $this->modifies = new ProjetsModifiesEnMemoire();
     }
 
     public function testLaSaisieEstHistoriseeAvecAuteurEtDate(): void
@@ -98,6 +101,18 @@ final class ResteAFaireHandlersTest extends TestCase
         self::assertSame([], $this->base->saisies);
     }
 
+    // US-016 : une saisie demande le recalcul du projet de son lot ; une saisie refusée n'en demande aucun.
+    public function testUneSaisieDemandeLeRecalculDuProjet(): void
+    {
+        $this->saisir('12.5');
+        try {
+            $this->saisir('abc');
+        } catch (ResteAFaireInvalide) {
+        }
+
+        self::assertSame([self::PROJET], $this->modifies->projets);
+    }
+
     public function testUnCommentaireDeSixCentCaracteresEstRefuse(): void
     {
         try {
@@ -117,7 +132,7 @@ final class ResteAFaireHandlersTest extends TestCase
     {
         $this->expectException(LotInconnu::class);
 
-        (new SaisirResteAFaireHandler($this->base, $this->base, $this->horloge))(new SaisirResteAFaire('0194f1c2-0002-7000-8000-0000000000ff', '1', null, 'camille-cp'));
+        (new SaisirResteAFaireHandler($this->base, $this->base, $this->horloge, $this->modifies))(new SaisirResteAFaire('0194f1c2-0002-7000-8000-0000000000ff', '1', null, 'camille-cp'));
     }
 
     public function testLeProjetDuLotEstLeProjetLu(): void
@@ -161,6 +176,6 @@ final class ResteAFaireHandlersTest extends TestCase
 
     private function saisir(string $jours, string $auteur = 'camille-cp', ?string $commentaire = null): \App\Projet\Domain\ResteAFaire
     {
-        return (new SaisirResteAFaireHandler($this->base, $this->base, $this->horloge))(new SaisirResteAFaire(self::LOT, $jours, $commentaire, $auteur));
+        return (new SaisirResteAFaireHandler($this->base, $this->base, $this->horloge, $this->modifies))(new SaisirResteAFaire(self::LOT, $jours, $commentaire, $auteur));
     }
 }

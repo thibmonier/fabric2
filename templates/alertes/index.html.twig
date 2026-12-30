@@ -1,0 +1,97 @@
+{# Story: US-017 — liste des alertes, maquette alertes.html. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Alertes · Pilotage de La Fabrique{% endblock %}
+
+{% block contenu %}
+    {% set n = alertes.totalOuvertes %}
+    <div class="accueil" data-alertes-page>
+        <nav aria-label="Fil d’Ariane" class="fil-ariane"><a href="{{ path('accueil') }}">Accueil</a><span aria-hidden="true">›</span><span aria-current="page">Alertes</span></nav>
+        <twig:TitrePage :titre="n == 0 ? 'Aucune alerte ouverte' : (n == 1 ? '1 alerte ouverte' : n ~ ' alertes ouvertes')" :sousTitre="alertes.closes|length == 0 ? 'Aucune alerte close pour le moment' : (alertes.closes|length == 1 ? '1 alerte close récemment' : alertes.closes|length ~ ' alertes closes récemment')" />
+
+        <twig:Carte titre="Alertes ouvertes" sousTitre="Classées par gravité, puis par ancienneté" idTitre="titre-alertes-ouvertes">
+            <form method="get" action="{{ path('alertes') }}" class="formulaire formulaire--ligne" aria-label="Filtrer les alertes" data-turbo-action="advance">
+                <div class="champ champ--souple">
+                    <label for="filtre-gravite">Gravité</label>
+                    <select id="filtre-gravite" name="gravite">
+                        <option value="">Toutes</option>
+                        <option value="critique"{{ filtre.niveau.value|default('') == 'rouge' ? ' selected' }}>Critique</option>
+                        <option value="a_surveiller"{{ filtre.niveau.value|default('') == 'orange' ? ' selected' }}>À surveiller</option>
+                    </select>
+                </div>
+                <div class="champ champ--souple">
+                    <label for="filtre-anciennete">Ancienneté</label>
+                    <select id="filtre-anciennete" name="anciennete">
+                        <option value="">Toutes</option>
+                        {% for jours, libelle in anciennetes %}<option value="{{ jours }}"{{ filtre.ancienneteMinJours == jours ? ' selected' }}>{{ libelle }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="champ champ--souple">
+                    <label for="filtre-projet">Projet</label>
+                    <select id="filtre-projet" name="projet">
+                        <option value="">Tous mes projets</option>
+                        {% for p in projets %}<option value="{{ p.id }}"{{ filtre.projetId == p.id ? ' selected' }}>{{ p.nom }}</option>{% endfor %}
+                    </select>
+                </div>
+                <button class="bouton bouton--principal" type="submit">Filtrer</button>
+                <a class="bouton bouton--lien" href="{{ path('alertes') }}">Réinitialiser les filtres</a>
+            </form>
+            <p class="aide" role="status" data-alertes-compte>{{ alertes.ouvertes|length }} {{ alertes.ouvertes|length > 1 ? 'alertes affichées' : 'alerte affichée' }} sur {{ n }}</p>
+            {% if alertes.ouvertes is empty %}
+                <p class="etat-vide">{{ n == 0 ? 'Aucune alerte ouverte : tous vos projets respectent leurs seuils.' : 'Aucune alerte ne correspond à ces filtres.' }}</p>
+            {% else %}
+                {% import 'alertes/_alerte.html.twig' as m %}
+                <twig:Tableau legende="Alertes ouvertes, classées par gravité puis par ancienneté" class="table-donnees--cartes" data-alertes-ouvertes>
+                    {% import 'alertes/_alerte.html.twig' as m %}
+                    <thead>
+                        <tr>
+                            <th scope="col">Gravité</th>
+                            <th scope="col">Projet</th>
+                            <th scope="col">Règle</th>
+                            <th scope="col">Valeur constatée</th>
+                            <th scope="col">Seuil</th>
+                            <th scope="col">Ouverte depuis</th>
+                            <th scope="col"><span class="sr-only">Détail</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in alertes.ouvertes %}{{ m.rangee(e, maintenant) }}{% endfor %}
+                    </tbody>
+                </twig:Tableau>
+            {% endif %}
+        </twig:Carte>
+
+        <twig:Carte titre="Alertes closes" sousTitre="Fermées d'elles-mêmes quand la cause a disparu" idTitre="titre-alertes-closes">
+            {% if alertes.closes is empty %}
+                <p class="etat-vide">Aucune alerte close pour le moment.</p>
+            {% else %}
+                {% import 'alertes/_alerte.html.twig' as m %}
+                <twig:Tableau legende="Alertes closes" class="table-donnees--cartes" data-alertes-closes>
+                    {% import 'alertes/_alerte.html.twig' as m %}
+                    <thead>
+                        <tr>
+                            <th scope="col">Gravité</th>
+                            <th scope="col">Projet</th>
+                            <th scope="col">Règle</th>
+                            <th scope="col">Ouverte le</th>
+                            <th scope="col">Close le</th>
+                            <th scope="col">Cause de la clôture</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in alertes.closes %}
+                            <tr data-alerte-close="{{ e.alerte.id }}">
+                                <td data-label="Gravité">{{ m.gravite(e.alerte.niveau) }}</td>
+                                <th scope="row"><a href="{{ path('alerte_voir', {id: e.alerte.id}) }}">{{ e.alerte.projetNom }}</a><br><span class="sous-ligne">{{ e.alerte.client }}</span></th>
+                                <td data-label="Règle">{{ e.explication.regle }}</td>
+                                <td data-label="Ouverte le">{{ e.alerte.ouverteLe|date('d/m') }}</td>
+                                <td data-label="Close le">{{ e.alerte.closeLe|date('d/m') }}</td>
+                                <td data-label="Cause de la clôture">{{ e.explication.causeDeCloture }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </twig:Tableau>
+            {% endif %}
+        </twig:Carte>
+    </div>
+{% endblock %}

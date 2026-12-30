@@ -54,9 +54,20 @@ final class EcheancierHandlersTest extends TestCase
         self::assertNull($echeancier->montantTotal);
     }
 
+    public function testConsulterNEcritRien(): void
+    {
+        $this->base->avec($this->echeance('e1', '2027-01-12', '14400', StatutEcheance::AFacturer));
+
+        $echeancier = $this->consulter();
+
+        self::assertCount(0, $this->base->alertes);
+        self::assertSame(NiveauAlerte::Orange, $echeancier->alerte?->niveau);
+    }
+
     public function testUneEcheanceDepasseeDe6JoursNonFactureeCreeUneAlerteOrange(): void
     {
         $this->base->avec($this->echeance('e1', '2027-01-12', '14400', StatutEcheance::AFacturer));
+        $this->recalculer();
 
         $echeancier = $this->consulter();
 
@@ -71,8 +82,9 @@ final class EcheancierHandlersTest extends TestCase
     public function testUneEcheanceDepasseeDe16JoursPasseRougeSansCreerUneSecondeAlerte(): void
     {
         $this->base->avec($this->echeance('e1', '2027-01-12', '14400', StatutEcheance::AFacturer));
-        $this->consulter();
+        $this->recalculer();
         $this->horloge->instant = new \DateTimeImmutable('2027-01-28T09:00:00+01:00');
+        $this->recalculer();
 
         $echeancier = $this->consulter();
 
@@ -94,9 +106,10 @@ final class EcheancierHandlersTest extends TestCase
     public function testUneEcheanceFactureeCloseLAlerteExistante(): void
     {
         $this->base->avec($this->echeance('e1', '2027-01-02', '14400', StatutEcheance::AFacturer));
-        $this->consulter();
+        $this->recalculer();
         self::assertCount(1, $this->base->alertes);
         $this->base->echeances = [$this->echeance('e1', '2027-01-02', '14400', StatutEcheance::Facturee, '2027-01-17')];
+        $this->recalculer();
 
         $echeancier = $this->consulter();
 
@@ -110,7 +123,7 @@ final class EcheancierHandlersTest extends TestCase
     {
         $this->base->avec($this->echeance('e1', '2026-12-01', '14400', StatutEcheance::Facturee, '2026-12-20'));
 
-        $this->consulter();
+        $this->recalculer();
 
         self::assertSame([], $this->base->alertes);
         self::assertSame([], $this->base->closes);
@@ -122,6 +135,7 @@ final class EcheancierHandlersTest extends TestCase
             $this->echeance('e1', '2027-01-10', '1000', StatutEcheance::AFacturer),
             $this->echeance('e2', '2027-01-01', '2000', StatutEcheance::Prevue),
         );
+        $this->recalculer();
 
         $alerte = $this->consulter()->alerte;
 
@@ -146,7 +160,7 @@ final class EcheancierHandlersTest extends TestCase
 
     private function consulter(): \App\Projet\Application\Echeancier\Echeancier
     {
-        return (new ConsulterEcheancierHandler($this->base, $this->base, $this->recalculateur(), $this->horloge))(self::PROJET);
+        return (new ConsulterEcheancierHandler($this->base, $this->base, $this->horloge))(self::PROJET);
     }
 
     private function recalculer(): void

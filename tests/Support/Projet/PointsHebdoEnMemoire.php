@@ -13,6 +13,8 @@ final class PointsHebdoEnMemoire implements PointHebdoRepository
 {
     /** @var list<PointHebdo> */
     public array $points = [];
+    /** Lectures groupées des points de la semaine : une seule, quel que soit le nombre de projets. */
+    public int $lecturesGroupees = 0;
 
     public function identifiantSuivant(): string
     {
@@ -49,6 +51,27 @@ final class PointsHebdoEnMemoire implements PointHebdoRepository
     {
         $points = array_values(array_filter($this->points, static fn(PointHebdo $p): bool => $p->projetId === $projetId));
         usort($points, static fn(PointHebdo $a, PointHebdo $b): int => $b->semaine <=> $a->semaine);
+
+        return $points;
+    }
+
+    public function projetsAvecPoint(array $projetIds, \DateTimeImmutable $semaine): array
+    {
+        $ids = [];
+        foreach ($this->points as $point) {
+            $point->semaine == $semaine && \in_array($point->projetId, $projetIds, true) && $ids[] = $point->projetId;
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    public function deLaSemaineDesProjets(array $projetIds, \DateTimeImmutable $semaine): array
+    {
+        ++$this->lecturesGroupees;
+        $points = [];
+        foreach ($this->points as $point) {
+            $point->semaine == $semaine && \in_array($point->projetId, $projetIds, true) && $points[$point->projetId] = $point;
+        }
 
         return $points;
     }

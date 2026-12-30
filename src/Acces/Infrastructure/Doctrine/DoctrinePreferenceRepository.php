@@ -10,7 +10,9 @@ use App\Acces\Domain\PreferenceRepository;
 use App\Acces\Domain\PreferenceUtilisateur;
 use App\Acces\Domain\Theme;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
+#[AsAlias(PreferenceRepository::class)]
 final readonly class DoctrinePreferenceRepository implements PreferenceRepository
 {
     public function __construct(private EntityManagerInterface $entityManager) {}

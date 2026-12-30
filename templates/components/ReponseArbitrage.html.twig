@@ -1,4 +1,4 @@
-{# Story: US-015 — une demande ouverte sur l'accueil du directeur : projet, question, échéance et formulaire de réponse (maquette accueil-directeur-arbitrage). #}
+{# Story: US-015, US-018 — une demande ouverte sur l'accueil du directeur : projet, question, échéance et formulaire de réponse (maquette accueil-directeur-arbitrage). #}
 {% set a = this.arbitrage %}
 {% set projet = this.projet(a) %}
 {% set enRetard = this.enRetard %}
@@ -7,7 +7,9 @@
 {% set ouvert = this.ouvert %}
 {% set option = this.option %}
 {% set commentaire = this.commentaire %}
+{# L'id du composant est celui du Live Component : l'ancre d'accès direct depuis « Décisions à prendre » est un élément à part. #}
 <div {{ attributes.defaults({class: 'demande', 'data-demande': a.id}) }}>
+    <span id="demande-{{ a.id }}"></span>
     <div class="demande__entete">
         <div class="demande__titre">
             <a href="{{ path('projet_voir', {id: projet.id}) }}">{{ projet.nom }}</a><span class="aide"> · {{ projet.client }}</span>

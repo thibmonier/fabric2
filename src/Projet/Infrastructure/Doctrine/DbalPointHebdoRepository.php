@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-011, US-012, US-013
+// Story: US-011, US-012, US-013, US-018
 
 namespace App\Projet\Infrastructure\Doctrine;
 
@@ -17,9 +17,14 @@ use App\Projet\Domain\SuiviJalon;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Uid\Uuid;
 
 /** Lecture et écriture en DBAL : l'unicité (projet, semaine) est tenue par la base, y compris sous deux requêtes simultanées. */
+#[AsAlias(PointHebdoRepository::class)]
+#[AutoconfigureTag('app.table_dbal', ['table' => 'point_hebdo'])]
+#[AutoconfigureTag('app.table_dbal', ['table' => 'cotation'])]
 final readonly class DbalPointHebdoRepository implements PointHebdoRepository
 {
     private const string LECTURE = 'SELECT p.id, p.projet_id, p.semaine, p.synthese, p.statut_global, p.statut_affiche, p.justification, p.consomme_jours, p.reste_a_faire_jours, p.atterrissage_jours, p.saisi_par, p.saisi_le, p.jalon_id, p.jalon_date, p.confiance_jalon, p.derive_jalon_jours, j.libelle AS jalon_libelle FROM point_hebdo p LEFT JOIN jalon j ON j.id = p.jalon_id';
@@ -71,6 +76,34 @@ final readonly class DbalPointHebdoRepository implements PointHebdoRepository
     public function deLaSemaine(string $projetId, \DateTimeImmutable $semaine): ?PointHebdo
     {
         return $this->un(self::LECTURE . ' WHERE p.projet_id = :projet AND p.semaine = :semaine', ['projet' => $projetId, 'semaine' => $semaine->format('Y-m-d')]);
+    }
+
+    public function projetsAvecPoint(array $projetIds, \DateTimeImmutable $semaine): array
+    {
+        if ([] === $projetIds) {
+            return [];
+        }
+        $ids = $this->connexion->fetchFirstColumn(
+            'SELECT projet_id FROM point_hebdo WHERE semaine = :semaine AND projet_id IN (:ids)',
+            ['semaine' => $semaine->format('Y-m-d'), 'ids' => $projetIds],
+            ['ids' => \Doctrine\DBAL\ArrayParameterType::STRING],
+        );
+
+        return array_values(array_filter($ids, \is_string(...)));
+    }
+
+    public function deLaSemaineDesProjets(array $projetIds, \DateTimeImmutable $semaine): array
+    {
+        if ([] === $projetIds) {
+            return [];
+        }
+        $lignes = $this->connexion->fetchAllAssociative(
+            self::LECTURE . ' WHERE p.semaine = :semaine AND p.projet_id IN (:ids)',
+            ['semaine' => $semaine->format('Y-m-d'), 'ids' => $projetIds],
+            ['ids' => ArrayParameterType::STRING],
+        );
+
+        return array_column(array_map(static fn(PointHebdo $p): array => [$p->projetId, $p], $this->hydrater($lignes)), 1, 0);
     }
 
     public function precedent(string $projetId, \DateTimeImmutable $avant): ?PointHebdo

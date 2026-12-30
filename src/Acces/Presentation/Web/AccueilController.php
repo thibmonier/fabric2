@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
-// Story: US-001, US-015, US-035
+// Story: US-001, US-015, US-018, US-019, US-035, US-039, US-017
 
 namespace App\Acces\Presentation\Web;
 
 use App\Acces\Application\UtilisateurCourant;
 use App\Acces\Domain\Role;
-use App\Projet\Application\Accueil\SyntheseProjetsHandler;
-use App\Projet\Application\Arbitrage\ArbitragesOuvertsHandler;
+use App\Projet\Presentation\Accueil\ComposerAccueil;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -20,7 +19,7 @@ use Twig\Environment;
 #[AsController]
 final readonly class AccueilController
 {
-    public function __construct(private Environment $twig, private UtilisateurCourant $utilisateurCourant, private SyntheseProjetsHandler $synthese, private ArbitragesOuvertsHandler $arbitrages) {}
+    public function __construct(private Environment $twig, private UtilisateurCourant $utilisateurCourant, private ComposerAccueil $accueil) {}
 
     #[Route('/', name: 'racine', methods: ['GET'])]
     public function racine(): RedirectResponse
@@ -33,19 +32,24 @@ final readonly class AccueilController
     {
         $utilisateur = $this->utilisateurCourant->obtenir() ?? throw new AccessDeniedException();
 
-        $gabarit = match ($utilisateur->role) {
-            Role::ChefDeProjet => 'accueil/chef_de_projet.html.twig',
-            Role::Directeur => 'accueil/directeur.html.twig',
-            Role::Administrateur => 'accueil/administrateur.html.twig',
-        };
-
-        // Pas de synthèse pour l'administrateur : il n'a pas accès aux projets.
-        $contexte = Role::Administrateur === $utilisateur->role ? [] : ['synthese' => ($this->synthese)(), 'coutsVisibles' => Role::Directeur === $utilisateur->role];
-        // Les demandes d'arbitrage ne s'adressent qu'au directeur : seul son accueil les charge.
-        if (Role::Directeur === $utilisateur->role) {
-            $contexte['arbitrages'] = ($this->arbitrages)();
+        // L'administrateur n'a pas accès aux projets : son accueil ne compose rien. Les autres profils lisent le même accueil composé que l'API.
+        if (Role::Administrateur === $utilisateur->role) {
+            return new Response($this->twig->render('accueil/administrateur.html.twig'));
         }
+        $accueil = ($this->accueil)();
 
-        return new Response($this->twig->render($gabarit, $contexte));
+        return new Response($this->twig->render(Role::Directeur === $utilisateur->role ? 'accueil/directeur.html.twig' : 'accueil/chef_de_projet.html.twig', [
+            'synthese' => $accueil->synthese,
+            'coutsVisibles' => $accueil->coutsVisibles,
+            'alertes' => $accueil->alertes,
+            'aFaire' => $accueil->aFaire,
+            'arbitrages' => $accueil->arbitrages,
+            'decisionsAPrendre' => $accueil->decisions,
+            'facturationEnRetard' => $accueil->facturationEnRetard,
+            'activite' => $accueil->activite,
+            'facture' => $accueil->facture,
+            'tempsSaisis' => $accueil->tempsSaisis,
+            'margePerdue' => $accueil->margePerdue,
+        ]));
     }
 }

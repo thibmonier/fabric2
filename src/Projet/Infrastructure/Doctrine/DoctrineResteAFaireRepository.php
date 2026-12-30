@@ -9,8 +9,10 @@ namespace App\Projet\Infrastructure\Doctrine;
 use App\Projet\Domain\ResteAFaire;
 use App\Projet\Domain\ResteAFaireRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Uid\Uuid;
 
+#[AsAlias(ResteAFaireRepository::class)]
 final readonly class DoctrineResteAFaireRepository implements ResteAFaireRepository
 {
     public function __construct(private EntityManagerInterface $entityManager) {}
@@ -34,5 +36,18 @@ final readonly class DoctrineResteAFaireRepository implements ResteAFaireReposit
             ->where('r.lotId = :lot')->setParameter('lot', $lotId)
             ->orderBy('r.saisiLe', 'DESC')->addOrderBy('r.id', 'DESC')
             ->getQuery()->getResult();
+    }
+
+    public function derniereSaisieDuProjet(string $projetId): ?\DateTimeImmutable
+    {
+        if (!Uuid::isValid($projetId)) {
+            return null;
+        }
+        $date = $this->entityManager->getConnection()->fetchOne(
+            'SELECT MAX(r.saisi_le) FROM reste_a_faire r JOIN lot l ON l.id = r.lot_id WHERE l.projet_id = :projet',
+            ['projet' => $projetId],
+        );
+
+        return \is_string($date) ? new \DateTimeImmutable($date) : null;
     }
 }

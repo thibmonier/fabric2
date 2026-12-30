@@ -9,7 +9,11 @@ namespace App\Projet\Infrastructure\Doctrine;
 use App\Projet\Domain\Jalon;
 use App\Projet\Domain\JalonRepository;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
+#[AsAlias(JalonRepository::class)]
+#[AutoconfigureTag('app.table_dbal', ['table' => 'jalon'])]
 final readonly class DbalJalonRepository implements JalonRepository
 {
     public function __construct(private Connection $connexion) {}

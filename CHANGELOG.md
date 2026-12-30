@@ -4,6 +4,29 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+### Added
+
+- US-018 : « Décisions à prendre » sur l'accueil du directeur (remplace le tableau « Projets ») : chaque projet critique et chaque demande d'arbitrage ouverte avec dérive, cause, options, échéance et action (« Décider », « Répondre à l'arbitrage », « Demander l'analyse »), ligne « À surveiller » ; bloc `decisions` de `GET /api/v1/accueil` réservé au directeur (droit `DECISIONS_VOIR`, nul pour le chef de projet) ; points hebdomadaires dans le jeu fictif.
+- US-019 : activité des 4 semaines suivantes et alertes de staffing. Carte « Staffing et ressources » (barres empilées ferme / provisoire / congés / sans mission, taux d'intercontrat, semaines orange à 10 % et rouge à 15 % signalées par un libellé) et KPI « Intercontrat » sur l'accueil du directeur ; `GET /api/v1/bu/activite?semaines=4` (directeur seul, `ActiviteVoter`, sans motif d'absence) ; composant `Graphique` en barres empilées ; table `seuil_intercontrat` (migration `Version20261230040000`) ; alertes calculées à l'affichage, jamais enregistrées ; pas de table `fait_quotidien_personne` (`shortcut:` dans `DbalActiviteLecture`).
+- US-016 : moteur d'alertes (ADR-008). Règles de dérive, consommé au-delà du budget révisé, échéance non facturée, point hebdomadaire manquant et reste à faire ancien ; seuils historisés en base ; santé calculée (`sante_calculee`) sur la liste, la fiche et `GET /api/v1/projets` (`statutCalcule`, `sansAnalyse`) ; recalcul asynchrone après import et saisie, file d'échec visible sur l'écran Imports ; une alerte se ferme seule quand sa cause disparaît.
+- US-017 : accueil du chef de projet avec ses cinq alertes les plus graves expliquées, écrans `/alertes` et `/alertes/{id}`, API `GET /api/v1/alertes`, `GET /api/v1/alertes/{id}` et `GET /api/v1/accueil` ; le jeu fictif évalue les règles.
+
+### Security
+
+- Barrière d'accès de la demo : authentification HTTP basique devant toute l'application (sauf `/sante`) quand `DEMO_ACCES_UTILISATEUR` et `DEMO_ACCES_MOT_DE_PASSE_HASH` (Argon2id) sont définies, HTTPS exigé, échecs limités à 10 par minute et par adresse ; procédure dans le README.
+- Connexion par l'API : JSON uniquement et refus d'une requête dont `Origin` ou `Sec-Fetch-Site` désigne un autre site ; CSP avec `base-uri 'self'` et `form-action 'self'`.
+- Limiteur de débit (`symfony/rate-limiter`) sur la connexion (10 par minute) et le dépôt d'import (20 par 10 minutes), par adresse IP ; réponse 429 avec `Retry-After`.
+- 404 au lieu de 403 pour une alerte ou un arbitrage hors du périmètre de la personne (le refus par défaut du voter est inchangé).
+- Import CSV : une ligne de plus de 64 Kio rejette le fichier (mémoire bornée).
+### Changed (sprint 5, lane F : écrans alignés sur les maquettes, hors fiche projet)
+- Coque (US-028, US-029) : sous-titre de page « Mercredi 30 décembre 2026 · semaine 53 » (horloge injectée, semaine ISO) ; barre latérale du chef de projet avec « Fiche projet » et « Point hebdomadaire » (dernier projet consulté, sinon la liste) ; connexion avec bascule Clair/Sombre, carte centrée et pied « Données fictives · import du … ». Pas de « Staffing et ressources » ni « Finance » pour le directeur : ces écrans n'existent pas encore.
+- US-017 : alertes de l'accueil (nom, phrase, ligne seuil, lien d'action) ; liste `/alertes` en deux tableaux (ouvertes, closes avec cause de la clôture) et détail en deux colonnes.
+- US-017, US-029 : accueil du chef de projet : « À faire cette semaine » (points hebdomadaires à remplir, actions échues sur 14 jours), cartes « Facturé sur contrat » et « Temps saisis » alimentées, tableau « Mes projets » avec barre consommé/vendu, courbe 8 semaines et prochain jalon.
+- US-018 : accueil du directeur : titre « N projets … demandent votre intervention », 4 cartes (décisions, marge perdue à terminaison calculée, intercontrat, facturation en retard).
+- US-031 : liste des projets sans retour à la ligne ni « ,00 » (filtre `|jours` partagé), plus de largeur minimale imposée (cartes à 375 px), courbe d'atterrissage sur 8 semaines depuis `fait_quotidien_projet` (tiret sans historique).
+- Technique : service unique `ComposerAccueil` utilisé par l'écran et par `GET /api/v1/accueil` (champs `aFaire`, `suivi`, `margePerdue`) ; `AccueilController` passe de 9 à 3 dépendances ; `docs/openapi.json` régénéré.
+- A11y AA : repère « absence » du staffing à 3:1 minimum dans les deux thèmes ; zone du graphique en `role="img"` nommée.
+
 ### Fixed
 
 - US-031, US-032 : revue visuelle des maquettes. Marge masquée en libellé court « Masquée » avec cadenas (motif dans une note sous le tableau), flèche de tri espacée du libellé, santé non calculée en pastille neutre (`Badge` état `neutre`), chef de projet et auteurs des saisies affichés par leur nom (port `NomsAffichage`, filtre Twig `nom_affichage`, code en repli).
@@ -11,6 +34,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Changed
 
+- Jeu fictif de démonstration réaliste (TASK-224) : 12 projets à 20-90 % de consommé sur dix semaines de temps, restes à faire saisis chaque semaine (dérives de −2,7 % à +11,8 %), faits quotidiens sur huit semaines, jalons et échéances à venir (dont deux en retard), staffing sur huit semaines (intercontrat moyen 6,6 %, une semaine orange). Les gabarits `fixtures/csv/` datent leurs lignes par jetons relatifs (`{S-3}`, `{S0+4}`) résolus au chargement : la démonstration reste vraie quel que soit le jour.
+- Échéancier : la lecture ne recalcule plus les alertes (elle n'écrit plus) ; le moteur d'alertes le fait après import ou saisie. Règle de dérive de budget unique (`Shared\Domain\DeriveBudget`) pour les statistiques et le moteur d'alertes.
+- Mises à jour : PHPUnit 13.5.7, php-code-coverage 14.7.3, hadolint 2.19.0, Trivy 0.77.0 (`jetbrains/phpstorm-stubs` 2026.3.1 refusé par Deptrac 4.7.3). Service `database` de la recette Flex retiré de `compose.yaml`.
+- Image de production sans git, unzip ni composer (compilation dans une étape à part, 1,09 Go → 1,03 Go) ; CI : cache Composer et cache des couches Docker (buildx, GHA).
 - US-031 : `GET /api/v1/projets` renvoie, par projet, un bloc `indicateurs` (vendu, reste à faire, atterrissage, dérive en jours et en %, marge à terminaison avec son statut et sa raison de masquage) et est trié par dérive décroissante (non calculable en dernier) au lieu du nom ; `docs/openapi.json` mis à jour. Le tri par défaut de l'écran est la dérive.
 - `GET /api/v1/moi` et `POST /api/v1/session` renvoient aussi le `theme` de la personne (`clair` par défaut).
 - Le nombre d'anomalies d'un import (suivi, liste, API) compte les anomalies **ouvertes** : une anomalie résolue au rejeu n'y figure plus mais reste listée.
@@ -18,6 +45,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Added
 
+- Carte « Facturation en retard » de l'accueil du directeur : montant cumulé, nombre d'échéances et retard de la plus ancienne, avec lien vers l'échéancier (US-039).
+- TASK-197 à TASK-199 : `composer quality` passe de 281 s à 105–132 s (couverture comprise). `brianium/paratest` (dev) lance PHPUnit sur 4 processus, une base de test (`TEST_TOKEN`) et un dossier de dépôts par processus ; `Tools/preparer-bases-test.sh` (`composer test:prepare`) et `Tools/behat-parallele.sh` (`composer behat:run`) ; `composer test:seq` et `behat:seq` restent séquentiels ; `process-timeout` ramené à 590 s ; CI : `test:cov` et `behat:run`.
+- TASK-193 à TASK-196 : une nouvelle story n'édite plus de fichier commun. Contextes Behat découverts par motif (`tests/Behat/Contextes.php`), ports du Domain aliasés par `#[AsAlias]` sur leur adaptateur, tables DBAL déclarées par leur dépôt (`FiltreSchemaDbal`, plus de `schema_filter`), `composer migrations-ctrl` (doublons) et plage de migrations par lane, `Tools/verifier-syntaxe-php.sh` (`php -l`) dans `Tools/verifier-avant-push.sh`.
 - US-038 : écarts de la démonstration du sprint 3 corrigés. Imports : bouton « Parcourir » en français et colonne « Fichier » (nouvelle colonne `import.nom_fichier`, migration réversible). Correspondances : liste des identifiants inconnus avec « Rattacher » par ligne (aide hors du libellé). En-tête : « import du JJ/MM à HH:MM » (port `DernierImport`), sans recherche pour l'administrateur. Liste : marge finale sur une ligne, chef de projet sans profil affiché par son nom déduit du code. Accueil administrateur : « Identifiants à rattacher » avec badge et flèches.
 - TASK-125 à TASK-128 : `Tools/creer-worktree-lane.sh`, `Tools/lancer-apercu.sh`, `composer etapes-behat` (unicité des phrases Behat, dans `composer quality`), `Tools/verifier-avant-push.sh` complet (assets, base de test, `composer quality`, YAML de statut).
 

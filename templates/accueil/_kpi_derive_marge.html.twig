@@ -2,7 +2,7 @@
 {% import 'projets/_indicateurs_liste.html.twig' as f %}
 {% set notes_derive = [] %}
 {% if agregats.derivePourcentage is not null %}
-    {% set notes_derive = notes_derive|merge([agregats.atterrissageJours|number_format(2, ',', ' ') ~ ' j à terminaison pour ' ~ agregats.budgetJours|number_format(2, ',', ' ') ~ ' j vendus']) %}
+    {% set notes_derive = notes_derive|merge([agregats.atterrissageJours|jours ~ ' j à terminaison pour ' ~ agregats.budgetJours|jours ~ ' j vendus']) %}
 {% endif %}
 {% if agregats.projetsSansDerive > 0 %}
     {% set notes_derive = notes_derive|merge([agregats.projetsSansDerive ~ (agregats.projetsSansDerive == 1 ? ' projet sans dérive calculable exclu' : ' projets sans dérive calculable exclus')]) %}

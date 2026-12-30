@@ -12,5 +12,7 @@ final readonly class EntreeMenu
         public string $route,
         public string $icone,
         public bool $active,
+        /** @var array<string, string> */
+        public array $parametres = [],
     ) {}
 }

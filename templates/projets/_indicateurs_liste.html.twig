@@ -1,7 +1,7 @@
 {# Story: US-031, US-035 — cellules d'indicateurs partagées par la liste des projets et les accueils (une mise en forme, un endroit). #}
 
 {# Des jours en français, ou le libellé de l'absence : jamais un zéro à la place d'une valeur inconnue. #}
-{% macro jours(valeur, absent = 'non calculé') %}{% if valeur is null %}{{ absent }}{% else %}{{ valeur|number_format(2, ',', ' ') }} j{% endif %}{% endmacro %}
+{% macro jours(valeur, absent = 'non calculé') %}{% if valeur is null %}{{ absent }}{% else %}{{ valeur|jours }} j{% endif %}{% endmacro %}
 
 {# Dérive en % du budget : signe toujours dit (+ ou −), « non calculable » sans couleur ni signe. Aucune couleur sans seuil d'alerte (US-009). #}
 {% macro derive(pourcentage) %}
@@ -32,3 +32,39 @@
 
 {# Pourcentage signé des KPI d'accueil : le signe est toujours dit (+ ou −), jamais la couleur seule. #}
 {% macro signe(valeur, unite = '%') %}{%- set nombre = valeur + 0 -%}{{ nombre > 0 ? '+' : (nombre < 0 ? '−' : '') }}{{ nombre|abs|number_format(2, ',', ' ') }} {{ unite }}{% endmacro %}
+
+{# Santé calculée (US-016) : libellé + forme + couleur (Badge), jamais la couleur seule. Jamais évaluée : l'absence est dite, pas un vert par défaut. #}
+{% macro sante(statut, sansAnalyse = false) %}
+    {%- set etats = {rouge: 'critique', orange: 'a_surveiller', vert: 'sous_controle'} -%}
+    {%- if statut is null -%}
+        <span class="vide" data-sante><span aria-hidden="true">—</span><span class="sr-only">Non disponible</span></span>
+    {%- else -%}
+        {{ component('Badge', {etat: etats[statut.value], 'data-sante': statut.value}) }}
+        {%- if sansAnalyse %}<br><span class="sous-ligne sous-ligne--alerte" data-sans-analyse>Aucune analyse du chef de projet</span>{% endif -%}
+    {%- endif -%}
+{% endmacro %}
+
+{# « 214 / 320 j » et, dessous, la part consommée du vendu (progress natif : aucun style en ligne, la valeur est déjà dite par le texte). #}
+{% macro consommeVendu(indicateurs) %}
+    <span class="consomme-vendu">{{ indicateurs.consommeJours|jours }} / {{ _self.jours(indicateurs.venduJours) }}</span>
+    {%- if indicateurs.venduJours + 0 > 0 %}<progress class="barre" max="100" value="{{ min(100, (indicateurs.consommeJours / indicateurs.venduJours * 100)|round) }}" aria-hidden="true"></progress>{% endif -%}
+{% endmacro %}
+
+{# Colonne « 8 semaines » : l'atterrissage de chaque fin de semaine, le pointillé marque le budget vendu ; tiret sans historique. #}
+{% macro tendance(ligne) %}
+    {%- set connues = ligne.tendance|filter(v => v is not null) -%}
+    {%- if connues|length >= 2 -%}
+        {{ component('Courbe', {valeurs: ligne.tendance, reference: ligne.indicateurs.venduJours, libelle: 'Atterrissage de ' ~ (connues|first|jours) ~ ' à ' ~ (connues|last|jours) ~ ' jours sur 8 semaines'}) }}
+    {%- else -%}
+        {{ _self.vide('huit-semaines') }}
+    {%- endif -%}
+{% endmacro %}
+
+{# Prochain jalon : libellé et date, ou tiret. #}
+{% macro jalon(jalon) %}
+    {%- if jalon is null -%}
+        {{ _self.vide('jalon') }}
+    {%- else -%}
+        <span data-jalon>{{ jalon.libelle }}<br><span class="sous-ligne">{{ jalon.datePrevue|date('d/m', false) }}</span></span>
+    {%- endif -%}
+{% endmacro %}

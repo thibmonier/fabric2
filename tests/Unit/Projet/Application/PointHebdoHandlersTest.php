@@ -24,11 +24,13 @@ final class PointHebdoHandlersTest extends TestCase
     private const string PROJET = '0194f1c2-0001-7000-8000-000000000001';
 
     private PointsHebdoEnMemoire $points;
+    private \App\Tests\Support\Projet\ProjetsModifiesEnMemoire $modifies;
     private ChiffresFixes $chiffres;
     private HorlogeFixe $horloge;
 
     protected function setUp(): void
     {
+        $this->modifies = new \App\Tests\Support\Projet\ProjetsModifiesEnMemoire();
         $this->points = new PointsHebdoEnMemoire();
         $this->chiffres = new ChiffresFixes();
         $this->horloge = new HorlogeFixe(new \DateTimeImmutable('2026-12-30T10:00:00+01:00'));
@@ -79,10 +81,18 @@ final class PointHebdoHandlersTest extends TestCase
         self::assertSame([$point], $this->points->points);
     }
 
+    // US-016 : l'enregistrement d'un point demande le recalcul du projet (le point manquant se ferme).
+    public function testLEnregistrementDemandeLeRecalculDuProjet(): void
+    {
+        $this->enregistrer('Synthèse');
+
+        self::assertSame([self::PROJET], $this->modifies->projets);
+    }
+
     public function testUneSyntheseVideNEstPasConservee(): void
     {
         self::assertNull($this->enregistrer('   ')->synthese);
-        self::assertNull((new EnregistrerPointHebdoHandler($this->points, $this->chiffres, new HorlogeFixe(new \DateTimeImmutable('2026-12-14T10:00:00+01:00')), new JalonsEnMemoire()))(self::commande(null))->synthese);
+        self::assertNull((new EnregistrerPointHebdoHandler($this->points, $this->chiffres, new HorlogeFixe(new \DateTimeImmutable('2026-12-14T10:00:00+01:00')), new JalonsEnMemoire(), new \App\Tests\Support\Projet\StatutCalculeDepuisChiffres($this->chiffres), $this->modifies))(self::commande(null))->synthese);
     }
 
     public function testUnSecondPointDeLaMemeSemaineEstRefuseEtLePointExistantProposeSansRienEcrire(): void
@@ -128,13 +138,13 @@ final class PointHebdoHandlersTest extends TestCase
 
     private function nouveau(): \App\Projet\Application\PointHebdoNouveau\PointHebdoPreRempli
     {
-        return (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge, new JalonsEnMemoire()))(new PointHebdoNouveau(self::PROJET));
+        return (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge, new JalonsEnMemoire(), new \App\Tests\Support\Projet\StatutCalculeDepuisChiffres($this->chiffres)))(new PointHebdoNouveau(self::PROJET));
     }
 
     private function enregistrer(?string $synthese, ?\DateTimeImmutable $instant = null): \App\Projet\Domain\PointHebdo
     {
         $horloge = new HorlogeFixe($instant ?? $this->horloge->instant);
 
-        return (new EnregistrerPointHebdoHandler($this->points, $this->chiffres, $horloge, new JalonsEnMemoire()))(self::commande($synthese));
+        return (new EnregistrerPointHebdoHandler($this->points, $this->chiffres, $horloge, new JalonsEnMemoire(), new \App\Tests\Support\Projet\StatutCalculeDepuisChiffres($this->chiffres), $this->modifies))(self::commande($synthese));
     }
 }

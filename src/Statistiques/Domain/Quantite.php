@@ -32,6 +32,16 @@ final readonly class Quantite
         return new self('-' === $parties['signe'] ? -$centiemes : $centiemes);
     }
 
+    public static function depuisCentiemes(int $centiemes): self
+    {
+        return new self($centiemes);
+    }
+
+    public function centiemes(): int
+    {
+        return $this->centiemes;
+    }
+
     public function plus(self $autre): self
     {
         return new self($this->centiemes + $autre->centiemes);

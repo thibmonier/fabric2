@@ -1,13 +1,25 @@
 cle_source;projet;libelle;date_prevue;montant;statut;date_facturation
-E002-1;P002;Commande;2026-02-02;20400;encaissee;2026-02-03
-E002-2;P002;Avancement;2026-05-04;27200;facturee;2026-05-05
-E002-3;P002;Livraison;2026-12-18;20400;a_facturer;
-E003-1;P003;Commande;2026-02-23;22800;encaissee;2026-02-24
-E003-2;P003;Recette;2026-12-04;30400;a_facturer;
-E003-3;P003;Solde;2027-02-15;22800;prevue;
-E005-1;P005;Commande;2026-04-06;27600;encaissee;2026-04-07
-E005-2;P005;Avancement;2026-07-06;36800;facturee;2026-07-07
-E005-3;P005;Solde;2027-01-25;27600;prevue;
-E006-1;P006;Commande;2026-04-27;30000;facturee;2026-04-28
-E006-2;P006;Jalon de recette;2026-12-28;40000;a_facturer;
-E006-3;P006;Solde;2027-03-01;30000;prevue;
+E002-1;P002;Commande;{S-14};17850;encaissee;{S-14+1}
+E002-2;P002;Avancement;{S-6};23800;facturee;{S-6+1}
+E002-3;P002;Livraison;{S-1+2};17850;a_facturer;
+E003-1;P003;Commande;{S-12};22950;encaissee;{S-12+1}
+E003-2;P003;Recette;{S-3+1};30600;a_facturer;
+E003-3;P003;Solde;{S+8};22950;prevue;
+E005-1;P005;Commande;{S-9};20400;encaissee;{S-9+1}
+E005-2;P005;Avancement;{S-4};27200;facturee;{S-4+1}
+E005-3;P005;Solde;{S+6};20400;prevue;
+E006-1;P006;Commande;{S-8};19125;facturee;{S-8+1}
+E006-2;P006;Jalon de recette;{S+1+3};25500;a_facturer;
+E006-3;P006;Solde;{S+9};19125;prevue;
+E008-1;P008;Commande;{S-10};21675;encaissee;{S-10+1}
+E008-2;P008;Avancement;{S-2};28900;facturee;{S-2+1}
+E008-3;P008;Solde;{S+7};21675;prevue;
+E009-1;P009;Commande;{S-8};16575;encaissee;{S-8+1}
+E009-2;P009;Livraison;{S+2+3};22100;prevue;
+E009-3;P009;Solde;{S+10};16575;prevue;
+E011-1;P011;Commande;{S-9};22950;facturee;{S-9+1}
+E011-2;P011;Avancement;{S+3};30600;prevue;
+E011-3;P011;Solde;{S+12};22950;prevue;
+E012-1;P012;Commande;{S-7};25500;encaissee;{S-7+1}
+E012-2;P012;Avancement;{S+1+2};34000;prevue;
+E012-3;P012;Solde;{S+11};25500;prevue;

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Crée le worktree d'une lane à partir de la branche du sprint (TASK-125).
-# Usage : Tools/creer-worktree-lane.sh <lane> <branche-du-sprint> [chemin]
+# Usage : Tools/creer-worktree-lane.sh <lane> <branche-du-sprint> [chemin] [plage-migrations]
 # Refuse la lane si le HEAD du worktree ne descend pas de la branche du sprint (sinon le worker devrait faire
 # un fast-forward à la main, cause d'incident au sprint 3) ; le worktree fautif est supprimé.
 # Variable de test : CREER_WORKTREE_BASE (référence utilisée à la place de la branche du sprint pour créer le worktree).
@@ -10,6 +10,7 @@ set -euo pipefail
 lane="$1"
 sprint="$2"
 chemin="${3:-../worktrees/${lane}}"
+plage="${4:-}"
 
 git fetch -q origin
 git rev-parse --verify -q "origin/${sprint}^{commit}" > /dev/null \
@@ -26,3 +27,6 @@ if ! git -C "$chemin" merge-base --is-ancestor "origin/${sprint}" HEAD; then
 fi
 
 echo "OK : worktree ${chemin} (branche lane/${lane}) sur $(git -C "$chemin" rev-parse --short HEAD)."
+if [ -n "$plage" ]; then
+    echo "Migrations de la lane : versions Version${plage}xxxx ; avant le push : VERIFIER_PLAGE_MIGRATIONS=${plage} Tools/verifier-avant-push.sh"
+fi

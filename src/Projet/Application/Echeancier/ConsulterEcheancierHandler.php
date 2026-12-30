@@ -16,7 +16,9 @@ use App\Projet\Domain\StatutEcheance;
 use App\Shared\Domain\Horloge;
 
 /**
- * Échéancier d'un projet, alertes recalculées à la lecture.
+ * Échéancier d'un projet : lecture seule. Les alertes sont recalculées par le moteur (EvaluerReglesProjetHandler) à chaque import ou saisie ;
+ * le retard et le niveau affichés ici sont calculés à la volée depuis l'horloge.
+ * shortcut: sans planificateur, l'alerte enregistrée d'une échéance qui franchit un seuil avec le seul passage du temps ne change qu'au prochain événement ; ajouter une planification quotidienne.
  * Le droit PROJET_VOIR est exigé par l'appelant (voter), comme pour les autres handlers de la fiche.
  */
 final readonly class ConsulterEcheancierHandler
@@ -24,15 +26,11 @@ final readonly class ConsulterEcheancierHandler
     public function __construct(
         private EcheanceRepository $echeances,
         private SeuilsRepository $seuils,
-        private RecalculerEcheancesHandler $recalculer,
         private Horloge $horloge,
     ) {}
 
     public function __invoke(string $projetId): Echeancier
     {
-        // shortcut: recalcul à chaque lecture (pas de planificateur), à remplacer par le moteur d'alertes du sprint 5.
-        ($this->recalculer)($projetId);
-
         $seuils = $this->seuils->echeanceNonFacturee();
         $regle = new RegleEcheanceNonFacturee($seuils);
         $maintenant = $this->horloge->maintenant();

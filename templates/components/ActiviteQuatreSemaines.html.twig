@@ -1,0 +1,34 @@
+{# Story: US-019 — contenu de la carte « Staffing et ressources » (la carte et son sous-titre sont dans l'accueil). #}
+{% import 'accueil/_activite.html.twig' as a %}
+{% set activite = this.activite %}
+{% set moyenne = activite.moyenne %}
+{% set categories = this.categories %}
+{% set series = this.series %}
+{% set annotations = this.annotations %}
+{% set complements = this.complements %}
+<div data-activite class="activite">
+    <div class="activite__graphique panneau--graphique" {% if graphiques_sombres() %}data-charts="dark"{% endif %}>
+        <twig:Graphique type="barres" titre="Activité sur les prochaines semaines" unite="personnes" enteteCategorie="Semaine"
+            :categories="categories" :libelles="categories" :series="series" :annotations="annotations" :complements="complements" />
+    </div>
+    <div class="activite__synthese" data-activite-synthese>
+        <div class="activite__tuile">
+            <p class="activite__tuile-libelle">Intercontrat</p>
+            <p class="activite__tuile-valeur">{{ moyenne is null ? 'non calculé' : a.pourcent(moyenne) }}
+                {% if moyenne is not null %}<twig:Badge :etat="a.etat(moyenne.niveau(activite.seuils))" :libelle="moyenne.niveau(activite.seuils).libelle" />{% endif %}</p>
+            <p class="activite__tuile-note">Moyenne sur {{ activite.semaines|length }} semaines · Critique à {{ activite.seuils.rouge.enTexte|number_format(0) }} %</p>
+        </div>
+        <div class="activite__tuile">
+            <p class="activite__tuile-libelle">En congés</p>
+            <p class="activite__tuile-valeur">{{ activite.congesMinimum == activite.congesMaximum ? activite.congesMaximum ~ ' pers.' : activite.congesMinimum ~ ' à ' ~ activite.congesMaximum ~ ' pers.' }}</p>
+            <p class="activite__tuile-note">Par semaine, sur la période</p>
+        </div>
+    </div>
+    {% if activite.alertes is not empty %}
+        <ul class="activite__alertes" data-alertes-staffing>
+            {% for semaine in activite.alertes %}
+                <li><twig:Badge :etat="a.etat(semaine.niveau)" :libelle="semaine.niveau.libelle" /> Semaine {{ semaine.numero }} (du {{ semaine.debut|date('d/m') }}) : intercontrat à {{ a.pourcent(semaine.taux) }}, au-dessus du seuil de {{ (semaine.niveau.value == 'rouge' ? activite.seuils.rouge : activite.seuils.orange).enTexte|number_format(0) }} %.</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>

@@ -95,3 +95,20 @@
   outline: 2px solid var(--color-accent-text);
   outline-offset: 2px;
 }
+
+/* Courbe de tendance des tableaux (colonne « 8 semaines ») : traits aux jetons des graphiques, jamais de style en ligne. */
+.courbe {
+  display: block;
+}
+
+.courbe__ligne {
+  stroke: var(--chart-1);
+}
+
+.courbe__point {
+  fill: var(--chart-1);
+}
+
+.courbe__reference {
+  stroke: var(--chart-axis);
+}

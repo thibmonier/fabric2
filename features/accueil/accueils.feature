@@ -18,9 +18,9 @@ Fonctionnalité: Accueils du chef de projet et du directeur conformes aux maquet
     Et le projet "Bravo" de "camille-cp" vendu 100 j, 50 j consommés, 55 j de reste à faire
     Et le projet "Charlie" de "camille-cp" vendu 100 j, 40 j consommés, 55 j de reste à faire
     Quand j'ouvre l'accueil
-    Alors le titre de l'accueil est "Vos 3 projets"
+    Alors le titre de l'accueil est "Aucune alerte sur vos 3 projets"
     Et la carte "derive" affiche "+3,33 %"
-    Et la carte "derive" dit "310,00 j à terminaison pour 300,00 j vendus"
+    Et la carte "derive" dit "310 j à terminaison pour 300 j vendus"
     Et le tableau "mes-projets" compte 3 projets
 
   @ecran
@@ -30,7 +30,7 @@ Fonctionnalité: Accueils du chef de projet et du directeur conformes aux maquet
     Quand j'ouvre l'accueil
     Alors la section "alertes" dit "Aucune alerte"
     Et la section "alertes" ne contient aucune entrée
-    Et la section "a-faire" dit "Rien à faire pour le moment"
+    Et la section "a-faire" dit "Remplir 1 point hebdomadaire"
     Et la carte "facture" n'affiche aucune valeur
     Et la carte "temps-saisis" n'affiche aucune valeur
 
@@ -49,10 +49,10 @@ Fonctionnalité: Accueils du chef de projet et du directeur conformes aux maquet
     Et le projet "Alpha" de "alex-cp" vendu 100 j, 60 j consommés, 50 j de reste à faire
     Et le projet "Bravo" de "camille-cp" vendu 100 j, 50 j consommés, 55 j de reste à faire
     Quand j'ouvre l'accueil
-    Alors le titre de l'accueil est "2 projets dans le portefeuille"
-    Et la carte "derive" affiche "+7,50 %"
+    Alors le titre de l'accueil est "Rien ne demande votre intervention"
+    Et l'accueil n'a pas la carte "derive"
     Et la carte "marge-perdue" n'affiche aucune valeur
     Et la carte "decisions" affiche "0"
-    Et le tableau "projets-directeur" compte 2 projets
+    Et la partie "decisions" de l'accueil dit "Aucune décision à prendre"
     Et la partie "staffing" de l'accueil dit "Aucune donnée de staffing"
     Et la partie "finance" de l'accueil dit "Aucune donnée de finance"

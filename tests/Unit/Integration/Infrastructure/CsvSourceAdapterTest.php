@@ -159,6 +159,25 @@ final class CsvSourceAdapterTest extends TestCase
         iterator_to_array($this->adapter()->lire($this->chemin, 's', TypeObjet::Clients)->lignes, false);
     }
 
+    public function testUneLigneDemesureeInterrompTouteLaLecture(): void
+    {
+        $this->ecrire("cle_source;nom\nK1;" . str_repeat('x', 200_000) . "\n");
+
+        $this->expectException(FichierInvalide::class);
+        $this->expectExceptionMessage('ligne');
+
+        iterator_to_array($this->adapter()->lire($this->chemin, 's', TypeObjet::Clients)->lignes, false);
+    }
+
+    public function testUnEnTeteDemesureEstRefuse(): void
+    {
+        $this->ecrire('cle_source;' . str_repeat('x', 200_000) . "\nK1;A\n");
+
+        $this->expectException(FichierInvalide::class);
+
+        $this->adapter()->verifier($this->chemin, TypeObjet::Clients);
+    }
+
     private function ecrire(string $contenu): void
     {
         file_put_contents($this->chemin, $contenu);

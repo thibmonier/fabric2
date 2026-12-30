@@ -63,6 +63,9 @@ deptrac:
         - name: StatistiquesInfrastructure
           collectors:
               - { type: classLike, value: '^App\\Statistiques\\Infrastructure\\' }
+        - name: StatistiquesPresentation
+          collectors:
+              - { type: classLike, value: '^App\\Statistiques\\Presentation\\' }
         - name: StaffingDomain
           collectors:
               - { type: classLike, value: '^App\\Staffing\\Domain\\' }
@@ -89,8 +92,8 @@ deptrac:
         AccesDomain: [SharedDomain]
         AccesApplication: [AccesDomain, SharedDomain, SharedApplication]
         AccesInfrastructure: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine, Foundry]
-        # L'accueil est le point de composition des écrans : il lit la synthèse des projets (cas d'usage de Projet).
-        AccesPresentation: [AccesDomain, AccesApplication, ProjetApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
+        # L'accueil est le point de composition des écrans : il appelle le service de composition de l'accueil (ProjetPresentation), le même que l'API.
+        AccesPresentation: [AccesDomain, AccesApplication, ProjetApplication, ProjetPresentation, StatistiquesApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
         IntegrationDomain: [SharedDomain]
         IntegrationApplication: [IntegrationDomain, SharedDomain, SharedApplication]
         IntegrationInfrastructure: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine]
@@ -98,10 +101,13 @@ deptrac:
         ProjetDomain: [SharedDomain]
         # La liste des projets porte les indicateurs de la fiche : ProjetApplication appelle le cas d'usage de Statistiques.
         ProjetApplication: [ProjetDomain, SharedDomain, SharedApplication, StatistiquesApplication]
-        ProjetInfrastructure: [ProjetDomain, SharedDomain, Symfony, Doctrine]
+        # Le recalcul asynchrone (message Messenger) est émis par l'infrastructure : elle connaît le message de l'Application et le port de Shared.
+        ProjetInfrastructure: [ProjetDomain, ProjetApplication, SharedDomain, SharedApplication, Symfony, Doctrine]
         ProjetPresentation: [ProjetDomain, ProjetApplication, StatistiquesDomain, StatistiquesApplication, SharedDomain, Symfony, ApiPlatform, Twig]
         StaffingDomain: [SharedDomain]
         # Statistiques : formules et faits. Les écrans (ProjetPresentation) appellent ses cas d'usage.
         StatistiquesDomain: [SharedDomain]
         StatistiquesApplication: [StatistiquesDomain, SharedDomain, SharedApplication]
+        # Écran et API de l'activité (US-019) : les cas d'usage de Statistiques, le droit par le voter de Symfony.
+        StatistiquesPresentation: [StatistiquesDomain, StatistiquesApplication, SharedDomain, Symfony, ApiPlatform, Twig]
         StatistiquesInfrastructure: [StatistiquesDomain, StatistiquesApplication, SharedDomain, SharedApplication, Symfony, Doctrine]

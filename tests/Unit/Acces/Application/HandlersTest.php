@@ -49,4 +49,12 @@ final class HandlersTest extends TestCase
 
         self::assertSame([$this->camille, $this->dominique], $handler());
     }
+
+    public function testLesProfilsSontProposesDansLOrdreDeLaMaquetteChefDeProjetDirecteurAdministrateur(): void
+    {
+        $admin = new Utilisateur('admin', 'Administrateur démo', Role::Administrateur);
+        $handler = new ListerProfilsProposesHandler(new InMemoryUtilisateurRepository($admin, $this->dominique, $this->camille));
+
+        self::assertSame([$this->camille, $this->dominique, $admin], $handler());
+    }
 }

@@ -19,6 +19,7 @@ use App\Integration\Domain\StatutImport;
 use App\Integration\Domain\StockageFichiers;
 use App\Integration\Domain\Transaction;
 use App\Integration\Domain\ValidateurLigne;
+use App\Shared\Application\ProjetsModifies;
 use App\Shared\Domain\Horloge;
 
 /**
@@ -38,6 +39,7 @@ final readonly class ImporterLotHandler
         private StockageFichiers $stockage,
         private Horloge $horloge,
         private Transaction $transaction,
+        private ProjetsModifies $projets,
     ) {}
 
     public function __invoke(ImporterLot $message): void
@@ -109,6 +111,8 @@ final readonly class ImporterLotHandler
 
         $import->appliquer($total, $this->horloge->maintenant());
         $this->imports->enregistrer($import);
+        // Après la transaction : les chiffres sont visibles du worker qui recalcule les alertes (US-016).
+        $this->projets->tous();
     }
 
     /** @param list<LigneImport> $paquet */

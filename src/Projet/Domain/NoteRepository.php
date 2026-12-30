@@ -22,4 +22,13 @@ interface NoteRepository
 
     /** @return array<string, int> nombre de notes du projet par type (clés : valeurs de TypeNote, toutes présentes) */
     public function decompte(string $projetId): array;
+
+    /**
+     * Les actions de ces projets dont l'échéance est comprise entre `$depuis` (inclus) et `$avant` (exclu), la plus ancienne d'abord.
+     *
+     * @param list<string> $projetIds
+     *
+     * @return list<Note>
+     */
+    public function actionsEchues(array $projetIds, \DateTimeImmutable $depuis, \DateTimeImmutable $avant): array;
 }
