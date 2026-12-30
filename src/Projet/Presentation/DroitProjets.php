@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Projet\Presentation;
 
 use App\Shared\Domain\ProjetAvecResponsable;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
@@ -34,6 +35,22 @@ final readonly class DroitProjets
     {
         if (!$this->autorisations->isGranted('PROJET_VOIR', $projet)) {
             throw new AccessDeniedException();
+        }
+    }
+
+    /**
+     * Pour une ressource qu'on atteint par son propre identifiant (alerte, arbitrage) : hors périmètre, elle « n'existe pas » (404),
+     * pour ne pas révéler son existence. Le refus par défaut reste celui du voter.
+     *
+     * @throws NotFoundHttpException
+     */
+    public function exigerVoirOuIgnorer(ProjetAvecResponsable $projet): void
+    {
+        try {
+            $this->exigerVoir($projet);
+        } catch (AccessDeniedException) {
+            // Sans `previous` : le pare-feu remonte la chaîne et rétablirait un 403.
+            throw new NotFoundHttpException('Ressource introuvable.');
         }
     }
 

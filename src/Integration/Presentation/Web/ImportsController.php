@@ -19,6 +19,7 @@ use App\Integration\Domain\ImportInconnu;
 use App\Integration\Domain\ImportNonRejouable;
 use App\Integration\Domain\SourceInconnue;
 use App\Integration\Domain\TypeObjet;
+use App\Integration\Presentation\LimiteDepot;
 use App\Integration\Presentation\RequeteDepot;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -42,6 +43,7 @@ final readonly class ImportsController
     public function __construct(
         private Environment $twig,
         private RequeteDepot $depot,
+        private LimiteDepot $limite,
         private DeposerFichierHandler $deposer,
         private ConsulterImportHandler $consulter,
         private ListerImportsHandler $lister,
@@ -65,6 +67,7 @@ final readonly class ImportsController
             return $this->afficherDepot('Le formulaire a expiré : rechargez la page et recommencez.', Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        $this->limite->exiger($requete);
         try {
             $id = ($this->deposer)($this->depot->commande($requete));
         } catch (FichierInvalide|SourceInconnue $erreur) {

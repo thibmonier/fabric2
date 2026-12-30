@@ -35,7 +35,7 @@ final readonly class AlerteProvider implements ProviderInterface
         } catch (AlerteInconnue $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $this->droit->exigerVoir($alerte->alerte);
+        $this->droit->exigerVoirOuIgnorer($alerte->alerte);
 
         return AlerteApi::depuis($alerte);
     }

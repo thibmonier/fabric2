@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace App\Projet\Domain;
 
+use App\Shared\Domain\DeriveBudget;
+
 /** Dérive = (atterrissage − budget révisé) / budget révisé ; seuils en centièmes de pourcent (orange 5 %, rouge 10 % par défaut). */
 final readonly class RegleDeriveBudget implements RegleAlerte
 {
@@ -22,7 +24,7 @@ final readonly class RegleDeriveBudget implements RegleAlerte
         if (null === $faits->atterrissage || null === $budget || $budget <= 0) {
             return null;
         }
-        $derive = $faits->atterrissage - $budget;
+        $derive = DeriveBudget::ecart($faits->atterrissage, $budget);
         $niveau = $derive > 0 ? $this->niveau($derive, $budget, $seuils) : null;
         if (null === $niveau) {
             return null;
@@ -39,13 +41,13 @@ final readonly class RegleDeriveBudget implements RegleAlerte
         );
     }
 
-    /** Comparaison exacte sans division : dérive / budget ≥ seuil % ⇔ dérive × 10 000 ≥ seuil × budget (seuil en centièmes de %). */
+    /** Seuils en centièmes de % ; la comparaison exacte est celle de la règle partagée. */
     private function niveau(int $derive, int $budget, SeuilsRegle $seuils): ?NiveauAlerte
     {
-        if (null !== $seuils->rouge && $derive * 10000 >= $seuils->rouge * $budget) {
+        if (null !== $seuils->rouge && DeriveBudget::franchit($derive, $budget, $seuils->rouge)) {
             return NiveauAlerte::Rouge;
         }
 
-        return null !== $seuils->orange && $derive * 10000 >= $seuils->orange * $budget ? NiveauAlerte::Orange : null;
+        return null !== $seuils->orange && DeriveBudget::franchit($derive, $budget, $seuils->orange) ? NiveauAlerte::Orange : null;
     }
 }

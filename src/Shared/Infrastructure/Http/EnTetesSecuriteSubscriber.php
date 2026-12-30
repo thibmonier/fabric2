@@ -21,7 +21,7 @@ final class EnTetesSecuriteSubscriber
         'Permissions-Policy' => 'camera=(), microphone=(), geolocation=()',
     ];
 
-    private const string CSP = "default-src 'self'; script-src 'self' 'nonce-%s'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'";
+    private const string CSP = "default-src 'self'; script-src 'self' 'nonce-%s'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 
     public function __construct(private readonly CspNonce $nonce) {}
 

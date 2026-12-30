@@ -25,6 +25,14 @@ final class ReponseProbleme extends JsonResponse
         return new self(401, '/problemes/non-authentifie', 'Authentification requise', 'Ouvrez une session pour appeler cette ressource.');
     }
 
+    public static function tropDeRequetes(): self
+    {
+        $reponse = new self(429, '/problemes/trop-de-requetes', 'Trop de requêtes', 'Trop de tentatives : patientez une minute avant de recommencer.');
+        $reponse->headers->set('Retry-After', '60');
+
+        return $reponse;
+    }
+
     public static function introuvable(): self
     {
         return new self(404, '/problemes/introuvable', 'Ressource introuvable');

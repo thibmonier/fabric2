@@ -11,6 +11,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 - US-016 : moteur d'alertes (ADR-008). Règles de dérive, consommé au-delà du budget révisé, échéance non facturée, point hebdomadaire manquant et reste à faire ancien ; seuils historisés en base ; santé calculée (`sante_calculee`) sur la liste, la fiche et `GET /api/v1/projets` (`statutCalcule`, `sansAnalyse`) ; recalcul asynchrone après import et saisie, file d'échec visible sur l'écran Imports ; une alerte se ferme seule quand sa cause disparaît.
 - US-017 : accueil du chef de projet avec ses cinq alertes les plus graves expliquées, écrans `/alertes` et `/alertes/{id}`, API `GET /api/v1/alertes`, `GET /api/v1/alertes/{id}` et `GET /api/v1/accueil` ; le jeu fictif évalue les règles.
 
+### Security
+
+- Barrière d'accès de la demo : authentification HTTP basique devant toute l'application (sauf `/sante`) quand `DEMO_ACCES_UTILISATEUR` et `DEMO_ACCES_MOT_DE_PASSE_HASH` (Argon2id) sont définies, HTTPS exigé, échecs limités à 10 par minute et par adresse ; procédure dans le README.
+- Connexion par l'API : JSON uniquement et refus d'une requête dont `Origin` ou `Sec-Fetch-Site` désigne un autre site ; CSP avec `base-uri 'self'` et `form-action 'self'`.
+- Limiteur de débit (`symfony/rate-limiter`) sur la connexion (10 par minute) et le dépôt d'import (20 par 10 minutes), par adresse IP ; réponse 429 avec `Retry-After`.
+- 404 au lieu de 403 pour une alerte ou un arbitrage hors du périmètre de la personne (le refus par défaut du voter est inchangé).
+- Import CSV : une ligne de plus de 64 Kio rejette le fichier (mémoire bornée).
+
 ### Fixed
 
 - US-031, US-032 : revue visuelle des maquettes. Marge masquée en libellé court « Masquée » avec cadenas (motif dans une note sous le tableau), flèche de tri espacée du libellé, santé non calculée en pastille neutre (`Badge` état `neutre`), chef de projet et auteurs des saisies affichés par leur nom (port `NomsAffichage`, filtre Twig `nom_affichage`, code en repli).
@@ -19,6 +27,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 ### Changed
 
 - Jeu fictif de démonstration réaliste (TASK-224) : 12 projets à 20-90 % de consommé sur dix semaines de temps, restes à faire saisis chaque semaine (dérives de −2,7 % à +11,8 %), faits quotidiens sur huit semaines, jalons et échéances à venir (dont deux en retard), staffing sur huit semaines (intercontrat moyen 6,6 %, une semaine orange). Les gabarits `fixtures/csv/` datent leurs lignes par jetons relatifs (`{S-3}`, `{S0+4}`) résolus au chargement : la démonstration reste vraie quel que soit le jour.
+- Échéancier : la lecture ne recalcule plus les alertes (elle n'écrit plus) ; le moteur d'alertes le fait après import ou saisie. Règle de dérive de budget unique (`Shared\Domain\DeriveBudget`) pour les statistiques et le moteur d'alertes.
+- Mises à jour : PHPUnit 13.5.7, php-code-coverage 14.7.3, hadolint 2.19.0, Trivy 0.77.0 (`jetbrains/phpstorm-stubs` 2026.3.1 refusé par Deptrac 4.7.3). Service `database` de la recette Flex retiré de `compose.yaml`.
+- Image de production sans git, unzip ni composer (compilation dans une étape à part, 1,09 Go → 1,03 Go) ; CI : cache Composer et cache des couches Docker (buildx, GHA).
 - US-031 : `GET /api/v1/projets` renvoie, par projet, un bloc `indicateurs` (vendu, reste à faire, atterrissage, dérive en jours et en %, marge à terminaison avec son statut et sa raison de masquage) et est trié par dérive décroissante (non calculable en dernier) au lieu du nom ; `docs/openapi.json` mis à jour. Le tri par défaut de l'écran est la dérive.
 - `GET /api/v1/moi` et `POST /api/v1/session` renvoient aussi le `theme` de la personne (`clair` par défaut).
 - Le nombre d'anomalies d'un import (suivi, liste, API) compte les anomalies **ouvertes** : une anomalie résolue au rejeu n'y figure plus mais reste listée.

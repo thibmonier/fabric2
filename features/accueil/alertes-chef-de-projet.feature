@@ -39,6 +39,6 @@ Fonctionnalité: Accueil du chef de projet : alertes classées et expliquées
     Alors sur les alertes, la liste des alertes affiche 8 alertes ouvertes
 
   @api
-  Scénario: CA-5 L'alerte d'un autre chef de projet est refusée
+  Scénario: CA-5 L'alerte d'un autre chef de projet est introuvable (404, pour ne pas révéler son existence)
     Quand sur les alertes, j'appelle l'API sur l'alerte du projet "Zeta" de "alex-cp"
-    Alors sur les alertes, la réponse de l'API est refusée avec le statut 403
+    Alors sur les alertes, la réponse de l'API est refusée avec le statut 404

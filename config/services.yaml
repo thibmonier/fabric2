@@ -6,6 +6,10 @@ parameters:
     # US-008 : écart (en points) entre marge vendue et marge à terminaison au-delà duquel l'écart est rouge.
     app.marge.seuil_ecart_rouge: '5.00'
 
+    # Barrière d'accès de la démo (BarriereDemo) : inactive tant que ces deux variables sont vides (le hash est un password_hash Argon2id).
+    env(DEMO_ACCES_UTILISATEUR): ''
+    env(DEMO_ACCES_MOT_DE_PASSE_HASH): ''
+
 services:
     _defaults:
         autowire: true

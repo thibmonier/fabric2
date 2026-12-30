@@ -16,6 +16,29 @@ framework:
         gc_maxlifetime: 1800
         isolate_attributes: true
 
+    # Démo publique : tentatives de connexion et dépôts de fichiers limités par adresse IP (SECURITE : TRUSTED_PROXIES requis derrière Railway).
+    rate_limiter:
+        connexion:
+            policy: sliding_window
+            limit: 10
+            interval: '1 minute'
+        depot_import:
+            policy: sliding_window
+            limit: 20
+            interval: '10 minutes'
+        # Échecs d'authentification de la barrière d'accès de la démo (BarriereDemo).
+        acces_demo:
+            policy: sliding_window
+            limit: 10
+            interval: '1 minute'
+
 when@test:
     framework:
         test: true
+        # Les suites enchaînent des centaines de connexions et de dépôts depuis une même adresse : limites hors de portée.
+        # Le comportement du limiteur est vérifié par les tests unitaires (stockage en mémoire, petites limites).
+        rate_limiter:
+            connexion:
+                limit: 100000
+            depot_import:
+                limit: 100000
