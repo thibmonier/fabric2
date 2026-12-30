@@ -8,7 +8,6 @@ use App\Acces\Domain\Role;
 use App\Statistiques\Application\ChiffresBu\ChiffreBu;
 use App\Statistiques\Application\ChiffresBu\ChiffresBu;
 use App\Statistiques\Application\ChiffresBu\ChiffresBuHandler;
-use App\Statistiques\Domain\CiblesBu;
 use App\Statistiques\Domain\MoisChiffres;
 use App\Statistiques\Domain\NiveauCible;
 use App\Statistiques\Domain\Periode;
@@ -60,6 +59,31 @@ final class ChiffresBuHandlerTest extends TestCase
         self::assertNull($this->chiffre($chiffres, 'carnet')->cibleMin);
         self::assertNull($this->chiffre($chiffres, 'carnet')->niveau);
         self::assertSame(NiveauCible::DansLaCible, $this->chiffre($chiffres, 'ca_produit')->niveau);
+    }
+
+    public function testLeDetailDUnChiffreDonneSesOperandesEtLEffectifDuMois(): void
+    {
+        $this->lecture->declarer('2026-12', $this->decembre());
+
+        $chiffres = $this->handler()();
+
+        // Décembre 2026 à date du 28 : 20 jours ouvrés écoulés sur 23 ; (200 disponibles + 20 de congés) ÷ 20 jours = 11 personnes facturables.
+        self::assertSame([20, 23, 11], [$chiffres->joursOuvresEcoules, $chiffres->joursOuvresDuMois, $chiffres->effectif]);
+        self::assertSame(
+            [['Jours facturés', '164.00', 'j'], ['Jours disponibles', '200.00', 'j']],
+            array_map(static fn($o): array => [$o->libelle, $o->valeur?->enTexte(), $o->unite], $this->chiffre($chiffres, 'tace')->operandes),
+        );
+        self::assertSame([['CA produit', '260000.00', 'eur'], ['Coût des jours produits', '156000.00', 'eur']], array_map(static fn($o): array => [$o->libelle, $o->valeur?->enTexte(), $o->unite], $this->chiffre($chiffres, 'marge')->operandes));
+    }
+
+    public function testUnChiffreMasqueNeDonneAucunOperande(): void
+    {
+        $this->lecture->declarer('2026-12', $this->decembre());
+
+        $chiffres = $this->handler(Role::Administrateur)();
+
+        self::assertSame([], $this->chiffre($chiffres, 'marge')->operandes);
+        self::assertSame([], $this->chiffre($chiffres, 'ca_produit')->operandes);
     }
 
     public function testCA2UnTaceDeQuatreVingtsEstSousLaCibleDeQuatreVingtCinq(): void

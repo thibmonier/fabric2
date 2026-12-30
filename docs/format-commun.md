@@ -120,6 +120,8 @@ Type ajouté par US-009. Une échéance de facturation d'un projet. `projet` : `
 (sinon la ligne devient une anomalie de type `valeur` et n'est pas appliquée) ; la base refuse aussi cette incohérence. Redéposer une ligne met l'échéance à jour sans la dupliquer (upsert sur `cle_source`).
 Une échéance dépassée et non facturée déclenche l'alerte « échéance non facturée » : à surveiller à 5 jours de retard, critique à 15 (table `seuil`).
 
+Cibles des chiffres de la BU (US-020, ADR-009), lignes de la même table `seuil` (niveau `cible`, la plus récente déjà valide s'applique) : `tace_cible` (85, `pct`), `ca_produit_min` (240000, `eur`) et `ca_produit_max` (320000, `eur`). Une nouvelle ligne datée les remplace sans déploiement ; sans ligne, le chiffre n'a pas de cible. Aucune colonne ajoutée au format d'import : les chiffres se calculent sur `temps`, `affectation`, `absence`, `echeance`, `lot`, `projet`, `cout_profil` et `fait_quotidien_projet`.
+
 ```csv
 cle_source;projet;libelle;date_prevue;montant;statut;date_facturation
 E002-1;P002;Commande;2026-02-02;20400;encaissee;2026-02-03

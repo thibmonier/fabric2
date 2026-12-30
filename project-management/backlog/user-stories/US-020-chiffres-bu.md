@@ -26,7 +26,9 @@
 ## Conversation
 
 - Où sont saisies les cibles (TACE 85 %, CA produit 240–320 k€, aligné sur la maquette `dashboard-finance`) au prototype ? → Table `seuil` historisée, semée par migration, modifiable sans redéploiement (décision du PO du 30/12/2026).
-- Mois en cours ou dernier mois clos ?
+- Mois en cours ou dernier mois clos ? → Mois en cours « à date », tendance sur 6 mois (décision du PO du 30/12/2026).
+- Fraîcheur : une source est « ancienne » au-delà de 2 jours (seuil en base, porté par US-023). L'API expose la date du dernier import de chaque source.
+- Formules, sources et cibles : [ADR-009](../../../docs/adr/ADR-009-chiffres-bu.md).
 
 ## Critères d'Acceptation
 
@@ -76,6 +78,21 @@ THEN les indicateurs concernés sont « non disponibles » avec la fraîcheur de
 ## Notes techniques
 
 Formules Tace, CaProduit, TjmRealise, CarnetCommandes testées à 100 %. BuVoter.
+
+## Écarts admis avec la maquette
+
+_Aucune maquette n'existe encore pour ce bloc (TASK-270, en attente de validation du PO) : l'écran (TASK-278, TASK-279) et sa revue de fidélité (TASK-281) restent à faire._
+
+## Limites assumées (`shortcut:`)
+
+- Jours ouvrés lundi à vendredi, jours fériés non retirés ; congés comptés par semaine dont le lundi tombe dans la période.
+- Intercontrat mensuel jugé sur les seules semaines ayant une affectation ; jours affectés non plafonnés par personne.
+- Pas de table de faits mensuels : lecture directe des tables sources, mesurée sous 200 ms (`ChiffresBuLectureTest`).
+- Aucun index ajouté : la lecture tient le budget sans.
+
+## Ce que l'écran consomme
+
+`ChiffresBuHandler` (`__invoke(?string $mois)`) renvoie `ChiffresBu` (mois, fin, `list<ChiffreBu>` : code, libellé, unité `pct`/`eur`, formule, valeur, cibleMin/Max, niveau, motif de masquage, fraîcheur, tendance de 6 `PointChiffre`). Droit : `DroitChiffresBu::exigerVoir()` (`BU_VOIR_CHIFFRES`). Même contenu par `GET /api/v1/bu/chiffres`.
 
 ## Tasks
 

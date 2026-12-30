@@ -17,8 +17,8 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 // US-020 : GET /api/v1/bu/chiffres?mois=AAAA-MM (CA-1 à CA-5), droit BU_VOIR_CHIFFRES, masquage des coûts, erreurs RFC 9457.
 /**
  * @phpstan-type Point array{mois: string, valeur: ?string}
- * @phpstan-type Chiffre array{code: string, libelle: string, unite: string, formule: string, valeur: ?string, cible: ?array{min: ?string, max: ?string}, niveau: ?string, niveauLibelle: ?string, disponible: bool, masque: ?string, fraicheur: ?string, tendance: list<Point>}
- * @phpstan-type Chiffres array{id: string, mois: string, fin: string, chiffres: list<Chiffre>}
+ * @phpstan-type Chiffre array{code: string, operandes: list<array{libelle: string, valeur: ?string, unite: string}>, libelle: string, unite: string, formule: string, valeur: ?string, cible: ?array{min: ?string, max: ?string}, niveau: ?string, niveauLibelle: ?string, disponible: bool, masque: ?string, fraicheur: ?string, tendance: list<Point>}
+ * @phpstan-type Chiffres array{id: string, mois: string, fin: string, joursOuvresEcoules: int, joursOuvresDuMois: int, effectif: int, chiffres: list<Chiffre>}
  */
 final class ChiffresBuApiTest extends WebTestCase
 {
@@ -56,6 +56,9 @@ final class ChiffresBuApiTest extends WebTestCase
         self::assertSame('40.00', $this->chiffre($donnees, 'marge')['valeur']);
         self::assertSame('500.00', $this->chiffre($donnees, 'tjm_realise')['valeur']);
         self::assertSame('12000.00', $this->chiffre($donnees, 'facturation')['valeur']);
+        self::assertSame(['Jours facturés', 'Jours disponibles'], array_column($this->chiffre($donnees, 'tace')['operandes'], 'libelle'));
+        self::assertSame(2, $donnees['effectif'], 'Deux personnes facturables.');
+        self::assertGreaterThanOrEqual($donnees['joursOuvresEcoules'], $donnees['joursOuvresDuMois']);
     }
 
     public function testCA2UnTaceSousLaCibleEstSignaleAvecUnLibelle(): void
