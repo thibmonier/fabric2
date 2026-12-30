@@ -18,6 +18,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Changed
 
+- Jeu fictif de démonstration réaliste (TASK-224) : 12 projets à 20-90 % de consommé sur dix semaines de temps, restes à faire saisis chaque semaine (dérives de −2,7 % à +11,8 %), faits quotidiens sur huit semaines, jalons et échéances à venir (dont deux en retard), staffing sur huit semaines (intercontrat moyen 6,6 %, une semaine orange). Les gabarits `fixtures/csv/` datent leurs lignes par jetons relatifs (`{S-3}`, `{S0+4}`) résolus au chargement : la démonstration reste vraie quel que soit le jour.
 - US-031 : `GET /api/v1/projets` renvoie, par projet, un bloc `indicateurs` (vendu, reste à faire, atterrissage, dérive en jours et en %, marge à terminaison avec son statut et sa raison de masquage) et est trié par dérive décroissante (non calculable en dernier) au lieu du nom ; `docs/openapi.json` mis à jour. Le tri par défaut de l'écran est la dérive.
 - `GET /api/v1/moi` et `POST /api/v1/session` renvoient aussi le `theme` de la personne (`clair` par défaut).
 - Le nombre d'anomalies d'un import (suivi, liste, API) compte les anomalies **ouvertes** : une anomalie résolue au rejeu n'y figure plus mais reste listée.
