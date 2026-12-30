@@ -24,7 +24,6 @@ final class IndexChiffresBuTest extends KernelTestCase
     public function testUnIndexCommenceParLaColonneFiltree(string $table, string $colonne): void
     {
         $connexion = self::getContainer()->get(Connection::class);
-        self::assertInstanceOf(Connection::class, $connexion);
 
         $premieresColonnes = $connexion->fetchFirstColumn(
             "SELECT (string_to_array(split_part(split_part(indexdef, '(', 2), ')', 1), ', '))[1] FROM pg_indexes WHERE schemaname = current_schema() AND tablename = :table",

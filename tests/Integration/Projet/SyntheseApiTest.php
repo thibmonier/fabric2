@@ -155,7 +155,9 @@ final class SyntheseApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(422);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
-        self::assertStringContainsString('« ' . $champ . ' »', (string) $this->client->getResponse()->getContent());
+        $detail = $this->corps()['detail'] ?? '';
+        self::assertIsString($detail);
+        self::assertStringContainsString('« ' . $champ . ' »', $detail);
         self::assertSame(0, $this->compter('appel_ia'));
         self::assertNull(self::getContainer()->get(AssistantRedactionSimule::class)->derniereConsigne);
     }

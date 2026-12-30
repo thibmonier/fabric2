@@ -13,10 +13,10 @@ final class WorkerSchedulerTest extends TestCase
 {
     public function testLeWorkerDeComposeConsommeLeSchedulerEtLaFileAsync(): void
     {
+        /** @var array{services: array{worker: array{command: list<string>}}} $compose */
         $compose = Yaml::parseFile(\dirname(__DIR__, 3) . '/compose.yaml');
-        $commande = $compose['services']['worker']['command'] ?? null;
+        $commande = $compose['services']['worker']['command'];
 
-        self::assertIsArray($commande);
         self::assertContains('messenger:consume', $commande);
         self::assertContains('scheduler_default', $commande);
         self::assertContains('async', $commande);

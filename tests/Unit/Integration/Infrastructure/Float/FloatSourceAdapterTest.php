@@ -10,9 +10,9 @@ use App\Integration\Domain\FichierInvalide;
 use App\Integration\Domain\FloatIndisponible;
 use App\Integration\Domain\JetonFloatRefuse;
 use App\Integration\Domain\LigneImport;
+use App\Integration\Domain\Regle;
 use App\Integration\Domain\TypeObjet;
 use App\Integration\Infrastructure\Float\FloatSourceAdapter;
-use App\Integration\Domain\Regle;
 use App\Tests\Support\Integration\HorlogeFixe;
 use PHPUnit\Framework\TestCase;
 
@@ -157,7 +157,7 @@ final class FloatSourceAdapterTest extends TestCase
 
         self::assertLessThan(1.0, microtime(true) - $debutMesure);
         self::assertCount(1, $lignes);
-        self::assertSame('F1', $lignes[0]->valeur('cle_source'));
+        self::assertStringStartsWith('F1-', $lignes[0]->valeur('cle_source'));
         $this->expectException(\InvalidArgumentException::class);
         Regle::Jours->controler($lignes[0]->valeur('jours'));
     }

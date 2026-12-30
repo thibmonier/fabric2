@@ -54,7 +54,7 @@ final class DbalIaTest extends KernelTestCase
 
         $journal->terminer($reservation, 800, 'ok');
 
-        self::assertSame([800, 'ok'], array_values($this->connexion()->fetchNumeric('SELECT duree_ms, resultat FROM appel_ia WHERE id = :id', ['id' => $reservation]) ?: []));
+        self::assertSame([800, 'ok'], $this->connexion()->fetchNumeric('SELECT duree_ms, resultat FROM appel_ia WHERE id = :id', ['id' => $reservation]));
     }
 
     private function reserverEtTerminer(JournalAppelsIa $journal, string $profil, string $quand, string $resultat): void

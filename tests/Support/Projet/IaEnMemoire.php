@@ -55,8 +55,7 @@ final class IaEnMemoire implements AssistantRedaction, ConfigurationIa, JournalA
 
     public function terminer(string $reservation, int $dureeMs, string $resultat): void
     {
-        $this->appels[(int) $reservation]['dureeMs'] = $dureeMs;
-        $this->appels[(int) $reservation]['resultat'] = $resultat;
+        $this->appels[(int) $reservation] = [...$this->appels[(int) $reservation], 'dureeMs' => $dureeMs, 'resultat' => $resultat];
     }
 
     /** Remplit le journal comme le ferait un jour d'appels déjà terminés (aide de test, hors du port). */

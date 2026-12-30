@@ -26,6 +26,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 - Limiteur de débit (`symfony/rate-limiter`) sur la connexion (10 par minute) et le dépôt d'import (20 par 10 minutes), par adresse IP ; réponse 429 avec `Retry-After`.
 - 404 au lieu de 403 pour une alerte ou un arbitrage hors du périmètre de la personne (le refus par défaut du voter est inchangé).
 - Import CSV : une ligne de plus de 64 Kio rejette le fichier (mémoire bornée).
+- Audit sprint 6 (lane H), Float : le jeu fictif n'est choisi qu'en `dev`, `test` et `demo` ; ailleurs, sans `FLOAT_API_TOKEN`, l'import est rejeté et journalisé (`JetonFloatRefuse`), jamais écrit. Réponse Float bornée (`max_duration` 60 s, 100 pages au plus, 5 Mo par page, 200 000 lignes), allocation hors de ±2 ans, de plus de 2 ans ou finissant avant son début : une anomalie, sans boucle sur les jours.
+- Audit sprint 6 (lane H), IA : `justification` et `notes` bornés à 2 000 caractères avant l'appel (`PointHebdoInvalide`, 422 RFC 9457 sur l'API, erreur sur le champ de l'écran) ; plafond de 20 appels par jour atomique (ligne `en_cours` réservée sous `pg_advisory_xact_lock`, migration `Version20261231050000`) ; plus aucune nouvelle tentative automatique (un appel facturé par ligne) ; la classe d'exception et le statut HTTP d'un échec Anthropic sont journalisés, jamais le message, la clé ni le texte.
 ### Changed (sprint 5, lane F : écrans alignés sur les maquettes, hors fiche projet)
 - Coque (US-028, US-029) : sous-titre de page « Mercredi 30 décembre 2026 · semaine 53 » (horloge injectée, semaine ISO) ; barre latérale du chef de projet avec « Fiche projet » et « Point hebdomadaire » (dernier projet consulté, sinon la liste) ; connexion avec bascule Clair/Sombre, carte centrée et pied « Données fictives · import du … ». Pas de « Staffing et ressources » ni « Finance » pour le directeur : ces écrans n'existent pas encore.
 - US-017 : alertes de l'accueil (nom, phrase, ligne seuil, lien d'action) ; liste `/alertes` en deux tableaux (ouvertes, closes avec cause de la clôture) et détail en deux colonnes.
@@ -37,6 +39,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Fixed
 
+- Audit sprint 6 (lane H) : le Scheduler tourne (le worker de `compose.yaml` et `docker/demarrer-demo.sh` consomment `scheduler_default` en plus de `async` : l'import Float de 06:00 n'avait jamais lieu en dev, démo ni recette) ; l'import Float lit toutes ses pages avant d'ouvrir la transaction (plus de verrous tenus pendant les appels HTTP) ; index `temps(jour)`, `absence(semaine)`, `affectation(semaine)` et `echeance(date_facturation)` pour les chiffres de la BU (migration `Version20261231050100`, lecture d'un mois sur 200 000 lignes de temps : 10 ms → 1,8 ms) ; bascule d'heure du planning (28/03 et 31/10/2027) testée.
 - US-031, US-032 : revue visuelle des maquettes. Marge masquée en libellé court « Masquée » avec cadenas (motif dans une note sous le tableau), flèche de tri espacée du libellé, santé non calculée en pastille neutre (`Badge` état `neutre`), chef de projet et auteurs des saisies affichés par leur nom (port `NomsAffichage`, filtre Twig `nom_affichage`, code en repli).
 - Le noyau accepte `APP_ENV=demo` (il le refusait : l'environnement demo ne pouvait pas démarrer).
 

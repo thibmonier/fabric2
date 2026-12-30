@@ -69,6 +69,7 @@ final class FloatHttpAffectationsTest extends TestCase
 
     public function testLeClientFloatABorneLaDureeTotaleDesRequetes(): void
     {
+        /** @var array{framework: array{http_client: array{scoped_clients: array{'float.client': array{max_duration: int, max_redirects: int}}}}} $config */
         $config = \Symfony\Component\Yaml\Yaml::parseFile(\dirname(__DIR__, 5) . '/config/packages/framework.yaml');
         $client = $config['framework']['http_client']['scoped_clients']['float.client'];
 
