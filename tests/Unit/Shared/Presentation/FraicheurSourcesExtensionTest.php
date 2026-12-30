@@ -61,7 +61,7 @@ final class FraicheurSourcesExtensionTest extends TestCase
      */
     private function sources(array $existantes): array
     {
-        $port = new class($existantes) implements FraicheurSources {
+        $port = new class ($existantes) implements FraicheurSources {
             /** @param list<FraicheurSource> $sources */
             public function __construct(private readonly array $sources) {}
 

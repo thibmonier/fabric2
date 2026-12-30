@@ -33,7 +33,7 @@ final class FraicheurSourcesExtension extends AbstractExtension
             $parCode[$source->code] = $source;
         }
 
-        return array_values(array_map(fn(string $code): FraicheurSourceVue => $this->vue($code, $parCode[$code] ?? null), array_keys(self::AFFICHEES)));
+        return array_map(fn(string $code): FraicheurSourceVue => $this->vue($code, $parCode[$code] ?? null), array_keys(self::AFFICHEES));
     }
 
     private function vue(string $code, ?FraicheurSource $source): FraicheurSourceVue
@@ -42,6 +42,6 @@ final class FraicheurSourcesExtension extends AbstractExtension
         $derniere = $source?->derniereLe;
         $jours = $derniere instanceof \DateTimeImmutable ? intdiv(max(0, $this->horloge->maintenant()->getTimestamp() - $derniere->getTimestamp()), 86_400) : 0;
 
-        return new FraicheurSourceVue($cle, $libelle, $derniere, $source?->ancienne ?? false, $jours);
+        return new FraicheurSourceVue($cle, $libelle, $derniere, $source->ancienne ?? false, $jours);
     }
 }

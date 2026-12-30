@@ -18,8 +18,6 @@ final class FraicheurContext implements Context
 {
     private const array CODES = ['Everwin' => 'csv_everwin', 'Float' => 'float_api'];
 
-    /** @var array<string, string> */
-    private array $sourceIds = [];
     /** @var list<array<string, mixed>> */
     private array $api = [];
 
@@ -45,7 +43,9 @@ final class FraicheurContext implements Context
     public function jAppelleLApi(): void
     {
         $this->navigateur->appeler('GET', '/api/v1/sources/fraicheur');
-        $this->api = $this->navigateur->reponseJson();
+        /** @var list<array<string, mixed>> $liste */
+        $liste = array_values($this->navigateur->reponseJson());
+        $this->api = $liste;
     }
 
     #[Then('sur la fraîcheur, la mention dit :texte')]
@@ -87,6 +87,6 @@ final class FraicheurContext implements Context
             $this->connexion->insert('source', ['id' => $id, 'code' => $code, 'libelle' => $nom]);
         }
 
-        return $this->sourceIds[$nom] = (string) $id;
+        return \is_string($id) ? $id : throw new \LogicException('Identifiant de source attendu.');
     }
 }
