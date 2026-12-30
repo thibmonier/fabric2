@@ -30,6 +30,7 @@
 
 /* Composants Tableau et ColonneTri (US-030) : tableau de la maquette (en-têtes 12/600, cellules 13,5 tabulaires). */
 .table-donnees__zone {
+  position: relative; /* contient le texte masqué (sr-only, absolu) des cellules : sinon il élargit la page à 375 px */
   overflow-x: auto;
 }
 
