@@ -130,7 +130,7 @@
                     </fieldset>
                     <div class="champ">
                         <label for="justification">Justification{% if justificationRequise %} (obligatoire){% endif %}</label>
-                        <textarea id="justification" rows="3" data-model="justification" aria-describedby="aide-justification{% if erreurs.justification is defined %} erreur-justification{% endif %}"{% if erreurs.justification is defined %} aria-invalid="true"{% endif %}>{{ justification }}</textarea>
+                        <textarea id="justification" rows="3" maxlength="2000" data-model="justification" aria-describedby="aide-justification{% if erreurs.justification is defined %} erreur-justification{% endif %}"{% if erreurs.justification is defined %} aria-invalid="true"{% endif %}>{{ justification }}</textarea>
                         <span class="aide" id="aide-justification">Obligatoire pour retenir un statut plus favorable que le pire axe.</span>
                         {% if erreurs.justification is defined %}<p class="alerte" id="erreur-justification" role="alert" data-erreur="justification">Justification : {{ erreurs.justification }}</p>{% endif %}
                     </div>
@@ -140,9 +140,9 @@
                     <div class="synthese" data-synthese>
                         {% if propositionAffichee and syntheseActive %}
                             <div><span class="synthese__etiquette" data-proposition-etiquette>{% include 'components/_icone_synthese.html.twig' with {icone: 'etincelle'} only %}Proposition générée, à relire</span></div>
-                            <div class="champ">
+                            <div class="champ" data-controller="focus-auto">
                                 <label for="proposition">Synthèse de la semaine</label>
-                                <textarea id="proposition" rows="6" data-model="proposition" data-proposition>{{ proposition }}</textarea>
+                                <textarea id="proposition" rows="6" maxlength="2000" data-model="proposition" data-proposition>{{ proposition }}</textarea>
                             </div>
                             <p class="synthese__note">Modifiable : ce que vous gardez remplace la proposition. Rien n’est enregistré avant « Utiliser cette proposition ».</p>
                             <div class="synthese__actions">
@@ -160,13 +160,14 @@
                             {% endif %}
                             <div class="champ">
                                 <label for="synthese">Synthèse de la semaine</label>
-                                <textarea id="synthese" rows="5" data-model="synthese" placeholder="Rédigez la synthèse, ou demandez une proposition."{% if erreurs.synthese is defined %} aria-invalid="true" aria-describedby="erreur-synthese"{% endif %}>{{ synthese }}</textarea>
+                                <textarea id="synthese" rows="5" maxlength="2000" data-model="synthese" placeholder="Rédigez la synthèse, ou demandez une proposition."{% if erreurs.synthese is defined %} aria-invalid="true" aria-describedby="erreur-synthese"{% endif %}>{{ synthese }}</textarea>
                                 {% if erreurs.synthese is defined %}<p class="alerte" id="erreur-synthese" role="alert" data-erreur="synthese">Synthèse : {{ erreurs.synthese }}</p>{% endif %}
                             </div>
                             {% if syntheseActive %}
-                            <div class="synthese__chargement" hidden data-chargement-synthese data-loading="action(proposerSynthese)|removeAttribute(hidden)" aria-busy="true">
-                                <div class="synthese__squelette" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-                                <p role="status">{% include 'components/_icone_synthese.html.twig' with {icone: 'relancer'} only %}Rédaction de la proposition en cours, quelques secondes.</p>
+                            <div class="synthese__chargement" data-chargement-synthese>
+                                <div class="synthese__squelette" aria-hidden="true" hidden data-loading="action(proposerSynthese)|removeAttribute(hidden)"><span></span><span></span><span></span><span></span></div>
+                                {# Région d'annonce toujours présente : seul son contenu apparaît pendant le chargement. #}
+                                <p aria-live="polite" data-annonce-synthese><span hidden data-loading="action(proposerSynthese)|removeAttribute(hidden)">{% include 'components/_icone_synthese.html.twig' with {icone: 'relancer'} only %}Rédaction de la proposition en cours, quelques secondes.</span></p>
                             </div>
                             <div class="synthese__actions">
                                 <button type="button" class="bouton bouton--principal bouton--icone" data-action="live#action" data-live-action-param="proposerSynthese" data-proposer-synthese data-loading="action(proposerSynthese)|addAttribute(disabled)"{% if plafondAtteint %} disabled{% endif %}>
@@ -175,11 +176,11 @@
                                 </button>
                             </div>
                             {% if not plafondAtteint and etatSynthese != 'indisponible' %}
-                                <p class="synthese__note" data-compteur-synthese>{{ faites }} proposition{{ faites > 1 ? 's' : '' }} demandée{{ faites > 1 ? 's' : '' }} aujourd’hui sur {{ plafondParJour }} · Envoyé à l’IA : niveaux de santé, tendances et texte pseudonymisé. Jamais de nom, de projet, de client ni de coût. Les chiffres viennent de l’application.</p>
+                                <p class="synthese__note" data-compteur-synthese>{{ faites }} proposition{{ faites > 1 ? 's' : '' }} demandée{{ faites > 1 ? 's' : '' }} aujourd’hui sur {{ plafondParJour }} · Envoyé à l’IA : niveaux de santé, tendances et votre texte libre, dont les noms de personnes connues remplacés par un code et les chiffres masqués. Un nom absent du référentiel n’est pas détecté : relisez avant de demander. Aucun projet, client ni coût n’est envoyé.</p>
                             {% endif %}
                             {% endif %}
                         {% endif %}
-                        {% if propositionAffichee and syntheseActive %}<p class="synthese__note">Envoyé à l’IA : niveaux de santé, tendances et texte pseudonymisé. Jamais de nom, de projet, de client ni de coût. Les chiffres viennent de l’application.</p>{% endif %}
+                        {% if propositionAffichee and syntheseActive %}<p class="synthese__note">Envoyé à l’IA : niveaux de santé, tendances et votre texte libre, dont les noms de personnes connues remplacés par un code et les chiffres masqués. Un nom absent du référentiel n’est pas détecté : relisez avant de demander. Aucun projet, client ni coût n’est envoyé.</p>{% endif %}
                     </div>
                 </twig:Carte>
             </div>

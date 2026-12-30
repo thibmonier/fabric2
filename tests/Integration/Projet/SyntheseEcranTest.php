@@ -51,7 +51,8 @@ final class SyntheseEcranTest extends WebTestCase
         self::assertStringContainsString('0 proposition demandée aujourd’hui sur 20', $page->filter('[data-compteur-synthese]')->text());
         self::assertCount(0, $page->filter('[data-proposition]'));
         self::assertCount(1, $page->filter('textarea#synthese'));
-        self::assertCount(1, $page->filter('[data-chargement-synthese][hidden]'));
+        self::assertCount(1, $page->filter('[data-chargement-synthese] [data-annonce-synthese]'));
+        self::assertCount(1, $page->filter('[data-chargement-synthese] [hidden]:not([data-annonce-synthese])'));
     }
 
     public function testLaPropositionEstAReliredEtRienNEstEnregistre(): void

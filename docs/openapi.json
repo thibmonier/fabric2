@@ -2574,7 +2574,7 @@
                     }
                 },
                 "summary": "Propose une synth\u00e8se du point en cours de saisie (proposition, \u00e0 valider)",
-                "description": "Envoie au fournisseur d'IA uniquement les niveaux et tendances par axe et le texte libre pseudonymis\u00e9 (noms remplac\u00e9s par leur code, chiffres masqu\u00e9s) : ni projet, ni client, ni co\u00fbt. Plafond de vingt propositions par jour et par profil. Rien n'est enregistr\u00e9 dans le point.",
+                "description": "Envoie au fournisseur d'IA les niveaux et tendances par axe et le texte libre (justification, notes) : les noms de personnes connues y sont remplac\u00e9s par leur code et les suites de chiffres masqu\u00e9es ; un nom absent du r\u00e9f\u00e9rentiel n'est pas d\u00e9tect\u00e9. Aucun projet, client ni co\u00fbt n'est envoy\u00e9. Plafond de vingt propositions par jour et par profil. Rien n'est enregistr\u00e9 dans le point.",
                 "parameters": [
                     {
                         "name": "projetId",

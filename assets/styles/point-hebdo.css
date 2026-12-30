@@ -239,6 +239,7 @@
   display: inline-flex;
 }
 
+.synthese__squelette[hidden],
 .synthese__chargement[hidden],
 .synthese .bouton [hidden] {
   display: none;
