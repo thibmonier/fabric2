@@ -16,6 +16,11 @@ final class FichierInvalide extends \DomainException
         return new self('Le fichier dépasse la taille maximale de 10 Mo.');
     }
 
+    public static function sourceTropVolumineuse(): self
+    {
+        return new self('La source renvoie trop de lignes pour un seul import : import rejeté.');
+    }
+
     public static function illisible(): self
     {
         return new self('Le fichier est illisible ou vide.');

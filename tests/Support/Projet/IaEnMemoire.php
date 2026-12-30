@@ -22,6 +22,8 @@ final class IaEnMemoire implements AssistantRedaction, ConfigurationIa, JournalA
     public array $appels = [];
     /** @var array<string, string> */
     public array $personnes = [];
+    /** Nombre d'entrées du journal au moment où l'assistant est appelé : la réservation doit précéder l'appel. */
+    public ?int $entreesPendantAppel = null;
 
     public function active(): bool
     {
@@ -31,6 +33,7 @@ final class IaEnMemoire implements AssistantRedaction, ConfigurationIa, JournalA
     public function proposer(ConsigneSynthese $consigne): string
     {
         $this->recues[] = $consigne;
+        $this->entreesPendantAppel = \count($this->appels);
 
         return $this->enPanne ? throw new FournisseurIndisponible('panne simulée') : 'Proposition de synthèse.';
     }
@@ -40,9 +43,27 @@ final class IaEnMemoire implements AssistantRedaction, ConfigurationIa, JournalA
         return \count(array_filter($this->appels, static fn(array $a): bool => $a['profil'] === $profil && $a['appeleLe'] >= $debut));
     }
 
-    public function enregistrer(string $profil, \DateTimeImmutable $appeleLe, int $tailleEntree, int $dureeMs, string $resultat): void
+    public function reserver(string $profil, \DateTimeImmutable $appeleLe, \DateTimeImmutable $debutDeJournee, int $plafond, int $tailleEntree): ?string
     {
-        $this->appels[] = ['profil' => $profil, 'appeleLe' => $appeleLe, 'tailleEntree' => $tailleEntree, 'dureeMs' => $dureeMs, 'resultat' => $resultat];
+        if ($this->appelsDepuis($profil, $debutDeJournee) >= $plafond) {
+            return null;
+        }
+        $this->appels[] = ['profil' => $profil, 'appeleLe' => $appeleLe, 'tailleEntree' => $tailleEntree, 'dureeMs' => 0, 'resultat' => 'en_cours'];
+
+        return (string) (\count($this->appels) - 1);
+    }
+
+    public function terminer(string $reservation, int $dureeMs, string $resultat): void
+    {
+        $this->appels[(int) $reservation] = [...$this->appels[(int) $reservation], 'dureeMs' => $dureeMs, 'resultat' => $resultat];
+    }
+
+    /** Remplit le journal comme le ferait un jour d'appels déjà terminés (aide de test, hors du port). */
+    public function remplir(string $profil, \DateTimeImmutable $appeleLe, int $nombre): void
+    {
+        for ($i = 0; $i < $nombre; ++$i) {
+            $this->appels[] = ['profil' => $profil, 'appeleLe' => $appeleLe, 'tailleEntree' => 10, 'dureeMs' => 5, 'resultat' => 'ok'];
+        }
     }
 
     public function noms(): array

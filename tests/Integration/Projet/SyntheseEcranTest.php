@@ -142,6 +142,30 @@ final class SyntheseEcranTest extends WebTestCase
         self::assertSame(0, $this->compter('point_hebdo'));
     }
 
+    // Sécurité 2 : la violation du domaine s'affiche sur le champ de l'écran qui porte le texte (le champ « synthese » de l'écran est « notes » côté domaine).
+    public function testUneJustificationDePlusDeDeuxMilleCaracteresEstSignaleeSurLeChamp(): void
+    {
+        $this->ouvrir();
+
+        $this->appeler('proposerSynthese', ['justification' => str_repeat('a', 2001)]);
+
+        $page = $this->client->getCrawler();
+        self::assertStringContainsString('2000', $page->filter('[data-erreur="justification"]')->text());
+        self::assertCount(0, $page->filter('[data-proposition]'));
+        self::assertSame(0, $this->compter('appel_ia'));
+    }
+
+    public function testUneSyntheseDePlusDeDeuxMilleCaracteresEstSignaleeSurLeChampSynthese(): void
+    {
+        $this->ouvrir();
+
+        $this->appeler('proposerSynthese', ['synthese' => str_repeat('a', 2001)]);
+
+        $page = $this->client->getCrawler();
+        self::assertStringContainsString('2000', $page->filter('[data-erreur="synthese"]')->text());
+        self::assertSame(0, $this->compter('appel_ia'));
+    }
+
     public function testFonctionCoupeeSansBoutonAvecSonMessage(): void
     {
         $_SERVER['IA_ACTIVE'] = '0';

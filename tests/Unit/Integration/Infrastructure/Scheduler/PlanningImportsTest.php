@@ -27,4 +27,25 @@ final class PlanningImportsTest extends TestCase
         $contexte = new \Symfony\Component\Scheduler\Generator\MessageContext('default', 'id', $messages[0]->getTrigger(), new \DateTimeImmutable());
         self::assertInstanceOf(LancerImportFloat::class, iterator_to_array($messages[0]->getMessages($contexte), false)[0]);
     }
+
+    // Technique 7 : aux deux changements d'heure (28/03/2027 et 31/10/2027), 06:00 reste 06:00 à Paris, chaque jour.
+    /** @return iterable<string, array{string, string}> */
+    public static function jours(): iterable
+    {
+        foreach (['2027-03-26', '2027-03-27', '2027-03-28', '2027-03-29', '2027-10-29', '2027-10-30', '2027-10-31', '2027-11-01'] as $jour) {
+            yield $jour => [$jour, (new \DateTimeImmutable($jour))->modify('+1 day')->format('Y-m-d')];
+        }
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('jours')]
+    public function testSixHeuresResteSixHeuresLocalesAuxChangementsDHeure(string $jour, string $lendemain): void
+    {
+        $paris = new \DateTimeZone('Europe/Paris');
+        $declencheur = (new PlanningImports())->getSchedule()->getRecurringMessages()[0]->getTrigger();
+
+        $prochain = $declencheur->getNextRunDate(new \DateTimeImmutable($jour . ' 06:00', $paris));
+
+        self::assertNotNull($prochain);
+        self::assertSame($lendemain . ' 06:00', $prochain->setTimezone($paris)->format('Y-m-d H:i'));
+    }
 }

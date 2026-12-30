@@ -26,8 +26,23 @@ final readonly class DbalJournalAppelsIa implements JournalAppelsIa
         return is_numeric($nombre) ? (int) $nombre : 0;
     }
 
-    public function enregistrer(string $profil, \DateTimeImmutable $appeleLe, int $tailleEntree, int $dureeMs, string $resultat): void
+    /** Le verrou de transaction sérialise les demandes d'un même profil entre le comptage et l'insertion (il se libère au COMMIT). */
+    public function reserver(string $profil, \DateTimeImmutable $appeleLe, \DateTimeImmutable $debutDeJournee, int $plafond, int $tailleEntree): ?string
     {
-        $this->connexion->insert('appel_ia', ['id' => Uuid::v7()->toRfc4122(), 'profil' => $profil, 'appele_le' => $appeleLe->format('c'), 'taille_entree' => $tailleEntree, 'duree_ms' => $dureeMs, 'resultat' => $resultat]);
+        return $this->connexion->transactional(function () use ($profil, $appeleLe, $debutDeJournee, $plafond, $tailleEntree): ?string {
+            $this->connexion->executeStatement('SELECT pg_advisory_xact_lock(hashtext(:cle))', ['cle' => 'appel_ia:' . $profil]);
+            if ($this->appelsDepuis($profil, $debutDeJournee) >= $plafond) {
+                return null;
+            }
+            $id = Uuid::v7()->toRfc4122();
+            $this->connexion->insert('appel_ia', ['id' => $id, 'profil' => $profil, 'appele_le' => $appeleLe->format('c'), 'taille_entree' => $tailleEntree, 'duree_ms' => 0, 'resultat' => 'en_cours']);
+
+            return $id;
+        });
+    }
+
+    public function terminer(string $reservation, int $dureeMs, string $resultat): void
+    {
+        $this->connexion->update('appel_ia', ['duree_ms' => $dureeMs, 'resultat' => $resultat], ['id' => $reservation]);
     }
 }

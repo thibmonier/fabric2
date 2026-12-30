@@ -265,7 +265,12 @@ final class PointHebdo
     /** Les erreurs du Domain sont rattachées au champ de l'écran qui porte la valeur fautive. */
     private function champDe(string $champ): string
     {
-        return str_starts_with($champ, 'cotations') ? 'cotations' : $champ;
+        return match (true) {
+            str_starts_with($champ, 'cotations') => 'cotations',
+            // L'écran saisit les « notes » de la consigne dans le champ « synthèse ».
+            'notes' === $champ => 'synthese',
+            default => $champ,
+        };
     }
 
     private function entierOuNull(string $texte): ?int

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Projet\Domain\Ia;
 
 use App\Projet\Domain\Cotations;
+use App\Projet\Domain\PointHebdoInvalide;
 use App\Projet\Domain\Statut;
 use App\Projet\Domain\Tendance;
 
@@ -14,6 +15,9 @@ use App\Projet\Domain\Tendance;
 final readonly class ConsigneSynthese
 {
     public const string INSTRUCTION = 'Tu aides un chef de projet à rédiger la synthèse de son point hebdomadaire. À partir des niveaux et des tendances fournis, écris une synthèse factuelle en français, de trois à cinq phrases, sans inventer de chiffre ni de nom. Les personnes sont désignées par un code : conserve-le tel quel.';
+
+    /** Comme l'OpenAPI : borne la facture de jetons, la latence et le travail du pseudonymiseur (une expression par nom connu, sur tout le texte). */
+    public const int TEXTE_MAX = 2000;
 
     private function __construct(public string $donnees) {}
 
@@ -23,9 +27,10 @@ final readonly class ConsigneSynthese
         foreach ($cotations->toutes() as $cotation) {
             $lignes[] = \sprintf('%s : %s, %s', $cotation->axe->libelle(), $cotation->niveau->libelle(), self::tendance($cotation->tendance));
         }
-        foreach (['Justification' => $justification, 'Notes' => $notes] as $rubrique => $texte) {
+        foreach (['justification' => $justification, 'notes' => $notes] as $champ => $texte) {
             $propre = trim($texte ?? '');
-            '' === $propre || $lignes[] = $rubrique . ' : ' . $pseudonymiseur->appliquer($propre);
+            mb_strlen($propre) <= self::TEXTE_MAX || throw PointHebdoInvalide::texteTropLong($champ, self::TEXTE_MAX);
+            '' === $propre || $lignes[] = ucfirst($champ) . ' : ' . $pseudonymiseur->appliquer($propre);
         }
 
         return new self(implode("\n", $lignes));

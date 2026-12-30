@@ -25,7 +25,7 @@ use App\Shared\Domain\Horloge;
 
 /**
  * Cas d'usage unique de l'écran et de l'API. Le droit PROJET_SAISIR_POINT_HEBDO est exigé par l'appelant.
- * Ordre : fonction active, point valide, plafond du jour, puis appel ; le journal ne garde que le profil, l'heure, la taille et le résultat.
+ * Ordre : fonction active, point valide (textes bornés), réservation atomique sous le plafond du jour, puis appel ; le journal ne garde que le profil, l'heure, la taille et le résultat.
  */
 final readonly class ProposerSyntheseHandler
 {
@@ -42,15 +42,15 @@ final readonly class ProposerSyntheseHandler
         $this->configuration->active() || throw new IaDesactivee('La synthèse automatique est désactivée.');
         $consigne = $this->consigne($commande);
         $debut = $this->horloge->maintenant();
-        PlafondAppelsIa::exigerSousLePlafond($this->journal->appelsDepuis($commande->profil, PlafondAppelsIa::debutDeJournee($debut)));
+        $reservation = $this->journal->reserver($commande->profil, $debut, PlafondAppelsIa::debutDeJournee($debut), PlafondAppelsIa::PAR_JOUR, $consigne->taille()) ?? throw PlafondAppelsIa::atteint();
 
         try {
             $texte = $this->assistant->proposer($consigne);
-            $this->journaliser($commande->profil, $debut, $consigne, 'ok');
+            $this->terminer($reservation, $debut, 'ok');
 
             return new PropositionSynthese($texte);
-        } catch (FournisseurIndisponible $erreur) {
-            $this->journaliser($commande->profil, $debut, $consigne, 'echec');
+        } catch (\Throwable $erreur) {
+            $this->terminer($reservation, $debut, 'echec');
             throw $erreur;
         }
     }
@@ -63,9 +63,9 @@ final readonly class ProposerSyntheseHandler
         return ConsigneSynthese::depuis($cotations, Statut::depuis($commande->statutGlobal, 'statutGlobal'), $commande->justification, $commande->notes, new Pseudonymiseur($this->personnes->noms()));
     }
 
-    private function journaliser(string $profil, \DateTimeImmutable $debut, ConsigneSynthese $consigne, string $resultat): void
+    private function terminer(string $reservation, \DateTimeImmutable $debut, string $resultat): void
     {
-        $this->journal->enregistrer($profil, $debut, $consigne->taille(), self::millisecondesDepuis($debut, $this->horloge->maintenant()), $resultat);
+        $this->journal->terminer($reservation, self::millisecondesDepuis($debut, $this->horloge->maintenant()), $resultat);
     }
 
     private static function millisecondesDepuis(\DateTimeImmutable $debut, \DateTimeImmutable $fin): int

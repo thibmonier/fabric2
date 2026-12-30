@@ -29,7 +29,7 @@ premier appel réel.
 
 - Port `AffectationsFloat` (Domain) : une seule méthode de lecture. Adaptateur réel `FloatHttpAffectations`, derrière le
   décorateur `ClientGetSeulement` qui lève `VerbeInterdit` pour tout verbe autre que GET **avant** l'envoi (CA-4).
-- Adaptateur réel actif seulement si `FLOAT_API_TOKEN` n'est pas vide ; sinon `AffectationsFloatSimulees` (jeu
+- Adaptateur réel actif seulement si `FLOAT_API_TOKEN` n'est pas vide ; sinon `AffectationsFloatSimulees` en dev, test et demo seulement (ailleurs : `JetonFloatRefuse`, import rejeté) (jeu
   `fixtures/float/affectations.json`, dates relatives à la semaine courante) en dev, test et demo. Aucun appel réel en test.
 - Le jeton ne figure ni dans un message d'exception, ni dans le journal, ni dans le dépôt (CA-5).
 - `FloatSourceAdapter` implémente `SourceAdapter` : allocations → lignes `affectations` du format commun, une par semaine (lundi),
@@ -43,7 +43,7 @@ premier appel réel.
 
 ## Variables d'environnement (noms seulement)
 
-`FLOAT_API_TOKEN` (jeton Float, absent = simulé), `FLOAT_API_CONTACT` (e-mail de contact placé dans le `User-Agent`).
+`FLOAT_API_TOKEN` (jeton Float, absent = simulé en dev, test et demo, refus ailleurs), `FLOAT_API_CONTACT` (e-mail de contact placé dans le `User-Agent`).
 
 ## Alternatives
 

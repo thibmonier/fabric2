@@ -19,6 +19,16 @@ final class FloatIndisponible extends \RuntimeException
         return new self('Float est injoignable.');
     }
 
+    public static function tropDePages(int $max): self
+    {
+        return new self(\sprintf('Float a renvoyé plus de %d pages : lecture interrompue.', $max));
+    }
+
+    public static function reponseTropVolumineuse(): self
+    {
+        return new self('La réponse de Float dépasse la taille permise.');
+    }
+
     public static function reponseIllisible(): self
     {
         return new self('La réponse de Float est illisible ou incomplète.');

@@ -17,9 +17,8 @@ final readonly class PlafondAppelsIa
         return new \DateTimeImmutable($instant->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'), new \DateTimeZone('Europe/Paris'));
     }
 
-    /** @throws PlafondIaAtteint */
-    public static function exigerSousLePlafond(int $appelsDuJour): void
+    public static function atteint(): PlafondIaAtteint
     {
-        $appelsDuJour < self::PAR_JOUR || throw new PlafondIaAtteint(\sprintf('Le plafond de %d synthèses par jour est atteint : réessayez demain.', self::PAR_JOUR));
+        return new PlafondIaAtteint(\sprintf('Le plafond de %d synthèses par jour est atteint : réessayez demain.', self::PAR_JOUR));
     }
 }

@@ -13,12 +13,14 @@ use Psr\Http\Message\ResponseInterface;
 final class TransportFactice implements ClientInterface
 {
     public ?RequestInterface $requete = null;
+    public int $appels = 0;
 
     public function __construct(private readonly int $statut, private readonly string $corps) {}
 
     public function sendRequest(RequestInterface $request): ResponseInterface
     {
         $this->requete = $request;
+        ++$this->appels;
         $fabrique = new Psr17Factory();
 
         return $fabrique->createResponse($this->statut)->withHeader('content-type', 'application/json')->withBody($fabrique->createStream($this->corps));

@@ -10,8 +10,10 @@ use App\Integration\Domain\FichierInvalide;
 use App\Integration\Domain\FloatIndisponible;
 use App\Integration\Domain\JetonFloatRefuse;
 use App\Integration\Domain\LigneImport;
+use App\Integration\Domain\Regle;
 use App\Integration\Domain\TypeObjet;
 use App\Integration\Infrastructure\Float\FloatSourceAdapter;
+use App\Tests\Support\Integration\HorlogeFixe;
 use PHPUnit\Framework\TestCase;
 
 // US-024 : les allocations Float deviennent des lignes du format commun « affectations » (une par semaine).
@@ -78,7 +80,7 @@ final class FloatSourceAdapterTest extends TestCase
             {
                 throw JetonFloatRefuse::refuse();
             }
-        }, $journal);
+        }, new HorlogeFixe(), $journal);
 
         try {
             iterator_to_array($adapter->lire('float://api', 'float_api', TypeObjet::Affectations)->lignes, false);
@@ -97,10 +99,86 @@ final class FloatSourceAdapterTest extends TestCase
             {
                 throw FloatIndisponible::statut(503);
             }
-        });
+        }, new HorlogeFixe());
 
         $this->expectException(FichierInvalide::class);
         iterator_to_array($adapter->lire('float://api', 'float_api', TypeObjet::Affectations)->lignes, false);
+    }
+
+    // Technique 2 : Float est lu en entier avant que l'import n'ouvre sa transaction (lire() précède Transaction::dans()).
+    public function testFloatEstLuAvantQueLeLotNeSoitParcouru(): void
+    {
+        $port = new class implements AffectationsFloat {
+            public int $appels = 0;
+
+            public function allocations(): iterable
+            {
+                ++$this->appels;
+
+                return [new AllocationFloat('F1', '7', '3', '2027-01-04', '2027-01-04', 8.0, true)];
+            }
+        };
+
+        $lot = (new FloatSourceAdapter($port, new HorlogeFixe()))->lire('float://api', 'float_api', TypeObjet::Affectations);
+
+        self::assertSame(1, $port->appels);
+        self::assertCount(1, iterator_to_array($lot->lignes, false));
+    }
+
+    public function testUnEchecDeFloatRejetteLImportDesLaLecture(): void
+    {
+        $adapter = new FloatSourceAdapter(new class implements AffectationsFloat {
+            public function allocations(): iterable
+            {
+                throw FloatIndisponible::injoignable();
+            }
+        }, new HorlogeFixe());
+
+        $this->expectException(FichierInvalide::class);
+        $adapter->lire('float://api', 'float_api', TypeObjet::Affectations);
+    }
+
+    // Sécurité 7 : une allocation aberrante devient UNE anomalie (ligne refusée par le validateur), jamais une boucle jour par jour.
+    /** @return iterable<string, array{string, string}> */
+    public static function allocationsAberrantes(): iterable
+    {
+        yield 'fin en 9999' => ['2027-01-04', '9999-12-31'];
+        yield 'fin avant début' => ['2027-01-11', '2027-01-04'];
+        yield 'plus de deux ans' => ['2027-01-04', '2029-06-01'];
+        yield 'début trop ancien' => ['2019-01-07', '2019-01-11'];
+        yield 'début trop lointain' => ['2035-01-03', '2035-01-05'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('allocationsAberrantes')]
+    public function testUneAllocationHorsFenetreDonneUneAnomalieSansBoucler(string $debut, string $fin): void
+    {
+        $debutMesure = microtime(true);
+        $lignes = $this->lire([new AllocationFloat('F1', '7', '3', $debut, $fin, 8.0, true)]);
+
+        self::assertLessThan(1.0, microtime(true) - $debutMesure);
+        self::assertCount(1, $lignes);
+        self::assertStringStartsWith('F1-', $lignes[0]->valeur('cle_source'));
+        $this->expectException(\InvalidArgumentException::class);
+        Regle::Jours->controler($lignes[0]->valeur('jours'));
+    }
+
+    public function testUneAllocationDeDeuxAnsExactsResteAcceptee(): void
+    {
+        $lignes = $this->lire([new AllocationFloat('F1', '7', '3', '2027-01-04', '2028-12-31', 8.0, true)]);
+
+        self::assertGreaterThan(100, \count($lignes));
+        Regle::Jours->controler($lignes[0]->valeur('jours'));
+    }
+
+    public function testUnVolumeDeLignesDemesureRejetteLImport(): void
+    {
+        $allocations = [];
+        for ($i = 0; $i < 3000; ++$i) {
+            $allocations[] = new AllocationFloat('F' . $i, '7', '3', '2027-01-04', '2028-12-29', 8.0, true);
+        }
+
+        $this->expectException(FichierInvalide::class);
+        $this->lire($allocations);
     }
 
     /**
@@ -124,6 +202,6 @@ final class FloatSourceAdapterTest extends TestCase
             {
                 return $this->allocations;
             }
-        });
+        }, new HorlogeFixe());
     }
 }

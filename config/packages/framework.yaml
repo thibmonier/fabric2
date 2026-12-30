@@ -39,6 +39,8 @@ framework:
             float.client:
                 base_uri: 'https://api.float.com/v3/'
                 timeout: 20
+                # Durée totale d'une requête : `timeout` ne mesure que l'inactivité, un flux lent ne doit pas tenir le worker.
+                max_duration: 60
                 max_redirects: 0
 
 when@test:
