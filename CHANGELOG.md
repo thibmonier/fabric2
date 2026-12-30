@@ -6,6 +6,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Added
 
+- Lane G, tests et finitions : Behat de l'import Float (`float.feature`, preuve GET seul, jeton absent des sorties) et de la synthèse IA (`synthese-ia.feature`), parité écran/API des deux stories, écran Imports (message « Import Float lancé », bouton « Import en cours… »), bloc Synthèse (région d'annonce permanente, focus sur la proposition, mention fidèle au pseudonymiseur, champs bornés à 2 000 caractères), cibles tactiles de 44 px et panneau « Relier une clé » sans débordement à 375 px.
 - TASK-248 : outil de vérification mobile `Tools/verifier-mobile.sh` (Playwright dans l'image officielle, service Compose `mobile` à la demande, captures dans `var/mobile/`) : défilement horizontal, débordement de badge ou de carte, cibles tactiles < 44 px, à 375 et 1 470 px en clair et en sombre.
 - US-025 : proposition de synthèse IA du point hebdomadaire : bloc « 4. Synthèse » du point (bouton « Proposer une synthèse », proposition « à relire » modifiable, « Utiliser cette proposition », compteur du jour, états plafond, indisponible et fonction coupée) et API `POST /api/v1/projets/{projetId}/points-hebdo/synthese` (droit `PROJET_SAISIR_POINT_HEBDO`, 503 fonction coupée, 429 au-delà de 20 par jour et par profil, 502 fournisseur indisponible) ; port `AssistantRedaction`, adaptateur simulé par défaut et adaptateur Anthropic (clé `ANTHROPIC_API_KEY`, `IA_ACTIVE`, `IA_MODELE`) ; données minimisées et pseudonymisées ; table `appel_ia` sans contenu (migration `Version20261231040000`) ; lecture du corps JSON du point mutualisée (`CorpsPointHebdo`).
 - US-023 (domaine et API) : fraîcheur par source : port `FraicheurSources` (dernier import appliqué, un rejet ne compte pas ; « aucun import » sans date), seuil d'ancienneté de 2 jours dans la table `seuil` (migration `Version20261231030100`), `GET /api/v1/sources/fraicheur` (toute session). L'écran de fraîcheur viendra après la fusion des autres lanes.
@@ -37,6 +38,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ### Fixed
 
+- La puce « Lecture seule » et le statut « Reçu » de l'écran Imports ne s'étirent plus (la puce neutre devient `puce-neutre`) ; scénario « Tableau de suivi » d'`ecrans-annexes.feature` stable (tableau ciblé par son panneau, messages échoués purgés).
 - US-031, US-032 : revue visuelle des maquettes. Marge masquée en libellé court « Masquée » avec cadenas (motif dans une note sous le tableau), flèche de tri espacée du libellé, santé non calculée en pastille neutre (`Badge` état `neutre`), chef de projet et auteurs des saisies affichés par leur nom (port `NomsAffichage`, filtre Twig `nom_affichage`, code en repli).
 - Le noyau accepte `APP_ENV=demo` (il le refusait : l'environnement demo ne pouvait pas démarrer).
 
