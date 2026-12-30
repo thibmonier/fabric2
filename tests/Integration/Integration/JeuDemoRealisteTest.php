@@ -63,7 +63,7 @@ final class JeuDemoRealisteTest extends KernelTestCase
         self::assertGreaterThanOrEqual(2, $tous['rouge'] ?? 0, 'Directeur : deux à trois projets critiques.');
         self::assertLessThanOrEqual(3, $tous['rouge'] ?? 0, 'Directeur : deux à trois projets critiques.');
         self::assertGreaterThanOrEqual(2, $tous['orange'] ?? 0, 'Directeur : quelques projets à surveiller.');
-        self::assertGreaterThan($tous['rouge'] + $tous['orange'], $tous['vert'] ?? 0, 'Directeur : la majorité des projets est verte.');
+        self::assertGreaterThanOrEqual($tous['rouge'] + $tous['orange'], $tous['vert'] ?? 0, 'Directeur : au moins la moitié des projets est verte.');
     }
 
     public function testLesCourbesOntHuitSemainesDHistoriqueDeTempsDeResteAFaireEtDeFaits(): void

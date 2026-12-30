@@ -7,6 +7,7 @@ namespace App\Tests\Support\Projet;
 use App\Integration\Application\ImporterLot;
 use App\Integration\Application\ImporterLotHandler;
 use App\Integration\Domain\EcritureDonnees;
+use App\Integration\Infrastructure\Fixtures\GabaritDates;
 use App\Integration\Domain\Import;
 use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\Source;
@@ -38,8 +39,17 @@ final class JeuFictif
         $this->entityManager->flush();
 
         foreach (self::FICHIERS as $nom => $type) {
-            $this->importer($source, $type, \dirname(__DIR__, 3) . '/fixtures/csv/' . $nom . '.csv');
+            $this->importer($source, $type, $this->resoudre(\dirname(__DIR__, 3) . '/fixtures/csv/' . $nom . '.csv'));
         }
+    }
+
+    /** Les gabarits sont datés par rapport à la semaine courante : on importe une copie aux dates résolues, jamais le fichier du dépôt. */
+    private function resoudre(string $gabarit): string
+    {
+        $chemin = tempnam(sys_get_temp_dir(), 'jeu') ?: throw new \RuntimeException('Fichier temporaire impossible.');
+        file_put_contents($chemin, GabaritDates::resoudre((string) file_get_contents($gabarit), new \DateTimeImmutable()));
+
+        return $chemin;
     }
 
     private function importer(Source $source, TypeObjet $type, string $chemin): void

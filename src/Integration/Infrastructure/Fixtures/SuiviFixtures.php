@@ -14,7 +14,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\Uid\Uuid;
 
-/** Notes, décision, action échue et demandes d'arbitrage de démonstration sur PRJ-002 (données fictives), pour montrer le fil et l'accueil du directeur. */
+/** Notes, décision, action échue et demandes d'arbitrage de démonstration sur PRJ-003 (critique) et PRJ-002 (à surveiller) (données fictives), pour montrer le fil et l'accueil du directeur. */
 final class SuiviFixtures extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
 {
     public function __construct(private readonly Connection $connexion, private readonly Horloge $horloge) {}
@@ -33,8 +33,9 @@ final class SuiviFixtures extends Fixture implements DependentFixtureInterface, 
 
     public function load(ObjectManager $manager): void
     {
-        $projet = $this->connexion->fetchOne("SELECT id FROM projet WHERE code = 'PRJ-002'");
-        if (!\is_string($projet)) {
+        $projet = $this->connexion->fetchOne("SELECT id FROM projet WHERE code = 'PRJ-003'");
+        $surveille = $this->connexion->fetchOne("SELECT id FROM projet WHERE code = 'PRJ-002'");
+        if (!\is_string($projet) || !\is_string($surveille)) {
             return;
         }
         $maintenant = $this->horloge->maintenant();
@@ -48,7 +49,7 @@ final class SuiviFixtures extends Fixture implements DependentFixtureInterface, 
             $this->connexion->insert('note', ['id' => Uuid::v7()->toRfc4122(), 'projet_id' => $projet, 'type' => $type, 'contenu' => $contenu, 'auteur' => $auteur, 'cree_le' => $maintenant->modify($decalage)->format('Y-m-d H:i:sP'), 'responsable' => $responsable, 'echeance' => $echeance]);
         }
         $this->arbitrage($projet, 'Faut-il réduire le périmètre de la recette usager ou accepter 40 jours de plus ?', ['Réduire la recette aux parcours prioritaires, sans jour de plus.', 'Conserver la recette complète, 40 jours de plus.'], $jour('+14 days'));
-        $this->arbitrage($projet, 'Reporter la livraison du lot 2 d\'une semaine ?', ['Reporter d\'une semaine.', 'Maintenir la date.'], $jour('-3 days'));
+        $this->arbitrage($surveille, 'Décaler la version bêta d\'une semaine ?', ['Décaler d\'une semaine.', 'Maintenir la date.'], $jour('+10 days'));
     }
 
     /** @param list<string> $options */

@@ -17,6 +17,7 @@ use App\Integration\Domain\StatutImport;
 use App\Integration\Domain\Transaction;
 use App\Integration\Domain\TypeObjet;
 use App\Integration\Domain\ValidateurLigne;
+use App\Integration\Infrastructure\Fixtures\GabaritDates;
 use App\Integration\Infrastructure\Storage\StockageFichiersLocal;
 use App\Tests\Support\Integration\AdaptateurFictif;
 use App\Tests\Support\Integration\HorlogeFixe;
@@ -293,6 +294,7 @@ final class ImportDonneesTest extends KernelTestCase
         foreach ($fichiers as $nom => $type) {
             $contenu = file_get_contents(\dirname(__DIR__, 3) . '/fixtures/csv/' . $nom . '.csv');
             self::assertIsString($contenu);
+            $contenu = GabaritDates::resoudre($contenu, new \DateTimeImmutable());
             $import = $this->importerFichier($source, $type, $contenu);
             self::assertSame(StatutImport::Applique, $import->statut, $nom);
         }
@@ -301,7 +303,7 @@ final class ImportDonneesTest extends KernelTestCase
         self::assertSame(12, $this->compter('projet'));
         self::assertSame(3, $this->connexion()->fetchOne("SELECT COUNT(*) FROM projet WHERE chef_projet_code = 'camille-cp'"));
         self::assertSame(4, $this->connexion()->fetchOne('SELECT COUNT(DISTINCT chef_projet_code) FROM projet'));
-        self::assertSame(96, $this->compter('temps'));
+        self::assertSame(360, $this->compter('temps'));
         // US-008 CA-3, CA-4, CA-5 : un projet de 6 personnes, un projet de 2 personnes, un projet sans montant de contrat.
         $parProjet = $this->connexion()->fetchFirstColumn('SELECT COUNT(DISTINCT t.collaborateur_id) FROM projet p JOIN temps t ON t.projet_id = p.id GROUP BY p.code');
         self::assertContains(6, $parProjet);

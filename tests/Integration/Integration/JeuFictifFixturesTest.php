@@ -25,9 +25,9 @@ final class JeuFictifFixturesTest extends KernelTestCase
         self::assertSame(12, $connexion->fetchOne('SELECT COUNT(*) FROM projet'));
         self::assertGreaterThanOrEqual(4, $connexion->fetchOne('SELECT COUNT(DISTINCT l.projet_id) FROM reste_a_faire r JOIN lot l ON l.id = r.lot_id'));
         self::assertSame(0, $connexion->fetchOne('SELECT COUNT(*) FROM anomalie'));
-        self::assertSame(12, $connexion->fetchOne('SELECT COUNT(*) FROM echeance'));
-        self::assertGreaterThan(30, $connexion->fetchOne('SELECT COUNT(*) FROM affectation'));
-        self::assertSame(3, $connexion->fetchOne('SELECT COUNT(*) FROM absence'));
+        self::assertSame(24, $connexion->fetchOne('SELECT COUNT(*) FROM echeance'));
+        self::assertGreaterThan(250, $connexion->fetchOne('SELECT COUNT(*) FROM affectation'));
+        self::assertSame(8, $connexion->fetchOne('SELECT COUNT(*) FROM absence'));
         // les fichiers du dépôt ne sont jamais supprimés par le traitement de l'import
         foreach (['01-clients', '02-collaborateurs', '03-projets', '04-lots', '05-temps', '06-couts-profil', '07-echeances', '08-affectations', '09-absences'] as $fichier) {
             self::assertFileExists(\dirname(__DIR__, 3) . '/fixtures/csv/' . $fichier . '.csv');
@@ -52,11 +52,11 @@ final class JeuFictifFixturesTest extends KernelTestCase
         $connexion = self::getContainer()->get(Connection::class);
 
         // US-013 : sans jalon, le point hebdomadaire désactive la confiance ; la démonstration en a besoin
-        self::assertSame(5, $connexion->fetchOne('SELECT COUNT(DISTINCT j.projet_id) FROM jalon j JOIN projet p ON p.id = j.projet_id WHERE p.code IN (\'PRJ-002\', \'PRJ-003\', \'PRJ-005\', \'PRJ-006\', \'PRJ-008\')'));
+        self::assertSame(12, $connexion->fetchOne('SELECT COUNT(DISTINCT projet_id) FROM jalon'));
 
         $this->charger(sources: false);
 
-        self::assertSame(5, $connexion->fetchOne('SELECT COUNT(*) FROM jalon'));
+        self::assertSame(12, $connexion->fetchOne('SELECT COUNT(*) FROM jalon'));
     }
 
     private function charger(bool $sources = true): void
