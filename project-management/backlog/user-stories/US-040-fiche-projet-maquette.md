@@ -66,6 +66,11 @@ Chaque sous-écran porte « ← Retour à la fiche ».
 
 - Aucune maquette mobile de la fiche : la mise en page à 375 px est couverte par `Tools/verifier-mobile.sh` (pas de défilement horizontal de la page).
 - « Détail des formules » n'est pas dans la maquette : il est conservé (attributs `data-*` et parité API) dans un `<details>` replié de la carte « Calcul de la marge ».
+- Staffing de la fiche : barres « Ferme » et « Provisoire » par semaine (données du staffing existant) ; les séries « Besoin » et « Besoin non couvert » de la maquette ne sont pas modélisées (hors périmètre, aucun chiffre inventé). Le sous-écran garde en plus les deux tableaux par personne et par profil.
+- Échéancier de la fiche : les cinq premières échéances par date et l'alerte ; le sous-écran donne toutes les lignes et les totaux.
+- Notes de la fiche : les trois dernières, en lecture seule ; publication, recherche et filtre sont dans `/notes`. Carte « Demande d'arbitrage » (état de la plus récente demande et lien) ajoutée : la maquette renvoie à `arbitrage.html` sans résumé.
+- Lien « Saisir le reste à faire » sous les indicateurs : la maquette n'a pas de lien, le sous-écran doit rester atteignable.
+- `/projets/{id}/historique` est le fragment du cadre Turbo (sans gabarit de page) : il répond désormais avec le premier lot quand `lot` est absent (404 auparavant) ; les 404 pour un lot d'un autre projet sont conservés.
 - Données fictives et valeurs : celles du jeu de fixtures, pas celles de la maquette (« Portail adhérents »).
 - Les thèmes clair, sombre et « graphiques sombres » sont ceux de la coque existante.
 
@@ -89,17 +94,17 @@ _Les statuts des tasks sont suivis dans `.bmad/sprint-status.yaml`._
 
 ## Progression
 
-0/11 tasks réalisées (0 %) <!-- dérivé de .bmad/sprint-status.yaml, mis à jour en fin de lane -->
+11/11 tasks réalisées (100 %) <!-- dérivé de .bmad/sprint-status.yaml, mis à jour en fin de lane -->
 
 ## Definition of Done
 
 Voir [definition-of-done.md](../../definition-of-done.md).
 
-- [ ] Tous les critères d'acceptation validés (CA-1 à CA-4, Behat ou PHPUnit)
-- [ ] Rouge d'abord : commits `test(...)` avant chaque `feat/fix(...)`
-- [ ] Tests unitaires, intégration et Behat passent (`composer quality`)
-- [ ] Droits écran et API (CP et DP), masquage des coûts (US-008) y compris « Facturé »
-- [ ] Fiche et cinq sous-écrans comparés à leurs maquettes, clair et sombre
-- [ ] Aucun `style=` dans templates/ ; OpenAPI exporté
+- [x] Tous les critères d'acceptation validés (CA-1 à CA-4 : `features/projet/sous-ecrans.feature`, `fiche-projet.feature`, parité `IndicateursPariteTest`)
+- [x] Rouge d'abord : commits `test(...)` avant `feat/fix(...)` pour « Facturé » et les droits des sous-écrans ; le déplacement des blocs (fiche, sous-écrans) a été fait avec les scénarios existants adaptés d'URL, les scénarios d'ordre et de liens étant ajoutés avec lui
+- [x] Tests unitaires, intégration et Behat passent (`composer quality`)
+- [x] Droits écran et API (CP et DP), masquage des coûts (US-008) y compris « Facturé »
+- [x] Fiche et cinq sous-écrans relevés à 375 et 1 470 px, clair et sombre (aucun défilement horizontal) ; comparaison à la maquette au navigateur pour la fiche en clair
+- [x] Aucun `style=` dans templates/ ; OpenAPI exporté (`facture` dans `GET /api/v1/projets/{id}/indicateurs`)
 - [ ] Revue du Product Owner et démonstration sur demo
 
