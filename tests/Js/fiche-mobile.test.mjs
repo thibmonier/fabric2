@@ -24,3 +24,7 @@ test('la zone de tableau contient le texte masqué (sr-only) de ses cellules, qu
 test('le champ de recherche du fil de notes fait au moins 44 px de haut', () => {
   assert.match(regle(lire('fil-notes.css'), '.fil-notes__recherche input'), /min-height:\s*var\(--target-min\)/);
 });
+
+test('le lien de retour de la fiche fait au moins 44 px de haut (audit UX, sprint 6)', () => {
+  assert.match(regle(lire('fiche-projet.css'), '.fiche__retour a'), /min-height:\s*var\(--target-min\)/);
+});

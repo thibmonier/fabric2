@@ -55,6 +55,7 @@ final class SousEcransDroitsTest extends WebTestCase
         $retour = $this->client->getCrawler()->filter('a[data-retour-fiche]');
         self::assertSame('/projets/' . $projet, $retour->attr('href'));
         self::assertStringContainsString('Retour à la fiche', $retour->text());
+        self::assertSame('←', $retour->filter('[aria-hidden=true]')->text());
     }
 
     /** @return iterable<string, array{string}> */
