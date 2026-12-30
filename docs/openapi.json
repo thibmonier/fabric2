@@ -720,6 +720,73 @@
                 }
             }
         },
+        "/api/v1/bu/chiffres": {
+            "get": {
+                "operationId": "api_buchiffres_get",
+                "tags": [
+                    "ChiffresBu"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 au directeur de projets et \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Mois mal form\u00e9 ou dans le futur : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "ChiffresBu resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ChiffresBu"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ChiffresBu.jsonld"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Chiffres de pilotage de la BU du mois et leur tendance sur six mois",
+                "description": "Chiffres de pilotage de la BU du mois et leur tendance sur six mois",
+                "parameters": [
+                    {
+                        "name": "mois",
+                        "in": "query",
+                        "description": "Mois \u00e9valu\u00e9, AAAA-MM, pas dans le futur (mois en cours par d\u00e9faut).",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            }
+        },
         "/api/v1/correspondances": {
             "get": {
                 "operationId": "api_correspondances_get_collection",
@@ -2873,6 +2940,69 @@
                 ],
                 "description": "Demande d'arbitrage d'un chef de projet au directeur : une question, au moins deux options, une \u00e9ch\u00e9ance souhait\u00e9e ; le directeur\nchoisit une option et r\u00e9pond. M\u00eames handlers et m\u00eames droits (ProjetVoter) que les composants DemandeArbitrage et ReponseArbitrage.\nUne demande dont l'\u00e9ch\u00e9ance passe reste ouverte et porte `enRetard`."
             },
+            "ChiffresBu": {
+                "type": "object",
+                "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "mois": {
+                        "type": "string"
+                    },
+                    "fin": {
+                        "type": "string"
+                    },
+                    "joursOuvresEcoules": {
+                        "type": "integer"
+                    },
+                    "joursOuvresDuMois": {
+                        "type": "integer"
+                    },
+                    "effectif": {
+                        "type": "integer"
+                    },
+                    "chiffres": {
+                        "type": "array",
+                        "items": {}
+                    }
+                }
+            },
+            "ChiffresBu.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "mois": {
+                                "type": "string"
+                            },
+                            "fin": {
+                                "type": "string"
+                            },
+                            "joursOuvresEcoules": {
+                                "type": "integer"
+                            },
+                            "joursOuvresDuMois": {
+                                "type": "integer"
+                            },
+                            "effectif": {
+                                "type": "integer"
+                            },
+                            "chiffres": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        }
+                    }
+                ],
+                "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales."
+            },
             "ConstraintViolation": {
                 "type": "object",
                 "description": "Unprocessable entity",
@@ -4347,6 +4477,10 @@
         {
             "name": "ActiviteBu",
             "description": "Activit\u00e9 des personnes facturables sur les 4 semaines suivantes (1 \u00e0 12 avec `semaines`) : par semaine, effectifs ferme, provisoire,\nen cong\u00e9s et sans mission, taux d'intercontrat en pourcentage et niveau (normal, orange, rouge). Effectifs seulement : ni nom ni motif d'absence.\nM\u00eames handler et droit (ActiviteVoter, directeur seul) que la carte \u00ab Staffing et ressources \u00bb de l'accueil.\nUne semaine se d\u00e9signe par son lundi ; le taux est null sans personne disponible."
+        },
+        {
+            "name": "ChiffresBu",
+            "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales."
         }
     ],
     "webhooks": {}
