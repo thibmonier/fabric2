@@ -75,6 +75,11 @@ deptrac:
         - name: Doctrine
           collectors:
               - { type: classLike, value: '^Doctrine\\' }
+        # Synthèse IA (US-025, ADR-011) : le SDK Anthropic et son contrat PSR-18, utilisés par un seul adaptateur d'infrastructure.
+        - name: SdkAnthropic
+          collectors:
+              - { type: classLike, value: '^Anthropic\\' }
+              - { type: classLike, value: '^Psr\\Http\\Client\\' }
         - name: Twig
           collectors:
               - { type: classLike, value: '^Twig\\' }
@@ -102,7 +107,7 @@ deptrac:
         # La liste des projets porte les indicateurs de la fiche : ProjetApplication appelle le cas d'usage de Statistiques.
         ProjetApplication: [ProjetDomain, SharedDomain, SharedApplication, StatistiquesApplication]
         # Le recalcul asynchrone (message Messenger) est émis par l'infrastructure : elle connaît le message de l'Application et le port de Shared.
-        ProjetInfrastructure: [ProjetDomain, ProjetApplication, SharedDomain, SharedApplication, Symfony, Doctrine]
+        ProjetInfrastructure: [ProjetDomain, ProjetApplication, SharedDomain, SharedApplication, Symfony, Doctrine, SdkAnthropic]
         ProjetPresentation: [ProjetDomain, ProjetApplication, StatistiquesDomain, StatistiquesApplication, SharedDomain, Symfony, ApiPlatform, Twig]
         StaffingDomain: [SharedDomain]
         # Statistiques : formules et faits. Les écrans (ProjetPresentation) appellent ses cas d'usage.

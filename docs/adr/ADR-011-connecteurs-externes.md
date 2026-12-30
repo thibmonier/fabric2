@@ -33,3 +33,18 @@ appel réel en test ni en démo, et sans clé dans le dépôt.
   `open-telemetry/context`, `standard-webhooks/standard-webhooks`.
 - Le Scheduler exige un worker `messenger:consume scheduler_default` en exploitation.
 - Surface de chaîne d'approvisionnement accrue (SDK et ses dépendances) : `composer audit` fait partie de la CI.
+
+## Synthèse IA (US-025) : fournisseur, données envoyées et garde-fous
+
+- **Fournisseur** : API Anthropic (Messages API) par le SDK, modèle `claude-opus-5-6` configurable (`IA_MODELE`), 1024 jetons au plus,
+  délai de 20 s, une relance. Port `AssistantRedaction` du domaine ; adaptateurs `AssistantRedactionAnthropic` et `AssistantRedactionSimule`.
+- **Un seul adaptateur actif** : réel si `ANTHROPIC_API_KEY` est non vide, simulé sinon ; toujours simulé en environnement de test.
+  `IA_ACTIVE=1` est exigé pour tout appel (sinon 503), relu à chaque demande.
+- **Données envoyées** : niveaux et tendances des quatre axes en toutes lettres, statut global, justification et notes pseudonymisées
+  (noms des collaborateurs remplacés par leur code, suites de chiffres masquées). Ni projet, ni client, ni coût, ni montant.
+  Limite : un nom absent du référentiel n'est pas détecté ; le chef de projet relit la proposition avant de la publier.
+- **Garde-fous** : plafond de 20 propositions par jour (heure de Paris) et par profil (429, aucun appel envoyé) ; journal `appel_ia`
+  sans contenu (profil, heure, taille, durée, résultat) ; erreurs du SDK converties sans message ni clé ; rien enregistré dans le point
+  avant sa publication.
+- **Fournisseur sans accord de traitement** : données fictives seulement (D8).
+

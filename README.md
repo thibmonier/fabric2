@@ -201,6 +201,9 @@ production) viennent des variables d'environnement ; `.env.local` est ignoré pa
 | `DATABASE_URL` | PostgreSQL (base, sessions, file Messenger) |
 | `TRUSTED_PROXIES` | proxy TLS de l'hébergeur ; obligatoire derrière un proxy (voir « Demo sur Railway ») |
 | `DEMO_ACCES_UTILISATEUR`, `DEMO_ACCES_MOT_DE_PASSE_HASH` | barrière d'accès de la demo (voir « Demo sur Railway ») ; sans elles, aucune barrière |
+| `IA_ACTIVE` | `1` active la synthèse IA du point hebdomadaire (US-025) ; absente ou autre, elle est coupée (503, bouton absent) |
+| `IA_MODELE` | modèle de la synthèse, `claude-opus-5-6` par défaut |
+| `ANTHROPIC_API_KEY` | clé de l'API Anthropic, lue par l'adaptateur réel seulement. Sans elle, l'adaptateur simulé répond (dev, demo) ; en test, il est toujours simulé. Jamais dans le dépôt |
 
 ## Déploiement
 

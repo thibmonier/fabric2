@@ -18,6 +18,8 @@
         <server name="APP_ENV" value="test" force="true" />
         <!-- .env.test n'est pas versionné : le noyau est déclaré ici pour la CI. -->
         <server name="KERNEL_CLASS" value="App\Kernel" />
+        <!-- US-025 : la synthèse IA est active en test (adaptateur simulé) ; les tests de coupure la désactivent explicitement. -->
+        <server name="IA_ACTIVE" value="1" force="true" />
         <server name="SHELL_VERBOSITY" value="-1" />
     </php>
 
