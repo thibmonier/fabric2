@@ -5,7 +5,7 @@
 
 {% block contenu %}
     <div class="fiche">
-        <p class="fiche__retour"><a href="{{ path('projets') }}">← Retour aux projets</a></p>
+        <p class="fiche__retour"><a href="{{ path('projets') }}"><span aria-hidden="true">←</span> Retour aux projets</a></p>
 
         <twig:TitrePage :titre="projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code ~ ' · prochain jalon : ' ~ (prochainJalon ? prochainJalon.libelle ~ ' ' ~ prochainJalon.datePrevue|date('d/m') : 'non renseigné') ~ (sante and sante.sansAnalyse ? ' · Aucune analyse du chef de projet' : '')" :data-projet="projet.id">
             <twig:block name="badge">
