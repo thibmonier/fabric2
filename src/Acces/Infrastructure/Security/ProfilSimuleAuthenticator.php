@@ -48,6 +48,7 @@ final class ProfilSimuleAuthenticator extends AbstractAuthenticator
 
     public function authenticate(Request $request): Passport
     {
+        $this->estApi($request) && $this->refuserSiNonJsonOuInterSites($request);
         $code = $this->estApi($request) ? $this->codeDepuisJson($request) : $request->request->getString('profil');
 
         try {
@@ -79,6 +80,20 @@ final class ProfilSimuleAuthenticator extends AbstractAuthenticator
     private function estApi(Request $request): bool
     {
         return self::CHEMIN_API === $request->getPathInfo();
+    }
+
+    /**
+     * Anti-CSRF de la connexion API (sans jeton) : JSON uniquement (un formulaire HTML ne peut pas l'envoyer sans pré-vérification CORS)
+     * et jamais une requête que le navigateur déclare venue d'un autre site ou d'une autre origine.
+     */
+    private function refuserSiNonJsonOuInterSites(Request $request): void
+    {
+        $siteDeLaRequete = $request->headers->get('Sec-Fetch-Site');
+        $origine = $request->headers->get('Origin');
+        $json = str_starts_with(strtolower((string) $request->headers->get('Content-Type')), 'application/json');
+        if (!$json || (null !== $siteDeLaRequete && !\in_array($siteDeLaRequete, ['same-origin', 'none'], true)) || (null !== $origine && $origine !== $request->getSchemeAndHttpHost())) {
+            throw new CustomUserMessageAuthenticationException('Requête de connexion refusée.');
+        }
     }
 
     private function codeDepuisJson(Request $request): string
