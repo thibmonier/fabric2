@@ -72,6 +72,11 @@
   white-space: nowrap;
 }
 
+.sous-ligne--alerte {
+  color: var(--color-critical);
+  font-weight: 600;
+}
+
 .marge .sous-ligne {
   display: block;
 }

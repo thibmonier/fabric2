@@ -7,8 +7,14 @@
     <div class="fiche">
         <p class="fiche__retour"><a href="{{ path('projets') }}">← Retour aux projets</a></p>
 
-        <twig:TitrePage :titre="projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code ~ ' · prochain jalon : ' ~ (prochainJalon ? prochainJalon.libelle ~ ' ' ~ prochainJalon.datePrevue|date('d/m') : 'non renseigné')" :data-projet="projet.id">
-            <twig:block name="badge"><twig:Badge etat="neutre" libelle="Santé non calculée" /></twig:block>
+        <twig:TitrePage :titre="projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code ~ ' · prochain jalon : ' ~ (prochainJalon ? prochainJalon.libelle ~ ' ' ~ prochainJalon.datePrevue|date('d/m') : 'non renseigné') ~ (sante and sante.sansAnalyse ? ' · Aucune analyse du chef de projet' : '')" :data-projet="projet.id">
+            <twig:block name="badge">
+                {% if sante %}
+                    <twig:Badge :etat="{rouge: 'critique', orange: 'a_surveiller', vert: 'sous_controle'}[sante.statut.value]" :data-sante="sante.statut.value" />
+                {% else %}
+                    <twig:Badge etat="neutre" libelle="Santé non calculée" />
+                {% endif %}
+            </twig:block>
             <twig:block name="actions">
                 {% if peutRemplirPoint %}
                     <a class="bouton bouton--principal bouton--lien" href="{{ path('projet_point_hebdo', {id: projet.id}) }}" data-action-point-hebdomadaire>Remplir le point hebdomadaire</a>

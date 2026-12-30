@@ -2,14 +2,19 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-031
+// Story: US-003, US-031, US-016
 
 namespace App\Projet\Application\ListerProjets;
 
 use App\Projet\Domain\ColonneTri;
 use App\Projet\Domain\ProjetConsomme;
+use App\Projet\Domain\PointHebdo;
+use App\Projet\Domain\PointHebdoRepository;
 use App\Projet\Domain\ProjetLecture;
+use App\Projet\Domain\SanteProjets;
+use App\Projet\Domain\StatutCalcule;
 use App\Shared\Application\PerimetreCourant;
+use App\Shared\Domain\Horloge;
 use App\Statistiques\Application\IndicateursProjetHandler;
 
 /**
@@ -21,13 +26,29 @@ use App\Statistiques\Application\IndicateursProjetHandler;
  */
 final readonly class ListerProjetsHandler
 {
-    public function __construct(private ProjetLecture $projets, private PerimetreCourant $perimetre, private IndicateursProjetHandler $indicateurs) {}
+    public function __construct(
+        private ProjetLecture $projets,
+        private PerimetreCourant $perimetre,
+        private IndicateursProjetHandler $indicateurs,
+        private SanteProjets $sante,
+        private PointHebdoRepository $points,
+        private Horloge $horloge,
+    ) {}
 
     /** @return list<ProjetListe> */
     public function __invoke(ListerProjets $requete = new ListerProjets()): array
     {
         $projets = $this->projets->lister($this->perimetre->obtenir(), $requete->tri, $requete->descendant, $requete->recherche);
-        $lignes = array_map(fn(ProjetConsomme $projet): ProjetListe => new ProjetListe($projet, ($this->indicateurs)($projet->id)), $projets);
+        $ids = array_map(static fn(ProjetConsomme $projet): string => $projet->id, $projets);
+        // Deux requêtes pour tous les projets : santé du dernier fait, puis points de la semaine (jamais une requête par projet).
+        $sante = $this->sante->dernieres($ids);
+        $analyses = array_flip($this->points->projetsAvecPoint($ids, PointHebdo::lundiDe($this->horloge->maintenant())));
+        $lignes = array_map(fn(ProjetConsomme $projet): ProjetListe => new ProjetListe(
+            $projet,
+            ($this->indicateurs)($projet->id),
+            $sante[$projet->id] ?? null,
+            StatutCalcule::Rouge === ($sante[$projet->id] ?? null) && !isset($analyses[$projet->id]),
+        ), $projets);
 
         return ColonneTri::Derive === $requete->tri ? $this->trierParDerive($lignes, $requete->descendant) : $lignes;
     }

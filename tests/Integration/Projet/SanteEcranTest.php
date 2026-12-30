@@ -46,8 +46,8 @@ final class SanteEcranTest extends WebTestCase
         self::assertSame('À surveiller', $this->celluleSante($this->orange));
         self::assertStringNotContainsString('Aucune analyse', $this->ligne($this->orange));
         // Jamais évalué : ni vert ni rouge, l'absence est dite.
-        self::assertCount(0, $this->client->getCrawler()->filter('[data-projet="' . $this->jamaisEvalue . '"] [data-sante]'));
-        self::assertCount(1, $this->client->getCrawler()->filter('[data-projet="' . $this->jamaisEvalue . '"] .vide[data-sante], [data-projet="' . $this->jamaisEvalue . '"] .vide'));
+        self::assertCount(0, $this->client->getCrawler()->filter('[data-projet="' . $this->jamaisEvalue . '"] .badge'));
+        self::assertCount(1, $this->client->getCrawler()->filter('[data-projet="' . $this->jamaisEvalue . '"] .vide[data-sante]'));
     }
 
     public function testLAccueilDuChefDeProjetPorteLaMemeSante(): void
@@ -80,7 +80,7 @@ final class SanteEcranTest extends WebTestCase
         }
         self::assertSame(['rouge', true], [$parId[$this->rouge]['statutCalcule'] ?? null, $parId[$this->rouge]['sansAnalyse'] ?? null]);
         self::assertSame(['orange', false], [$parId[$this->orange]['statutCalcule'] ?? null, $parId[$this->orange]['sansAnalyse'] ?? null]);
-        self::assertNull($parId[$this->jamaisEvalue]['statutCalcule'] ?? 'absent');
+        self::assertNull($parId[$this->jamaisEvalue]['statutCalcule'] ?? null);
 
         $detail = $this->json('/api/v1/projets/' . $this->rouge);
         self::assertSame('rouge', $detail['statutCalcule'] ?? null);

@@ -20,4 +20,13 @@ interface PointHebdoRepository
 
     /** @return list<PointHebdo> le plus récent en premier */
     public function historique(string $projetId): array;
+
+    /**
+     * Parmi ces projets, ceux dont le point de la semaine est enregistré (une seule requête).
+     *
+     * @param list<string> $projetIds
+     *
+     * @return list<string>
+     */
+    public function projetsAvecPoint(array $projetIds, \DateTimeImmutable $semaine): array;
 }

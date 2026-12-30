@@ -45,7 +45,7 @@
                         {% for ligne in synthese.projets %}
                             <tr data-projet="{{ ligne.projet.id }}">
                                 <th scope="row"><a href="{{ path('projet_voir', {id: ligne.projet.id}) }}">{{ ligne.projet.nom }}</a><br><span class="sous-ligne">{{ ligne.projet.client }}</span></th>
-                                <td>{{ f.vide('sante') }}</td>
+                                <td>{{ f.sante(ligne.sante, ligne.sansAnalyse) }}</td>
                                 <td class="nombre">{{ ligne.indicateurs.consommeJours|number_format(2, ',', ' ') }} / {{ f.jours(ligne.indicateurs.venduJours) }}</td>
                                 <td class="nombre">{{ f.jours(ligne.indicateurs.atterrissage.valeur) }}</td>
                                 <td class="nombre">{{ f.derive(ligne.indicateurs.derivePourcentage) }}</td>
