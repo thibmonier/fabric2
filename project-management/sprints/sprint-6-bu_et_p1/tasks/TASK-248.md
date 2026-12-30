@@ -25,13 +25,15 @@ Navigateur sans fenêtre piloté en conteneur : Playwright (Chromium) dans l'ima
 
 ## Critères de validation
 
-- [ ] `Tools/verifier-mobile.sh` produit les captures des 3 profils en 4 variantes (375 px / 1 470 px, clair / sombre)
-- [ ] échoue sur un défilement horizontal volontaire (essai de non-régression)
-- [ ] mode d'emploi dans le README
+- [x] `Tools/verifier-mobile.sh` produit les captures des 3 profils en 4 variantes (375 px / 1 470 px, clair / sombre)
+- [x] échoue sur un défilement horizontal volontaire (essai de non-régression)
+- [x] mode d'emploi dans le README
 
 ## Bloqueur
 
 _Aucun bloqueur actuellement_
+
+**Réalisé** : captures dans `var/mobile/` ; l'essai `--forcer-defilement` échoue (code 1). Exceptions de cibles tactiles documentées dans `Tools/verifier-mobile.mjs`. Non intégré à `composer quality` ni à la CI (≈ 90 s, image 1,5 Go, réseau) : à décider en rétro.
 
 ## Definition of Done
 
