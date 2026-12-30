@@ -28,6 +28,7 @@ use App\Integration\Presentation\RequeteDepot;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
@@ -95,9 +96,14 @@ final readonly class ImportsController
         }
 
         try {
-            ($this->lancerFloat)(new LancerImportFloat());
+            $id = ($this->lancerFloat)(new LancerImportFloat());
         } catch (ImportEnCours|SourceInconnue $erreur) {
             return $this->afficherDepot($erreur->getMessage(), $erreur instanceof ImportEnCours ? Response::HTTP_CONFLICT : Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $session = $requete->getSession();
+        if ($session instanceof FlashBagAwareSessionInterface) {
+            $session->getFlashBag()->add('import_float', $id);
         }
 
         return new RedirectResponse('/imports', Response::HTTP_SEE_OTHER);

@@ -92,7 +92,9 @@ Port AssistantRedaction, adaptateur simulé en test et en démonstration sans fo
 - **Colonne « Importé cette semaine »** : inchangée par rapport à l'écran livré (la maquette l'abrège).
 - **Chargement** : bouton désactivé et libellé « Rédaction en cours… », lignes grisées fixes (sans animation), annoncé par `role="status"` ; géré par `data-loading` de Live Components.
 - **Compteur** : « n propositions demandées aujourd’hui sur 20 » est affiché avant la demande ; il est remplacé par le bandeau de plafond ou d'indisponibilité, comme dans les états de la maquette.
-- **Comparaison** : faite sur le HTML et les classes (jetons de `theme.css`), sans navigateur : clair et sombre par les mêmes jetons, 375 px par `flex-basis` pleine largeur des boutons ; non vérifiée visuellement.
+- **Comparaison** (TASK-306) : faite au navigateur (Chromium, 1 470 et 375 px, clair et sombre) contre `point-hebdomadaire-synthese*` : étiquette, zone de texte, trois boutons, notes et focus sont conformes ; seuls les écarts ci-dessus subsistent. Le texte d'information est plus long que celui de la maquette car il décrit ce que fait vraiment le pseudonymiseur (noms de personnes connues remplacés par un code, chiffres masqués, nom inconnu non détecté ; ni projet, ni client, ni coût envoyés).
+- **Retours de l'audit UX** : région `aria-live="polite"` toujours présente (le texte seul apparaît pendant le chargement ; `aria-busy` retiré faute de moyen de le piloter par `data-loading`), focus placé sur la proposition (contrôleur Stimulus `focus-auto`), champs justification, synthèse et proposition bornés à `maxlength="2000"`.
+- **Preuves** : `features/projet/synthese-ia.feature` (7 scénarios : CA-1 à CA-5, texte envoyé capturé et vérifié), `tests/Integration/Parite/SynthesePariteTest.php`. Non fait : axe-core automatisé (outil à Chrome distant) ; essai avec une vraie clé : à faire par le PO.
 
 ## Tasks
 

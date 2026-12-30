@@ -18,7 +18,8 @@ final readonly class EcransAnnexesContext implements Context
         $page = $this->navigateur->client()->getCrawler();
 
         Verifier::egal(1, $page->filter('main .panneau form[enctype="multipart/form-data"]')->count(), 'Dépôt dans un panneau.');
-        Verifier::egal(1, $page->filter('main .panneau table.table-donnees')->count(), 'Tableau de suivi.');
+        // Le panneau est ciblé par son titre : « Recalculs en échec » porte aussi un tableau quand un message échoué traîne en base (flaky : attendu 1, obtenu 2).
+        Verifier::egal(1, $page->filter('main .panneau[aria-labelledby=titre-recents] table.table-donnees')->count(), 'Tableau de suivi.');
     }
 
     #[Then('chaque statut de la liste des imports porte une icône et un texte')]

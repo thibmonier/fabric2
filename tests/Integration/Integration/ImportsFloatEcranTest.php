@@ -86,6 +86,40 @@ final class ImportsFloatEcranTest extends WebTestCase
         self::assertSelectorTextContains('.table-donnees tbody', 'API Float');
     }
 
+    // Audit UX 1 et 8 : le lancement est annoncé (role=status), le texte ne promet plus une actualisation, le bouton se met en attente.
+    public function testLeLancementEstAnnonceEtLeBoutonAttendLaFinDeLImport(): void
+    {
+        $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'admin']);
+        $this->client->request('GET', '/imports');
+        $this->client->submit($this->client->getCrawler()->filter('[data-source-float]')->selectButton('Lancer l’import Float')->form());
+        $page = $this->client->followRedirect();
+
+        self::assertStringContainsString('Import Float lancé', $page->filter('[role=status][data-flash-float]')->text());
+        self::assertCount(1, $page->filter('[role=status][data-flash-float] a[href^="/imports/"]'));
+        $bouton = $page->filter('[data-source-float] button[aria-disabled=true]');
+        self::assertCount(1, $bouton);
+        self::assertStringContainsString('Import en cours…', $bouton->text());
+        self::assertStringNotContainsString('se met à jour', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testLeBoutonResteActifQuandAucunImportNeTourne(): void
+    {
+        $this->poserUnImportFloat('applique');
+        $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'admin']);
+        $page = $this->client->request('GET', '/imports');
+
+        self::assertCount(0, $page->filter('[data-source-float] button[aria-disabled=true]'));
+        self::assertCount(0, $page->filter('[data-flash-float]'));
+    }
+
+    public function testLaCarteFloatNePorteQuUnTitreDeSecondNiveau(): void
+    {
+        $page = $this->ouvrirEnAdmin();
+
+        self::assertCount(1, $page->filter('[data-source-float] h2'));
+        self::assertCount(0, $page->filter('[data-source-float] h1, [data-source-float] h3'));
+    }
+
     public function testUnChefDeProjetNeVoitNiLEcranNiLeBouton(): void
     {
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'camille-cp']);
@@ -93,6 +127,13 @@ final class ImportsFloatEcranTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(403);
         self::assertSame(0, $this->connexion()->fetchOne('SELECT COUNT(*) FROM import'));
+    }
+
+    private function ouvrirEnAdmin(): \Symfony\Component\DomCrawler\Crawler
+    {
+        $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'admin']);
+
+        return $this->client->request('GET', '/imports');
     }
 
     private function poserUnImportFloat(string $statut): void

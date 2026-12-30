@@ -15,6 +15,12 @@ final readonly class SourceFloatVue
         public \DateTimeImmutable $prochain,
     ) {}
 
+    /** Un import Float attend son traitement : relancer ferait un 409 (ImportEnCours). */
+    public function enCours(): bool
+    {
+        return \in_array($this->dernier?->statut, ['recu', 'valide'], true);
+    }
+
     public function rejete(): bool
     {
         return 'rejete' === $this->dernier?->statut;

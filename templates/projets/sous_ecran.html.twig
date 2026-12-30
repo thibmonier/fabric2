@@ -5,7 +5,7 @@
 
 {% block contenu %}
     <div class="fiche">
-        <p class="fiche__retour"><a href="{{ path('projet_voir', {id: projet.id}) }}" data-retour-fiche>← Retour à la fiche</a></p>
+        <p class="fiche__retour"><a href="{{ path('projet_voir', {id: projet.id}) }}" data-retour-fiche><span aria-hidden="true">←</span> Retour à la fiche</a></p>
 
         <twig:TitrePage :titre="titre ~ ' · ' ~ projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code" :data-projet="projet.id">
             <twig:block name="badge">

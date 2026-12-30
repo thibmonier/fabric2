@@ -10,6 +10,13 @@
   margin: 0;
 }
 
+.fiche__retour a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--target-min);
+}
+
 .fiche__indicateurs {
   display: flex;
   flex-direction: column;

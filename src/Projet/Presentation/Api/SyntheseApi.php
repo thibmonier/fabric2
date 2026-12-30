@@ -31,7 +31,7 @@ use App\Projet\Application\ProposerSynthese\PropositionSynthese;
         status: 200,
         openapi: new Operation(
             summary: 'Propose une synthèse du point en cours de saisie (proposition, à valider)',
-            description: 'Envoie au fournisseur d\'IA uniquement les niveaux et tendances par axe et le texte libre pseudonymisé (noms remplacés par leur code, chiffres masqués) : ni projet, ni client, ni coût. Plafond de vingt propositions par jour et par profil. Rien n\'est enregistré dans le point.',
+            description: 'Envoie au fournisseur d\'IA les niveaux et tendances par axe et le texte libre (justification, notes) : les noms de personnes connues y sont remplacés par leur code et les suites de chiffres masquées ; un nom absent du référentiel n\'est pas détecté. Aucun projet, client ni coût n\'est envoyé. Plafond de vingt propositions par jour et par profil. Rien n\'est enregistré dans le point.',
             requestBody: new RequestBody(content: new \ArrayObject(['application/json' => ['schema' => [
                 'type' => 'object',
                 'required' => ['statutGlobal', 'cotations'],
