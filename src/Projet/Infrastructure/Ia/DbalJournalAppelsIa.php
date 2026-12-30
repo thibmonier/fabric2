@@ -21,7 +21,9 @@ final readonly class DbalJournalAppelsIa implements JournalAppelsIa
 
     public function appelsDepuis(string $profil, \DateTimeImmutable $debut): int
     {
-        return (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM appel_ia WHERE profil = :profil AND appele_le >= :debut', ['profil' => $profil, 'debut' => $debut->format('c')]);
+        $nombre = $this->connexion->fetchOne('SELECT COUNT(*) FROM appel_ia WHERE profil = :profil AND appele_le >= :debut', ['profil' => $profil, 'debut' => $debut->format('c')]);
+
+        return is_numeric($nombre) ? (int) $nombre : 0;
     }
 
     public function enregistrer(string $profil, \DateTimeImmutable $appeleLe, int $tailleEntree, int $dureeMs, string $resultat): void

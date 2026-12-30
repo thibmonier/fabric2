@@ -17,6 +17,8 @@ final readonly class EnvironnementIa implements ConfigurationIa
 
     public function active(): bool
     {
-        return '1' === (string) ($_SERVER[$this->variable] ?? $_ENV[$this->variable] ?? getenv($this->variable) ?: '0');
+        $valeur = $_SERVER[$this->variable] ?? $_ENV[$this->variable] ?? getenv($this->variable);
+
+        return '1' === $valeur || 1 === $valeur;
     }
 }

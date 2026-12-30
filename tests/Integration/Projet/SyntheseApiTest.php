@@ -64,7 +64,9 @@ final class SyntheseApiTest extends WebTestCase
         $this->demander($projet, ['notes' => 'Collaborateur 1 manque 12 jours', 'justification' => 'Retard de 3 semaines']);
 
         self::assertResponseStatusCodeSame(200);
-        $envoye = self::getContainer()->get(AssistantRedactionSimule::class)->derniereConsigne?->donnees ?? '';
+        $consigne = self::getContainer()->get(AssistantRedactionSimule::class)->derniereConsigne;
+        self::assertNotNull($consigne);
+        $envoye = $consigne->donnees;
         self::assertStringContainsString('COL1', $envoye);
         self::assertStringNotContainsString('Collaborateur', $envoye);
         self::assertSame(0, preg_match('/\d/', str_replace('COL1', '', $envoye)));

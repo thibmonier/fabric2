@@ -24,7 +24,8 @@ final readonly class ConsigneSynthese
             $lignes[] = \sprintf('%s : %s, %s', $cotation->axe->libelle(), $cotation->niveau->libelle(), self::tendance($cotation->tendance));
         }
         foreach (['Justification' => $justification, 'Notes' => $notes] as $rubrique => $texte) {
-            '' === trim($texte ?? '') || $lignes[] = $rubrique . ' : ' . $pseudonymiseur->appliquer(trim($texte ?? ''));
+            $propre = trim($texte ?? '');
+            '' === $propre || $lignes[] = $rubrique . ' : ' . $pseudonymiseur->appliquer($propre);
         }
 
         return new self(implode("\n", $lignes));
