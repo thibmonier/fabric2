@@ -948,6 +948,60 @@
                 ]
             }
         },
+        "/api/v1/sources/fraicheur": {
+            "get": {
+                "operationId": "api_sourcesfraicheur_get_collection",
+                "tags": [
+                    "FraicheurSource"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "200": {
+                        "description": "FraicheurSource collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/FraicheurSource"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "FraicheurSource.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/FraicheurSource.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Fra\u00eecheur des donn\u00e9es : dernier import appliqu\u00e9 de chaque source",
+                "description": "`derniereImportLe` est la date du dernier import appliqu\u00e9 (un import rejet\u00e9 ne compte pas), `null` avec `aucunImport` \u00e0 vrai si la source n'a jamais abouti. `ancienne` est vrai au-del\u00e0 du seuil (2 jours, table `seuil`).",
+                "parameters": []
+            }
+        },
         "/api/v1/imports": {
             "post": {
                 "operationId": "api_imports_post",
@@ -3246,6 +3300,63 @@
                     }
                 }
             },
+            "FraicheurSource": {
+                "type": "object",
+                "description": "Date du dernier import appliqu\u00e9 de chaque source. Aucune donn\u00e9e sensible : toute session ouverte (pas de droit particulier).",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "libelle": {
+                        "type": "string"
+                    },
+                    "derniereImportLe": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "ancienne": {
+                        "type": "boolean"
+                    },
+                    "aucunImport": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "FraicheurSource.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "code": {
+                                "type": "string"
+                            },
+                            "libelle": {
+                                "type": "string"
+                            },
+                            "derniereImportLe": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "ancienne": {
+                                "type": "boolean"
+                            },
+                            "aucunImport": {
+                                "type": "boolean"
+                            }
+                        }
+                    }
+                ],
+                "description": "Date du dernier import appliqu\u00e9 de chaque source. Aucune donn\u00e9e sensible : toute session ouverte (pas de droit particulier)."
+            },
             "HydraCollectionBaseSchema": {
                 "allOf": [
                     {
@@ -4378,6 +4489,10 @@
         {
             "name": "Correspondance",
             "description": "Correspondances saisies \u00e0 la main entre la cl\u00e9 d'un outil source et l'identifiant interne. Droit IMPORTER (administrateur)."
+        },
+        {
+            "name": "FraicheurSource",
+            "description": "Date du dernier import appliqu\u00e9 de chaque source. Aucune donn\u00e9e sensible : toute session ouverte (pas de droit particulier)."
         },
         {
             "name": "Import",
