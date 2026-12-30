@@ -22,6 +22,8 @@ final readonly class FloatHttpAffectations implements AffectationsFloat
     private const int PAR_PAGE = 200;
     // shortcut: garde-fou contre une pagination qui ne se termine pas, à relever si Float dépasse 20 000 allocations.
     private const int PAGES_MAX = 100;
+    // Une page de 200 allocations pèse quelques dizaines de Ko : 5 Mo signalent une réponse anormale, lue entièrement en mémoire sinon.
+    private const int OCTETS_MAX = 5 * 1024 * 1024;
 
     public function __construct(
         #[Autowire(service: ClientGetSeulement::class)]
@@ -42,6 +44,9 @@ final readonly class FloatHttpAffectations implements AffectationsFloat
                 return;
             }
         }
+
+        // Plus de PAGES_MAX pages : mieux vaut échouer que livrer un import tronqué sans le dire.
+        throw FloatIndisponible::tropDePages(self::PAGES_MAX);
     }
 
     /** @return array{list<\App\Integration\Domain\AllocationFloat>, int|null} */
@@ -51,6 +56,11 @@ final readonly class FloatHttpAffectations implements AffectationsFloat
             $reponse = $this->client->request('GET', 'allocations', [
                 'query' => ['page' => $page, 'per-page' => self::PAR_PAGE],
                 'headers' => ['Authorization' => 'Bearer ' . $this->jeton, 'User-Agent' => \sprintf('fabric2 (%s)', $this->contact), 'Accept' => 'application/json'],
+                'on_progress' => static function (int $telecharge): void {
+                    if ($telecharge > self::OCTETS_MAX) {
+                        throw FloatIndisponible::reponseTropVolumineuse();
+                    }
+                },
             ]);
             $statut = $reponse->getStatusCode();
             if (401 === $statut) {

@@ -141,7 +141,7 @@ Le domaine est du PHP pur : Deptrac l'impose (`deptrac.yaml`).
 Import quotidien des affectations depuis Float, **en lecture seule** ([ADR-010](docs/adr/ADR-010-connecteur-float.md)) : chaque jour à 06:00
 (Europe/Paris) par le Scheduler, ou à la demande par `php bin/console app:importer-float`, `POST /api/v1/imports/float` ou le bouton de
 l'écran Imports. Le worker doit consommer `scheduler_default` en plus de `async` (`messenger:consume scheduler_default async`).
-Sans `FLOAT_API_TOKEN`, un adaptateur simulé (`fixtures/float/affectations.json`) répond : aucun appel réel en dev, test et demo.
+Sans `FLOAT_API_TOKEN`, un adaptateur simulé (`fixtures/float/affectations.json`) répond en dev, test et demo : aucun appel réel. Dans tout autre environnement (prod), l’import est rejeté et journalisé.
 
 ## Import de données (US-002)
 
@@ -207,7 +207,7 @@ production) viennent des variables d'environnement ; `.env.local` est ignoré pa
 | `APP_SECRET` | secret Symfony, obligatoire |
 | `DATABASE_URL` | PostgreSQL (base, sessions, file Messenger) |
 | `TRUSTED_PROXIES` | proxy TLS de l'hébergeur ; obligatoire derrière un proxy (voir « Demo sur Railway ») |
-| `FLOAT_API_TOKEN`, `FLOAT_API_CONTACT` | jeton de l'API Float (absent : adaptateur simulé) et e-mail de contact envoyé dans le `User-Agent` ; jamais dans le dépôt |
+| `FLOAT_API_TOKEN`, `FLOAT_API_CONTACT` | jeton de l'API Float (absent : adaptateur simulé en dev, test et demo seulement ; rejet de l’import ailleurs) et e-mail de contact envoyé dans le `User-Agent` ; jamais dans le dépôt |
 | `DEMO_ACCES_UTILISATEUR`, `DEMO_ACCES_MOT_DE_PASSE_HASH` | barrière d'accès de la demo (voir « Demo sur Railway ») ; sans elles, aucune barrière |
 | `IA_ACTIVE` | `1` active la synthèse IA du point hebdomadaire (US-025) ; absente ou autre, elle est coupée (503, bouton absent) |
 | `IA_MODELE` | modèle de la synthèse, `claude-opus-5-6` par défaut |
