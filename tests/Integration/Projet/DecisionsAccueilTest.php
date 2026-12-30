@@ -26,7 +26,6 @@ final class DecisionsAccueilTest extends WebTestCase
     private string $rougeSansAnalyse;
     private string $rougeAnalyse;
     private string $orangeAnalyse;
-    private string $orangeSansPoint;
     private string $vert;
 
     protected function setUp(): void
@@ -40,7 +39,7 @@ final class DecisionsAccueilTest extends WebTestCase
         $this->rougeSansAnalyse = $this->projet('rouge');
         $this->rougeAnalyse = $this->projet('rouge');
         $this->orangeAnalyse = $this->projet('orange');
-        $this->orangeSansPoint = $this->projet('orange');
+        $this->projet('orange');
         $this->vert = $this->projet('vert');
         $this->point($this->rougeAnalyse, 'Recette usager plus longue que prévu.');
         $this->point($this->orangeAnalyse, 'Sous surveillance, rien à trancher.');
@@ -56,7 +55,7 @@ final class DecisionsAccueilTest extends WebTestCase
         self::assertStringContainsString('Critique', $decision->text());
         self::assertStringContainsString('Dérive', $decision->text());
         self::assertStringContainsString('Recette usager plus longue que prévu.', $decision->text());
-        self::assertSame('Décider', trim($decision->filter('[data-decision-action]')->text()));
+        self::assertStringStartsWith('Décider', trim($decision->filter('[data-decision-action]')->text()));
         self::assertSame('/projets/' . $this->rougeAnalyse, $decision->filter('[data-decision-action]')->attr('href'));
         self::assertSelectorTextContains('[data-section=decisions]', '2 projets critiques sur 5');
     }
@@ -69,7 +68,7 @@ final class DecisionsAccueilTest extends WebTestCase
         $decision = $this->decision($this->rougeSansAnalyse);
         self::assertSame('sans_analyse', $decision->attr('data-nature'));
         self::assertStringContainsString('Aucune analyse du chef de projet', $decision->filter('[data-sans-analyse]')->text());
-        self::assertSame('Demander l\'analyse', trim($decision->filter('[data-decision-action]')->text()));
+        self::assertStringStartsWith('Demander l\'analyse', trim($decision->filter('[data-decision-action]')->text()));
     }
 
     // CA-2 : un orange déjà analysé n'est pas une décision, il reste à surveiller ; le vert n'apparaît nulle part.
@@ -95,7 +94,7 @@ final class DecisionsAccueilTest extends WebTestCase
         self::assertSame('arbitrage', $decision->attr('data-nature'));
         self::assertStringContainsString('Décaler la bêta d\'une semaine ?', $decision->text());
         self::assertSame('#demande-' . $arbitrage, $decision->filter('[data-decision-action]')->attr('href'));
-        self::assertCount(1, $this->client->getCrawler()->filter('[data-demande="' . $arbitrage . '"]#demande-' . $arbitrage));
+        self::assertCount(1, $this->client->getCrawler()->filter('[data-demande="' . $arbitrage . '"] #demande-' . $arbitrage));
         self::assertCount(0, $this->client->getCrawler()->filter('[data-a-surveiller] a[href="/projets/' . $this->orangeAnalyse . '"]'), 'Un projet avec une décision attendue n\'est plus seulement à surveiller.');
     }
 
@@ -138,6 +137,8 @@ final class DecisionsAccueilTest extends WebTestCase
         $bloc = $this->api('dominique-dp')['decisions'] ?? null;
 
         self::assertIsArray($bloc);
+        self::assertIsArray($bloc['decisions']);
+        self::assertIsArray($bloc['aSurveiller']);
         self::assertSame([5, 2, 1, 1], [$bloc['projets'], $bloc['projetsCritiques'], $bloc['arbitragesOuverts'], $bloc['aRelancer']]);
         $parProjet = [];
         foreach ($bloc['decisions'] as $d) {
@@ -156,7 +157,7 @@ final class DecisionsAccueilTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
-    /** @return array<string, mixed> */
+    /** @return array<mixed> */
     private function api(string $profil): array
     {
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => $profil]);

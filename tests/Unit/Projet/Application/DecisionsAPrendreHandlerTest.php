@@ -32,13 +32,11 @@ final class DecisionsAPrendreHandlerTest extends TestCase
 {
     private ArbitragesEnMemoire $arbitrages;
     private PointsHebdoEnMemoire $points;
-    private HorlogeFixe $horloge;
 
     protected function setUp(): void
     {
         $this->arbitrages = new ArbitragesEnMemoire();
         $this->points = new PointsHebdoEnMemoire();
-        $this->horloge = new HorlogeFixe();
     }
 
     // CA-1 : chiffres, cause, options et échéance sont portés par chaque décision.
@@ -134,6 +132,14 @@ final class DecisionsAPrendreHandlerTest extends TestCase
         $decisions = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50', true), $this->ligne('b', 'Intranet', StatutCalcule::Orange, '6.00')]);
 
         self::assertSame(['a', 'b'], array_map(static fn($d): string => $d->projetId, $decisions->decisions));
+    }
+
+    // Une seule lecture des points pour tous les projets, jamais une requête par projet (≤ 15 requêtes pour l'accueil).
+    public function testLesPointsDeLaSemaineSontLusEnUneSeuleFoisPourTousLesProjets(): void
+    {
+        $this->decisions([$this->ligne('a', 'A', StatutCalcule::Rouge, '12.50'), $this->ligne('b', 'B', StatutCalcule::Rouge, '11.00'), $this->ligne('c', 'C', StatutCalcule::Orange, '6.00')]);
+
+        self::assertSame(1, $this->points->lecturesGroupees);
     }
 
     public function testSansProjetCritiqueNiArbitrageIlNYADeDecision(): void

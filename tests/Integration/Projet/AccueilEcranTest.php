@@ -122,7 +122,9 @@ final class AccueilEcranTest extends WebTestCase
         foreach (['marge-perdue', 'intercontrat'] as $kpi) {
             self::assertStringContainsString('Pas encore de données', $this->texte('[data-kpi=' . $kpi . ']'));
         }
-        self::assertCount(3, $this->client->getCrawler()->filter('[data-projets-directeur] tbody tr'));
+        // US-018 : le tableau « Projets » cède la place aux décisions à prendre ; aucun projet critique ici, donc aucune décision.
+        self::assertSelectorNotExists('[data-projets-directeur]');
+        self::assertSelectorTextContains('[data-section=decisions] [data-decisions-vide]', 'Aucune décision à prendre');
         self::assertSelectorTextContains('[data-section=staffing]', 'Aucune donnée de staffing');
         self::assertSelectorTextContains('[data-section=finance]', 'Aucune donnée de finance');
     }

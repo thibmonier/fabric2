@@ -53,6 +53,6 @@ Fonctionnalité: Accueils du chef de projet et du directeur conformes aux maquet
     Et la carte "derive" affiche "+7,50 %"
     Et la carte "marge-perdue" n'affiche aucune valeur
     Et la carte "decisions" affiche "0"
-    Et le tableau "projets-directeur" compte 2 projets
+    Et la partie "decisions" de l'accueil dit "Aucune décision à prendre"
     Et la partie "staffing" de l'accueil dit "Aucune donnée de staffing"
     Et la partie "finance" de l'accueil dit "Aucune donnée de finance"
