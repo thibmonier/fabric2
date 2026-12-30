@@ -34,7 +34,7 @@ services:
     # Un seul adaptateur de synthèse : réel si la clé existe, simulé sinon (IAG-08).
     App\Projet\Domain\Ia\AssistantRedaction:
         factory: ['App\Projet\Infrastructure\Ia\FabriqueAssistantRedaction', 'creer']
-        arguments: ['%env(ANTHROPIC_API_KEY)%', '%env(IA_MODELE)%']
+        arguments: ['%env(ANTHROPIC_API_KEY)%', '%env(IA_MODELE)%', '@logger']
 
     # Un nonce de CSP par requête : réinitialisé entre deux requêtes d'un même processus (worker, tests).
     App\Shared\Application\CspNonce:

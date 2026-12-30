@@ -11,5 +11,13 @@ interface JournalAppelsIa
 {
     public function appelsDepuis(string $profil, \DateTimeImmutable $debut): int;
 
-    public function enregistrer(string $profil, \DateTimeImmutable $appeleLe, int $tailleEntree, int $dureeMs, string $resultat): void;
+    /**
+     * Compte les appels du jour et réserve la ligne du journal (résultat « en_cours ») en une seule opération atomique : des demandes
+     * simultanées d'un même profil ne dépassent jamais le plafond. Une réservation non terminée compte comme un appel.
+     *
+     * @return string|null l'identifiant de la réservation, ou null si le plafond est atteint
+     */
+    public function reserver(string $profil, \DateTimeImmutable $appeleLe, \DateTimeImmutable $debutDeJournee, int $plafond, int $tailleEntree): ?string;
+
+    public function terminer(string $reservation, int $dureeMs, string $resultat): void;
 }
