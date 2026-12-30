@@ -18,7 +18,7 @@ final class FloatHttpAffectationsTest extends TestCase
 {
     private const string JETON = 'jeton-de-test-secret-123';
 
-    /** @var list<array{method: string, url: string, headers: list<string>}> */
+    /** @var list<array{method: string, url: string, headers: mixed}> */
     private array $requetes = [];
 
     public function testToutesLesPagesSontLues(): void
@@ -45,11 +45,13 @@ final class FloatHttpAffectationsTest extends TestCase
 
     public function testLaRequeteEstEnLectureSeuleAvecJetonEtIdentification(): void
     {
-        $this->source([$this->page(1, 1, 1)])->allocations()->current();
+        iterator_to_array($this->source([$this->page(1, 1, 1)])->allocations());
 
         self::assertSame('GET', $this->requetes[0]['method']);
-        self::assertContains('Authorization: Bearer ' . self::JETON, $this->requetes[0]['headers']);
-        self::assertContains('User-Agent: fabric2 (contact@exemple.test)', $this->requetes[0]['headers']);
+        $entetes = $this->requetes[0]['headers'];
+        self::assertIsArray($entetes);
+        self::assertContains('Authorization: Bearer ' . self::JETON, $entetes);
+        self::assertContains('User-Agent: fabric2 (contact@exemple.test)', $entetes);
     }
 
     public function testUnJetonRefuseEchoueProprementSansLeJeton(): void

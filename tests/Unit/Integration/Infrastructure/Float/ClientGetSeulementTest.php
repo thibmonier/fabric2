@@ -32,12 +32,15 @@ final class ClientGetSeulementTest extends TestCase
             return new MockResponse('[]');
         }, 'https://api.float.test/v3/'));
 
+        $erreur = null;
         try {
             $client->request($verbe, 'allocations');
-            self::fail('Le verbe ' . $verbe . ' aurait dû être refusé.');
-        } catch (VerbeInterdit) {
-            self::assertSame(0, $envoyees, 'Aucune requête ne doit atteindre le transport.');
+        } catch (\Throwable $levee) {
+            $erreur = $levee;
         }
+
+        self::assertInstanceOf(VerbeInterdit::class, $erreur);
+        self::assertSame(0, $envoyees, 'Aucune requête ne doit atteindre le transport.');
     }
 
     public function testGetPasseJusquAuTransport(): void

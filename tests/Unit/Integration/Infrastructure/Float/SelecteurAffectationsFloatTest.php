@@ -27,22 +27,26 @@ final class SelecteurAffectationsFloatTest extends TestCase
         $simule = $this->port();
 
         $selecteur = new SelecteurAffectationsFloat($reel, $simule, $jeton);
-        $selecteur->allocations()->current();
+        iterator_to_array($selecteur->allocations());
 
         self::assertSame('reel' === $attendu ? 1 : 0, $reel->appels);
         self::assertSame('simule' === $attendu ? 1 : 0, $simule->appels);
     }
 
-    private function port(): AffectationsFloat
+    private function port(): PortFloatCompteur
     {
-        return new class implements AffectationsFloat {
-            public int $appels = 0;
+        return new PortFloatCompteur();
+    }
+}
 
-            public function allocations(): iterable
-            {
-                ++$this->appels;
-                yield from [];
-            }
-        };
+final class PortFloatCompteur implements AffectationsFloat
+{
+    public int $appels = 0;
+
+    public function allocations(): iterable
+    {
+        ++$this->appels;
+
+        return [];
     }
 }

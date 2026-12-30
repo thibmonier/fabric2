@@ -10,6 +10,10 @@ parameters:
     env(DEMO_ACCES_UTILISATEUR): ''
     env(DEMO_ACCES_MOT_DE_PASSE_HASH): ''
 
+    # US-024 : import Float. Sans FLOAT_API_TOKEN, l'adaptateur simulé est utilisé ; FLOAT_API_CONTACT (e-mail) identifie l'application auprès de Float.
+    env(FLOAT_API_TOKEN): ''
+    env(FLOAT_API_CONTACT): ''
+
 services:
     _defaults:
         autowire: true
@@ -50,6 +54,11 @@ services:
     App\Integration\Infrastructure\Fixtures\JeuFictifFixtures:
         arguments:
             $dossier: '%kernel.project_dir%/fixtures/csv'
+
+    # US-024 : le décorateur GET seulement enveloppe le client de l'API Float (framework.yaml), jamais le client HTTP par défaut.
+    App\Integration\Infrastructure\Float\ClientGetSeulement:
+        arguments:
+            $client: '@float.client'
 
     # Handler Messenger déclaré ici pour garder l'Application sans dépendance à Symfony.
     App\Integration\Application\ImporterLotHandler:
