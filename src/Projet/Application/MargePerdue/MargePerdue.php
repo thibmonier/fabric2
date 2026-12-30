@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+// Story: US-018
+
+namespace App\Projet\Application\MargePerdue;
+
+/** Marge perdue cumulée des projets critiques : euros (texte à 2 décimales) nuls si aucun projet n'est calculable ; `exclus` : projets critiques sans marge calculable ou masquée. */
+final readonly class MargePerdue
+{
+    public function __construct(public ?string $euros, public int $projets, public int $exclus) {}
+}

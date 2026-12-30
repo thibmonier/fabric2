@@ -9,6 +9,7 @@ namespace App\Projet\Infrastructure\Doctrine;
 use App\Projet\Domain\Note;
 use App\Projet\Domain\NoteRepository;
 use App\Projet\Domain\TypeNote;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
@@ -66,6 +67,21 @@ final readonly class DbalNoteRepository implements NoteRepository
         }
 
         return $decompte;
+    }
+
+    public function actionsEchues(array $projetIds, \DateTimeImmutable $depuis, \DateTimeImmutable $avant): array
+    {
+        if ([] === $projetIds) {
+            return [];
+        }
+        $lignes = $this->connexion->fetchAllAssociative(
+            "SELECT id, projet_id, type, contenu, auteur, cree_le, responsable, echeance FROM note
+             WHERE type = 'action' AND projet_id IN (:projets) AND echeance >= :depuis AND echeance < :avant ORDER BY echeance, cree_le, id",
+            ['projets' => $projetIds, 'depuis' => $depuis->format('Y-m-d'), 'avant' => $avant->format('Y-m-d')],
+            ['projets' => ArrayParameterType::STRING],
+        );
+
+        return array_map($this->note(...), $lignes);
     }
 
     /** @param array<string, mixed> $ligne */

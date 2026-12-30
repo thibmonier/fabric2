@@ -41,9 +41,23 @@
                 <p class="etat-vide">{{ n == 0 ? 'Aucune alerte ouverte : tous vos projets respectent leurs seuils.' : 'Aucune alerte ne correspond à ces filtres.' }}</p>
             {% else %}
                 {% import 'alertes/_alerte.html.twig' as m %}
-                <ul class="alertes-liste" data-alertes-ouvertes>
-                    {% for e in alertes.ouvertes %}{{ m.ligne(e, maintenant) }}{% endfor %}
-                </ul>
+                <twig:Tableau legende="Alertes ouvertes, classées par gravité puis par ancienneté" class="table-donnees--cartes" data-alertes-ouvertes>
+                    {% import 'alertes/_alerte.html.twig' as m %}
+                    <thead>
+                        <tr>
+                            <th scope="col">Gravité</th>
+                            <th scope="col">Projet</th>
+                            <th scope="col">Règle</th>
+                            <th scope="col">Valeur constatée</th>
+                            <th scope="col">Seuil</th>
+                            <th scope="col">Ouverte depuis</th>
+                            <th scope="col"><span class="sr-only">Détail</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in alertes.ouvertes %}{{ m.rangee(e, maintenant) }}{% endfor %}
+                    </tbody>
+                </twig:Tableau>
             {% endif %}
         </twig:Carte>
 
@@ -52,17 +66,31 @@
                 <p class="etat-vide">Aucune alerte close pour le moment.</p>
             {% else %}
                 {% import 'alertes/_alerte.html.twig' as m %}
-                <ul class="alertes-liste" data-alertes-closes>
-                    {% for e in alertes.closes %}
-                        <li class="alerte-ligne" data-alerte-close="{{ e.alerte.id }}">
-                            <span class="alerte-ligne__gravite">{{ m.gravite(e.alerte.niveau) }}</span>
-                            <span class="alerte-ligne__texte">
-                                <strong><a href="{{ path('alerte_voir', {id: e.alerte.id}) }}">{{ e.alerte.projetNom }}</a></strong>
-                                <span class="sous-ligne">{{ e.explication.regle }} · ouverte le {{ e.alerte.ouverteLe|date('d/m') }}, close le {{ e.alerte.closeLe|date('d/m') }}</span>
-                            </span>
-                        </li>
-                    {% endfor %}
-                </ul>
+                <twig:Tableau legende="Alertes closes" class="table-donnees--cartes" data-alertes-closes>
+                    {% import 'alertes/_alerte.html.twig' as m %}
+                    <thead>
+                        <tr>
+                            <th scope="col">Gravité</th>
+                            <th scope="col">Projet</th>
+                            <th scope="col">Règle</th>
+                            <th scope="col">Ouverte le</th>
+                            <th scope="col">Close le</th>
+                            <th scope="col">Cause de la clôture</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in alertes.closes %}
+                            <tr data-alerte-close="{{ e.alerte.id }}">
+                                <td data-label="Gravité">{{ m.gravite(e.alerte.niveau) }}</td>
+                                <th scope="row"><a href="{{ path('alerte_voir', {id: e.alerte.id}) }}">{{ e.alerte.projetNom }}</a><br><span class="sous-ligne">{{ e.alerte.client }}</span></th>
+                                <td data-label="Règle">{{ e.explication.regle }}</td>
+                                <td data-label="Ouverte le">{{ e.alerte.ouverteLe|date('d/m') }}</td>
+                                <td data-label="Close le">{{ e.alerte.closeLe|date('d/m') }}</td>
+                                <td data-label="Cause de la clôture">{{ e.explication.causeDeCloture }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </twig:Tableau>
             {% endif %}
         </twig:Carte>
     </div>

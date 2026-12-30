@@ -51,8 +51,26 @@ final class ExplicationAlerteTest extends TestCase
         self::assertSame('projet', $explication->action);
     }
 
-    private function alerte(string $regle, NiveauAlerte $niveau, string $valeur, string $seuil, string $unite): AlerteVue
+    /** @return iterable<string, array{?string, ?string}> */
+    public static function phrases(): iterable
     {
-        return new AlerteVue('a1', 'p1', 'Portail adhérents', 'Mutuelle Armor', 'camille-cp', $regle, $niveau, $valeur, $seuil, $unite, 'Atterrissage à 360,00 j pour 320,00 j de budget révisé.', new \DateTimeImmutable('2027-01-04T09:00:00+01:00'), null);
+        yield 'virgule et centièmes nuls' => ['Atterrissage à 360,00 j pour 320,00 j de budget révisé.', 'Atterrissage à 360 j pour 320 j de budget révisé.'];
+        yield 'point décimal stocké par le moteur' => ['Atterrissage à 360.00 j pour 320.00 j de budget révisé.', 'Atterrissage à 360 j pour 320 j de budget révisé.'];
+        yield 'euros ronds avec milliers' => ['Échéance « Recette » de 14 400,00 € à facturer depuis 8 jours.', 'Échéance « Recette » de 14 400 € à facturer depuis 8 jours.'];
+        yield 'centièmes non nuls conservés' => ['Consommé de 321.50 j pour 320,25 j de budget révisé.', 'Consommé de 321,50 j pour 320,25 j de budget révisé.'];
+        yield 'aucun détail' => [null, null];
+    }
+
+    #[DataProvider('phrases')]
+    public function testLaPhraseDExplicationSeLitSansCentiemesInutiles(?string $detail, ?string $attendu): void
+    {
+        $alerte = $this->alerte('derive_budget', NiveauAlerte::Rouge, '12.50', '10.00', 'pct', $detail);
+
+        self::assertSame($attendu, ExplicationAlerte::depuis($alerte)->phrase);
+    }
+
+    private function alerte(string $regle, NiveauAlerte $niveau, string $valeur, string $seuil, string $unite, ?string $detail = 'Atterrissage à 360,00 j pour 320,00 j de budget révisé.'): AlerteVue
+    {
+        return new AlerteVue('a1', 'p1', 'Portail adhérents', 'Mutuelle Armor', 'camille-cp', $regle, $niveau, $valeur, $seuil, $unite, $detail, new \DateTimeImmutable('2027-01-04T09:00:00+01:00'), null);
     }
 }

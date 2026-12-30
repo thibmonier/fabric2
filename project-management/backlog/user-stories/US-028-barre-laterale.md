@@ -31,6 +31,7 @@
 - Les entrées sont des `ul/li` (garde d'accessibilité) là où les maquettes posent des `<a>` directs ; « Fiche projet » n'est pas une entrée (on y arrive depuis la liste).
 - Sous 800 px, les entrées se placent en ligne au-dessus du contenu (les maquettes n'en définissent pas le repli).
 - Comparaison côte à côte dans un navigateur non faite par l'agent (certificat local de développement refusé) : fidélité vérifiée sur le CSS transposé de la maquette, à confirmer en revue visuelle.
+- (Sprint 5) Directeur : pas d'entrées « Staffing et ressources » ni « Finance » (écrans non livrés, aucun lien mort). Chef de projet : « Fiche projet » et « Point hebdomadaire » ouvrent le dernier projet consulté (mémoire de session), sinon la liste des projets.
 
 ## Critères d'Acceptation
 

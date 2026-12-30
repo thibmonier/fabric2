@@ -8,27 +8,25 @@ namespace App\Projet\Presentation\Api;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
-use App\Projet\Application\Accueil\SyntheseProjetsHandler;
-use App\Projet\Application\Alertes\AlertesPrioritairesHandler;
-use App\Projet\Application\Arbitrage\ArbitragesOuvertsHandler;
-use App\Projet\Application\DecisionsAPrendre\DecisionsAPrendreHandler;
-use App\Projet\Presentation\DroitProjets;
+use App\Projet\Presentation\Accueil\ComposerAccueil;
 
 /** @implements ProviderInterface<AccueilApi> */
 final readonly class AccueilProvider implements ProviderInterface
 {
-    public function __construct(private DroitProjets $droit, private SyntheseProjetsHandler $synthese, private AlertesPrioritairesHandler $alertes, private ArbitragesOuvertsHandler $arbitrages, private DecisionsAPrendreHandler $decisions) {}
+    public function __construct(private ComposerAccueil $accueil) {}
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): AccueilApi
     {
-        $this->droit->exigerListe();
-        $alertes = ($this->alertes)();
-        $synthese = ($this->synthese)();
+        $accueil = ($this->accueil)();
+        $alertes = $accueil->alertes;
 
         return new AccueilApi(
-            $synthese->agregats->projets,
+            $accueil->synthese->agregats->projets,
             ['total' => $alertes->total, 'alertes' => array_map(AlerteApi::depuis(...), $alertes->alertes)],
-            $this->droit->peutVoirDecisions() ? DecisionsApi::depuis(($this->decisions)($synthese, ($this->arbitrages)())) : null,
+            null === $accueil->decisions ? null : DecisionsApi::depuis($accueil->decisions),
+            null === $accueil->aFaire ? null : ActionsSemaineApi::depuis($accueil->aFaire),
+            null === $accueil->facture || null === $accueil->tempsSaisis ? null : SuiviSemaineApi::depuis($accueil->facture, $accueil->tempsSaisis),
+            null === $accueil->margePerdue ? null : MargePerdueApi::depuis($accueil->margePerdue),
         );
     }
 }

@@ -39,7 +39,7 @@ final class AccueilEcranTest extends WebTestCase
         self::assertSelectorTextContains('[data-accueil=CP] h1', 'Aucune alerte sur vos 3 projets');
         // Atterrissages 110 + 105 + 95 = 310 j pour 300 j vendus.
         self::assertStringContainsString('+3,33 %', $this->texte('[data-kpi=derive]'));
-        self::assertStringContainsString('310,00 j à terminaison pour 300,00 j vendus', $this->texte('[data-kpi=derive]'));
+        self::assertStringContainsString('310 j à terminaison pour 300 j vendus', $this->texte('[data-kpi=derive]'));
         self::assertCount(3, $this->client->getCrawler()->filter('[data-mes-projets] tbody tr'));
         self::assertSame('+10,00 %', $this->client->getCrawler()->filter('[data-mes-projets] tbody tr')->first()->filter('[data-derive]')->text());
     }
@@ -87,7 +87,8 @@ final class AccueilEcranTest extends WebTestCase
 
         self::assertSelectorTextContains('[data-alertes]', 'Aucune alerte');
         self::assertSelectorNotExists('[data-alertes] li');
-        self::assertSelectorTextContains('[data-a-faire]', 'Rien à faire pour le moment');
+        self::assertSelectorTextContains('[data-a-faire]', 'Remplir 3 points hebdomadaires');
+        self::assertSelectorTextNotContains('[data-a-faire]', 'prochain sprint');
     }
 
     public function testLesKpiSansDonneesDisentLeurAbsence(): void
@@ -95,8 +96,10 @@ final class AccueilEcranTest extends WebTestCase
         $this->troisProjets();
         $this->ouvrir('camille-cp');
 
+        self::assertStringContainsString('Aucune échéance saisie', $this->texte('[data-kpi=facture]'));
+        self::assertStringContainsString('Aucun jour affecté', $this->texte('[data-kpi=temps-saisis]'));
         foreach (['facture', 'temps-saisis'] as $kpi) {
-            self::assertStringContainsString('Pas encore de données', $this->texte('[data-kpi=' . $kpi . ']'));
+            self::assertStringNotContainsString('arrivera', $this->texte('[data-kpi=' . $kpi . ']'));
         }
         foreach (['sante', 'huit-semaines', 'jalon'] as $colonne) {
             self::assertStringContainsString('Non disponible', $this->texte('[data-mes-projets] tbody tr [data-' . $colonne . ']'));
@@ -117,11 +120,13 @@ final class AccueilEcranTest extends WebTestCase
         $this->troisProjets('alex-cp');
         $this->ouvrir('dominique-dp');
 
-        self::assertSelectorTextContains('[data-accueil=DP] h1', '3 projets');
-        self::assertStringContainsString('+3,33 %', $this->texte('[data-kpi=derive]'));
-        foreach (['marge-perdue', 'intercontrat'] as $kpi) {
-            self::assertStringContainsString('Pas encore de données', $this->texte('[data-kpi=' . $kpi . ']'));
-        }
+        self::assertSelectorTextContains('[data-accueil=DP] h1', 'Rien ne demande votre intervention');
+        // Maquette : quatre cartes sur une ligne (décisions, marge perdue, intercontrat, facturation en retard) ; dérive et marge restent à l'accueil du chef de projet.
+        self::assertSelectorCount(4, '.accueil__kpis [data-kpi]');
+        self::assertSelectorNotExists('[data-kpi=derive]');
+        self::assertSelectorNotExists('[data-kpi=marge]');
+        self::assertStringContainsString('Aucun projet critique', $this->texte('[data-kpi=marge-perdue]'));
+        self::assertStringContainsString('Pas encore de données', $this->texte('[data-kpi=intercontrat]'));
         // US-018 : le tableau « Projets » cède la place aux décisions à prendre ; aucun projet critique ici, donc aucune décision.
         self::assertSelectorNotExists('[data-projets-directeur]');
         self::assertSelectorTextContains('[data-section=decisions] [data-decisions-vide]', 'Aucune décision à prendre');

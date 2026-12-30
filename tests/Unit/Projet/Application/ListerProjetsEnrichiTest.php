@@ -8,18 +8,22 @@ use App\Acces\Domain\Role;
 use App\Projet\Application\ListerProjets\ListerProjets;
 use App\Projet\Application\ListerProjets\ListerProjetsHandler;
 use App\Projet\Application\ListerProjets\ProjetListe;
+use App\Projet\Application\ProchainJalon\ProchainJalonHandler;
 use App\Projet\Domain\ColonneTri;
+use App\Projet\Domain\Jalon;
 use App\Projet\Domain\ProjetConsomme;
 use App\Projet\Domain\StatutCalcule;
 use App\Shared\Application\PerimetreCourant;
 use App\Shared\Domain\PerimetreProjets;
 use App\Statistiques\Application\IndicateursProjetHandler;
 use App\Statistiques\Application\RecalculerFaitsHandler;
+use App\Statistiques\Application\TendancesAtterrissageHandler;
 use App\Statistiques\Domain\ContratProjet;
 use App\Statistiques\Domain\CoutConsomme;
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\SommesFaits;
 use App\Tests\Support\Integration\HorlogeFixe;
+use App\Tests\Support\Projet\JalonsEnMemoire;
 use App\Tests\Support\Projet\LectureEnMemoire;
 use App\Tests\Support\Projet\PointsHebdoEnMemoire;
 use App\Tests\Support\Projet\SanteEnMemoire;
@@ -28,6 +32,7 @@ use App\Tests\Support\Statistiques\CoutsEnMemoire;
 use App\Tests\Support\Statistiques\FaitsEnMemoire;
 use App\Tests\Support\Statistiques\MasquageEnMemoire;
 use App\Tests\Support\Statistiques\SourceFaitsEnMemoire;
+use App\Tests\Support\Statistiques\TendancesEnMemoire;
 use PHPUnit\Framework\TestCase;
 
 // US-031 CA-1, CA-2, CA-4 : la liste porte les indicateurs de la fiche (même handler), triée par dérive, « non calculable » en dernier.
@@ -41,6 +46,8 @@ final class ListerProjetsEnrichiTest extends TestCase
     private ?LectureEnMemoire $lecture = null;
     private SanteEnMemoire $sante;
     private PointsHebdoEnMemoire $points;
+    private TendancesEnMemoire $tendances;
+    private JalonsEnMemoire $jalons;
 
     protected function setUp(): void
     {
@@ -49,6 +56,8 @@ final class ListerProjetsEnrichiTest extends TestCase
         $this->couts = new CoutsEnMemoire();
         $this->sante = new SanteEnMemoire();
         $this->points = new PointsHebdoEnMemoire();
+        $this->tendances = new TendancesEnMemoire();
+        $this->jalons = new JalonsEnMemoire();
         // Dérives : +12,50 % (a), +5,56 % (b), -0,50 % (c) ; d n'a aucun vendu : non calculable.
         $this->projet('a', 'Alpha', '214', '146', '320');
         $this->projet('b', 'Bravo', '96', '94', '180');
@@ -146,6 +155,20 @@ final class ListerProjetsEnrichiTest extends TestCase
         return new \App\Projet\Domain\PointHebdo('pt', $projetId, $lundi, null, \App\Projet\Domain\StatutGlobal::releve(\App\Projet\Domain\Statut::Rouge, \App\Projet\Domain\Statut::Rouge, null), $cotations, null, null, null, null, 'camille-cp', $lundi);
     }
 
+    public function testChaqueProjetPorteSaTendanceSurHuitSemainesEtSonProchainJalon(): void
+    {
+        // Horloge fixe : lundi 28/12/2026.
+        $this->tendances->avec('a', '2026-12-27', '355')->avec('a', '2026-12-28', '360');
+        $this->jalons->avec(new Jalon('j1', 'a', 'Recette usager', new \DateTimeImmutable('2027-02-05'), null));
+
+        $lignes = array_column(array_map(static fn(ProjetListe $l): array => [$l->projet->id, $l], ($this->handler())()), 1, 0);
+
+        self::assertSame([null, null, null, null, null, null, '355.00', '360.00'], $lignes['a']->tendance);
+        self::assertSame(array_fill(0, 8, null), $lignes['b']->tendance);
+        self::assertSame('Recette usager', $lignes['a']->prochainJalon?->libelle);
+        self::assertNull($lignes['b']->prochainJalon);
+    }
+
     /**
      * @param list<ProjetListe> $liste
      *
@@ -173,7 +196,7 @@ final class ListerProjetsEnrichiTest extends TestCase
         };
         $indicateurs = new IndicateursProjetHandler(new RecalculerFaitsHandler($this->source, new FaitsEnMemoire()), $this->contrats, $this->couts, new MasquageEnMemoire($role), new HorlogeFixe(), '5.00');
 
-        return new ListerProjetsHandler($this->lecture(), $perimetre, $indicateurs, $this->sante, $this->points, new HorlogeFixe());
+        return new ListerProjetsHandler($this->lecture(), $perimetre, $indicateurs, $this->sante, $this->points, new HorlogeFixe(), new TendancesAtterrissageHandler($this->tendances, new HorlogeFixe()), new ProchainJalonHandler($this->jalons, new HorlogeFixe()));
     }
 
     private function lecture(): LectureEnMemoire

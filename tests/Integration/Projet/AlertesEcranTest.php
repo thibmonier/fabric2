@@ -60,8 +60,7 @@ final class AlertesEcranTest extends WebTestCase
         $this->ouvrir('camille-cp', '/accueil');
 
         $carte = $this->client->getCrawler()->filter('[data-alertes] [data-alerte]')->first();
-        self::assertStringContainsString('Dérive du budget', $carte->text());
-        self::assertStringContainsString('Atterrissage à 360,00 j pour 320,00 j de budget révisé.', $carte->text());
+        self::assertStringContainsString('Atterrissage à 360 j pour 320 j de budget révisé.', $carte->text());
         self::assertStringContainsString('Critique à 10 %', $carte->text());
         $action = $carte->filter('a[data-action-alerte]');
         self::assertSame('/projets/' . $this->a . '#titre-raf', $action->attr('href'));
@@ -94,6 +93,24 @@ final class AlertesEcranTest extends WebTestCase
         $this->client->request('GET', '/alertes?gravite=inconnue&anciennete=zzz');
         self::assertResponseIsSuccessful();
         self::assertCount(8, $this->client->getCrawler()->filter('[data-alertes-ouvertes] [data-alerte]'));
+    }
+
+    // Maquette alertes : deux tableaux (ouvertes, closes) avec leurs colonnes ; la cause d'une clôture est celle de la règle.
+    public function testLaListeEstUnTableauCommeLaMaquetteAvecLaCauseDesClotures(): void
+    {
+        $this->alertes->ouvrir($this->a, 'derive_budget', 'rouge', '2027-01-03');
+        $this->alertes->ouvrir($this->b, 'point_hebdo_manquant', 'orange', '2026-12-28', '3.00', '3.00', 'jours', '2027-01-04');
+        $this->ouvrir('camille-cp', '/alertes');
+
+        $entetes = fn(string $zone): array => array_map('trim', $this->client->getCrawler()->filter($zone . ' thead th')->each(static fn($n): string => $n->text()));
+        self::assertSame(['Gravité', 'Projet', 'Règle', 'Valeur constatée', 'Seuil', 'Ouverte depuis'], array_slice($entetes('[data-alertes-ouvertes]'), 0, 6));
+        self::assertSame(['Gravité', 'Projet', 'Règle', 'Ouverte le', 'Close le', 'Cause de la clôture'], $entetes('[data-alertes-closes]'));
+        $ligne = $this->client->getCrawler()->filter('[data-alertes-ouvertes] tbody tr[data-alerte]')->first();
+        self::assertStringContainsString('Dérive du budget', $ligne->text());
+        self::assertStringContainsString('+12,50 %', $ligne->text());
+        self::assertStringContainsString('Critique à 10 %', $ligne->text());
+        self::assertStringContainsString('Voir le détail', $ligne->filter('a[data-voir-alerte]')->text());
+        self::assertSelectorTextContains('[data-alertes-closes] [data-alerte-close]', 'Point hebdomadaire saisi');
     }
 
     public function testLeDetailDitLaRegleLaValeurLeSeuilEtLAction(): void

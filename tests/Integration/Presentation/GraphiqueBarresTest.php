@@ -41,6 +41,15 @@ final class GraphiqueBarresTest extends KernelTestCase
         self::assertTrue($options['series'][1]['contour'] ?? false);
     }
 
+    // WCAG 1.1.1 : la zone où ECharts dessine est une image pour les lecteurs d'écran, nommée comme la légende (le tableau de données la détaille).
+    public function testLaZoneDuGraphiqueEstUneImageNommee(): void
+    {
+        $zone = $this->rendre($this->donnees())->filter('[data-graphique-target=zone]');
+
+        self::assertSame('img', $zone->attr('role'));
+        self::assertSame('Activité sur 2 semaines, en personnes, du S1 · 4 janv. au S2 · 11 janv.', $zone->attr('aria-label'));
+    }
+
     public function testLaLegendeDitLeTypeEtLaPlage(): void
     {
         $page = $this->rendre($this->donnees());

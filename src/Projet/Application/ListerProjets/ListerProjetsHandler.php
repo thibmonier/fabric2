@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Projet\Application\ListerProjets;
 
+use App\Projet\Application\ProchainJalon\ProchainJalonHandler;
 use App\Projet\Domain\ColonneTri;
 use App\Projet\Domain\PointHebdo;
 use App\Projet\Domain\PointHebdoRepository;
@@ -16,6 +17,7 @@ use App\Projet\Domain\StatutCalcule;
 use App\Shared\Application\PerimetreCourant;
 use App\Shared\Domain\Horloge;
 use App\Statistiques\Application\IndicateursProjetHandler;
+use App\Statistiques\Application\TendancesAtterrissageHandler;
 
 /**
  * Projets du périmètre de la personne connectée, avec leur consommé et les indicateurs de la fiche. Même handler pour l'écran et l'API.
@@ -33,6 +35,8 @@ final readonly class ListerProjetsHandler
         private SanteProjets $sante,
         private PointHebdoRepository $points,
         private Horloge $horloge,
+        private TendancesAtterrissageHandler $tendances,
+        private ProchainJalonHandler $jalons,
     ) {}
 
     /** @return list<ProjetListe> */
@@ -43,11 +47,15 @@ final readonly class ListerProjetsHandler
         // Deux requêtes pour tous les projets : santé du dernier fait, puis points de la semaine (jamais une requête par projet).
         $sante = $this->sante->dernieres($ids);
         $analyses = array_flip($this->points->projetsAvecPoint($ids, PointHebdo::lundiDe($this->horloge->maintenant())));
+        // Une requête pour les tendances de tous les projets ; le prochain jalon reste lu projet par projet (comme les indicateurs, cf. shortcut).
+        $tendances = ($this->tendances)($ids);
         $lignes = array_map(fn(ProjetConsomme $projet): ProjetListe => new ProjetListe(
             $projet,
             ($this->indicateurs)($projet->id),
             $sante[$projet->id] ?? null,
             StatutCalcule::Rouge === ($sante[$projet->id] ?? null) && !isset($analyses[$projet->id]),
+            $tendances[$projet->id] ?? [],
+            ($this->jalons)($projet->id),
         ), $projets);
 
         return ColonneTri::Derive === $requete->tri ? $this->trierParDerive($lignes, $requete->descendant) : $lignes;

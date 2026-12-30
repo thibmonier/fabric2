@@ -9,7 +9,7 @@
     <div data-accueil="CP" class="accueil">
         {% set total = alertes.total %}
         {% set titreAlertes = total == 0 ? 'Aucune alerte' : (total == 1 ? '1 alerte' : total ~ ' alertes') %}
-        <twig:TitrePage :titre="n == 0 ? 'Aucun projet' : titreAlertes ~ (n == 1 ? ' sur votre projet' : ' sur vos ' ~ n ~ ' projets')" :sousTitre="'Bonjour ' ~ app.user.utilisateur.nom ~ '.'" />
+        <twig:TitrePage :titre="n == 0 ? 'Aucun projet' : titreAlertes ~ (n == 1 ? ' sur votre projet' : ' sur vos ' ~ n ~ ' projets')" :sousTitre="date_du_jour()" />
 
         <div class="accueil__colonnes">
             <twig:Carte titre="Alertes" sousTitre="Classées par gravité, puis par ancienneté" idTitre="titre-alertes" data-alertes>
@@ -24,21 +24,54 @@
                 {% endif %}
             </twig:Carte>
             <twig:Carte titre="À faire cette semaine" idTitre="titre-a-faire" data-a-faire>
-                <p class="etat-vide">Rien à faire pour le moment. Les points hebdomadaires et les relances de temps arriveront dans un prochain sprint.</p>
+                {% if aFaire.estVide %}
+                    <p class="etat-vide">Rien à faire cette semaine : les points hebdomadaires sont remplis et aucune action des notes n'est échue.</p>
+                {% else %}
+                    <ul class="a-faire">
+                        {% if aFaire.pointsARemplir is not empty %}
+                            {% set n_points = aFaire.pointsARemplir|length %}
+                            <li class="a-faire__ligne">
+                                <span class="a-faire__texte">
+                                    <strong>{{ n_points == 1 ? 'Remplir 1 point hebdomadaire' : 'Remplir ' ~ n_points ~ ' points hebdomadaires' }}</strong>
+                                    <span class="sous-ligne">{% for p in aFaire.pointsARemplir %}<span data-a-faire-point="{{ p.id }}">{{ p.nom }}</span>{{ loop.last ? '' : ', ' }}{% endfor %} · avant vendredi</span>
+                                </span>
+                                <a class="bouton bouton--principal bouton--lien" href="{{ path('projet_point_hebdo', {id: (aFaire.pointsARemplir|first).id}) }}">Commencer</a>
+                            </li>
+                        {% endif %}
+                        {% for e in aFaire.actionsEchues %}
+                            <li class="a-faire__ligne" data-a-faire-action>
+                                <span class="a-faire__texte">
+                                    <strong>Clore une action échue</strong>
+                                    <span class="sous-ligne">{{ e.projetNom }} · {{ e.note.contenu }} · échue le {{ e.note.echeance|date('d/m', false) }}</span>
+                                </span>
+                                <a class="bouton bouton--lien" href="{{ path('projet_voir', {id: e.projetId}) }}">Ouvrir</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
             </twig:Carte>
         </div>
 
         <div class="accueil__kpis">
             {% include 'accueil/_kpi_derive_marge.html.twig' with {agregats: agregats, libelleDerive: 'Dérive de mes projets'} only %}
-            <twig:CarteKpi data-kpi="facture" libelle="Facturé sur contrat" absence="Pas encore de données" note="Le facturé arrivera avec l'échéancier." />
-            <twig:CarteKpi data-kpi="temps-saisis" libelle="Temps saisis, semaine en cours" absence="Pas encore de données" note="Le suivi des temps manquants arrivera dans un prochain sprint." />
+            {% if facture.pourcentage is null %}
+                <twig:CarteKpi data-kpi="facture" libelle="Facturé sur contrat" absence="Aucune échéance saisie" note="Le facturé se calcule sur les échéanciers de vos projets." />
+            {% else %}
+                <twig:CarteKpi data-kpi="facture" libelle="Facturé sur contrat" :valeur="facture.pourcentage ~ ' %'" :note="(facture.facture|jours) ~ ' € sur ' ~ (facture.contrat|jours) ~ ' €'" />
+            {% endif %}
+            {% if tempsSaisis.attendus is null %}
+                <twig:CarteKpi data-kpi="temps-saisis" :libelle="'Temps saisis, semaine ' ~ tempsSaisis.semaine" absence="Aucun jour affecté" :note="'Aucune affectation ferme sur vos projets la semaine ' ~ tempsSaisis.semaine ~ '.'" />
+            {% else %}
+                <twig:CarteKpi data-kpi="temps-saisis" :libelle="'Temps saisis, semaine ' ~ tempsSaisis.semaine" :valeur="(tempsSaisis.saisis|jours) ~ ' / ' ~ (tempsSaisis.attendus|jours) ~ ' j'"
+                    :note="tempsSaisis.projetLePlusEnRetard is null ? 'Tous les temps attendus sont saisis' : ((tempsSaisis.manquants|jours) ~ (tempsSaisis.manquants == '1.00' ? ' jour manquant' : ' jours manquants') ~ ' · ' ~ tempsSaisis.projetLePlusEnRetard)" />
+            {% endif %}
         </div>
 
-        <twig:Carte titre="Mes projets" sousTitre="Triés par dérive décroissante · le nom ouvre la fiche du projet" idTitre="titre-mes-projets">
+        <twig:Carte titre="Mes projets" sousTitre="Triés par dérive décroissante · le pointillé marque le budget vendu" idTitre="titre-mes-projets">
             {% if synthese.projets is empty %}
                 <p data-mes-projets-vide class="etat-vide">Aucun projet ne vous est confié pour le moment.</p>
             {% else %}
-                <twig:Tableau legende="Mes projets, triés par dérive décroissante" data-mes-projets>
+                <twig:Tableau legende="Mes projets, triés par dérive décroissante" class="table-donnees--cartes" data-mes-projets>
                     {% import 'projets/_indicateurs_liste.html.twig' as f %}
                     <thead>
                         <tr>
@@ -48,19 +81,19 @@
                             <th scope="col" class="table-donnees__entete--droite">Atterrissage</th>
                             <th scope="col" class="table-donnees__entete--droite">Dérive</th>
                             <th scope="col">8 semaines</th>
-                            <th scope="col" class="table-donnees__entete--droite">Prochain jalon</th>
+                            <th scope="col">Prochain jalon</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for ligne in synthese.projets %}
                             <tr data-projet="{{ ligne.projet.id }}">
                                 <th scope="row"><a href="{{ path('projet_voir', {id: ligne.projet.id}) }}">{{ ligne.projet.nom }}</a><br><span class="sous-ligne">{{ ligne.projet.client }}</span></th>
-                                <td>{{ f.sante(ligne.sante, ligne.sansAnalyse) }}</td>
-                                <td class="nombre">{{ ligne.indicateurs.consommeJours|number_format(2, ',', ' ') }} / {{ f.jours(ligne.indicateurs.venduJours) }}</td>
-                                <td class="nombre">{{ f.jours(ligne.indicateurs.atterrissage.valeur) }}</td>
-                                <td class="nombre">{{ f.derive(ligne.indicateurs.derivePourcentage) }}</td>
-                                <td>{{ f.vide('huit-semaines') }}</td>
-                                <td class="nombre">{{ f.vide('jalon') }}</td>
+                                <td data-label="Santé">{{ f.sante(ligne.sante, ligne.sansAnalyse) }}</td>
+                                <td class="nombre" data-label="Consommé / vendu">{{ f.consommeVendu(ligne.indicateurs) }}</td>
+                                <td class="nombre" data-label="Atterrissage">{{ f.jours(ligne.indicateurs.atterrissage.valeur) }}</td>
+                                <td class="nombre" data-label="Dérive">{{ f.derive(ligne.indicateurs.derivePourcentage) }}</td>
+                                <td data-label="8 semaines">{{ f.tendance(ligne) }}</td>
+                                <td data-label="Prochain jalon">{{ f.jalon(ligne.prochainJalon) }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>

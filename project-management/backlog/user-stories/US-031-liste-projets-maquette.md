@@ -35,6 +35,8 @@
 - Colonne Client supprimée : le client est la sous-ligne de la colonne Projet (comme la maquette) ; `?tri=client` reste valable par l'URL mais n'a pas d'en-tête. Colonne « Prochain jalon » non triable (pas de donnée).
 - Recherche : `?q=` filtre le nom et le client, sans tenir compte de la casse (les accents comptent) ; le champ de saisie est celui de l'en-tête (coque). L'API de liste n'a pas de filtre `q`.
 - Requêtes : les indicateurs sont lus projet par projet via `IndicateursProjetHandler` (quelques requêtes par projet, linéaire) ; limite assumée dans le code (`shortcut`), à remplacer par la lecture des faits quotidiens.
+- (Sprint 5) Courbe 8 semaines : atterrissage hebdomadaire lu dans `fait_quotidien_projet` ; tiret quand l'historique est insuffisant (la santé historique n'est pas conservée, donc aucune courbe de santé).
+- (Sprint 5) Mobile (≤ 760 px) : le tableau devient des cartes (libellés `data-label`) au lieu d'un défilement horizontal.
 
 ## Critères d'Acceptation
 

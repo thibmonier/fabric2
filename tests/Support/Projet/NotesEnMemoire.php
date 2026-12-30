@@ -44,4 +44,14 @@ final class NotesEnMemoire implements NoteRepository
 
         return $decompte;
     }
+
+    public function actionsEchues(array $projetIds, \DateTimeImmutable $depuis, \DateTimeImmutable $avant): array
+    {
+        $actions = array_values(array_filter($this->notes, static fn(Note $n): bool => TypeNote::Action === $n->type
+            && \in_array($n->projetId, $projetIds, true)
+            && null !== $n->echeance && $n->echeance >= $depuis && $n->echeance < $avant));
+        usort($actions, static fn(Note $a, Note $b): int => $a->echeance <=> $b->echeance);
+
+        return $actions;
+    }
 }

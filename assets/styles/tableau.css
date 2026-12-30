@@ -106,3 +106,93 @@
 .table-donnees__cellule--droite {
   text-align: right;
 }
+
+/* Barre consommé / vendu (progress natif, décorative : le texte dit déjà les deux nombres). */
+.barre {
+  display: block;
+  width: 100%;
+  min-width: 70px;
+  height: 6px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--color-border);
+  appearance: none;
+}
+
+.barre::-webkit-progress-bar {
+  border-radius: 3px;
+  background: var(--color-border);
+}
+
+.barre::-webkit-progress-value {
+  border-radius: 3px;
+  background: var(--chart-1);
+}
+
+.barre::-moz-progress-bar {
+  border-radius: 3px;
+  background: var(--chart-1);
+}
+
+.consomme-vendu {
+  white-space: nowrap;
+}
+
+/* Tableau en cartes sur petit écran : chaque ligne devient une carte, chaque cellule porte son libellé (data-label). */
+@media (max-width: 760px) {
+  .table-donnees--cartes,
+  .table-donnees--cartes tbody,
+  .table-donnees--cartes tr,
+  .table-donnees--cartes th,
+  .table-donnees--cartes td {
+    display: block;
+  }
+
+  .table-donnees--cartes thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table-donnees--cartes tbody tr {
+    margin-bottom: 12px;
+    padding: 6px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+  }
+
+  .table-donnees--cartes tbody th,
+  .table-donnees--cartes tbody td {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--color-border);
+    white-space: normal;
+  }
+
+  .table-donnees--cartes tbody tr > :last-child {
+    border-bottom: 0;
+  }
+
+  .table-donnees--cartes tbody td[data-label] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: right;
+  }
+
+  .table-donnees--cartes tbody td[data-label]::before {
+    content: attr(data-label);
+    flex: none;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--color-text-muted);
+  }
+
+  .table-donnees--cartes .barre {
+    min-width: 0;
+  }
+}

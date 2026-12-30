@@ -83,6 +83,9 @@ THEN la réponse est 404 (sprint 5 : elle ne révèle pas l'existence de l'alert
 - Ligne d'alerte : l'explication cite valeur, détail et seuil de la règle, sans le montant d'une échéance (masqué quand la marge l'est, US-008).
 - Jeu fictif : le chef de projet de démonstration a 3 projets (la maquette en montre 4) ; les alertes sont celles que calculent les règles sur les données, pas le portrait exact de la maquette (TASK-224 non reproduit à l'identique).
 - Performance (2 s, 15 requêtes SQL, visibilité à 1 440 px, axe-core) : non mesurées dans un navigateur ; l'accueil fait une requête pour les alertes et une pour leur total.
+- (Sprint 5) « À faire cette semaine » : points hebdomadaires à remplir et actions échues des notes (14 derniers jours, aucune clôture d'action possible) ; les temps manquants restent absents.
+- (Sprint 5) Liste des alertes en deux tableaux (ouvertes, closes avec cause de la clôture lue dans la règle) ; le filtre garde le bouton « Filtrer ». Détail : toujours sans tableau d'évolution (aucun historique de valeur) ; les boutons « Revoir le reste à faire » et « Demander un arbitrage » de la maquette ne sont pas repris (une seule action proposée par règle).
+- (Sprint 5) La phrase d'explication de la dérive vient du Domain (lane G) et est normalisée à l'affichage (« ,00 » retiré).
 
 ## Notes techniques
 

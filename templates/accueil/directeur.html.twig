@@ -7,17 +7,28 @@
     {% set agregats = synthese.agregats %}
     {% set n = agregats.projets %}
     <div data-accueil="DP" class="accueil">
-        <twig:TitrePage :titre="n == 0 ? 'Aucun projet dans le portefeuille' : (n == 1 ? '1 projet dans le portefeuille' : n ~ ' projets dans le portefeuille')" :sousTitre="'Bonjour ' ~ app.user.utilisateur.nom ~ '.'" />
+        {# Ce qui demande une intervention : les projets critiques et les alertes de staffing (semaines d'intercontrat orange ou rouge). #}
+        {% set critiques = decisionsAPrendre.projetsCritiques %}
+        {% set alertesStaffing = activite is null ? 0 : activite.semaines|filter(s => s.niveau.value != 'normal')|length %}
+        {% set parties = [] %}
+        {% if critiques > 0 %}{% set parties = parties|merge([critiques == 1 ? '1 projet' : critiques ~ ' projets']) %}{% endif %}
+        {% if alertesStaffing > 0 %}{% set parties = parties|merge([alertesStaffing == 1 ? '1 alerte de staffing' : alertesStaffing ~ ' alertes de staffing']) %}{% endif %}
+        <twig:TitrePage :titre="parties is empty ? 'Rien ne demande votre intervention' : (parties|join(' et ')) ~ (critiques + alertesStaffing == 1 ? ' demande' : ' demandent') ~ ' votre intervention'" :sousTitre="date_du_jour()" />
 
         <div class="accueil__kpis">
             {% set decisions = arbitrages.arbitrages|length %}
             <twig:CarteKpi data-kpi="decisions" libelle="Décisions attendues" :valeur="decisions" note="Demandes des chefs de projet, notifiées sur l'accueil"
                 :variation="arbitrages.enRetard > 0 ? (arbitrages.enRetard == 1 ? '1 en retard' : arbitrages.enRetard ~ ' en retard') : (arbitrages.prochaineEcheance is not null ? 'Avant le ' ~ arbitrages.prochaineEcheance|date('d/m', false) : null)"
                 :etat="arbitrages.enRetard > 0 ? 'critique' : 'a_surveiller'" />
-            {% include 'accueil/_kpi_derive_marge.html.twig' with {agregats: agregats, libelleDerive: 'Dérive du portefeuille'} only %}
-            {# « Marge perdue » est un coût : elle n'existe que pour qui a le droit de voir les coûts (US-008). #}
+            {# « Marge perdue » est un coût : elle n'existe que pour qui a le droit de voir les coûts (US-008). Dérive et marge du portefeuille ne sont plus des cartes : la maquette n'en garde que quatre. #}
             {% if coutsVisibles %}
-                <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue à terminaison" absence="Pas encore de données" note="Elle se calcule sur les projets critiques, dont la santé n'est pas encore évaluée." />
+                {% if margePerdue.euros is null %}
+                    <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue à terminaison" absence="Non calculée" :note="margePerdue.exclus > 0 ? margePerdue.exclus ~ (margePerdue.exclus == 1 ? ' projet critique sans marge calculable' : ' projets critiques sans marge calculable') : 'Aucun projet critique'" />
+                {% else %}
+                    {% set k = margePerdue.euros / 1000 %}
+                    <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue à terminaison" :valeur="margePerdue.euros|number_format(0) < 1000 ? (margePerdue.euros|jours) ~ ' €' : (k|number_format(1, ',', ' ') ~ ' k€')"
+                        :note="'Cumul ' ~ (margePerdue.projets == 1 ? 'du projet critique' : 'des ' ~ margePerdue.projets ~ ' projets critiques') ~ (margePerdue.exclus > 0 ? ' · ' ~ margePerdue.exclus ~ ' exclu' ~ (margePerdue.exclus == 1 ? '' : 's') : '')" />
+                {% endif %}
             {% endif %}
             {% include 'accueil/_kpi_intercontrat.html.twig' with {activite: activite} only %}
             {% set retard = facturationEnRetard %}

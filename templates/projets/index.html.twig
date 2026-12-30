@@ -23,8 +23,8 @@
                 {% set liens = liens|merge({(colonne): path('projets', {tri: colonne, ordre: tri == colonne ? (ordre == 'asc' ? 'desc' : 'asc') : ('derive' == colonne ? 'desc' : 'asc'), q: recherche ?: null})}) %}
             {% endfor %}
             {% set sens = ordre == 'asc' ? 'ascendant' : 'descendant' %}
-            <twig:Carte :titre="projets|length == 1 ? '1 projet' : projets|length ~ ' projets'" :sousTitre="'Triés par ' ~ libelles[tri] ~ (ordre == 'asc' ? ' croissante' : ' décroissante') ~ ' · le nom ouvre la fiche du projet' ~ (recherche is not empty ? ' · recherche « ' ~ recherche ~ ' »' : '')" idTitre="titre-projets">
-                <twig:Tableau :legende="'Projets, ' ~ projets|length ~ ' au total, triés par ' ~ libelles[tri]" class="table-donnees--projets" data-projets>
+            <twig:Carte :titre="projets|length == 1 ? '1 projet' : projets|length ~ ' projets'" :sousTitre="'Triés par ' ~ libelles[tri] ~ (ordre == 'asc' ? ' croissante' : ' décroissante') ~ ' · le pointillé marque le budget vendu · le nom ouvre la fiche du projet' ~ (recherche is not empty ? ' · recherche « ' ~ recherche ~ ' »' : '')" idTitre="titre-projets">
+                <twig:Tableau :legende="'Projets, ' ~ projets|length ~ ' au total, triés par ' ~ libelles[tri]" class="table-donnees--projets table-donnees--cartes" data-projets>
                     <thead>
                         <tr>
                             <twig:ColonneTri libelle="Projet" :href="liens.nom" :sens="'nom' == tri ? sens : null" />
@@ -47,16 +47,16 @@
                             {% set indicateurs = ligne.indicateurs %}
                             <tr data-projet="{{ projet.id }}">
                                 <th scope="row"><a href="{{ path('projet_voir', {id: projet.id}) }}">{{ projet.nom }}</a><br><span class="sous-ligne">{{ projet.client }}</span></th>
-                                <td>{{ projet.chefProjet|nom_affichage }}<br><span class="sous-ligne">{{ projet.type|capitalize }}</span></td>
-                                <td>{{ f.sante(ligne.sante, ligne.sansAnalyse) }}</td>
-                                <td class="nombre" data-vendu>{{ f.jours(indicateurs.venduJours) }}</td>
-                                <td class="nombre" data-consomme>{{ f.jours(indicateurs.consommeJours) }}</td>
-                                <td class="nombre" data-reste>{{ f.jours(indicateurs.resteAFaireJours, 'non saisi') }}</td>
-                                <td class="nombre" data-atterrissage>{{ f.jours(indicateurs.atterrissage.valeur) }}</td>
-                                <td class="nombre">{{ f.derive(indicateurs.derivePourcentage) }}</td>
-                                <td>{{ f.vide('huit-semaines') }}</td>
-                                <td class="nombre">{{ f.marge(indicateurs) }}</td>
-                                <td class="nombre">{{ f.vide('jalon') }}</td>
+                                <td data-label="Chef de projet">{{ projet.chefProjet|nom_affichage }}<br><span class="sous-ligne">{{ projet.type|capitalize }}</span></td>
+                                <td data-label="Santé">{{ f.sante(ligne.sante, ligne.sansAnalyse) }}</td>
+                                <td class="nombre" data-label="Vendu" data-vendu>{{ f.jours(indicateurs.venduJours) }}</td>
+                                <td class="nombre" data-label="Consommé" data-consomme>{{ f.jours(indicateurs.consommeJours) }}</td>
+                                <td class="nombre" data-label="Reste" data-reste>{{ f.jours(indicateurs.resteAFaireJours, 'non saisi') }}</td>
+                                <td class="nombre" data-label="Atterrissage" data-atterrissage>{{ f.jours(indicateurs.atterrissage.valeur) }}</td>
+                                <td class="nombre" data-label="Dérive">{{ f.derive(indicateurs.derivePourcentage) }}</td>
+                                <td data-label="8 semaines">{{ f.tendance(ligne) }}</td>
+                                <td class="nombre" data-label="Marge finale">{{ f.marge(indicateurs) }}</td>
+                                <td data-label="Prochain jalon">{{ f.jalon(ligne.prochainJalon) }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>
@@ -65,7 +65,6 @@
                 {% if masques is not empty %}
                     <p class="liste-projets__note" id="note-masquage" data-note-masquage>{{ (masques|first).indicateurs.margeATerminaison.raisonMasquage }}</p>
                 {% endif %}
-                <p class="liste-projets__note">Santé, 8 semaines et prochain jalon seront renseignés avec les alertes, l'historique et les jalons ; le reste à faire apparaît à sa première saisie.</p>
             </twig:Carte>
         {% endif %}
     </div>

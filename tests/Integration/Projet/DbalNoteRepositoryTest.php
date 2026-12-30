@@ -43,6 +43,20 @@ final class DbalNoteRepositoryTest extends KernelTestCase
         self::assertSame('2026-12-28T09:12:00+01:00', $notes[0]->creeLe->setTimezone(new \DateTimeZone('+01:00'))->format('c'));
     }
 
+    public function testLesActionsEcheesSontCellesDeLaFenetreParEcheanceCroissante(): void
+    {
+        $this->ajouter(TypeNote::Action, 'Trop ancienne', '2026-11-01T09:00:00+01:00', 'camille-cp', new \DateTimeImmutable('2026-11-10'));
+        $this->ajouter(TypeNote::Action, 'Échue le 24', '2026-12-01T09:00:00+01:00', 'camille-cp', new \DateTimeImmutable('2026-12-24'));
+        $this->ajouter(TypeNote::Action, 'Échue le 20', '2026-12-01T09:00:00+01:00', 'camille-cp', new \DateTimeImmutable('2026-12-20'));
+        $this->ajouter(TypeNote::Action, 'Aujourd\'hui', '2026-12-01T09:00:00+01:00', 'camille-cp', new \DateTimeImmutable('2026-12-28'));
+        $this->ajouter(TypeNote::Note, 'Pas une action', '2026-12-01T09:00:00+01:00');
+
+        $notes = $this->notes()->actionsEchues([$this->projet], new \DateTimeImmutable('2026-12-14'), new \DateTimeImmutable('2026-12-28'));
+
+        self::assertSame(['Échue le 20', 'Échue le 24'], array_map(static fn(Note $n): string => $n->contenu, $notes));
+        self::assertSame([], $this->notes()->actionsEchues([], new \DateTimeImmutable('2026-12-14'), new \DateTimeImmutable('2026-12-28')));
+    }
+
     public function testLaRechercheTrouveLesFormesDuMotEnFrancaisSansCasse(): void
     {
         $this->ajouter(TypeNote::Note, 'La Recette usager est décalée', '2026-12-28T09:00:00+01:00');

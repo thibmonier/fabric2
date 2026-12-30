@@ -99,10 +99,10 @@ final class ListeEcranTest extends WebTestCase
         $this->ouvrir('camille-cp', '/projets');
 
         $ligne = $this->client->getCrawler()->filter('[data-projet="' . $ids['plus'] . '"]');
-        self::assertSame('100,00 j', $ligne->filter('[data-vendu]')->text());
-        self::assertSame('60,00 j', $ligne->filter('[data-consomme]')->text());
-        self::assertSame('50,00 j', $ligne->filter('[data-reste]')->text());
-        self::assertSame('110,00 j', $ligne->filter('[data-atterrissage]')->text());
+        self::assertSame('100 j', $ligne->filter('[data-vendu]')->text());
+        self::assertSame('60 j', $ligne->filter('[data-consomme]')->text());
+        self::assertSame('50 j', $ligne->filter('[data-reste]')->text());
+        self::assertSame('110 j', $ligne->filter('[data-atterrissage]')->text());
         self::assertSame('non saisi', $this->client->getCrawler()->filter('[data-reste]')->last()->text());
     }
 

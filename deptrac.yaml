@@ -92,8 +92,8 @@ deptrac:
         AccesDomain: [SharedDomain]
         AccesApplication: [AccesDomain, SharedDomain, SharedApplication]
         AccesInfrastructure: [AccesDomain, AccesApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine, Foundry]
-        # L'accueil est le point de composition des écrans : il lit la synthèse des projets (cas d'usage de Projet).
-        AccesPresentation: [AccesDomain, AccesApplication, ProjetApplication, StatistiquesApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
+        # L'accueil est le point de composition des écrans : il appelle le service de composition de l'accueil (ProjetPresentation), le même que l'API.
+        AccesPresentation: [AccesDomain, AccesApplication, ProjetApplication, ProjetPresentation, StatistiquesApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
         IntegrationDomain: [SharedDomain]
         IntegrationApplication: [IntegrationDomain, SharedDomain, SharedApplication]
         IntegrationInfrastructure: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine]

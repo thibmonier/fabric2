@@ -5,10 +5,49 @@
   gap: 18px;
 }
 
+/* Maquette : Alertes (1,75) à côté de « À faire cette semaine » (1), la seconde passe dessous quand la place manque. */
 .accueil__colonnes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
   gap: var(--gap-cards);
+}
+
+.accueil__colonnes > :first-child {
+  flex: 1.75 1 480px;
+}
+
+.accueil__colonnes > :last-child {
+  flex: 1 1 320px;
+}
+
+/* « À faire cette semaine » : une action, son contexte, son bouton. */
+.a-faire {
+  display: flex;
+  flex-direction: column;
+  margin: -4px 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.a-faire__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.a-faire__ligne:last-child {
+  border-bottom: 0;
+}
+
+.a-faire__texte {
+  display: flex;
+  flex: 1 1 190px;
+  flex-direction: column;
 }
 
 .accueil__kpis {

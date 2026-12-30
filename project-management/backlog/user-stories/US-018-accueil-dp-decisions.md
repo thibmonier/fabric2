@@ -90,6 +90,8 @@ THEN il ne le reçoit pas (403 ou bloc absent) à l'écran comme dans l'API
 - « Répondre à l'arbitrage » mène à la réponse sur la même page (ancre vers « Décisions attendues », conservé) et non à l'écran dédié de la maquette ; « Analyser les projets » ouvre la liste des projets.
 - Ligne « À relancer » : seulement les points hebdomadaires manquants des projets à surveiller ; les notes sans réponse ne sont pas comptées.
 - Chaque projet du bloc porte la santé calculée : la carte « Décisions attendues » est maintenue dessous, avec les formulaires de réponse.
+- (Sprint 5) Quatre cartes comme la maquette : décisions attendues, marge perdue à terminaison (calculée sur les projets critiques si les coûts sont visibles, sinon « Non calculée »), intercontrat, facturation en retard. Dérive et marge du portefeuille ne figurent plus que sur l'accueil du chef de projet.
+- (Sprint 5) Marge perdue, facturation en retard et activité n'ont pas de bloc dédié dans `GET /api/v1/accueil` (la marge perdue y est ; les deux autres restent sur leurs routes).
 
 ## Notes techniques
 
