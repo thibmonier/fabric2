@@ -112,9 +112,10 @@ final class ChiffresBuApiTest extends WebTestCase
 
         $donnees = $this->chiffres();
 
-        foreach (['ca_produit', 'marge'] as $code) {
+        foreach (['ca_produit', 'marge', 'tjm_realise'] as $code) {
             $chiffre = $this->chiffre($donnees, $code);
             self::assertNull($chiffre['valeur'], $code);
+            self::assertSame([], $chiffre['operandes'], $code);
             self::assertStringStartsWith('Masqué', (string) $chiffre['masque'], $code);
             self::assertNull($chiffre['tendance'][5]['valeur'], $code);
         }

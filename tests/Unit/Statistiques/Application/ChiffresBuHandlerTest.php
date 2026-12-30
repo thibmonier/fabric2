@@ -144,15 +144,17 @@ final class ChiffresBuHandlerTest extends TestCase
         self::assertNull($this->chiffre($this->handler()(), 'tace')->niveau);
     }
 
-    public function testCoutsMasquesLaMargeEtLeCaProduitSortentVidesAvecLeurMotif(): void
+    public function testCoutsMasquesLaMargeLeCaProduitEtLeTjmSortentVidesAvecLeurMotif(): void
     {
         $this->lecture->declarer('2026-12', $this->decembre());
 
         $chiffres = $this->handler(Role::Administrateur)();
 
-        foreach (['ca_produit', 'marge'] as $code) {
+        // Le TJM × ses jours valorisés redonnerait le CA produit masqué : il tombe sous le même masque, opérandes et tendance comprises.
+        foreach (['ca_produit', 'marge', 'tjm_realise'] as $code) {
             $chiffre = $this->chiffre($chiffres, $code);
             self::assertNull($chiffre->valeur, $code);
+            self::assertSame([], $chiffre->operandes, $code);
             self::assertNull($chiffre->niveau, $code);
             self::assertStringStartsWith('Masqué', (string) $chiffre->masque, $code);
             self::assertSame([null, null, null, null, null, null], array_map(static fn($p): ?Quantite => $p->valeur, $chiffre->tendance), $code);
