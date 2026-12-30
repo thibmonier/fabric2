@@ -74,3 +74,33 @@
 .calcul-marge__ligne--total dt {
   color: var(--color-text);
 }
+
+/* Fiche en cinq blocs (US-040) : liens vers les sous-écrans, discrets mais à portée du pouce. */
+.fiche__liens,
+.fiche__lien {
+  margin: 0;
+}
+
+.fiche__lien {
+  margin-top: 12px;
+}
+
+.fiche__lien a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: 600;
+  color: var(--color-accent-text);
+}
+
+.formules {
+  margin-top: 12px;
+}
+
+.formules > summary {
+  min-height: var(--target-min);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}

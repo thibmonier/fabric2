@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+// Story: US-040
+
+namespace App\Projet\Presentation\Web;
+
+use App\Projet\Application\ResteAFaire\HistoriqueResteAFaireHandler;
+use App\Projet\Application\ResteAFaire\LignesHistorique;
+use App\Projet\Application\ResteAFaire\LotsDuProjetHandler;
+use App\Projet\Application\SanteProjet\SanteDuProjetHandler;
+use App\Projet\Application\Staffing\ConsulterStaffingHandler;
+use App\Projet\Application\VoirProjet\VoirProjetHandler;
+use App\Projet\Domain\ProjetConsomme;
+use App\Projet\Domain\ProjetInconnu;
+use App\Projet\Presentation\DroitProjets;
+use App\Projet\Presentation\EcheancierProjet;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Attribute\Route;
+use Twig\Environment;
+
+/**
+ * Les cinq sous-écrans de la fiche projet : mêmes handlers et même droit (ProjetVoter) que la fiche et l'API, 403 hors périmètre,
+ * 404 pour un projet inconnu. Les actions (saisie, notes, arbitrage) restent des composants qui revérifient leurs droits.
+ */
+#[AsController]
+final readonly class SousEcransProjetController
+{
+    public function __construct(
+        private Environment $twig,
+        private DroitProjets $droit,
+        private VoirProjetHandler $voir,
+        private SanteDuProjetHandler $sante,
+        private LotsDuProjetHandler $lots,
+        private HistoriqueResteAFaireHandler $historique,
+        private EcheancierProjet $echeancier,
+        private ConsulterStaffingHandler $staffing,
+    ) {}
+
+    #[Route('/projets/{id}/reste-a-faire', name: 'projet_reste_a_faire', methods: ['GET'])]
+    public function resteAFaire(string $id): Response
+    {
+        $projet = $this->projet($id);
+        $lots = ($this->lots)($projet->id);
+
+        return $this->rendre('reste_a_faire', 'Reste à faire', $projet, [
+            'lots' => $lots,
+            'lotHistorique' => $lots[0] ?? null,
+            'lignes' => [] === $lots ? [] : LignesHistorique::depuis(($this->historique)($lots[0]->id)),
+        ]);
+    }
+
+    #[Route('/projets/{id}/notes', name: 'projet_notes', methods: ['GET'])]
+    public function notes(string $id): Response
+    {
+        return $this->rendre('notes', 'Notes et décisions', $this->projet($id));
+    }
+
+    #[Route('/projets/{id}/echeancier', name: 'projet_echeancier', methods: ['GET'])]
+    public function echeancier(string $id): Response
+    {
+        $projet = $this->projet($id);
+
+        return $this->rendre('echeancier', 'Échéancier', $projet, ['echeancier' => ($this->echeancier)($projet)]);
+    }
+
+    #[Route('/projets/{id}/staffing', name: 'projet_staffing', methods: ['GET'])]
+    public function staffing(string $id): Response
+    {
+        $projet = $this->projet($id);
+
+        return $this->rendre('staffing', 'Staffing', $projet, ['staffing' => ($this->staffing)($projet->id)]);
+    }
+
+    #[Route('/projets/{id}/arbitrage', name: 'projet_arbitrage', methods: ['GET'])]
+    public function arbitrage(string $id): Response
+    {
+        return $this->rendre('arbitrage', 'Demande d\'arbitrage', $this->projet($id));
+    }
+
+    /** @param array<string, mixed> $donnees */
+    private function rendre(string $gabarit, string $titre, ProjetConsomme $projet, array $donnees = []): Response
+    {
+        return new Response($this->twig->render('projets/' . $gabarit . '.html.twig', $donnees + [
+            'projet' => $projet,
+            'titre' => $titre,
+            'sante' => ($this->sante)($projet->id),
+        ]));
+    }
+
+    private function projet(string $id): ProjetConsomme
+    {
+        try {
+            $projet = ($this->voir)($id);
+        } catch (ProjetInconnu $erreur) {
+            throw new NotFoundHttpException($erreur->getMessage(), $erreur);
+        }
+        $this->droit->exigerVoir($projet);
+
+        return $projet;
+    }
+}

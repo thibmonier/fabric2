@@ -48,6 +48,7 @@ final readonly class IndicateursApi
      * @param array{jours: ?string, pourcentage: ?string, formule: string, termes: array<string, ?string>} $derive
      * @param array{pourcentage: ?string, formule: string, termes: array<string, ?string>} $avancement
      * @param array{vendue: array<string, mixed>, aTerminaison: array<string, mixed>, ecart: array<string, mixed>} $marges
+     * @param array{euros?: ?string, partContrat?: ?string, raison?: ?string} $facture facturé et encaissé de l'échéancier, sa part du contrat ; masqués comme la marge (US-008)
      */
     public function __construct(
         #[ApiProperty(identifier: true)]

@@ -29,6 +29,7 @@
 {% endset %}
 
 {# « Facturé » : facturé et encaissé de l'échéancier, masqué comme la marge (US-008) ; sans échéance, l'absence est dite, jamais un zéro. #}
+{% if this.partie == 'kpis' %}
 {% set echeancier = this.echeancier %}
 {% set facture = echeancier.montantFacture %}
 {% set partContrat = echeancier.partDuContrat(i.venduEuros) %}
@@ -39,9 +40,43 @@
     {%- elseif facture is null %}L'échéancier de ce projet est vide.
     {%- else %}<span data-indicateur="facture-part-contrat">{{ partContrat is null ? 'Part du contrat non calculable' : partContrat|number_format(2, ',', ' ') ~ ' % du contrat de ' ~ m.nombre(i.venduEuros, '€', 'non renseigné') }}</span>{% endif %}
 {% endset %}
+{% endif %}
 
 {% set valeurAvancement %}<span data-indicateur="avancement">{{ m.nombre(i.avancement.valeur, '%', 'non calculé') }}</span>{% endset %}
 
+{% if this.partie == 'marge' %}
+<div {{ attributes.defaults({class: 'fiche__indicateurs', 'data-indicateurs': ''}) }}>
+        <twig:Carte titre="Calcul de la marge" sousTitre="Coût moyen par profil, jamais par personne" idTitre="titre-calcul-marge" data-calcul-marge>
+            {% import 'projets/_indicateurs.html.twig' as m %}
+            {% if masquee %}
+                <p class="etat-vide"><strong>Masquée.</strong> {{ marge.raisonMasquage }}</p>
+            {% else %}
+                {% set t = marge.termes %}
+                <dl class="calcul-marge">
+                    {{ m.ligne('montant-contrat', 'Montant du contrat', t.montant_contrat, 'non renseigné') }}
+                    {{ m.ligne('cout-consomme', 'Coût du consommé, ' ~ m.nombre(i.consommeJours, 'j', 'non renseigné'), t.cout_consomme, 'non renseigné', '−') }}
+                    {{ m.ligne('cout-reste-a-faire', 'Coût du reste à faire, ' ~ m.nombre(i.resteAFaireJours, 'j', 'non saisi'), t.cout_reste_a_faire, 'non calculé', '−') }}
+                    {% if t.achats is not null and t.achats|number_format(2, '.', '') != '0.00' %}
+                        {{ m.ligne('achats', 'Achats', t.achats, 'non renseigné', '−') }}
+                    {% endif %}
+                    <div class="calcul-marge__ligne calcul-marge__ligne--total" data-ligne="marge">
+                        <dt>Marge à terminaison</dt>
+                        <dd data-montant>{{ marge.valeur is null ? 'non calculable' : m.nombre(marge.valeur, '%', '') }}</dd>
+                    </div>
+                </dl>
+            {% endif %}
+            <details class="formules" data-formules>
+                <summary>Détail des formules</summary>
+                {% import 'projets/_indicateurs.html.twig' as m %}
+                {{ m.detail('atterrissage', 'l\'atterrissage', i.atterrissage, {consomme: 'j', reste_a_faire: 'j'}, {consomme: 'non renseigné', reste_a_faire: 'non saisi'}) }}
+                {{ m.detail('derive', 'la dérive', i.derive, {atterrissage: 'j', budget_revise: 'j'}, {atterrissage: 'non calculé', budget_revise: 'non défini'}) }}
+                {{ m.detail('avancement', 'l\'avancement', i.avancement, {consomme: 'j', atterrissage: 'j'}, {consomme: 'non renseigné', atterrissage: 'non calculé'}) }}
+                {{ m.detailMarge('marge-vendue', 'la marge vendue', i.margeVendue, masquee) }}
+                {{ m.detailMarge('marge-a-terminaison', 'la marge à terminaison', marge) }}
+            </details>
+        </twig:Carte>
+</div>
+{% else %}
 <div {{ attributes.defaults({class: 'fiche__indicateurs', 'data-indicateurs': ''}) }}>
     <div class="fiche__kpis">
         {% if i.atterrissage.valeur is null %}
@@ -67,36 +102,5 @@
             <twig:CarteKpi libelle="Avancement" :valeur="valeurAvancement" note="Consommé rapporté à l'atterrissage" />
         {% endif %}
     </div>
-
-    <div class="fiche__rangee">
-        <twig:Carte titre="Calcul de la marge" sousTitre="Coût moyen par profil, jamais par personne" idTitre="titre-calcul-marge" data-calcul-marge>
-            {% import 'projets/_indicateurs.html.twig' as m %}
-            {% if masquee %}
-                <p class="etat-vide"><strong>Masquée.</strong> {{ marge.raisonMasquage }}</p>
-            {% else %}
-                {% set t = marge.termes %}
-                <dl class="calcul-marge">
-                    {{ m.ligne('montant-contrat', 'Montant du contrat', t.montant_contrat, 'non renseigné') }}
-                    {{ m.ligne('cout-consomme', 'Coût du consommé, ' ~ m.nombre(i.consommeJours, 'j', 'non renseigné'), t.cout_consomme, 'non renseigné', '−') }}
-                    {{ m.ligne('cout-reste-a-faire', 'Coût du reste à faire, ' ~ m.nombre(i.resteAFaireJours, 'j', 'non saisi'), t.cout_reste_a_faire, 'non calculé', '−') }}
-                    {% if t.achats is not null and t.achats|number_format(2, '.', '') != '0.00' %}
-                        {{ m.ligne('achats', 'Achats', t.achats, 'non renseigné', '−') }}
-                    {% endif %}
-                    <div class="calcul-marge__ligne calcul-marge__ligne--total" data-ligne="marge">
-                        <dt>Marge à terminaison</dt>
-                        <dd data-montant>{{ marge.valeur is null ? 'non calculable' : m.nombre(marge.valeur, '%', '') }}</dd>
-                    </div>
-                </dl>
-            {% endif %}
-        </twig:Carte>
-
-        <twig:Carte titre="Détail des formules" sousTitre="Formule et termes de chaque indicateur" idTitre="titre-formules">
-            {% import 'projets/_indicateurs.html.twig' as m %}
-            {{ m.detail('atterrissage', 'l\'atterrissage', i.atterrissage, {consomme: 'j', reste_a_faire: 'j'}, {consomme: 'non renseigné', reste_a_faire: 'non saisi'}) }}
-            {{ m.detail('derive', 'la dérive', i.derive, {atterrissage: 'j', budget_revise: 'j'}, {atterrissage: 'non calculé', budget_revise: 'non défini'}) }}
-            {{ m.detail('avancement', 'l\'avancement', i.avancement, {consomme: 'j', atterrissage: 'j'}, {consomme: 'non renseigné', atterrissage: 'non calculé'}) }}
-            {{ m.detailMarge('marge-vendue', 'la marge vendue', i.margeVendue, masquee) }}
-            {{ m.detailMarge('marge-a-terminaison', 'la marge à terminaison', marge) }}
-        </twig:Carte>
-    </div>
 </div>
+{% endif %}

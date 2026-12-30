@@ -1,4 +1,5 @@
 {# Story: US-009 — bloc Échéancier de la fiche projet (maquette echeancier-projet) : alerte, totaux et tableau. Variable : echeancier (même lecture que l'API). #}
+{% set resume = resume|default(false) %}
 {% if echeancier.lignes is empty %}
     <p class="etat-vide" data-echeancier-vide>Aucune échéance n'est enregistrée pour ce projet. Elles apparaîtront ici dès qu'une échéance de facturation sera importée.</p>
 {% else %}
@@ -18,7 +19,7 @@
 
         {% if masque %}
             <p class="etat-vide" data-motif-masquage>{{ echeancier.raisonMasquage }}</p>
-        {% else %}
+        {% elseif not resume %}
             <dl class="echeancier__totaux">
                 <div><dt>Montant des échéances</dt><dd data-total="total">{{ echeancier.montantTotal|number_format(2, ',', ' ') }} €</dd></div>
                 <div><dt>Facturé</dt><dd data-total="facture">{{ echeancier.montantFacture|number_format(2, ',', ' ') }} €</dd></div>
@@ -37,7 +38,7 @@
             </tr>
             </thead>
             <tbody>
-            {% for ligne in echeancier.lignes %}
+            {% for ligne in (resume ? echeancier.lignes|slice(0, 5) : echeancier.lignes) %}
                 <tr id="echeance-{{ ligne.id }}" data-echeance{% if ligne.niveau is not null %} data-niveau="{{ ligne.niveau.value }}" class="echeancier__ligne--{{ ligne.niveau.value }}"{% endif %}>
                     <th scope="row">{{ ligne.libelle }}</th>
                     <td data-echeance-date>{{ ligne.datePrevue|date('d/m/Y', false) }}</td>

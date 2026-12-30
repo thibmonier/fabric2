@@ -32,6 +32,10 @@ final class FicheIndicateurs
     #[LiveProp]
     public string $projetId = '';
 
+    /** `kpis` : les quatre cartes (rafraîchies par la saisie du reste à faire) ; `marge` : calcul de la marge et détail des formules. */
+    #[LiveProp]
+    public string $partie = 'kpis';
+
     public function __construct(
         private readonly DroitProjets $droit,
         private readonly VoirProjetHandler $voir,

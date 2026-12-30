@@ -1,0 +1,16 @@
+{# Story: US-040 — état de la demande d'arbitrage sur la fiche : la plus récente demande ouverte, sinon la dernière réponse. Variable : arbitrages (liste de vues, ouvertes d'abord). #}
+{% if arbitrages is empty %}
+    <p class="etat-vide" data-arbitrage-vide>Aucune demande d'arbitrage pour ce projet.</p>
+{% else %}
+    {% set a = (arbitrages|first).arbitrage %}
+    {% set ouverte = a.statut.value == 'ouverte' %}
+    <p data-arbitrage-resume>
+        {% if ouverte %}
+            <twig:Badge etat="a_surveiller" libelle="En attente" />
+            {% if (arbitrages|first).enRetard %}<twig:Badge etat="critique" :libelle="'En retard depuis le ' ~ a.echeance|date('d/m', false)" />{% endif %}
+        {% else %}
+            <twig:Badge etat="sous_controle" libelle="Tranché" />
+        {% endif %}
+    </p>
+    <p class="arbitrage__cause">{{ a.cause }}</p>
+{% endif %}

@@ -1,0 +1,8 @@
+{# Story: US-040, US-009 — échéancier complet du projet (maquette echeancier-projet) ; montants masqués quand la marge l'est. #}
+{% extends 'projets/sous_ecran.html.twig' %}
+
+{% block corps %}
+    <twig:Carte titre="Échéancier" idTitre="titre-echeancier">
+        {% include 'projets/_echeancier.html.twig' with {echeancier: echeancier} only %}
+    </twig:Carte>
+{% endblock %}

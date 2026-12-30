@@ -1,0 +1,8 @@
+{# Story: US-040, US-014 — fil de notes complet : publication, recherche et filtre (maquette fil-notes). #}
+{% extends 'projets/sous_ecran.html.twig' %}
+
+{% block corps %}
+    <twig:Carte titre="Notes et décisions" sousTitre="Partagées entre le chef de projet et le directeur" idTitre="titre-notes">
+        {{ component('FilNotes', {projetId: projet.id}) }}
+    </twig:Carte>
+{% endblock %}

@@ -1,0 +1,18 @@
+{# Story: US-040 — les dernières notes de la fiche (lecture seule) ; le fil complet, la recherche et la publication sont dans le sous-écran. Variable : notes (liste de vues). #}
+{% if notes is empty %}
+    <p class="etat-vide" data-fil-notes-vide>Aucune note pour l'instant.</p>
+{% else %}
+    {% set types = {note: 'Note', decision: 'Décision', action: 'Action'} %}
+    <ul class="fil-notes__liste" data-notes-resume>
+        {% for vue in notes %}
+            {% set note = vue.note %}
+            <li data-note="{{ note.type.value }}">
+                <div class="fil-notes__meta">
+                    <span class="type-note type-note--{{ note.type.value }}">{{ types[note.type.value] }}</span>
+                    <span><strong>{{ note.auteur|nom_affichage }}</strong> · {{ note.creeLe|date('d/m', 'Europe/Paris') }}</span>
+                </div>
+                <p class="fil-notes__contenu">{{ note.contenu }}</p>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
