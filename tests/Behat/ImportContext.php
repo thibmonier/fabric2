@@ -46,6 +46,8 @@ final class ImportContext implements Context
     public function viderLeDossier(): void
     {
         $this->supprimerLesDepots();
+        // Les messages échoués d'une suite précédente (recalculs en échec) ne doivent pas apparaître sur l'écran Imports.
+        $this->connexion->executeStatement('DELETE FROM messenger_messages');
     }
 
     #[AfterScenario]
