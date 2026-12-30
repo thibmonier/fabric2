@@ -41,7 +41,7 @@ décision de lancer.
 | [3 Alignement sur les maquettes](./sprints/sprint-3-alignement_maquettes/sprint-goal.md) | Coque, composants et écrans fidèles aux maquettes, Mon compte | 56 |
 | [4 Suivi hebdo](./sprints/sprint-4-suivi_hebdo/sprint-goal.md) | Point hebdo prérempli, notes, arbitrages, graphiques | 28 |
 | [5 Alertes et accueils](./sprints/sprint-5-alertes_accueils/sprint-goal.md) | Rouge automatique, accueils CP et DP, facturation en retard | 28 |
-| [6 BU et P1](./sprints/sprint-6-bu_et_p1/sprint-goal.md) | Chiffres BU, Float lecture seule, synthèse IA, fraîcheur | 20 |
+| [6 BU et P1](./sprints/sprint-6-bu_et_p1/sprint-goal.md) | Fiche projet, chiffres BU, Float lecture seule, synthèse IA, fraîcheur | 30 |
 
 **Total** : 37 stories, 187 points, 6 sprints. Sprint 3 ajouté le 2026-12-28 pour aligner les écrans sur les maquettes
 (décision du PO) ; les sprints suivants sont décalés d'un rang.

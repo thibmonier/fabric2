@@ -1,18 +1,18 @@
 # .bmad/sprint-status.yaml
 version: "1.0"
 metadata:
-  sprint_id: "sprint-5-alertes_accueils"
-  name: "Alertes et accueils"
-  start_date: "2026-12-29"
+  sprint_id: "sprint-6-bu_et_p1"
+  name: "BU et P1"
+  start_date: "2026-12-30"
   end_date: "2027-01-08"
-  goal: "Chaque profil arrive sur un accueil qui montre ses alertes expliquées ou ses décisions à prendre, avec le rouge automatique, l'activité des 4 semaines et la facturation en retard ; les fichiers d'agrégation sont découpés par module et la suite de qualité tient sous 5 minutes"
+  goal: "Le directeur suit les chiffres de la BU avec leurs cibles, la fiche projet suit la maquette avec ses sous-écrans, les écarts de la démonstration du sprint 5 sont corrigés, et les fonctions non bloquantes (fraîcheur par source, Float en lecture seule, synthèse IA) sont démontrées sur des adaptateurs simulés"
   capacity_points: 40
-  closed_date: "2026-12-30"
 stories:
   US-020:
     title: "Chiffres de pilotage de la BU"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-6-bu_et_p1"
     story_points: 8
     epic_id: "EPIC-004"
     priority: "must"
@@ -21,19 +21,38 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 0
+      total: 12
       completed: 0
-      list: []
+      list: ["TASK-270", "TASK-271", "TASK-272", "TASK-273", "TASK-274", "TASK-275", "TASK-276", "TASK-277", "TASK-278", "TASK-279", "TASK-280", "TASK-281"]
+      status:
+        TASK-270: "to-do"
+        TASK-271: "to-do"
+        TASK-272: "to-do"
+        TASK-273: "to-do"
+        TASK-274: "to-do"
+        TASK-275: "to-do"
+        TASK-276: "to-do"
+        TASK-277: "to-do"
+        TASK-278: "to-do"
+        TASK-279: "to-do"
+        TASK-280: "to-do"
+        TASK-281: "to-do"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-30T17:23:38Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-6-bu_et_p1 (/bear-workflow:start 6)"
   US-023:
     title: "Fraîcheur des données par source"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-6-bu_et_p1"
     story_points: 2
     epic_id: "EPIC-006"
     priority: "should"
@@ -42,19 +61,32 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 0
+      total: 6
       completed: 0
-      list: []
+      list: ["TASK-282", "TASK-283", "TASK-284", "TASK-285", "TASK-286", "TASK-287"]
+      status:
+        TASK-282: "to-do"
+        TASK-283: "to-do"
+        TASK-284: "to-do"
+        TASK-285: "to-do"
+        TASK-286: "to-do"
+        TASK-287: "to-do"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-30T17:23:38Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-6-bu_et_p1 (/bear-workflow:start 6)"
   US-024:
     title: "Connecteur Float en lecture seule"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-6-bu_et_p1"
     story_points: 5
     epic_id: "EPIC-006"
     priority: "should"
@@ -63,19 +95,35 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 0
+      total: 9
       completed: 0
-      list: []
+      list: ["TASK-288", "TASK-289", "TASK-290", "TASK-291", "TASK-292", "TASK-293", "TASK-294", "TASK-295", "TASK-296"]
+      status:
+        TASK-288: "to-do"
+        TASK-289: "to-do"
+        TASK-290: "to-do"
+        TASK-291: "to-do"
+        TASK-292: "to-do"
+        TASK-293: "to-do"
+        TASK-294: "to-do"
+        TASK-295: "to-do"
+        TASK-296: "to-do"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-30T17:23:38Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-6-bu_et_p1 (/bear-workflow:start 6)"
   US-025:
     title: "Proposition de synthèse IA du point hebdomadaire"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-6-bu_et_p1"
     story_points: 5
     epic_id: "EPIC-006"
     priority: "should"
@@ -84,27 +132,103 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 0
+      total: 10
       completed: 0
-      list: []
+      list: ["TASK-297", "TASK-298", "TASK-299", "TASK-300", "TASK-301", "TASK-302", "TASK-303", "TASK-304", "TASK-305", "TASK-306"]
+      status:
+        TASK-297: "to-do"
+        TASK-298: "to-do"
+        TASK-299: "to-do"
+        TASK-300: "to-do"
+        TASK-301: "to-do"
+        TASK-302: "to-do"
+        TASK-303: "to-do"
+        TASK-304: "to-do"
+        TASK-305: "to-do"
+        TASK-306: "to-do"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
         to: "backlog"
         by: "auto"
         reason: "Story créée par /bear-workflow:plan --only=backlog"
+      - timestamp: "2026-12-30T17:23:38Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-6-bu_et_p1 (/bear-workflow:start 6)"
 
   US-040:
     title: "Fiche projet alignée sur la maquette, sous-écrans dédiés"
-    status: "backlog"
-    sprint_id: null
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-6-bu_et_p1"
     story_points: 8
     epic_id: "EPIC-005"
     priority: "must"
     dependencies: []
     acceptance_criteria: { total: 4, validated: 0 }
-    tasks: { total: 0, completed: 0, list: [] }
-    history: []
+    tasks:
+      total: 11
+      completed: 0
+      list: ["TASK-259", "TASK-260", "TASK-261", "TASK-262", "TASK-263", "TASK-264", "TASK-265", "TASK-266", "TASK-267", "TASK-268", "TASK-269"]
+      status:
+        TASK-259: "to-do"
+        TASK-260: "to-do"
+        TASK-261: "to-do"
+        TASK-262: "to-do"
+        TASK-263: "to-do"
+        TASK-264: "to-do"
+        TASK-265: "to-do"
+        TASK-266: "to-do"
+        TASK-267: "to-do"
+        TASK-268: "to-do"
+        TASK-269: "to-do"
+    history:
+      - timestamp: "2026-12-30T11:00:00Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Refonte de la fiche projet reportée par la pré-clôture du sprint 5"
+      - timestamp: "2026-12-30T17:23:38Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-6-bu_et_p1 (/bear-workflow:start 6)"
+  US-041:
+    title: "Corriger les écarts de la démonstration du sprint 5"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-6-bu_et_p1"
+    story_points: 2
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: ["US-018", "US-019", "US-039"]
+    acceptance_criteria:
+      total: 4
+      validated: 0
+    tasks:
+      total: 6
+      completed: 0
+      list: ["TASK-253", "TASK-254", "TASK-255", "TASK-256", "TASK-257", "TASK-258"]
+      status:
+        TASK-253: "to-do"
+        TASK-254: "to-do"
+        TASK-255: "to-do"
+        TASK-256: "to-do"
+        TASK-257: "to-do"
+        TASK-258: "to-do"
+    history:
+      - timestamp: "2026-12-30T17:23:38Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 6 (écarts de la démonstration du sprint 5)"
+      - timestamp: "2026-12-30T17:23:38Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-6-bu_et_p1 (/bear-workflow:start 6)"
 archived_sprints:
   sprint-1-walking_skeleton:
     name: "Walking skeleton"
@@ -187,6 +311,27 @@ archived_sprints:
       US-018: { status: "done", points: 5, merged_at: "2026-12-30T12:50:30Z", merge_sha: "84740938724c65481436413dcd4b37eb749db79b", pr: 17 }
       US-019: { status: "done", points: 5, merged_at: "2026-12-30T12:50:30Z", merge_sha: "84740938724c65481436413dcd4b37eb749db79b", pr: 17 }
 cross_cutting_tasks:
+  TASK-247:
+    title: "Dépendances des connecteurs : http-client, scheduler, SDK Anthropic"
+    status: "to-do"
+  TASK-248:
+    title: "Outil de vérification mobile à 375 px, en clair et en sombre"
+    status: "to-do"
+  TASK-249:
+    title: "Pré-clôture à mi-sprint : audits, mises à jour, écarts aux maquettes"
+    status: "to-do"
+  TASK-250:
+    title: "Vérification mobile des écrans livrés (375 px, clair et sombre)"
+    status: "to-do"
+  TASK-251:
+    title: "Pré-clôture finale avant la PR : audits, mises à jour, écarts aux maquettes"
+    status: "to-do"
+  TASK-252:
+    title: "Revue des actions de la rétro du sprint 5"
+    status: "to-do"
+  TASK-307:
+    title: "Démonstration du sprint sur demo après merge"
+    status: "to-do"
   TASK-193:
     title: "Contextes Behat chargés par motif"
     status: "done"

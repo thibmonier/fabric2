@@ -42,4 +42,4 @@ phases:
     status: in-progress  # sprint-1-walking_skeleton clôturé le 2026-12-28 (18/18 pts) ; sprint-2-fiche_projet démarré le 2026-12-28 (29 pts)
 
 next_action: "Valider la préparation du sprint 5 (alertes et accueils), puis implémenter : transverses et US-016 en premier"
-next_command: "/bear-workflow:start 6"
+next_command: "/bear-gate:check sprint 6"
