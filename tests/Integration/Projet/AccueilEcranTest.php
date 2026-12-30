@@ -36,7 +36,7 @@ final class AccueilEcranTest extends WebTestCase
         $this->troisProjets();
         $this->ouvrir('camille-cp');
 
-        self::assertSelectorTextContains('[data-accueil=CP] h1', 'Vos 3 projets');
+        self::assertSelectorTextContains('[data-accueil=CP] h1', 'Aucune alerte sur vos 3 projets');
         // Atterrissages 110 + 105 + 95 = 310 j pour 300 j vendus.
         self::assertStringContainsString('+3,33 %', $this->texte('[data-kpi=derive]'));
         self::assertStringContainsString('310,00 j à terminaison pour 300,00 j vendus', $this->texte('[data-kpi=derive]'));

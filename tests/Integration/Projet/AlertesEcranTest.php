@@ -85,7 +85,7 @@ final class AlertesEcranTest extends WebTestCase
 
         self::assertCount(8, $this->client->getCrawler()->filter('[data-alertes-ouvertes] [data-alerte]'));
         self::assertCount(1, $this->client->getCrawler()->filter('[data-alertes-closes] [data-alerte-close]'));
-        self::assertStringContainsString('8 alertes affichées sur 8', $this->client->getCrawler()->filter('[role=status]')->text());
+        self::assertStringContainsString('8 alertes affichées sur 8', $this->client->getCrawler()->filter('[data-alertes-compte]')->text());
 
         $this->client->request('GET', '/alertes?gravite=critique');
         self::assertCount(3, $this->client->getCrawler()->filter('[data-alertes-ouvertes] [data-alerte]'));

@@ -21,6 +21,7 @@ final class AlertesApiTest extends WebTestCase
     use ResetDatabase;
 
     private KernelBrowser $client;
+    private BaseProjets $projets;
     private BaseAlertes $alertes;
     private string $a;
     private string $b;
@@ -33,10 +34,10 @@ final class AlertesApiTest extends WebTestCase
         UtilisateurFactory::createOne(['code' => 'dominique-dp', 'nom' => 'Dominique', 'role' => Role::Directeur]);
         UtilisateurFactory::createOne(['code' => 'admin', 'nom' => 'Admin', 'role' => Role::Administrateur]);
         $connexion = self::getContainer()->get(Connection::class);
-        $projets = new BaseProjets($connexion);
+        $this->projets = new BaseProjets($connexion);
         $this->alertes = new BaseAlertes($connexion);
-        $this->a = $projets->creerProjet('camille-cp', '100000', '100');
-        $this->b = $projets->creerProjet('camille-cp', '100000', '100');
+        $this->a = $this->projets->creerProjet('camille-cp', '100000', '100');
+        $this->b = $this->projets->creerProjet('camille-cp', '100000', '100');
     }
 
     public function testLaListeDesAlertesOuvertesEstTrieeEtExpliquee(): void
@@ -58,7 +59,7 @@ final class AlertesApiTest extends WebTestCase
 
     public function testLeDetailEstRefuseSurLAlerteDUnAutreProjet(): void
     {
-        $autre = (new BaseProjets(self::getContainer()->get(Connection::class)))->creerProjet('alex-cp', '100000', '100');
+        $autre = $this->projets->creerProjet('alex-cp', '100000', '100');
         $id = $this->alertes->ouvrir($autre, 'derive_budget', 'rouge', '2027-01-03');
         $this->session('camille-cp');
 
@@ -88,7 +89,7 @@ final class AlertesApiTest extends WebTestCase
 
         $accueil = $this->json('/api/v1/accueil');
 
-        self::assertSame('chef_de_projet', $accueil['profil']);
+        self::assertSame('CP', $accueil['profil']);
         self::assertSame(2, $accueil['projets']);
         self::assertIsArray($accueil['alertes']);
         self::assertSame(8, $accueil['alertes']['total']);
