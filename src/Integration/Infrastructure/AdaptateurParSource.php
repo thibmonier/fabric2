@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Integration\Infrastructure;
 
 use App\Integration\Domain\LotImport;
+use App\Integration\Domain\Source;
 use App\Integration\Domain\SourceAdapter;
 use App\Integration\Domain\TypeObjet;
 use App\Integration\Infrastructure\Csv\CsvSourceAdapter;
@@ -18,8 +19,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 #[AsAlias(SourceAdapter::class)]
 final readonly class AdaptateurParSource implements SourceAdapter
 {
-    public const string SOURCE_FLOAT = 'float_api';
-
     public function __construct(
         #[Autowire(service: CsvSourceAdapter::class)]
         private SourceAdapter $csv,
@@ -35,7 +34,7 @@ final readonly class AdaptateurParSource implements SourceAdapter
 
     public function lire(string $emplacement, string $source, TypeObjet $type): LotImport
     {
-        return self::SOURCE_FLOAT === $source
+        return Source::FLOAT_API === $source
             ? $this->float->lire($emplacement, $source, $type)
             : $this->csv->lire($emplacement, $source, $type);
     }

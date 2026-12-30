@@ -8,6 +8,7 @@ use App\Integration\Domain\Anomalie;
 use App\Integration\Domain\Import;
 use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\Source;
+use App\Integration\Domain\StatutImport;
 
 final class ImportsEnMemoire implements ImportRepository
 {
@@ -57,6 +58,17 @@ final class ImportsEnMemoire implements ImportRepository
     public function derniers(int $nombre): array
     {
         return \array_slice(array_reverse(array_values($this->imports)), 0, $nombre);
+    }
+
+    public function dernierDeLaSource(string $code, bool $appliqueSeulement = false): ?Import
+    {
+        foreach ($this->derniers(\count($this->imports)) as $import) {
+            if ($import->source->code === $code && (!$appliqueSeulement || StatutImport::Applique === $import->statut)) {
+                return $import;
+            }
+        }
+
+        return null;
     }
 
     public function ajouterAnomalies(Import $import, array $problemes): void

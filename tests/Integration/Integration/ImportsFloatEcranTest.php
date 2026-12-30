@@ -41,7 +41,7 @@ final class ImportsFloatEcranTest extends WebTestCase
         self::assertSelectorTextContains('[data-source-float]', 'Lecture seule');
         self::assertSelectorTextContains('[data-source-float]', 'Aucun import');
         self::assertSelectorTextContains('[data-source-float]', 'Chaque jour à 06:00 (Europe/Paris)');
-        self::assertSelectorExists('[data-source-float] button:contains("Lancer l\'import Float")');
+        self::assertSelectorExists('[data-source-float] button:contains("Lancer l’import Float")');
     }
 
     public function testLeFormulaireDeDepotNeProposePasLaSourceFloat(): void
@@ -56,7 +56,7 @@ final class ImportsFloatEcranTest extends WebTestCase
     {
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'admin']);
         $this->client->request('GET', '/imports');
-        $this->client->submit($this->client->getCrawler()->filter('[data-source-float]')->selectButton('Lancer l\'import Float')->form());
+        $this->client->submit($this->client->getCrawler()->filter('[data-source-float]')->selectButton('Lancer l’import Float')->form());
 
         self::assertResponseRedirects('/imports', 303);
         $this->client->followRedirect();
@@ -72,8 +72,8 @@ final class ImportsFloatEcranTest extends WebTestCase
 
         self::assertSelectorTextContains('[data-source-float] [role=alert]', 'Float');
         self::assertSelectorTextContains('[data-source-float]', 'Dernier import rejeté');
-        self::assertSelectorExists('[data-source-float] button:contains("Relancer l\'import Float")');
-        self::assertSelectorNotExists('[data-source-float] button:contains("Lancer l\'import Float")');
+        self::assertSelectorExists('[data-source-float] button:contains("Relancer l’import Float")');
+        self::assertSelectorNotExists('[data-source-float] button:contains("Lancer l’import Float")');
     }
 
     public function testLeTableauDeSuiviDefileSurUnPetitEcranEtNommeLOrigineFloat(): void

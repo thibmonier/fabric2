@@ -9,6 +9,7 @@ namespace App\Integration\Application;
 use App\Integration\Domain\Import;
 use App\Integration\Domain\ImportEnCours;
 use App\Integration\Domain\ImportRepository;
+use App\Integration\Domain\Source;
 use App\Integration\Domain\SourceInconnue;
 use App\Integration\Domain\SourceRepository;
 use App\Integration\Domain\TypeObjet;
@@ -20,7 +21,7 @@ use App\Shared\Domain\Horloge;
  */
 final readonly class LancerImportFloatHandler
 {
-    public const string SOURCE = 'float_api';
+    public const string SOURCE = Source::FLOAT_API;
     /** L'emplacement est symbolique : l'adaptateur Float ne lit aucun fichier. */
     public const string EMPLACEMENT = 'float://api';
 

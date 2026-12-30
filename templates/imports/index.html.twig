@@ -1,11 +1,58 @@
-{# Story: US-002, US-016, US-036 — maquette imports : dépôt en ligne et tableau de suivi (statut icône + texte). #}
+{# Story: US-002, US-016, US-024, US-036 — maquette imports : dépôt en ligne et tableau de suivi (statut icône + texte). #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Imports · Pilotage de La Fabrique{% endblock %}
 
 {% block contenu %}
     <div class="page">
-        <twig:TitrePage titre="Imports" sousTitre="Déposez un fichier CSV, puis suivez son traitement" />
+        <twig:TitrePage titre="Imports" sousTitre="Déposez un fichier CSV ou lancez l’import de Float, puis suivez son traitement" />
+
+        {# Source Float (US-024, maquettes imports-float*) : lecture seule ; le dernier import appliqué reste celui des chiffres tant qu'un import échoue. #}
+        {% set dernier = float.dernier %}
+        {% set applique = float.dernierApplique %}
+        <div class="page__rangee">
+        <twig:Carte titre="Float" idTitre="titre-float" data-source-float>
+            <p class="source__etat">
+                {% if dernier is null %}
+                    <twig:Badge etat="neutre" libelle="Aucun import" />
+                {% elseif float.rejete %}
+                    <twig:Badge etat="critique" libelle="Dernier import rejeté" />
+                {% elseif dernier.statut == 'applique' or dernier.statut == 'deja_applique' %}
+                    <twig:Badge etat="sous_controle" libelle="Dernier import appliqué" />
+                {% else %}
+                    <twig:BadgeImport :statut="dernier.statut" :libelle="dernier.libelleStatut" />
+                {% endif %}
+            </p>
+            {% if float.rejete %}
+                <twig:Bandeau etat="erreur" role="alert"><strong>L’import Float a été rejeté.</strong> Float a refusé la connexion (jeton refusé, erreur 401) ou n’a pas répondu : la cause est au journal du serveur. Le jeton n’est ni affiché ni journalisé. Faites poser un nouveau jeton sur le serveur si besoin, puis relancez l’import.</twig:Bandeau>
+            {% endif %}
+            <dl class="source__details">
+                <div><dt>Type de source</dt><dd>API <span class="puce"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>Lecture seule</span></dd></div>
+                <div>
+                    <dt>Dernier import</dt>
+                    <dd>
+                        {% if dernier is null %}
+                            Aucun import pour le moment
+                        {% else %}
+                            {{ dernier.recuLe|date('d/m · H:i', 'Europe/Paris') }} · {{ dernier.libelleStatut|lower }}
+                            {%- if dernier.statut == 'applique' %} · {{ dernier.lignes }} affectations lues, {{ dernier.nombreAnomalies }} anomalie{{ dernier.nombreAnomalies > 1 ? 's' }}{% endif %}
+                            {% if float.rejete %}
+                                <br><span class="source__note">
+                                    {% if applique %}Dernier import appliqué : {{ applique.appliqueLe|date('d/m · H:i', 'Europe/Paris') }}, {{ applique.lignes }} affectations. Les chiffres restent ceux de cet import.{% else %}Aucun import appliqué : les chiffres de Float sont absents.{% endif %}
+                                </span>
+                            {% endif %}
+                        {% endif %}
+                    </dd>
+                </div>
+                <div><dt>Import planifié</dt><dd>Chaque jour à 06:00 (Europe/Paris) · prochain : {{ float.prochain|date('d/m \\à H:i', 'Europe/Paris') }}</dd></div>
+                <div><dt>Accès à Float</dt><dd>Lecture seule : l’application n’écrit jamais dans Float. Jeton conservé sur le serveur, jamais affiché.</dd></div>
+            </dl>
+            <form method="post" action="{{ path('imports_float') }}" class="source__action">
+                <input type="hidden" name="_csrf_token" value="{{ jetonFloat }}">
+                <button class="bouton bouton--principal bouton--icone" type="submit"><twig:IconeTeleverser :taille="16" />{{ float.rejete ? 'Relancer l’import Float' : 'Lancer l’import Float' }}</button>
+                <span class="aide">Réservé à l’administrateur · l’import est lancé en arrière-plan, le suivi ci-dessous se met à jour.</span>
+            </form>
+        </twig:Carte>
 
         <twig:Carte titre="Déposer un fichier" sousTitre="Un fichier CSV par import. Un fichier déjà appliqué est reconnu et ignoré." idTitre="titre-depot">
             {% if erreur %}
@@ -48,6 +95,7 @@
                 <span id="aide-fichier" class="aide formulaire__aide">UTF-8, séparateur « ; », 10 Mo au plus, un seul type d'objets par fichier. Format : docs/format-commun.md.</span>
             </form>
         </twig:Carte>
+        </div>
 
         <twig:Carte titre="Suivi des imports" sousTitre="Du plus récent au plus ancien" idTitre="titre-recents">
             {% if imports is empty %}
@@ -72,7 +120,7 @@
                                 <th scope="row">{{ import.recuLe|date('d/m · H:i', 'Europe/Paris') }}</th>
                                 <td>{{ import.source }}</td>
                                 <td>{{ import.type }}</td>
-                                <td data-fichier>{{ import.nomFichier ?? '—' }}</td>
+                                <td data-fichier>{{ import.nomFichier ?? (import.codeSource == 'float_api' ? 'API Float' : '—') }}</td>
                                 <td class="import-statut"><twig:BadgeImport :statut="import.statut" :libelle="import.libelleStatut" /></td>
                                 <td class="nombre">{{ import.termine ? import.lignes : '—' }}</td>
                                 <td>{{ import.termine ? import.nombreAnomalies : '—' }}</td>

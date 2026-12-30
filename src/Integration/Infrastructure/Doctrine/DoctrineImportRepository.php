@@ -65,6 +65,21 @@ final readonly class DoctrineImportRepository implements ImportRepository
         return $this->entityManager->getRepository(Import::class)->findBy([], ['recuLe' => 'DESC'], $nombre);
     }
 
+    public function dernierDeLaSource(string $code, bool $appliqueSeulement = false): ?Import
+    {
+        $requete = $this->entityManager->createQueryBuilder()
+            ->select('i')->from(Import::class, 'i')->join('i.source', 's')
+            ->where('s.code = :code')->setParameter('code', $code)
+            ->orderBy('i.recuLe', 'DESC')->setMaxResults(1);
+        if ($appliqueSeulement) {
+            $requete->andWhere('i.statut = :statut')->setParameter('statut', StatutImport::Applique);
+        }
+
+        $import = $requete->getQuery()->getOneOrNullResult();
+
+        return $import instanceof Import ? $import : null;
+    }
+
     // Insertion directe : des milliers d'anomalies ne doivent pas encombrer l'unité de travail de l'ORM.
     public function ajouterAnomalies(Import $import, array $problemes): void
     {

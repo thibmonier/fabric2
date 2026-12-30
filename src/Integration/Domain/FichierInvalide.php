@@ -56,6 +56,11 @@ final class FichierInvalide extends \DomainException
         return new self('Aucun fichier n\'a été reçu.');
     }
 
+    public static function sourceSansFichier(string $libelle): self
+    {
+        return new self(\sprintf('La source « %s » est lue par son API : on n\'y dépose pas de fichier, lancez l\'import depuis sa carte.', $libelle));
+    }
+
     /** Import par API (Float) : la source n'a pas pu être lue ; la cause précise est dans le journal, jamais le jeton. */
     public static function sourceInaccessible(string $source): self
     {

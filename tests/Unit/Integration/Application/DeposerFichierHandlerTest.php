@@ -204,7 +204,7 @@ final class DeposerFichierHandlerTest extends TestCase
     public function testUnFichierNePeutPasEtreDeposeSurLaSourceFloat(): void
     {
         $sources = new class implements \App\Integration\Domain\SourceRepository {
-            public function parCode(string $code): ?\App\Integration\Domain\Source
+            public function parCode(string $code): \App\Integration\Domain\Source
             {
                 return new \App\Integration\Domain\Source('s', $code, 'API Float');
             }

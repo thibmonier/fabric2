@@ -42,6 +42,9 @@ final readonly class DeposerFichierHandler
     public function __invoke(DeposerFichier $commande): string
     {
         $source = $this->sources->parCode($commande->source) ?? throw SourceInconnue::pourCode($commande->source);
+        if ($source->estUneApi()) {
+            throw FichierInvalide::sourceSansFichier($source->libelle);
+        }
         $type = TypeObjet::tryFrom($commande->type) ?? throw FichierInvalide::typeInconnu($commande->type);
         $this->adaptateur->verifier($commande->cheminTemporaire, $type);
         if ($this->imports->enCoursPour($source)) {

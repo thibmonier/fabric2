@@ -19,6 +19,6 @@ final class PlanningImports implements ScheduleProviderInterface
 {
     public function getSchedule(): Schedule
     {
-        return (new Schedule())->add(RecurringMessage::every('1 day', new LancerImportFloat(), from: new \DateTimeImmutable('2027-01-01 06:00:00', new \DateTimeZone('Europe/Paris'))));
+        return (new Schedule())->add(RecurringMessage::every('1 day', new LancerImportFloat(), from: new \DateTimeImmutable('2027-01-01 ' . LancerImportFloat::HEURE, new \DateTimeZone(LancerImportFloat::FUSEAU))));
     }
 }
