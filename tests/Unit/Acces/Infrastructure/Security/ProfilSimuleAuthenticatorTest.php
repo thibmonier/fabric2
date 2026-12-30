@@ -13,18 +13,22 @@ use App\Tests\Support\InMemoryUtilisateurRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
+use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\CsrfTokenBadge;
 
 final class ProfilSimuleAuthenticatorTest extends TestCase
 {
-    private function authenticator(bool $actif = true): ProfilSimuleAuthenticator
+    private function authenticator(bool $actif = true, int $tentatives = 1000): ProfilSimuleAuthenticator
     {
         $utilisateurs = new InMemoryUtilisateurRepository(new Utilisateur('camille-cp', 'Camille', Role::ChefDeProjet));
+        $limiteur = new RateLimiterFactory(['id' => 'connexion', 'policy' => 'sliding_window', 'limit' => $tentatives, 'interval' => '1 minute'], new InMemoryStorage());
 
-        return new ProfilSimuleAuthenticator(new OuvrirSessionHandler(new ProfilSimuleIdentityProvider($utilisateurs)), $actif);
+        return new ProfilSimuleAuthenticator(new OuvrirSessionHandler(new ProfilSimuleIdentityProvider($utilisateurs)), $actif, $limiteur);
     }
 
     /** @return iterable<string, array{string, string, bool, bool}> */
@@ -110,6 +114,29 @@ final class ProfilSimuleAuthenticatorTest extends TestCase
         $passport = $this->authenticator()->authenticate(Request::create('https://fabrique.example/api/v1/session', 'POST', server: $entetes, content: '{"profil":"camille-cp"}'));
 
         self::assertFalse($passport->hasBadge(CsrfTokenBadge::class));
+    }
+
+    public function testLesTentativesDeConnexionSontLimiteesParAdresse(): void
+    {
+        $authenticator = $this->authenticator(tentatives: 2);
+        $requete = static fn(string $ip): Request => Request::create('/connexion', 'POST', ['profil' => 'camille-cp', '_csrf_token' => 'j'], server: ['REMOTE_ADDR' => $ip]);
+        $authenticator->authenticate($requete('203.0.113.1'));
+        $authenticator->authenticate($requete('203.0.113.1'));
+
+        $autreAdresse = $authenticator->authenticate($requete('203.0.113.2'));
+
+        self::assertNotNull($autreAdresse);
+        $this->expectException(TooManyLoginAttemptsAuthenticationException::class);
+        $authenticator->authenticate($requete('203.0.113.1'));
+    }
+
+    public function testUneConnexionLimiteeRepond429EnProblemJsonPourLApi(): void
+    {
+        $reponse = $this->authenticator()->onAuthenticationFailure(Request::create('/api/v1/session', 'POST'), new TooManyLoginAttemptsAuthenticationException(1));
+
+        self::assertSame(429, $reponse->getStatusCode());
+        self::assertSame('application/problem+json', $reponse->headers->get('Content-Type'));
+        self::assertNotNull($reponse->headers->get('Retry-After'));
     }
 
     public function testLeSuccesRedirigeVersLAccueilPourLEcranEtContinuePourLApi(): void
