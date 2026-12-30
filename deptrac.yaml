@@ -72,6 +72,10 @@ deptrac:
         - name: Symfony
           collectors:
               - { type: classLike, value: '^Symfony\\' }
+        # PSR-3 : interface de journalisation (US-024, l'adaptateur Float journalise la cause d'un échec sans jeton).
+        - name: PsrLog
+          collectors:
+              - { type: classLike, value: '^Psr\\Log\\' }
         - name: Doctrine
           collectors:
               - { type: classLike, value: '^Doctrine\\' }
@@ -96,7 +100,7 @@ deptrac:
         AccesPresentation: [AccesDomain, AccesApplication, ProjetApplication, ProjetPresentation, StatistiquesApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
         IntegrationDomain: [SharedDomain]
         IntegrationApplication: [IntegrationDomain, SharedDomain, SharedApplication]
-        IntegrationInfrastructure: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine]
+        IntegrationInfrastructure: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine, PsrLog]
         IntegrationPresentation: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
         ProjetDomain: [SharedDomain]
         # La liste des projets porte les indicateurs de la fiche : ProjetApplication appelle le cas d'usage de Statistiques.
