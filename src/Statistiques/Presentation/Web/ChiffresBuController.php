@@ -37,6 +37,6 @@ final readonly class ChiffresBuController
         }
         $chiffre = array_find($donnees->chiffres, static fn($c): bool => $c->code === $code->value) ?? throw new NotFoundHttpException('Chiffre inconnu.');
 
-        return new Response($this->twig->render('bu/chiffre.html.twig', ['donnees' => $donnees, 'vue' => new ChiffreBuVue($chiffre, $code->source())]));
+        return new Response($this->twig->render('bu/chiffre.html.twig', ['donnees' => $donnees, 'vue' => new ChiffreBuVue($chiffre, $code->source(), $donnees->joursOuvresEcoules < $donnees->joursOuvresDuMois)]));
     }
 }

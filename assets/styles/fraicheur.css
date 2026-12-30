@@ -1,0 +1,16 @@
+/* Mention de fraîcheur par source (US-023) : une ligne qui passe à la ligne quand la place manque. Seuls les jetons de theme.css. */
+.fraicheur {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.fraicheur__source {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}

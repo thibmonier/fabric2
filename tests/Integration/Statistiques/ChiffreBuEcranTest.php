@@ -54,6 +54,22 @@ final class ChiffreBuEcranTest extends WebTestCase
         self::assertSame(1, $this->client->getCrawler()->filter('a[href="/accueil"]')->reduce(static fn($n): bool => str_contains($n->text(), 'Retour à l'))->count());
     }
 
+    public function testLeDetailDuTaceExpliqueSesJoursDisponiblesEnPhraseLisible(): void
+    {
+        $this->ouvrir('dominique-dp', 'tace');
+
+        self::assertStringContainsString('Effectif × jours ouvrés écoulés, moins les congés (source Float)', $this->texte('[data-calcul-precision]'));
+    }
+
+    public function testLeDetailDitSesSourcesParLeurNomAvecLaMentionDeFraicheur(): void
+    {
+        $this->ouvrir('dominique-dp', 'tace');
+
+        $sources = $this->texte('[data-fraicheur]');
+        self::assertStringContainsString('Everwin', $sources);
+        self::assertStringContainsString('Float', $sources);
+    }
+
     public function testLeDetailDuCaProduitDitSaFourchetteDeCible(): void
     {
         $this->ouvrir('dominique-dp', 'ca_produit');

@@ -5,8 +5,7 @@ Fonctionnalité: Chiffres de pilotage de la BU
   En tant que directeur de projets
   Je veux les chiffres du mois avec leur cible, leur tendance et leur formule
 
-  # Scénarios de l'API et du handler partagé avec l'écran. Le bloc de l'accueil du directeur (TASK-278), le détail d'un chiffre (TASK-279)
-  # et la parité écran/API attendent la maquette validée par le PO (TASK-270) : leurs scénarios s'ajouteront ici, avec leurs phrases « sur les chiffres de la BU, … ».
+  # Scénarios de l'API et de l'écran (bloc de l'accueil du directeur, détail d'un chiffre) : mêmes handler et même droit.
 
   Contexte:
     Soit les profils de démonstration chargés
@@ -69,3 +68,39 @@ Fonctionnalité: Chiffres de pilotage de la BU
     Soit je suis connecté avec le profil "Dominique"
     Quand sur les chiffres de la BU, je consulte les chiffres de "2999-01"
     Alors sur les chiffres de la BU, l'API répond 422
+
+  Scénario: CA-1 L'accueil du directeur montre les huit tuiles dans l'ordre de la maquette, chacune avec son détail
+    Soit je suis connecté avec le profil "Dominique"
+    Quand sur les chiffres de la BU, j'ouvre l'accueil
+    Alors sur les chiffres de la BU, l'accueil montre les tuiles "tace, intercontrat, conges, ca_produit, marge, tjm_realise, carnet, facturation"
+    Et sur les chiffres de la BU, la tuile "tace" renvoie vers son détail
+    Et sur les chiffres de la BU, la tuile "facturation" renvoie vers son détail
+
+  Scénario: CA-5 Sans import, la tuile dit « Non disponible » et ne montre aucun chiffre
+    Soit je suis connecté avec le profil "Dominique"
+    Quand sur les chiffres de la BU, j'ouvre l'accueil
+    Alors sur les chiffres de la BU, la tuile "carnet" dit "Non disponible"
+    Et sur les chiffres de la BU, la tuile "carnet" dit "Everwin : aucun import"
+
+  Scénario: CA-4 Le chef de projet ne voit pas le bloc, ni le détail
+    Soit je suis connecté avec le profil "Camille"
+    Quand sur les chiffres de la BU, j'ouvre l'accueil
+    Alors sur les chiffres de la BU, l'accueil ne montre aucune tuile
+    Quand sur les chiffres de la BU, j'ouvre le détail de "tace" pour le mois dernier
+    Alors sur les chiffres de la BU, la page répond 403
+
+  Scénario: CA-2 et CA-3 Le détail d'un TACE de 80 % dit sous la cible, la tendance sur six mois et la formule
+    Soit je suis connecté avec le profil "Dominique"
+    Et sur les chiffres de la BU, 4 personnes facturables ont un TACE de 80 % le mois dernier
+    Quand sur les chiffres de la BU, j'ouvre le détail de "tace" pour le mois dernier
+    Alors sur les chiffres de la BU, la page répond 200
+    Et sur les chiffres de la BU, le détail dit "Sous la cible de 85 %"
+    Et sur les chiffres de la BU, le détail montre une tendance de 6 mois
+    Et sur les chiffres de la BU, le détail dit "Formule"
+
+  @api
+  Scénario: Le TJM réalisé est masqué avec le CA produit et la marge
+    Soit je suis connecté avec le profil "Administrateur démo"
+    Et sur les chiffres de la BU, 4 personnes facturables ont un TACE de 90 % le mois dernier
+    Quand sur les chiffres de la BU, je consulte le mois dernier
+    Alors sur les chiffres de la BU, le chiffre "tjm_realise" est masqué avec un motif

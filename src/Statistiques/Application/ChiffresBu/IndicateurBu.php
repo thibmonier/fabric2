@@ -79,7 +79,8 @@ enum IndicateurBu: string
     /** Vrai quand le chiffre révélerait le coût d'une personne : il passe par le masquage des coûts (US-008). */
     public function revelerCout(): bool
     {
-        return self::CaProduit === $this || self::Marge === $this;
+        // Le TJM × ses jours valorisés redonne le CA produit : il se masque avec lui.
+        return self::CaProduit === $this || self::Marge === $this || self::TjmRealise === $this;
     }
 
     public function valeur(MoisChiffres $mois): ?Quantite
