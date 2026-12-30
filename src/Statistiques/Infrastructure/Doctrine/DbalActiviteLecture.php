@@ -11,16 +11,12 @@ use App\Statistiques\Domain\ActivitePersonneSemaine;
 use App\Statistiques\Domain\Quantite;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
-use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
  * shortcut: pas de table `fait_quotidien_personne` ; la requête lit `affectation`, `absence` et `collaborateur` à chaque appel
  * (une ligne par personne facturable et par semaine). À reprendre dans une table de faits si elle dépasse 200 ms (mesurée par ActiviteDbalTest).
  */
 #[AsAlias(ActiviteLecture::class)]
-#[AutoconfigureTag('app.table_dbal', ['table' => 'affectation'])]
-#[AutoconfigureTag('app.table_dbal', ['table' => 'absence'])]
-#[AutoconfigureTag('app.table_dbal', ['table' => 'collaborateur'])]
 final readonly class DbalActiviteLecture implements ActiviteLecture
 {
     public function __construct(private Connection $connexion) {}

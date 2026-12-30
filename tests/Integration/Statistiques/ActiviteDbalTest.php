@@ -44,7 +44,7 @@ final class ActiviteDbalTest extends KernelTestCase
         $parCategorie = array_map(static fn($l): string => $l->semaine->format('m-d') . ' ' . $l->categorie()->value, $lignes);
         sort($parCategorie);
         self::assertSame(['01-04 ferme', '01-04 sans_mission', '01-11 conges', '01-11 provisoire'], $parCategorie);
-        $provisoire = array_values(array_filter($lignes, static fn($l): bool => CategorieActivite::Provisoire === $l->categorie()))[0];
+        $provisoire = array_values(array_filter($lignes, static fn($l): bool => CategorieActivite::Provisoire === $l->categorie()))[0] ?? self::fail('Une ligne provisoire attendue.');
         self::assertSame('3.50', $provisoire->provisoire->enTexte(), 'Les affectations de la semaine s\'additionnent.');
         self::assertSame('5.00', $provisoire->capacite->enTexte());
     }

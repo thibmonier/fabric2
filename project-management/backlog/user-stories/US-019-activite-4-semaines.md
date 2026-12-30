@@ -40,6 +40,7 @@
 - Population : les personnes facturables (`collaborateur.facturable`) ; les non facturables n'entrent dans aucun effectif ni dans le taux (CA-5).
 - Fenêtre : les 4 semaines qui suivent la semaine courante (lundi suivant, fuseau Europe/Paris, horloge injectée) ; `semaines` de 1 à 12 dans l'API.
 - Chaque personne facturable tombe dans une seule catégorie par semaine : en congés (absence ≥ capacité hebdomadaire), sinon ferme (au moins un jour ferme), sinon provisoire, sinon sans mission.
+- Sans aucune affectation sur la fenêtre, le staffing est réputé non importé : les effectifs restent dits, mais aucun taux ni alerte (jamais un 100 % inventé) et la carte affiche « Aucune donnée de staffing ».
 - Taux d'intercontrat = sans mission ÷ (facturables − en congés), au centième ; aucun taux quand personne n'est disponible.
 
 ## Critères d'Acceptation
@@ -101,6 +102,7 @@ Maquette : section « Staffing et ressources » de `design/maquettes/accueil-dir
 - Le sous-titre indique « Activité des N personnes… » avec N = personnes facturables ; le lien « Analyser le staffing » n'existe pas encore (pas d'écran), il n'est pas affiché.
 - Le graphique est un ECharts en barres empilées horizontales (la maquette dessine un SVG à la main) ; le taux de chaque semaine et son niveau (« à surveiller », « critique ») sont dits dans l'étiquette et dans le tableau de données, jamais par la seule couleur.
 - Le tableau de données est replié derrière le graphique quand JavaScript est actif, ouvert sinon.
+- Libellés de semaine « S4 · 25/01 » (la maquette écrit « 25 janv. ») ; taux affiché à une décimale dans le KPI et la tuile (maquette), au centième dans le tableau.
 - Les effectifs sont des personnes (la maquette parle d'« affectations fermes » pour des effectifs de personnes) ; aucun motif d'absence nulle part (CA-4).
 
 ## Tasks
@@ -119,8 +121,8 @@ _Les statuts des tasks sont suivis dans `.bmad/sprint-status.yaml`._
 
 Voir [definition-of-done.md](../../definition-of-done.md).
 
-- [ ] Tous les critères d'acceptation validés (tests Behat ou PHPUnit par CA)
+- [x] Tous les critères d'acceptation validés (tests Behat ou PHPUnit par CA)
 - [ ] Code reviewé
-- [ ] Tests unitaires passent
-- [ ] Tests d'intégration passent (dont droits écran et API)
-- [ ] Documentation mise à jour (OpenAPI exporté)
+- [x] Tests unitaires passent
+- [x] Tests d'intégration passent (dont droits écran et API)
+- [x] Documentation mise à jour (OpenAPI exporté)
