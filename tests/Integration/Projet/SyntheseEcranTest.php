@@ -153,6 +153,46 @@ final class SyntheseEcranTest extends WebTestCase
         self::assertCount(1, $page->filter('textarea#synthese'));
     }
 
+    // Audit UX 2 et 3 : région d'annonce présente en permanence, focus sur la proposition, mention fidèle au pseudonymiseur.
+    public function testLaRegionDAnnonceEstPermanenteEtHorsDeToutConteneurMasque(): void
+    {
+        $this->ouvrir();
+
+        $page = $this->client->getCrawler();
+        self::assertCount(1, $page->filter('[data-annonce-synthese][aria-live=polite]'));
+        self::assertCount(0, $page->filter('[hidden] [data-annonce-synthese]'));
+        self::assertCount(0, $page->filter('[aria-busy=true]'));
+    }
+
+    public function testLeFocusVaALaPropositionDesQuElleApparait(): void
+    {
+        $this->ouvrir();
+        $this->appeler('proposerSynthese', []);
+
+        $page = $this->client->getCrawler();
+        self::assertCount(1, $page->filter('[data-controller~=focus-auto] #proposition'));
+        self::assertSame('-1', $page->filter('[data-controller~=focus-auto] #proposition')->attr('tabindex') ?? '-1');
+    }
+
+    public function testLaMentionDecritCeQueFaitLePseudonymiseur(): void
+    {
+        $this->ouvrir();
+
+        $texte = $this->client->getCrawler()->filter('[data-compteur-synthese]')->text();
+        self::assertStringNotContainsString('Jamais de nom', $texte);
+        self::assertStringContainsString('noms de personnes connues remplacés par un code', $texte);
+        self::assertStringContainsString('relisez avant de demander', $texte);
+    }
+
+    public function testLesChampsLibresSontBornesA2000Caracteres(): void
+    {
+        $this->ouvrir();
+
+        $page = $this->client->getCrawler();
+        self::assertSame('2000', $page->filter('textarea#justification')->attr('maxlength'));
+        self::assertSame('2000', $page->filter('textarea#synthese')->attr('maxlength'));
+    }
+
     public function testAucunStyleEnLigne(): void
     {
         $this->ouvrir();
