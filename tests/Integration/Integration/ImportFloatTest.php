@@ -57,6 +57,17 @@ final class ImportFloatTest extends KernelTestCase
         self::assertSame(1, $this->connexion()->fetchOne('SELECT COUNT(*) FROM affectation'));
     }
 
+    // CA-5 : un jeton refusé rejette l'import, sans écrire ; le suivant peut démarrer (rien ne reste « en cours »).
+    public function testUnJetonRefuseRejetteLImportSansRienEcrireNiBloquerLeSuivant(): void
+    {
+        $import = $this->importerDepuisFloatQuiRefuse();
+
+        self::assertSame(StatutImport::Rejete, $import->statut);
+        self::assertSame(0, $this->connexion()->fetchOne('SELECT COUNT(*) FROM affectation'));
+        $source = self::getContainer()->get(SourceRepository::class)->parCode('float_api') ?? throw new \LogicException('float_api');
+        self::assertFalse(self::getContainer()->get(ImportRepository::class)->enCoursPour($source));
+    }
+
     private function poserLeReferentielDansLaSourceFloat(): void
     {
         $source = self::getContainer()->get(SourceRepository::class)->parCode('float_api') ?? throw new \LogicException('float_api est semée par migration.');
@@ -68,13 +79,25 @@ final class ImportFloatTest extends KernelTestCase
     /** @param list<AllocationFloat> $allocations */
     private function importerDepuisFloat(array $allocations): Import
     {
-        $float = new FloatSourceAdapter(new class($allocations) implements AffectationsFloat {
+        $float = new FloatSourceAdapter(new class ($allocations) implements AffectationsFloat {
             /** @param list<AllocationFloat> $allocations */
             public function __construct(private readonly array $allocations) {}
 
             public function allocations(): iterable
             {
                 return $this->allocations;
+            }
+        });
+
+        return $this->importer('float_api', TypeObjet::Affectations, new AdaptateurParSource(new CsvSourceAdapter(), $float));
+    }
+
+    private function importerDepuisFloatQuiRefuse(): Import
+    {
+        $float = new FloatSourceAdapter(new class implements AffectationsFloat {
+            public function allocations(): iterable
+            {
+                throw \App\Integration\Domain\JetonFloatRefuse::refuse();
             }
         });
 

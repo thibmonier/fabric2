@@ -55,4 +55,10 @@ final class FichierInvalide extends \DomainException
     {
         return new self('Aucun fichier n\'a été reçu.');
     }
+
+    /** Import par API (Float) : la source n'a pas pu être lue ; la cause précise est dans le journal, jamais le jeton. */
+    public static function sourceInaccessible(string $source): self
+    {
+        return new self(\sprintf('La source « %s » n\'a pas pu être lue : import rejeté, consulter le journal.', $source));
+    }
 }
