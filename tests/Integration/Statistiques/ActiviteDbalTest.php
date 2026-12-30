@@ -121,9 +121,14 @@ final class ActiviteDbalTest extends KernelTestCase
         }
 
         $this->lecture()->personnes(new \DateTimeImmutable('2027-01-04'), new \DateTimeImmutable('2027-01-04')); // échauffe la connexion : on mesure la requête, pas son ouverture
-        $debut = microtime(true);
-        $lignes = $this->lecture()->personnes(new \DateTimeImmutable('2027-01-04'), new \DateTimeImmutable('2027-01-25'));
-        $duree = (microtime(true) - $debut) * 1000;
+        // Meilleure de 5 mesures : la suite tourne sur 4 processus en parallèle, une seule mesure dépend de la charge de la machine.
+        $duree = \INF;
+        $lignes = [];
+        for ($essai = 0; $essai < 5; ++$essai) {
+            $debut = microtime(true);
+            $lignes = $this->lecture()->personnes(new \DateTimeImmutable('2027-01-04'), new \DateTimeImmutable('2027-01-25'));
+            $duree = min($duree, (microtime(true) - $debut) * 1000);
+        }
 
         self::assertCount(128, $lignes);
         self::assertLessThan(200, $duree, 'Budget du shortcut : pas de table de faits tant que la requête reste sous 200 ms.');
