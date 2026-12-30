@@ -12,6 +12,9 @@
         {% set applique = float.dernierApplique %}
         <div class="page__rangee">
         <twig:Carte titre="Float" idTitre="titre-float" data-source-float>
+            {% for idImport in app.flashes('import_float') %}
+                <twig:Bandeau data-flash-float>Import Float lancé : il est traité en arrière-plan. <a href="{{ path('imports_suivi', {id: idImport}) }}">Suivre cet import</a></twig:Bandeau>
+            {% endfor %}
             <p class="source__etat">
                 {% if dernier is null %}
                     <twig:Badge etat="neutre" libelle="Aucun import" />
@@ -49,8 +52,13 @@
             </dl>
             <form method="post" action="{{ path('imports_float') }}" class="source__action">
                 <input type="hidden" name="_csrf_token" value="{{ jetonFloat }}">
-                <button class="bouton bouton--principal bouton--icone" type="submit"><twig:IconeTeleverser :taille="16" />{{ float.rejete ? 'Relancer l’import Float' : 'Lancer l’import Float' }}</button>
-                <span class="aide">Réservé à l’administrateur · l’import est lancé en arrière-plan, le suivi ci-dessous se met à jour.</span>
+                {% if float.enCours %}
+                    {# aria-disabled et type="button" : le bouton reste atteignable au clavier et annonce pourquoi il ne fait rien. #}
+                    <button class="bouton bouton--principal bouton--icone" type="button" aria-disabled="true" aria-describedby="aide-float"><twig:IconeTeleverser :taille="16" />Import en cours…</button>
+                {% else %}
+                    <button class="bouton bouton--principal bouton--icone" type="submit" aria-describedby="aide-float"><twig:IconeTeleverser :taille="16" />{{ float.rejete ? 'Relancer l’import Float' : 'Lancer l’import Float' }}</button>
+                {% endif %}
+                <span class="aide" id="aide-float">Réservé à l’administrateur · l’import est lancé en arrière-plan ; rechargez la page pour voir son résultat.</span>
             </form>
         </twig:Carte>
 

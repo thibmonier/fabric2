@@ -33,3 +33,9 @@
   text-decoration: none;
   white-space: nowrap;
 }
+
+/* Bouton en attente : reste focalisable (aria-disabled) et dit pourquoi il ne fait rien. */
+.bouton[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

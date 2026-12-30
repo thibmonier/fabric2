@@ -95,10 +95,12 @@ final readonly class ImportsController
         }
 
         try {
-            ($this->lancerFloat)(new LancerImportFloat());
+            $id = ($this->lancerFloat)(new LancerImportFloat());
         } catch (ImportEnCours|SourceInconnue $erreur) {
             return $this->afficherDepot($erreur->getMessage(), $erreur instanceof ImportEnCours ? Response::HTTP_CONFLICT : Response::HTTP_UNPROCESSABLE_ENTITY);
         }
+
+        $requete->getSession()->getFlashBag()->add('import_float', $id);
 
         return new RedirectResponse('/imports', Response::HTTP_SEE_OTHER);
     }
