@@ -3,7 +3,7 @@
 - **Epic**: EPIC-005
 - **Points**: 8
 - **Priorité**: Must
-- **Sprint**: à planifier (sprint 6)
+- **Sprint**: sprint-6-bu_et_p1
 - **Origine**: revue des écarts aux maquettes avant la clôture du sprint 5 (30/12/2026)
 
 ## User Story

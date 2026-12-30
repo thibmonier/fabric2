@@ -3,7 +3,7 @@
 ## Métadonnées
 - **ID**: US-020
 - **EPIC**: EPIC-004
-- **Sprint**: sprint-6-bu_et_p1 (prévisionnel)
+- **Sprint**: sprint-6-bu_et_p1
 - **Statut**: suivi dans .bmad/sprint-status.yaml
 - **Points**: 8
 - **Priorité (MoSCoW)**: Must
@@ -25,7 +25,7 @@
 
 ## Conversation
 
-- Où sont saisies les cibles (TACE 85 %, CA 150–200 k€) au prototype ?
+- Où sont saisies les cibles (TACE 85 %, CA produit 240–320 k€, aligné sur la maquette `dashboard-finance`) au prototype ? → Table `seuil` historisée, semée par migration, modifiable sans redéploiement (décision du PO du 30/12/2026).
 - Mois en cours ou dernier mois clos ?
 
 ## Critères d'Acceptation

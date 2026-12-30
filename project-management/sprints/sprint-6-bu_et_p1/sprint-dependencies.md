@@ -2,12 +2,15 @@
 
 | Story | Dépend de | Où | Traitement |
 |-------|-----------|----|------------|
-| US-020 | US-008 | sprint 2 | doit être done avant le démarrage |
-| US-020 | US-019 | sprint 5 | doit être done avant le démarrage |
-| US-023 | US-002 | sprint 1 | doit être done avant le démarrage |
-| US-024 | US-002 | sprint 1 | doit être done avant le démarrage |
-| US-024 | US-004 | sprint 1 | doit être done avant le démarrage |
-| US-025 | US-011 | sprint 4 | doit être done avant le démarrage |
+| US-020 | US-008 | sprint 2 | livrée ✅ |
+| US-020 | US-019 | sprint 5 | livrée ✅ |
+| US-023 | US-002 | sprint 1 | livrée ✅ |
+| US-024 | US-002 | sprint 1 | livrée ✅ |
+| US-024 | US-004 | sprint 1 | livrée ✅ |
+| US-025 | US-011 | sprint 4 | livrée ✅ |
+| US-041 | US-018, US-019 | sprint 5 | livrées |
+| US-020 (écran) | US-041 | sprint 6 | fusion de US-041 d'abord (même gabarit) |
+| US-023 (écran) | US-040, US-020 | sprint 6 | écran de fraîcheur après leur fusion |
 
 ## Dépendances externes
 
