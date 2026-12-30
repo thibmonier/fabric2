@@ -77,11 +77,28 @@ THEN la réponse est 429 et l'appel n'est pas envoyé
 
 Port AssistantRedaction, adaptateur simulé en test et en démonstration sans fournisseur.
 
+## Décisions du PO (planification du 30/12)
+
+- API Anthropic, modèle `claude-opus-5-6` (`IA_MODELE`) ; appel réel seulement si `IA_ACTIVE=1` et `ANTHROPIC_API_KEY` présente, adaptateur simulé sinon (dev, test, demo ; jamais d'appel réel dans les tests).
+- Route retenue : `POST /api/v1/projets/{projetId}/points-hebdo/synthese` (le point n'existe pas avant sa publication, le chemin `/points-hebdo/{id}/synthese` de la fiche ne convient donc pas). Corps : le point en cours (`statutGlobal`, `cotations`, `justification`, `notes`). Réponse 200 : `etat` = `proposition_a_valider`, `libelle`, `texte`.
+- Données minimisées : niveaux et tendances, texte pseudonymisé ; ni projet, ni client, ni coût.
+- Le chef de projet relit et modifie la proposition avant publication ; l'auteur est enregistré à la publication du point (CA-2), pas à la proposition.
+- Plafond de 20 par jour compté en heure de Paris, y compris les appels en échec.
+
 ## Tasks
 
 | ID | Type | Description | Estimation |
 |----|------|-------------|------------|
-| - | - | Décomposition faite par `/bear-workflow:start 5` | - |
+| TASK-297 | DOC | ADR-011 : section « Synthèse IA » | fait |
+| TASK-298 | UX | Maquette du bloc Synthèse | à part |
+| TASK-299 | DB | Journal `appel_ia` (migration `Version20261231040000`) | fait |
+| TASK-300 | BE | Pseudonymiseur et consigne | fait |
+| TASK-301 | BE | Port, adaptateurs simulé et Anthropic | fait |
+| TASK-302 | BE | `ProposerSyntheseHandler` | fait |
+| TASK-303 | BE | API de proposition | fait |
+| TASK-304 | FE-WEB | Bouton et bloc Proposition (attend TASK-298) | à faire |
+| TASK-305 | TEST | Behat et parité écran/API (Behat attend TASK-304) | partiel : intégration API faite |
+| TASK-306 | REV | Revue DoD et fidélité | à faire |
 
 _Les statuts des tasks sont suivis dans `.bmad/sprint-status.yaml`._
 
