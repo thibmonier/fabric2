@@ -10,6 +10,10 @@ parameters:
     env(DEMO_ACCES_UTILISATEUR): ''
     env(DEMO_ACCES_MOT_DE_PASSE_HASH): ''
 
+    # US-025, synthèse IA : IA_ACTIVE=1 l'active (lue à chaque appel par EnvironnementIa) ; l'appel réel exige en plus ANTHROPIC_API_KEY (posée en environnement, jamais dans le dépôt).
+    env(IA_MODELE): 'claude-opus-5-6'
+    env(ANTHROPIC_API_KEY): ''
+
 services:
     _defaults:
         autowire: true
@@ -22,6 +26,11 @@ services:
     # Seul reste ici le port dont l'implémentation est dans l'Application, qui ne dépend pas de Symfony.
     App\Projet\Domain\ChiffresProjet: '@App\Projet\Application\PointHebdoNouveau\ChiffresViaIndicateurs'
     App\Projet\Domain\StatutCalculeProjets: '@App\Projet\Application\EvaluerRegles\EvaluationProjet'
+
+    # Un seul adaptateur de synthèse : réel si la clé existe, simulé sinon (IAG-08).
+    App\Projet\Domain\Ia\AssistantRedaction:
+        factory: ['App\Projet\Infrastructure\Ia\FabriqueAssistantRedaction', 'creer']
+        arguments: ['%env(ANTHROPIC_API_KEY)%', '%env(IA_MODELE)%']
 
     # Un nonce de CSP par requête : réinitialisé entre deux requêtes d'un même processus (worker, tests).
     App\Shared\Application\CspNonce:
@@ -56,6 +65,11 @@ services:
         tags: [messenger.message_handler]
     App\Projet\Application\EvaluerRegles\RecalculerProjetMessageHandler:
         tags: [messenger.message_handler]
+
+when@test:
+    services:
+        # Jamais d'appel réel en test, même si une clé traîne dans l'environnement ; l'instance simulée est celle que les tests relisent.
+        App\Projet\Domain\Ia\AssistantRedaction: '@App\Projet\Infrastructure\Ia\AssistantRedactionSimule'
 
 when@prod:
     parameters:

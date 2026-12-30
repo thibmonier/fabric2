@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Projet;
 
 use App\Projet\Domain\Ia\JournalAppelsIa;
-use App\Projet\Domain\Ia\PersonnesConnues;
+use App\Projet\Infrastructure\Ia\DbalJournalAppelsIa;
+use App\Projet\Infrastructure\Ia\DbalPersonnesConnues;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -40,17 +41,17 @@ final class DbalIaTest extends KernelTestCase
 
     public function testLesPersonnesConnuesSontLesCollaborateursParNomAffiche(): void
     {
-        (new BaseProjets($this->connexion()))->creerProjet();
-        (new BaseProjets($this->connexion()))->ajouterTemps((new BaseProjets($this->connexion()))->creerProjet(), null, '2026-12-01', '1');
+        $base = new BaseProjets($this->connexion());
+        $base->ajouterTemps($base->creerProjet(), null, '2026-12-01', '1');
 
-        $noms = self::getContainer()->get(PersonnesConnues::class)->noms();
+        $noms = (new DbalPersonnesConnues($this->connexion()))->noms();
 
         self::assertSame('COL1', $noms['Collaborateur 1'] ?? null);
     }
 
     private function journal(): JournalAppelsIa
     {
-        return self::getContainer()->get(JournalAppelsIa::class);
+        return new DbalJournalAppelsIa($this->connexion());
     }
 
     private function connexion(): Connection

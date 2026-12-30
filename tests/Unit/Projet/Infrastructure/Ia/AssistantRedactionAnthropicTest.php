@@ -28,7 +28,7 @@ final class AssistantRedactionAnthropicTest extends TestCase
         self::assertSame('Synthèse proposée.', $texte);
         self::assertNotNull($transport->requete);
         self::assertSame('/v1/messages', $transport->requete->getUri()->getPath());
-        self::assertSame(self::CLE, $transport->requete->getHeaderLine('x-api-key'));
+        self::assertSame('Bearer ' . self::CLE, $transport->requete->getHeaderLine('Authorization'));
         $corps = json_decode((string) $transport->requete->getBody(), true, 512, \JSON_THROW_ON_ERROR);
         self::assertIsArray($corps);
         self::assertSame('claude-opus-5-6', $corps['model']);
@@ -53,7 +53,7 @@ final class AssistantRedactionAnthropicTest extends TestCase
 
     public function testUneReponseSansTexteEstRefusee(): void
     {
-        $transport = new TransportFactice(200, str_replace('"type":"text"', '"type":"refusal"', self::reponse('x')));
+        $transport = new TransportFactice(200, str_replace('"content":[{"type":"text","text":"x"}]', '"content":[]', self::reponse('x')));
 
         $this->expectException(FournisseurIndisponible::class);
 

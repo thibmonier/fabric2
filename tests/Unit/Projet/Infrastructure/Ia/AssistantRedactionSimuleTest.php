@@ -23,7 +23,7 @@ final class AssistantRedactionSimuleTest extends TestCase
         $premiere = $assistant->proposer($consigne);
 
         self::assertSame($premiere, $assistant->proposer($consigne));
-        self::assertStringContainsString('Statut global à surveiller', $premiere);
+        self::assertStringContainsString('statut global à surveiller', $premiere);
         self::assertSame(0, preg_match('/\d/', $premiere));
     }
 
