@@ -11,6 +11,16 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 - US-016 : moteur d'alertes (ADR-008). Règles de dérive, consommé au-delà du budget révisé, échéance non facturée, point hebdomadaire manquant et reste à faire ancien ; seuils historisés en base ; santé calculée (`sante_calculee`) sur la liste, la fiche et `GET /api/v1/projets` (`statutCalcule`, `sansAnalyse`) ; recalcul asynchrone après import et saisie, file d'échec visible sur l'écran Imports ; une alerte se ferme seule quand sa cause disparaît.
 - US-017 : accueil du chef de projet avec ses cinq alertes les plus graves expliquées, écrans `/alertes` et `/alertes/{id}`, API `GET /api/v1/alertes`, `GET /api/v1/alertes/{id}` et `GET /api/v1/accueil` ; le jeu fictif évalue les règles.
 
+### Changed (sprint 5, lane F : écrans alignés sur les maquettes, hors fiche projet)
+
+- Coque (US-002, US-004) : sous-titre de page « Mercredi 30 décembre 2026 · semaine 53 » (horloge injectée, semaine ISO) ; barre latérale du chef de projet avec « Fiche projet » et « Point hebdomadaire » (dernier projet consulté, sinon la liste) ; connexion avec bascule Clair/Sombre, carte centrée et pied « Données fictives · import du … ». Pas de « Staffing et ressources » ni « Finance » pour le directeur : ces écrans n'existent pas encore.
+- US-017 : alertes de l'accueil (nom, phrase, ligne seuil, lien d'action) ; liste `/alertes` en deux tableaux (ouvertes, closes avec cause de la clôture) et détail en deux colonnes.
+- US-028, US-029 : accueil du chef de projet : « À faire cette semaine » (points hebdomadaires à remplir, actions échues sur 14 jours), cartes « Facturé sur contrat » et « Temps saisis » alimentées, tableau « Mes projets » avec barre consommé/vendu, courbe 8 semaines et prochain jalon.
+- US-018 : accueil du directeur : titre « N projets … demandent votre intervention », 4 cartes (décisions, marge perdue à terminaison calculée, intercontrat, facturation en retard).
+- US-031 : liste des projets sans retour à la ligne ni « ,00 » (filtre `|jours` partagé), plus de largeur minimale imposée (cartes à 375 px), courbe d'atterrissage sur 8 semaines depuis `fait_quotidien_projet` (tiret sans historique).
+- Technique : service unique `ComposerAccueil` utilisé par l'écran et par `GET /api/v1/accueil` (champs `aFaire`, `suivi`, `margePerdue`) ; `AccueilController` passe de 9 à 3 dépendances ; `docs/openapi.json` régénéré.
+- A11y AA : repère « absence » du staffing à 3:1 minimum dans les deux thèmes ; zone du graphique en `role="img"` nommée.
+
 ### Fixed
 
 - US-031, US-032 : revue visuelle des maquettes. Marge masquée en libellé court « Masquée » avec cadenas (motif dans une note sous le tableau), flèche de tri espacée du libellé, santé non calculée en pastille neutre (`Badge` état `neutre`), chef de projet et auteurs des saisies affichés par leur nom (port `NomsAffichage`, filtre Twig `nom_affichage`, code en repli).
