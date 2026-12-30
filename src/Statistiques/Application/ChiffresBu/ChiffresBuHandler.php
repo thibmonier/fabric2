@@ -44,6 +44,9 @@ final readonly class ChiffresBuHandler
         return new ChiffresBu(
             $courant->periode->cle(),
             $courant->periode->fin,
+            $courant->periode->joursOuvres,
+            $courant->periode->joursOuvresDuMois,
+            $courant->effectif(),
             array_map(fn(IndicateurBu $i): ChiffreBu => $this->chiffre($i, $donnees, $cibles, $fraicheurs[$i->source()] ?? null, $i->revelerCout() ? $raison : null), IndicateurBu::cases()),
         );
     }
@@ -69,6 +72,7 @@ final readonly class ChiffresBuHandler
             $masque,
             $fraicheur,
             $tendance,
+            null === $masque ? $indicateur->operandes($donnees[self::MOIS_DE_TENDANCE - 1]) : [],
         );
     }
 

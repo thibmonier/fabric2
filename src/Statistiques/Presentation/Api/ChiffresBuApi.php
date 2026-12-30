@@ -14,6 +14,7 @@ use ApiPlatform\OpenApi\Model\Parameter;
 use ApiPlatform\OpenApi\Model\Response;
 use App\Statistiques\Application\ChiffresBu\ChiffreBu;
 use App\Statistiques\Application\ChiffresBu\ChiffresBu;
+use App\Statistiques\Application\ChiffresBu\Operande;
 use App\Statistiques\Application\ChiffresBu\PointChiffre;
 
 /**
@@ -46,12 +47,15 @@ final readonly class ChiffresBuApi
         public string $id,
         public string $mois,
         public string $fin,
+        public int $joursOuvresEcoules,
+        public int $joursOuvresDuMois,
+        public int $effectif,
         public array $chiffres,
     ) {}
 
     public static function depuis(ChiffresBu $chiffres): self
     {
-        return new self('chiffres-bu', $chiffres->mois, $chiffres->fin->format('Y-m-d'), array_map(self::chiffre(...), $chiffres->chiffres));
+        return new self('chiffres-bu', $chiffres->mois, $chiffres->fin->format('Y-m-d'), $chiffres->joursOuvresEcoules, $chiffres->joursOuvresDuMois, $chiffres->effectif, array_map(self::chiffre(...), $chiffres->chiffres));
     }
 
     /** @return array<string, mixed> */
@@ -69,6 +73,7 @@ final readonly class ChiffresBuApi
             'disponible' => $chiffre->disponible(),
             'masque' => $chiffre->masque,
             'fraicheur' => $chiffre->fraicheur?->format('c'),
+            'operandes' => array_map(static fn(Operande $o): array => ['libelle' => $o->libelle, 'valeur' => $o->valeur?->enTexte(), 'unite' => $o->unite], $chiffre->operandes),
             'tendance' => array_map(static fn(PointChiffre $p): array => ['mois' => $p->mois, 'valeur' => $p->valeur?->enTexte()], $chiffre->tendance),
         ];
     }

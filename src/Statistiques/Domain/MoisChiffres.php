@@ -74,9 +74,7 @@ final readonly class MoisChiffres
 
     public function tjmRealise(): ?Quantite
     {
-        $valorises = array_filter($this->projets, static fn(ProjetValorise $p): bool => null !== CaProduit::deProjet($p->montant, $p->budgetJours, $p->jours));
-
-        return TjmRealise::calculer($this->caProduit(), array_reduce($valorises, static fn(Quantite $somme, ProjetValorise $p): Quantite => $somme->plus($p->jours), Quantite::zero()));
+        return TjmRealise::calculer($this->caProduit(), $this->joursValorises());
     }
 
     public function carnet(): ?Quantite
@@ -89,8 +87,26 @@ final readonly class MoisChiffres
         return $this->facture;
     }
 
+    /** Personnes facturables : la capacité (disponible + congés) divisée par les jours ouvrés du mois à date. */
+    public function effectif(): int
+    {
+        if (null === $this->disponible || 0 === $this->periode->joursOuvres) {
+            return 0;
+        }
+
+        return intdiv($this->disponible->plus($this->conges)->centiemes(), 100 * $this->periode->joursOuvres);
+    }
+
+    /** Jours facturables des seuls projets valorisés. */
+    public function joursValorises(): Quantite
+    {
+        $valorises = array_filter($this->projets, static fn(ProjetValorise $p): bool => null !== CaProduit::deProjet($p->montant, $p->budgetJours, $p->jours));
+
+        return array_reduce($valorises, static fn(Quantite $somme, ProjetValorise $p): Quantite => $somme->plus($p->jours), Quantite::zero());
+    }
+
     /** Un seul tarif manquant rend le coût, donc la marge, non calculables : jamais une marge trompeuse. */
-    private function coutDesJoursValorises(): ?Quantite
+    public function coutDesJoursValorises(): ?Quantite
     {
         $couts = [];
         foreach ($this->projets as $projet) {

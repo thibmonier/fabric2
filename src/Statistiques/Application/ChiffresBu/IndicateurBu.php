@@ -11,6 +11,7 @@ use App\Statistiques\Domain\CarnetCommandes;
 use App\Statistiques\Domain\CiblesBu;
 use App\Statistiques\Domain\MargeBu;
 use App\Statistiques\Domain\MoisChiffres;
+use App\Statistiques\Domain\ProjetCarnet;
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\Tace;
 use App\Statistiques\Domain\TjmRealise;
@@ -102,6 +103,27 @@ enum IndicateurBu: string
             self::Tace => [$cibles->taceMin, null],
             self::CaProduit => [$cibles->caProduitMin, $cibles->caProduitMax],
             default => [null, null],
+        };
+    }
+
+    /**
+     * Termes du calcul affichés au détail d'un chiffre, tirés des mêmes données que sa valeur.
+     *
+     * @return list<Operande>
+     */
+    public function operandes(MoisChiffres $mois): array
+    {
+        $sansAffectation = null === $mois->affectes || null === $mois->disponibleStaffe ? null : $mois->disponibleStaffe->moins($mois->affectes);
+
+        return match ($this) {
+            self::Tace => [new Operande('Jours facturés', $mois->joursFacturables, 'j'), new Operande('Jours disponibles', $mois->disponible, 'j')],
+            self::Intercontrat => [new Operande('Jours sans affectation', $sansAffectation?->estNegatif() ? Quantite::zero() : $sansAffectation, 'j'), new Operande('Jours disponibles des semaines staffées', $mois->disponibleStaffe, 'j')],
+            self::Conges => [new Operande('Jours de congés', $mois->conges, 'j'), new Operande('Jours ouvrés de l\'effectif', $mois->disponible?->plus($mois->conges), 'j')],
+            self::CaProduit => [new Operande('Projets valorisés', Quantite::depuis((string) \count(array_filter($mois->projets, static fn($p): bool => null !== CaProduit::deProjet($p->montant, $p->budgetJours, $p->jours)))), 'n')],
+            self::Marge => [new Operande('CA produit', $mois->caProduit(), 'eur'), new Operande('Coût des jours produits', $mois->coutDesJoursValorises(), 'eur')],
+            self::TjmRealise => [new Operande('CA produit', $mois->caProduit(), 'eur'), new Operande('Jours valorisés', $mois->joursValorises(), 'j')],
+            self::Carnet => [new Operande('Projets au carnet', Quantite::depuis((string) \count(array_filter($mois->carnet, static fn(ProjetCarnet $p): bool => null !== CarnetCommandes::deProjet($p->montant, $p->consomme, $p->resteAFaire)))), 'n')],
+            self::Facturation => [new Operande('Échéances facturées', $mois->facturation(), 'eur')],
         };
     }
 }
