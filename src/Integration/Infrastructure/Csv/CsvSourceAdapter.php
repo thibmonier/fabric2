@@ -21,6 +21,8 @@ use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 final class CsvSourceAdapter implements SourceAdapter
 {
     private const string SEPARATEUR = ';';
+    /** Octets lus au plus par enregistrement : au-delà, le fichier est rejeté (mémoire bornée, pas de cellule géante). */
+    private const int LONGUEUR_MAX_LIGNE = 65_536;
 
     public function verifier(string $emplacement, TypeObjet $type): void
     {
@@ -53,7 +55,7 @@ final class CsvSourceAdapter implements SourceAdapter
         try {
             $entetes = $this->lireEnTetes($fichier, $type);
             $numero = 1;
-            while (false !== ($cellules = fgetcsv($fichier, null, self::SEPARATEUR, '"', ''))) {
+            while (false !== ($cellules = $this->lireLigne($fichier))) {
                 ++$numero;
                 if ([null] === $cellules) {
                     continue;
@@ -63,6 +65,24 @@ final class CsvSourceAdapter implements SourceAdapter
         } finally {
             fclose($fichier);
         }
+    }
+
+    /**
+     * @param resource $fichier
+     *
+     * @return list<string|null>|false
+     */
+    private function lireLigne($fichier): array|false
+    {
+        $cellules = fgetcsv($fichier, self::LONGUEUR_MAX_LIGNE, self::SEPARATEUR, '"', '');
+        foreach (false === $cellules ? [] : $cellules as $cellule) {
+            // Une cellule qui remplit la lecture a été coupée : la ligne dépasse la limite.
+            if (null !== $cellule && \strlen($cellule) >= self::LONGUEUR_MAX_LIGNE - 1) {
+                throw FichierInvalide::ligneTropLongue();
+            }
+        }
+
+        return $cellules;
     }
 
     /** @return resource */
@@ -78,7 +98,7 @@ final class CsvSourceAdapter implements SourceAdapter
      */
     private function lireEnTetes($fichier, TypeObjet $type): array
     {
-        $cellules = fgetcsv($fichier, null, self::SEPARATEUR, '"', '');
+        $cellules = $this->lireLigne($fichier);
         if (false === $cellules || [null] === $cellules) {
             throw FichierInvalide::illisible();
         }
