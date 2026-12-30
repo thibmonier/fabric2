@@ -52,7 +52,7 @@ sont ajoutées, les autres ne sont pas dupliquées, et l'anomalie corrigée pass
 
 ## Exemples, un par type
 
-Le jeu fictif complet est dans [`fixtures/csv/`](../fixtures/csv/) (à importer dans l'ordre des préfixes).
+Le jeu fictif complet est dans [`fixtures/csv/`](../fixtures/csv/) (à importer dans l'ordre des préfixes). Ses dates sont des jetons relatifs à la semaine de chargement : `{S0}` est le lundi de la semaine courante, `{S-3}` celui trois semaines avant, `{S0+4}` le vendredi ; `JeuFictifFixtures` les résout avant l'import (les fichiers déposés par un import réel contiennent toujours des dates `AAAA-MM-JJ`).
 
 ### clients
 

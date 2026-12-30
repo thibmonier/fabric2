@@ -19,17 +19,13 @@ use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\DBAL\Connection;
 use Doctrine\Persistence\ObjectManager;
-use Symfony\Component\Uid\Uuid;
 
 /**
- * Jeu fictif de démonstration : importe fixtures/csv (même chemin qu'un import réel, donc mêmes contrôles) puis saisit quelques restes à faire
- * pour que la fiche d'un projet montre un atterrissage et des marges. Rechargeable : l'import est un upsert et les restes à faire ne sont
- * saisis qu'une fois (l'historique est en ajout seul).
- * Les affectations (US-010) couvrent les huit semaines à partir du lundi 28/12/2026 (PRJ-003 en équipe, PRJ-005 avec un trou en semaines 5 et 6) : à dates fixes,
- * elles sortent de la fenêtre avec le temps, l'écran dit alors « Aucune affectation ».
- * Les échéances (US-009) sont à dates fixes : en décembre 2026, PRJ-002 a une échéance non facturée à surveiller, PRJ-003 une critique ; elles ne
- * font que s'aggraver avec le temps (seuils de 5 et 15 jours), ce qui reste une démonstration valable de l'alerte.
- * Les jalons (US-013) sont à dates fixes, au 5 février 2027 : un par projet suivi, pour que le point hebdomadaire propose la confiance dans le jalon.
+ * Jeu fictif de démonstration : importe fixtures/csv (même chemin qu'un import réel, donc mêmes contrôles) après avoir résolu les dates relatives
+ * des gabarits (GabaritDates), puis saisit l'historique des restes à faire et les prochains jalons. Rechargeable : l'import est un upsert et les
+ * restes à faire et jalons ne sont posés qu'une fois (l'historique est en ajout seul).
+ * Toutes les dates sont relatives à la semaine de chargement : temps sur les dix semaines passées, affectations et absences sur les huit à venir,
+ * échéances (dont deux en retard, PRJ-002 à surveiller et PRJ-003 critique) et jalons à venir. La démonstration reste vraie quel que soit le jour.
  * Le jeu contient volontairement un projet dont le consommé porte sur 2 personnes (PRJ-002), un sur 6 (PRJ-003) et des projets en régie sans montant.
  */
 final class JeuFictifFixtures extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
@@ -45,7 +41,6 @@ final class JeuFictifFixtures extends Fixture implements DependentFixtureInterfa
         '08-affectations' => TypeObjet::Affectations,
         '09-absences' => TypeObjet::Absences,
     ];
-    private const array PROJETS_AVEC_RESTE_A_FAIRE = ['PRJ-002', 'PRJ-003', 'PRJ-005', 'PRJ-006', 'PRJ-008'];
 
     public function __construct(
         private readonly ImporterLotHandler $importer,
@@ -54,6 +49,8 @@ final class JeuFictifFixtures extends Fixture implements DependentFixtureInterfa
         private readonly StockageFichiers $stockage,
         private readonly Horloge $horloge,
         private readonly Connection $connexion,
+        private readonly HistoriqueResteAFaire $restesAFaire,
+        private readonly JalonsDemo $jalons,
         private readonly string $dossier,
     ) {}
 
@@ -78,60 +75,16 @@ final class JeuFictifFixtures extends Fixture implements DependentFixtureInterfa
             // Copie temporaire : le traitement supprime le fichier déposé, jamais celui du dépôt.
             ($this->importer)(new ImporterLot($import->id, $this->stockage->conserver($this->copier($nom))));
         }
-        $this->saisirQuelquesRestesAFaire();
-        $this->poserQuelquesJalons();
+        0 === $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire') && $this->restesAFaire->saisir($this->horloge->maintenant());
+        0 === $this->connexion->fetchOne('SELECT COUNT(*) FROM jalon') && $this->jalons->poser($this->horloge->maintenant());
     }
 
     private function copier(string $nom): string
     {
         $chemin = tempnam(sys_get_temp_dir(), 'jeu') ?: throw new \RuntimeException('Fichier temporaire impossible.');
-        copy($this->dossier . '/' . $nom . '.csv', $chemin);
+        $gabarit = file_get_contents($this->dossier . '/' . $nom . '.csv') ?: throw new \RuntimeException(\sprintf('Gabarit %s illisible.', $nom));
+        file_put_contents($chemin, GabaritDates::resoudre($gabarit, $this->horloge->maintenant()));
 
         return $chemin;
-    }
-
-    /** Un tiers du budget de chaque lot, saisi par le chef de projet du projet ; une seule fois. */
-    private function saisirQuelquesRestesAFaire(): void
-    {
-        if (0 !== $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire')) {
-            return;
-        }
-        $lots = $this->connexion->fetchAllAssociative(
-            'SELECT l.id, ROUND(l.budget_jours / 3, 2) AS jours, p.chef_projet_code, p.code FROM lot l JOIN projet p ON p.id = l.projet_id WHERE p.code IN (:codes) AND l.budget_jours IS NOT NULL',
-            ['codes' => self::PROJETS_AVEC_RESTE_A_FAIRE],
-            ['codes' => \Doctrine\DBAL\ArrayParameterType::STRING],
-        );
-        foreach ($lots as $lot) {
-            $this->connexion->insert('reste_a_faire', [
-                'id' => Uuid::v7()->toRfc4122(),
-                'lot_id' => $lot['id'],
-                'jours' => $lot['jours'],
-                'commentaire' => 'Reste à faire de démonstration',
-                'saisi_par' => $lot['chef_projet_code'],
-                // PRJ-008 : saisie ancienne de 20 jours, donc « reste à faire non actualisé » (à surveiller, seuils 14 et 28 jours) pour la démonstration (US-018).
-                'saisi_le' => $this->horloge->maintenant()->modify('PRJ-008' === $lot['code'] ? '-20 days' : 'now')->format('Y-m-d H:i:sP'),
-            ]);
-        }
-    }
-
-    /** Un prochain jalon par projet suivi ; une seule fois. */
-    private function poserQuelquesJalons(): void
-    {
-        if (0 !== $this->connexion->fetchOne('SELECT COUNT(*) FROM jalon')) {
-            return;
-        }
-        $projets = $this->connexion->fetchFirstColumn(
-            'SELECT id FROM projet WHERE code IN (:codes)',
-            ['codes' => self::PROJETS_AVEC_RESTE_A_FAIRE],
-            ['codes' => \Doctrine\DBAL\ArrayParameterType::STRING],
-        );
-        foreach ($projets as $projet) {
-            $this->connexion->insert('jalon', [
-                'id' => Uuid::v7()->toRfc4122(),
-                'projet_id' => $projet,
-                'libelle' => 'Recette usager',
-                'date_prevue' => '2027-02-05',
-            ]);
-        }
     }
 }
