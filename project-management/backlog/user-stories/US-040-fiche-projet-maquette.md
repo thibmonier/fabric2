@@ -33,3 +33,73 @@ Scénario: CA-3 l'indicateur facturé est alimenté
 Scénario: CA-4 parité et droits inchangés
   Alors l'API renvoie les mêmes données que les écrans, avec les mêmes droits et le même masquage des coûts (US-008)
 ```
+
+## Métadonnées
+
+- **ID**: US-040
+- **EPIC**: EPIC-005
+- **Sprint**: sprint-6-bu_et_p1
+- **Statut**: suivi dans .bmad/sprint-status.yaml
+- **Persona**: P-001 (chef de projet), P-002 (directeur)
+- **Maquettes de référence**: `fiche-projet.html`, `fiche-projet-sombre.html`, `fiche-projet-marge-masquee.html`, `fiche-projet-marge-masquee-sombre.html`, `fiche-projet-sombre-graphiques-sombres.html`, `saisie-reste-a-faire(-sombre).html`, `fil-notes(-sombre).html`, `echeancier-projet(-sombre).html`, `staffing-projet(-sombre).html`, `arbitrage(-sombre).html`
+
+## Décisions du PO (sprint-goal.md)
+
+- « Facturé » est masqué comme la marge (US-008) : ni euro ni part du contrat quand la marge est masquée.
+- Les sous-écrans se parcourent en navigation Turbo (Turbo Drive actif, aucun `data-turbo="false"`).
+
+## Ordre de la fiche et routes (TASK-259)
+
+Ordre des cinq blocs de la fiche, celui de `fiche-projet.html` : 1. en-tête (nom, badge de santé, bouton du point hebdomadaire) puis les 4 indicateurs ; 2. atterrissage et barres de staffing ; 3. échéancier (résumé) ; 4. calcul de la marge ; 5. notes et décisions (dernières notes). Un résumé et un lien mènent à chaque sous-écran, tous réservés au `ProjetVoter` (404 hors périmètre, comme la fiche) :
+
+| Sous-écran | Route | Nom | Lien depuis la fiche |
+|---|---|---|---|
+| Saisie du reste à faire et historique | `/projets/{id}/reste-a-faire` | `projet_reste_a_faire` | carte « Atterrissage » : « Saisir le reste à faire » |
+| Fil de notes | `/projets/{id}/notes` | `projet_notes` | « Tout le fil » |
+| Échéancier | `/projets/{id}/echeancier` | `projet_echeancier` | « Voir l'échéancier » |
+| Staffing | `/projets/{id}/staffing` | `projet_staffing` | « Voir le staffing » |
+| Demande d'arbitrage | `/projets/{id}/arbitrage` | `projet_arbitrage` | « Demander un arbitrage » ou état de la demande |
+
+Chaque sous-écran porte « ← Retour à la fiche ».
+
+## Écarts admis avec la maquette
+
+- Aucune maquette mobile de la fiche : la mise en page à 375 px est couverte par `Tools/verifier-mobile.sh` (pas de défilement horizontal de la page).
+- « Détail des formules » n'est pas dans la maquette : il est conservé (attributs `data-*` et parité API) dans un `<details>` replié de la carte « Calcul de la marge ».
+- Données fictives et valeurs : celles du jeu de fixtures, pas celles de la maquette (« Portail adhérents »).
+- Les thèmes clair, sombre et « graphiques sombres » sont ceux de la coque existante.
+
+## Tasks
+
+| ID | Type | Description | Estimation |
+|----|------|-------------|------------|
+| TASK-259 | DOC | Ordre des sections, routes, écarts, fiche au format | 1,5h |
+| TASK-260 | BE | Indicateur « Facturé » alimenté (écran et API, masquage) | 3h |
+| TASK-261 | FE-WEB | Fiche en 5 blocs, résumés et liens | 4h |
+| TASK-262 | BE | Contrôleur des 5 sous-écrans, droits | 3h |
+| TASK-263 | FE-WEB | Sous-écran reste à faire et historique | 4h |
+| TASK-264 | FE-WEB | Sous-écran fil de notes | 2,5h |
+| TASK-265 | FE-WEB | Sous-écran échéancier | 3h |
+| TASK-266 | FE-WEB | Sous-écran staffing | 3h |
+| TASK-267 | FE-WEB | Sous-écran demande d'arbitrage | 2,5h |
+| TASK-268 | TEST | Behat, parité, non-régression | 4h |
+| TASK-269 | REV | Revue DoD et comparaison aux maquettes | 1h |
+
+_Les statuts des tasks sont suivis dans `.bmad/sprint-status.yaml`._
+
+## Progression
+
+0/11 tasks réalisées (0 %) <!-- dérivé de .bmad/sprint-status.yaml, mis à jour en fin de lane -->
+
+## Definition of Done
+
+Voir [definition-of-done.md](../../definition-of-done.md).
+
+- [ ] Tous les critères d'acceptation validés (CA-1 à CA-4, Behat ou PHPUnit)
+- [ ] Rouge d'abord : commits `test(...)` avant chaque `feat/fix(...)`
+- [ ] Tests unitaires, intégration et Behat passent (`composer quality`)
+- [ ] Droits écran et API (CP et DP), masquage des coûts (US-008) y compris « Facturé »
+- [ ] Fiche et cinq sous-écrans comparés à leurs maquettes, clair et sombre
+- [ ] Aucun `style=` dans templates/ ; OpenAPI exporté
+- [ ] Revue du Product Owner et démonstration sur demo
+
