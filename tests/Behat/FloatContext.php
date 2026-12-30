@@ -6,7 +6,6 @@ namespace App\Tests\Behat;
 
 use App\Integration\Application\ImporterLot;
 use App\Integration\Application\ImporterLotHandler;
-use App\Integration\Domain\AffectationsFloat;
 use App\Integration\Domain\EcritureDonnees;
 use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\Source;
