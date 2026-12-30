@@ -7,196 +7,8 @@ metadata:
   end_date: "2027-01-08"
   goal: "Chaque profil arrive sur un accueil qui montre ses alertes expliquées ou ses décisions à prendre, avec le rouge automatique, l'activité des 4 semaines et la facturation en retard ; les fichiers d'agrégation sont découpés par module et la suite de qualité tient sous 5 minutes"
   capacity_points: 40
+  closed_date: "2026-12-30"
 stories:
-  US-016:
-    title: "Moteur d'alertes et rouge automatique"
-    status: "review"
-    previous_status: "in-progress"
-    tdd_phase: "green"
-    sprint_id: "sprint-5-alertes_accueils"
-    story_points: 8
-    epic_id: "EPIC-004"
-    priority: "must"
-    dependencies: ["US-006", "US-012"]
-    acceptance_criteria:
-      total: 5
-      validated: 0
-    tasks:
-      total: 13
-      completed: 13
-      list: ["TASK-206", "TASK-207", "TASK-208", "TASK-209", "TASK-210", "TASK-211", "TASK-212", "TASK-213", "TASK-214", "TASK-215", "TASK-216", "TASK-217", "TASK-218"]
-      status:
-        TASK-206: "done"
-        TASK-207: "done"
-        TASK-208: "done"
-        TASK-209: "done"
-        TASK-210: "done"
-        TASK-211: "done"
-        TASK-212: "done"
-        TASK-213: "done"
-        TASK-214: "done"
-        TASK-215: "done"
-        TASK-216: "done"
-        TASK-217: "done"
-        TASK-218: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-29T17:32:33Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-5-alertes_accueils (/bear-workflow:start 5)"
-      - timestamp: "2026-12-29T17:57:25Z"
-        from: "ready-for-dev"
-        to: "in-progress"
-        by: "auto-sprint"
-        reason: "auto-sprint 5 : vague 2 (lanes B, C, D en worktree)"
-      - timestamp: "2026-12-30T09:22:48Z"
-        from: "in-progress"
-        to: "review"
-        by: "auto-sprint"
-        reason: "Lane B fusionnée ; quality vert (1224 tests, 158 scénarios)"
-  US-017:
-    title: "Accueil du chef de projet : alertes classées et expliquées"
-    status: "review"
-    previous_status: "ready-for-dev"
-    tdd_phase: "green"
-    sprint_id: "sprint-5-alertes_accueils"
-    story_points: 8
-    epic_id: "EPIC-004"
-    priority: "must"
-    dependencies: ["US-016", "US-001"]
-    acceptance_criteria:
-      total: 5
-      validated: 0
-    tasks:
-      total: 10
-      completed: 10
-      list: ["TASK-219", "TASK-220", "TASK-221", "TASK-222", "TASK-223", "TASK-224", "TASK-225", "TASK-226", "TASK-227", "TASK-228"]
-      status:
-        TASK-219: "done"
-        TASK-220: "done"
-        TASK-221: "done"
-        TASK-222: "done"
-        TASK-223: "done"
-        TASK-224: "done"
-        TASK-225: "done"
-        TASK-226: "done"
-        TASK-227: "done"
-        TASK-228: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-29T17:32:33Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-5-alertes_accueils (/bear-workflow:start 5)"
-      - timestamp: "2026-12-30T09:22:48Z"
-        from: "ready-for-dev"
-        to: "review"
-        by: "auto-sprint"
-        reason: "Lane B fusionnée ; quality vert"
-  US-018:
-    title: "Accueil du directeur : décisions à prendre"
-    status: "review"
-    previous_status: "in-progress"
-    tdd_phase: "green"
-    sprint_id: "sprint-5-alertes_accueils"
-    story_points: 5
-    epic_id: "EPIC-004"
-    priority: "must"
-    dependencies: ["US-016", "US-015"]
-    acceptance_criteria:
-      total: 5
-      validated: 0
-    tasks:
-      total: 7
-      completed: 7
-      list: ["TASK-229", "TASK-230", "TASK-231", "TASK-232", "TASK-233", "TASK-234", "TASK-235"]
-      status:
-        TASK-229: "done"
-        TASK-230: "done"
-        TASK-231: "done"
-        TASK-232: "done"
-        TASK-233: "done"
-        TASK-234: "done"
-        TASK-235: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-29T17:32:33Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-5-alertes_accueils (/bear-workflow:start 5)"
-      - timestamp: "2026-12-30T09:38:58Z"
-        from: "ready-for-dev"
-        to: "in-progress"
-        by: "auto-sprint"
-        reason: "auto-sprint 5 : lane E (worktree) après fusion de US-016"
-      - timestamp: "2026-12-30T10:03:06Z"
-        from: "in-progress"
-        to: "review"
-        by: "auto-sprint"
-        reason: "Lane E fusionnée ; quality vert (175 scénarios, 95,24 %)"
-  US-019:
-    title: "Activité des 4 semaines suivantes et alertes de staffing"
-    status: "review"
-    previous_status: "in-progress"
-    tdd_phase: "green"
-    sprint_id: "sprint-5-alertes_accueils"
-    story_points: 5
-    epic_id: "EPIC-004"
-    priority: "must"
-    dependencies: ["US-010", "US-022"]
-    acceptance_criteria:
-      total: 5
-      validated: 0
-    tasks:
-      total: 8
-      completed: 8
-      list: ["TASK-236", "TASK-237", "TASK-238", "TASK-239", "TASK-240", "TASK-241", "TASK-242", "TASK-243"]
-      status:
-        TASK-236: "done"
-        TASK-237: "done"
-        TASK-238: "done"
-        TASK-239: "done"
-        TASK-240: "done"
-        TASK-241: "done"
-        TASK-242: "done"
-        TASK-243: "done"
-    history:
-      - timestamp: "2026-12-28T13:38:26Z"
-        from: "none"
-        to: "backlog"
-        by: "auto"
-        reason: "Story créée par /bear-workflow:plan --only=backlog"
-      - timestamp: "2026-12-29T17:32:33Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-5-alertes_accueils (/bear-workflow:start 5)"
-      - timestamp: "2026-12-29T17:57:25Z"
-        from: "ready-for-dev"
-        to: "in-progress"
-        by: "auto-sprint"
-        reason: "auto-sprint 5 : vague 2 (lanes B, C, D en worktree)"
-      - timestamp: "2026-12-30T08:58:22Z"
-        from: "in-progress"
-        to: "review"
-        by: "auto-sprint"
-        reason: "Lane D fusionnée ; quality vert (1212 tests, 156 scénarios) ; TASK-243 (démo) restante"
   US-020:
     title: "Chiffres de pilotage de la BU"
     status: "backlog"
@@ -293,50 +105,6 @@ stories:
     acceptance_criteria: { total: 4, validated: 0 }
     tasks: { total: 0, completed: 0, list: [] }
     history: []
-  US-039:
-    title: "Alimenter la carte « Facturation en retard » de l'accueil du directeur"
-    status: "review"
-    previous_status: "in-progress"
-    tdd_phase: "green"
-    sprint_id: "sprint-5-alertes_accueils"
-    story_points: 2
-    epic_id: "EPIC-004"
-    priority: "must"
-    dependencies: ["US-009"]
-    acceptance_criteria:
-      total: 4
-      validated: 0
-    tasks:
-      total: 5
-      completed: 5
-      list: ["TASK-201", "TASK-202", "TASK-203", "TASK-204", "TASK-205"]
-      status:
-        TASK-201: "done"
-        TASK-202: "done"
-        TASK-203: "done"
-        TASK-204: "done"
-        TASK-205: "done"
-    history:
-      - timestamp: "2026-12-29T17:32:33Z"
-        from: "none"
-        to: "backlog"
-        by: "po"
-        reason: "Story créée à la planification du sprint 5 (écart reporté de la revue du sprint 4)"
-      - timestamp: "2026-12-29T17:32:33Z"
-        from: "backlog"
-        to: "ready-for-dev"
-        by: "sm"
-        reason: "Sélectionnée au sprint planning de sprint-5-alertes_accueils (/bear-workflow:start 5)"
-      - timestamp: "2026-12-29T17:57:25Z"
-        from: "ready-for-dev"
-        to: "in-progress"
-        by: "auto-sprint"
-        reason: "auto-sprint 5 : vague 2 (lanes B, C, D en worktree)"
-      - timestamp: "2026-12-29T18:08:27Z"
-        from: "in-progress"
-        to: "review"
-        by: "auto-sprint"
-        reason: "Lane C fusionnée ; quality vert (153 scénarios)"
 archived_sprints:
   sprint-1-walking_skeleton:
     name: "Walking skeleton"
@@ -407,6 +175,17 @@ archived_sprints:
       US-022: { status: "done", points: 5, merged_at: "2026-12-29T16:52:24Z", merge_sha: "f17220c849e6dbd7e034f70affc4b8cb03176371", pr: 13 }
       US-038: { status: "done", points: 3, merged_at: "2026-12-29T16:52:24Z", merge_sha: "f17220c849e6dbd7e034f70affc4b8cb03176371", pr: 13 }
 
+  sprint-5-alertes_accueils:
+    name: "Alertes et accueils"
+    closed_date: "2026-12-30"
+    points_committed: 28
+    points_delivered: 28
+    stories:
+      US-039: { status: "done", points: 2, merged_at: "2026-12-30T12:50:30Z", merge_sha: "84740938724c65481436413dcd4b37eb749db79b", pr: 17 }
+      US-016: { status: "done", points: 8, merged_at: "2026-12-30T12:50:30Z", merge_sha: "84740938724c65481436413dcd4b37eb749db79b", pr: 17 }
+      US-017: { status: "done", points: 8, merged_at: "2026-12-30T12:50:30Z", merge_sha: "84740938724c65481436413dcd4b37eb749db79b", pr: 17 }
+      US-018: { status: "done", points: 5, merged_at: "2026-12-30T12:50:30Z", merge_sha: "84740938724c65481436413dcd4b37eb749db79b", pr: 17 }
+      US-019: { status: "done", points: 5, merged_at: "2026-12-30T12:50:30Z", merge_sha: "84740938724c65481436413dcd4b37eb749db79b", pr: 17 }
 cross_cutting_tasks:
   TASK-193:
     title: "Contextes Behat chargés par motif"
@@ -431,7 +210,7 @@ cross_cutting_tasks:
     status: "done"
   TASK-200:
     title: "Revue des 3 actions de la rétro du sprint 4"
-    status: "to-do"
+    status: "done"
   TASK-244:
     title: "Alignement des écrans sur les maquettes hors fiche projet (audit de pré-clôture, lane F)"
     status: "done"
