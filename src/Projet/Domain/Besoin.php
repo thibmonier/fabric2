@@ -12,7 +12,7 @@ namespace App\Projet\Domain;
  */
 final readonly class Besoin
 {
-    public const string MESSAGE_JOURS = 'Saisissez un nombre de jours par semaine, de 0,5 à 5, par pas de 0,5.';
+    public const string MESSAGE_JOURS = 'Saisissez un nombre de jours par semaine, de 0,5 à 5.';
 
     public function __construct(
         public string $id,
