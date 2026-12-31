@@ -14,7 +14,6 @@ use App\Statistiques\Domain\MoisFinance;
 use App\Statistiques\Domain\Periode;
 use App\Statistiques\Domain\ProjetFinance;
 use App\Statistiques\Domain\ProjetValorise;
-use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\RetardFacturation;
 use App\Statistiques\Infrastructure\Doctrine\Requetes\MoisSql;
 use App\Statistiques\Infrastructure\Doctrine\Requetes\RequeteEcheancierFinance;

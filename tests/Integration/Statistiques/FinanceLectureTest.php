@@ -157,7 +157,9 @@ final class FinanceLectureTest extends KernelTestCase
 
     private function nomDe(string $projet): string
     {
-        return (string) $this->connexion()->fetchOne('SELECT nom FROM projet WHERE id = ?', [$projet]);
+        $nom = $this->connexion()->fetchOne('SELECT nom FROM projet WHERE id = ?', [$projet]);
+
+        return \is_string($nom) ? $nom : throw new \UnexpectedValueException('Nom attendu.');
     }
 
     private function lire(?FiltresFinance $filtres = null): DonneesFinance

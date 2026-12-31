@@ -36,7 +36,14 @@ final class LignesFinance
         [$reste, $avance] = null === $produit ? [null, null] : self::resteEtAvance($produit, $facture ?? Quantite::zero());
 
         return new LigneFinance(
-            $p->id, $p->nom, $p->client, $p->montant, $produit, $facture, $reste, $avance,
+            $p->id,
+            $p->nom,
+            $p->client,
+            $p->montant,
+            $produit,
+            $facture,
+            $reste,
+            $avance,
             $coutsVisibles ? FormulesProjetFinance::margeVendue($p) : null,
             $coutsVisibles ? FormulesProjetFinance::margeATerminaison($p) : null,
             $ecart,

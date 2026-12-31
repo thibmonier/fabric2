@@ -11,8 +11,8 @@ use App\Shared\Domain\Horloge;
 use App\Statistiques\Domain\CiblesBuRepository;
 use App\Statistiques\Domain\ClientFinance;
 use App\Statistiques\Domain\DonneesFinance;
-use App\Statistiques\Domain\FormulesProjetFinance;
 use App\Statistiques\Domain\FinanceLecture;
+use App\Statistiques\Domain\FormulesProjetFinance;
 use App\Statistiques\Domain\NiveauCible;
 use App\Statistiques\Domain\ProjetFinance;
 use App\Statistiques\Domain\Quantite;
@@ -42,7 +42,12 @@ final readonly class ConsulterFinanceHandler
         $jugeable = null === $requete->filtres->client && null === $requete->filtres->type;
 
         return new Finance(
-            $requete->filtres, $masque, $donnees->mois, $cibles->caProduitMin, $cibles->caProduitMax, $caProduit,
+            $requete->filtres,
+            $masque,
+            $donnees->mois,
+            $cibles->caProduitMin,
+            $cibles->caProduitMax,
+            $caProduit,
             null !== $caProduit && $jugeable ? NiveauCible::evaluer($caProduit, $cibles->caProduitMin, $cibles->caProduitMax) : null,
             ...$this->tuilesMarge($donnees, $visibles),
             ...$this->tuilesCarnet($donnees->projets),
@@ -60,14 +65,22 @@ final readonly class ConsulterFinanceHandler
     /** @return array{?Quantite, ?Quantite} marge à terminaison et marge vendue de l'ensemble, pondérées par les contrats des projets où les deux sont calculables */
     private function tuilesMarge(DonneesFinance $donnees, bool $visibles): array
     {
-        $calculables = $visibles ? array_filter($donnees->projets, static fn(ProjetFinance $p): bool => null !== FormulesProjetFinance::margeATerminaisonEuros($p) && null !== FormulesProjetFinance::margeVendueEuros($p)) : [];
+        $calculables = $visibles ? array_values(array_filter($donnees->projets, static fn(ProjetFinance $p): bool => null !== FormulesProjetFinance::margeATerminaisonEuros($p) && null !== FormulesProjetFinance::margeVendueEuros($p))) : [];
         $montant = Somme::des(array_map(static fn(ProjetFinance $p): Quantite => $p->montant, $calculables));
         if (null === $montant || $montant->estNul()) {
             return [null, null];
         }
-        $part = static fn(callable $euros): Quantite => Quantite::depuis((Somme::des(array_map($euros, $calculables)) ?? Quantite::zero())->enPourcentDe($montant));
 
-        return [$part(FormulesProjetFinance::margeATerminaisonEuros(...)), $part(FormulesProjetFinance::margeVendueEuros(...))];
+        return [$this->part($calculables, FormulesProjetFinance::margeATerminaisonEuros(...), $montant), $this->part($calculables, FormulesProjetFinance::margeVendueEuros(...), $montant)];
+    }
+
+    /**
+     * @param list<ProjetFinance>                 $projets
+     * @param \Closure(ProjetFinance): ?Quantite $euros
+     */
+    private function part(array $projets, \Closure $euros, Quantite $montant): Quantite
+    {
+        return Quantite::depuis((Somme::des(array_map($euros, $projets)) ?? Quantite::zero())->enPourcentDe($montant));
     }
 
     /**
@@ -77,7 +90,7 @@ final readonly class ConsulterFinanceHandler
      */
     private function tuilesCarnet(array $projets): array
     {
-        $avecCarnet = array_filter($projets, static fn(ProjetFinance $p): bool => null !== FormulesProjetFinance::carnet($p));
+        $avecCarnet = array_values(array_filter($projets, static fn(ProjetFinance $p): bool => null !== FormulesProjetFinance::carnet($p)));
 
         return [Somme::des(array_map(FormulesProjetFinance::carnet(...), $projets)), Somme::des(array_map(static fn(ProjetFinance $p): Quantite => $p->budgetJours, $avecCarnet))];
     }

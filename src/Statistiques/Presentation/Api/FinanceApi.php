@@ -78,9 +78,20 @@ final readonly class FinanceApi
         $cible = null === $f->cibleMin && null === $f->cibleMax ? null : ['min' => $f->cibleMin?->enTexte(), 'max' => $f->cibleMax?->enTexte()];
 
         return new self(
-            'finance', $f->filtres->periode->value, $f->filtres->client, $f->filtres->type, $f->masque, $cible,
-            $f->caProduit?->enTexte(), $f->niveauCa?->value, $f->margeATerminaison?->enTexte(), $f->margeVendue?->enTexte(),
-            $f->carnet?->enTexte(), $f->joursSignes?->enTexte(), $f->resteAFacturer?->enTexte(), $f->avance?->enTexte(),
+            'finance',
+            $f->filtres->periode->value,
+            $f->filtres->client,
+            $f->filtres->type,
+            $f->masque,
+            $cible,
+            $f->caProduit?->enTexte(),
+            $f->niveauCa?->value,
+            $f->margeATerminaison?->enTexte(),
+            $f->margeVendue?->enTexte(),
+            $f->carnet?->enTexte(),
+            $f->joursSignes?->enTexte(),
+            $f->resteAFacturer?->enTexte(),
+            $f->avance?->enTexte(),
             ['echeances' => $f->retard->echeances, 'montant' => $f->retard->montant?->enTexte(), 'projet' => $f->retard->projet, 'libelle' => $f->retard->libelle, 'jours' => $f->retard->jours],
             array_map(self::mois(...), $f->mois),
             array_map(self::projet(...), $f->lignes),

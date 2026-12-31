@@ -58,7 +58,7 @@ final class FinancePerformanceTest extends KernelTestCase
         }
         $requetes = $compteur->nombre();
 
-        self::assertGreaterThan(90000, (int) $this->connexion()->fetchOne('SELECT COUNT(*) FROM temps'));
+        self::assertGreaterThan(90000, $this->connexion()->fetchOne('SELECT COUNT(*) FROM temps'));
         self::assertCount(20, $donnees->projets);
         self::assertSame(5 * 5, $requetes, 'Cinq requêtes par lecture.');
         self::assertLessThan(200, $duree, 'Budget de 200 ms sur 100 000 lignes de temps.');
