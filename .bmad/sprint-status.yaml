@@ -20,7 +20,7 @@ stories:
     dependencies: ["US-008", "US-019"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 12
       completed: 12
@@ -71,7 +71,7 @@ stories:
     dependencies: ["US-002"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 6
       completed: 6
@@ -116,7 +116,7 @@ stories:
     dependencies: ["US-002", "US-004"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 9
       completed: 9
@@ -164,7 +164,7 @@ stories:
     dependencies: ["US-011"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 10
       completed: 10
@@ -212,7 +212,7 @@ stories:
     epic_id: "EPIC-005"
     priority: "must"
     dependencies: []
-    acceptance_criteria: { total: 4, validated: 0 }
+    acceptance_criteria: { total: 4, validated: 4 }
     tasks:
       total: 11
       completed: 11
@@ -257,7 +257,7 @@ stories:
     dependencies: ["US-018", "US-019", "US-039"]
     acceptance_criteria:
       total: 4
-      validated: 0
+      validated: 4
     tasks:
       total: 6
       completed: 6
