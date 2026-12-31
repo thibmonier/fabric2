@@ -321,7 +321,7 @@ test('colonnes : le maximum de l\'axe est arrondi au demi-palier supérieur, pou
   const { yAxis } = construireOptions(colonnesCible, couleursColonnes);
 
   assert.equal(yAxis.max({ max: 130 }), 350);
-  assert.equal(yAxis.max({ max: 12 }), 12);
+  assert.equal(yAxis.max({ max: 360 }), 400);
 });
 
 test('colonnes : sous 600 px, une annotation sur deux seulement (le tableau de données donne les autres)', () => {

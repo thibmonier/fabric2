@@ -52,7 +52,8 @@
   border-color: var(--color-text-muted);
 }
 
-.besoins [aria-invalid='true'] {
+/* Spécificité au-dessus de « .champ input[type='text'] » de formulaire.css : la bordure d'erreur vaut pour tous les champs. */
+.besoins .champ [aria-invalid='true'] {
   border-color: var(--color-critical);
   border-width: 2px;
 }
@@ -110,4 +111,16 @@
 
 .besoins .bouton {
   min-height: 44px;
+}
+
+/* Liens du résumé d'erreurs : cible d'au moins 44 px (WCAG 2.5.8), comme le reste du produit. */
+.besoins .alerte li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+.besoins .alerte:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
 }

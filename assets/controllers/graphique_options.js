@@ -172,6 +172,8 @@ function construireOptionsColonnes(donnees, couleurs) {
   const bande = donnees.bande || null;
   const avecReperes = !avecCapacite && annotations.length > 0;
   const noms = [...donnees.series.map((serie) => serie.nom), ...(avecCapacite ? ['Capacité'] : []), ...(bande ? [bande.nom] : [])];
+  // Sous 600 px les écarts se chevauchent : une étiquette sur deux ; le tableau de données donne toutes les valeurs.
+  const pas = etroit(donnees) ? 2 : 1;
 
   return {
     animation: false,
@@ -198,9 +200,9 @@ function construireOptionsColonnes(donnees, couleurs) {
       axisTick: { show: false },
     },
     // La bande de cible reste dans le champ même quand toutes les colonnes sont plus basses : l'écart se voit.
-    yAxis: { type: 'value', min: 0, ...(bande ? { max: (valeurs) => Math.max(valeurs.max, bande.max) } : {}), axisLabel: { color: couleurs['--chart-text-muted'], formatter: formater }, splitLine: { lineStyle: { color: couleurs['--chart-grid'] } } },
+    yAxis: { type: 'value', min: 0, ...(bande ? { max: (valeurs) => arrondirAuPalier(Math.max(valeurs.max, bande.max)) } : {}), axisLabel: { color: couleurs['--chart-text-muted'], formatter: formater }, splitLine: { lineStyle: { color: couleurs['--chart-grid'] } } },
     series: [
-      ...donnees.series.map((serie) => construireColonne(serie, couleurs, donnees.decimalesEtiquettes)),
+      ...donnees.series.map((serie) => construireColonne(serie, couleurs, donnees.decimalesEtiquettes, colonneTropEtroite(donnees))),
       ...(bande ? [construireBande(bande, couleurs)] : []),
       ...(avecReperes ? [construireReperes(donnees, couleurs)] : []),
       ...(avecCapacite ? [{
@@ -211,7 +213,7 @@ function construireOptionsColonnes(donnees, couleurs) {
         symbolSize: [34, 3],
         lineStyle: { width: 0 },
         itemStyle: { color: texte },
-        label: { show: true, position: 'top', color: texte, fontWeight: 700, formatter: (point) => annotations[point.dataIndex] || '' },
+        label: { show: true, position: 'top', color: texte, fontWeight: 700, formatter: (point) => (0 === point.dataIndex % pas ? annotations[point.dataIndex] || '' : '') },
       }] : []),
     ],
   };
@@ -243,11 +245,11 @@ function construireReperes(donnees, couleurs) {
     symbolSize: 0,
     lineStyle: { width: 0 },
     tooltip: { show: false },
-    label: { show: true, position: 'top', color: couleurs['--chart-text'], fontWeight: 700, formatter: (point) => annotations[point.dataIndex] || '' },
+    label: { show: true, position: 'top', offset: [0, -6], color: couleurs['--chart-text'], fontWeight: 700, formatter: (point) => annotations[point.dataIndex] || '' },
   };
 }
 
-function construireColonne(serie, couleurs, decimales) {
+function construireColonne(serie, couleurs, decimales, tropEtroite) {
   const couleur = couleurs[serie.jeton];
   const style = { color: couleur, borderColor: couleurs['--chart-axis'], borderWidth: serie.contour ? 1 : 0 };
   if (serie.hachure) {
@@ -261,7 +263,7 @@ function construireColonne(serie, couleurs, decimales) {
     data: serie.valeurs,
     barMaxWidth: 42,
     itemStyle: style,
-    label: { show: true, position: 'inside', color: couleurs[serie.etiquette] || texteSurSerie(serie, couleurs), fontWeight: 600, formatter: (point) => (point.value ? formater(point.value, decimales) : '') },
+    label: { show: true, position: 'inside', color: couleurs[serie.etiquette] || texteSurSerie(serie, couleurs), fontWeight: 600, formatter: (point) => (point.value && !tropEtroite ? formater(point.value, decimales) : '') },
   };
 }
 
@@ -272,4 +274,27 @@ function texteSurSerie(serie, couleurs) {
 // Surface « carte » (donnees.transparent) : le graphique n'impose aucun fond, la carte porte la surface claire ou sombre.
 function fond(donnees, couleurs) {
   return donnees.transparent ? 'transparent' : couleurs['--chart-surface'];
+}
+
+// `largeur` (px de la zone, posée par le contrôleur) est facultative : sans elle, rien n'est masqué.
+const LARGEUR_ETROITE = 600;
+const LARGEUR_MIN_CHIFFRE = 30; // « 121 » en 13 px gras
+const MARGES_HORIZONTALES = 56; // axe vertical et marges de la grille
+
+function etroit(donnees) {
+  return undefined !== donnees.largeur && donnees.largeur < LARGEUR_ETROITE;
+}
+
+function colonneTropEtroite(donnees) {
+  return undefined !== donnees.largeur && (donnees.largeur - MARGES_HORIZONTALES) / donnees.categories.length < LARGEUR_MIN_CHIFFRE;
+}
+
+// Maximum de l'axe sur un demi-palier de la puissance de dix du maximum (320 donne 350) : la dernière graduation ne se superpose plus à la précédente.
+function arrondirAuPalier(maximum) {
+  if (maximum <= 0) {
+    return maximum;
+  }
+  const palier = 10 ** Math.floor(Math.log10(maximum)) / 2;
+
+  return Math.ceil(maximum / palier) * palier;
 }
