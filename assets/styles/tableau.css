@@ -30,6 +30,7 @@
 
 /* Composants Tableau et ColonneTri (US-030) : tableau de la maquette (en-têtes 12/600, cellules 13,5 tabulaires). */
 .table-donnees__zone {
+  position: relative; /* contient le texte masqué (sr-only, absolu) des cellules : sinon il élargit la page à 375 px */
   overflow-x: auto;
 }
 
@@ -194,5 +195,16 @@
 
   .table-donnees--cartes .barre {
     min-width: 0;
+  }
+}
+
+/* Petit écran : le lien d'une ligne et l'en-tête de tri sont des cibles tactiles de 44 px (vérification mobile du sprint 6). */
+@media (max-width: 760px) {
+  .table-donnees tbody th[scope='row'] a,
+  .table-donnees__tri {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    min-width: var(--target-min);
   }
 }

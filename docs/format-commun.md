@@ -50,6 +50,12 @@ sont ajoutées, les autres ne sont pas dupliquées, et l'anomalie corrigée pass
   `GET /api/v1/imports/{id}` (statut `recu`, `valide`, `applique` ou `rejete`, nombre de lignes, anomalies).
 - Fichier invalide (en-têtes manquants, plus de 10 Mo, pas un CSV, source ou type inconnus) : `422` au format RFC 9457, rien n'est écrit.
 
+## Source Float (US-024)
+
+La source `float_api` n'a pas de fichier : l'API Float est lue en GET seulement et chaque allocation devient des lignes `affectations`
+(une par semaine, `cle_source` = `<allocation_id>-<lundi>`) ; mappage et hypothèses dans [ADR-010](adr/ADR-010-connecteur-float.md).
+`POST /api/v1/imports/float` (administrateur, sans corps) lance l'import, puis `GET /api/v1/imports/{id}` le suit.
+
 ## Exemples, un par type
 
 Le jeu fictif complet est dans [`fixtures/csv/`](../fixtures/csv/) (à importer dans l'ordre des préfixes). Ses dates sont des jetons relatifs à la semaine de chargement : `{S0}` est le lundi de la semaine courante, `{S-3}` celui trois semaines avant, `{S0+4}` le vendredi ; `JeuFictifFixtures` les résout avant l'import (les fichiers déposés par un import réel contiennent toujours des dates `AAAA-MM-JJ`).
@@ -119,6 +125,8 @@ Type ajouté par US-009. Une échéance de facturation d'un projet. `projet` : `
 `montant` : euros avec un point, négatif refusé. `date_facturation` : `AAAA-MM-JJ`, **obligatoire** pour une échéance `facturee` ou `encaissee`
 (sinon la ligne devient une anomalie de type `valeur` et n'est pas appliquée) ; la base refuse aussi cette incohérence. Redéposer une ligne met l'échéance à jour sans la dupliquer (upsert sur `cle_source`).
 Une échéance dépassée et non facturée déclenche l'alerte « échéance non facturée » : à surveiller à 5 jours de retard, critique à 15 (table `seuil`).
+
+Cibles des chiffres de la BU (US-020, ADR-009), lignes de la même table `seuil` (niveau `cible`, la plus récente déjà valide s'applique) : `tace_cible` (85, `pct`), `ca_produit_min` (240000, `eur`) et `ca_produit_max` (320000, `eur`). Une nouvelle ligne datée les remplace sans déploiement ; sans ligne, le chiffre n'a pas de cible. Aucune colonne ajoutée au format d'import : les chiffres se calculent sur `temps`, `affectation`, `absence`, `echeance`, `lot`, `projet`, `cout_profil` et `fait_quotidien_projet`.
 
 ```csv
 cle_source;projet;libelle;date_prevue;montant;statut;date_facturation

@@ -10,8 +10,9 @@ metadata:
 stories:
   US-020:
     title: "Chiffres de pilotage de la BU"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "green"
     sprint_id: "sprint-6-bu_et_p1"
     story_points: 8
     epic_id: "EPIC-004"
@@ -19,24 +20,24 @@ stories:
     dependencies: ["US-008", "US-019"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 12
-      completed: 0
+      completed: 12
       list: ["TASK-270", "TASK-271", "TASK-272", "TASK-273", "TASK-274", "TASK-275", "TASK-276", "TASK-277", "TASK-278", "TASK-279", "TASK-280", "TASK-281"]
       status:
-        TASK-270: "to-do"
-        TASK-271: "to-do"
-        TASK-272: "to-do"
-        TASK-273: "to-do"
-        TASK-274: "to-do"
-        TASK-275: "to-do"
-        TASK-276: "to-do"
-        TASK-277: "to-do"
-        TASK-278: "to-do"
-        TASK-279: "to-do"
-        TASK-280: "to-do"
-        TASK-281: "to-do"
+        TASK-270: "done"
+        TASK-271: "done"
+        TASK-272: "done"
+        TASK-273: "done"
+        TASK-274: "done"
+        TASK-275: "done"
+        TASK-276: "done"
+        TASK-277: "done"
+        TASK-278: "done"
+        TASK-279: "done"
+        TASK-280: "done"
+        TASK-281: "done"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
@@ -48,10 +49,21 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-6-bu_et_p1 (/bear-workflow:start 6)"
+      - timestamp: "2026-12-30T17:34:16Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 6 : vague 1 (workers en worktree)"
+      - timestamp: "2026-12-30T20:34:32Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 6 : lane E fusionnée"
   US-023:
     title: "Fraîcheur des données par source"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "green"
     sprint_id: "sprint-6-bu_et_p1"
     story_points: 2
     epic_id: "EPIC-006"
@@ -59,18 +71,18 @@ stories:
     dependencies: ["US-002"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 6
-      completed: 0
+      completed: 6
       list: ["TASK-282", "TASK-283", "TASK-284", "TASK-285", "TASK-286", "TASK-287"]
       status:
-        TASK-282: "to-do"
-        TASK-283: "to-do"
-        TASK-284: "to-do"
-        TASK-285: "to-do"
-        TASK-286: "to-do"
-        TASK-287: "to-do"
+        TASK-282: "done"
+        TASK-283: "done"
+        TASK-284: "done"
+        TASK-285: "done"
+        TASK-286: "done"
+        TASK-287: "done"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
@@ -82,10 +94,21 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-6-bu_et_p1 (/bear-workflow:start 6)"
+      - timestamp: "2026-12-30T20:09:27Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 6 : lane E (écran de fraîcheur)"
+      - timestamp: "2026-12-30T20:34:32Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 6 : lane E fusionnée"
   US-024:
     title: "Connecteur Float en lecture seule"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "green"
     sprint_id: "sprint-6-bu_et_p1"
     story_points: 5
     epic_id: "EPIC-006"
@@ -93,21 +116,21 @@ stories:
     dependencies: ["US-002", "US-004"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 9
-      completed: 0
+      completed: 9
       list: ["TASK-288", "TASK-289", "TASK-290", "TASK-291", "TASK-292", "TASK-293", "TASK-294", "TASK-295", "TASK-296"]
       status:
-        TASK-288: "to-do"
-        TASK-289: "to-do"
-        TASK-290: "to-do"
-        TASK-291: "to-do"
-        TASK-292: "to-do"
-        TASK-293: "to-do"
-        TASK-294: "to-do"
-        TASK-295: "to-do"
-        TASK-296: "to-do"
+        TASK-288: "done"
+        TASK-289: "done"
+        TASK-290: "done"
+        TASK-291: "done"
+        TASK-292: "done"
+        TASK-293: "done"
+        TASK-294: "done"
+        TASK-295: "done"
+        TASK-296: "done"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
@@ -119,10 +142,21 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-6-bu_et_p1 (/bear-workflow:start 6)"
+      - timestamp: "2026-12-30T17:34:16Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 6 : vague 1 (workers en worktree)"
+      - timestamp: "2026-12-30T20:52:02Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 6 : lanes C/D/G fusionnées"
   US-025:
     title: "Proposition de synthèse IA du point hebdomadaire"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "green"
     sprint_id: "sprint-6-bu_et_p1"
     story_points: 5
     epic_id: "EPIC-006"
@@ -130,22 +164,22 @@ stories:
     dependencies: ["US-011"]
     acceptance_criteria:
       total: 5
-      validated: 0
+      validated: 5
     tasks:
       total: 10
-      completed: 0
+      completed: 10
       list: ["TASK-297", "TASK-298", "TASK-299", "TASK-300", "TASK-301", "TASK-302", "TASK-303", "TASK-304", "TASK-305", "TASK-306"]
       status:
-        TASK-297: "to-do"
-        TASK-298: "to-do"
-        TASK-299: "to-do"
-        TASK-300: "to-do"
-        TASK-301: "to-do"
-        TASK-302: "to-do"
-        TASK-303: "to-do"
-        TASK-304: "to-do"
-        TASK-305: "to-do"
-        TASK-306: "to-do"
+        TASK-297: "done"
+        TASK-298: "done"
+        TASK-299: "done"
+        TASK-300: "done"
+        TASK-301: "done"
+        TASK-302: "done"
+        TASK-303: "done"
+        TASK-304: "done"
+        TASK-305: "done"
+        TASK-306: "done"
     history:
       - timestamp: "2026-12-28T13:38:26Z"
         from: "none"
@@ -158,32 +192,43 @@ stories:
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-6-bu_et_p1 (/bear-workflow:start 6)"
 
+      - timestamp: "2026-12-30T17:34:16Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 6 : vague 1 (workers en worktree)"
+      - timestamp: "2026-12-30T20:52:02Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 6 : lanes C/D/G fusionnées"
   US-040:
     title: "Fiche projet alignée sur la maquette, sous-écrans dédiés"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "ready-for-dev"
+    tdd_phase: "green"
     sprint_id: "sprint-6-bu_et_p1"
     story_points: 8
     epic_id: "EPIC-005"
     priority: "must"
     dependencies: []
-    acceptance_criteria: { total: 4, validated: 0 }
+    acceptance_criteria: { total: 4, validated: 4 }
     tasks:
       total: 11
-      completed: 0
+      completed: 11
       list: ["TASK-259", "TASK-260", "TASK-261", "TASK-262", "TASK-263", "TASK-264", "TASK-265", "TASK-266", "TASK-267", "TASK-268", "TASK-269"]
       status:
-        TASK-259: "to-do"
-        TASK-260: "to-do"
-        TASK-261: "to-do"
-        TASK-262: "to-do"
-        TASK-263: "to-do"
-        TASK-264: "to-do"
-        TASK-265: "to-do"
-        TASK-266: "to-do"
-        TASK-267: "to-do"
-        TASK-268: "to-do"
-        TASK-269: "to-do"
+        TASK-259: "done"
+        TASK-260: "done"
+        TASK-261: "done"
+        TASK-262: "done"
+        TASK-263: "done"
+        TASK-264: "done"
+        TASK-265: "done"
+        TASK-266: "done"
+        TASK-267: "done"
+        TASK-268: "done"
+        TASK-269: "done"
     history:
       - timestamp: "2026-12-30T11:00:00Z"
         from: "none"
@@ -195,10 +240,16 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-6-bu_et_p1 (/bear-workflow:start 6)"
+      - timestamp: "2026-12-30T20:04:25Z"
+        from: "ready-for-dev"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 6 : lane A fusionnée, composer quality vert"
   US-041:
     title: "Corriger les écarts de la démonstration du sprint 5"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "green"
     sprint_id: "sprint-6-bu_et_p1"
     story_points: 2
     epic_id: "EPIC-005"
@@ -206,18 +257,18 @@ stories:
     dependencies: ["US-018", "US-019", "US-039"]
     acceptance_criteria:
       total: 4
-      validated: 0
+      validated: 4
     tasks:
       total: 6
-      completed: 0
+      completed: 6
       list: ["TASK-253", "TASK-254", "TASK-255", "TASK-256", "TASK-257", "TASK-258"]
       status:
-        TASK-253: "to-do"
-        TASK-254: "to-do"
-        TASK-255: "to-do"
-        TASK-256: "to-do"
-        TASK-257: "to-do"
-        TASK-258: "to-do"
+        TASK-253: "done"
+        TASK-254: "done"
+        TASK-255: "done"
+        TASK-256: "done"
+        TASK-257: "done"
+        TASK-258: "done"
     history:
       - timestamp: "2026-12-30T17:23:38Z"
         from: "none"
@@ -229,6 +280,16 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-6-bu_et_p1 (/bear-workflow:start 6)"
+      - timestamp: "2026-12-30T17:34:16Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 6 : vague 1 (workers en worktree)"
+      - timestamp: "2026-12-30T20:04:25Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 6 : lane A fusionnée, composer quality vert"
 archived_sprints:
   sprint-1-walking_skeleton:
     name: "Walking skeleton"
@@ -313,19 +374,19 @@ archived_sprints:
 cross_cutting_tasks:
   TASK-247:
     title: "Dépendances des connecteurs : http-client, scheduler, SDK Anthropic"
-    status: "to-do"
+    status: "done"
   TASK-248:
     title: "Outil de vérification mobile à 375 px, en clair et en sombre"
-    status: "to-do"
+    status: "done"
   TASK-249:
     title: "Pré-clôture à mi-sprint : audits, mises à jour, écarts aux maquettes"
-    status: "to-do"
+    status: "done"
   TASK-250:
     title: "Vérification mobile des écrans livrés (375 px, clair et sombre)"
-    status: "to-do"
+    status: "done"
   TASK-251:
     title: "Pré-clôture finale avant la PR : audits, mises à jour, écarts aux maquettes"
-    status: "to-do"
+    status: "done"
   TASK-252:
     title: "Revue des actions de la rétro du sprint 5"
     status: "to-do"

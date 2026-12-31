@@ -1,0 +1,22 @@
+{# Story: US-040 — gabarit commun des cinq sous-écrans de la fiche projet : retour à la fiche, titre, santé. Variables : projet, sante, titre. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ titre }} · {{ projet.nom }} · Pilotage de La Fabrique{% endblock %}
+
+{% block contenu %}
+    <div class="fiche">
+        <p class="fiche__retour"><a href="{{ path('projet_voir', {id: projet.id}) }}" data-retour-fiche><span aria-hidden="true">←</span> Retour à la fiche</a></p>
+
+        <twig:TitrePage :titre="titre ~ ' · ' ~ projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code" :data-projet="projet.id">
+            <twig:block name="badge">
+                {% if sante %}
+                    <twig:Badge :etat="{rouge: 'critique', orange: 'a_surveiller', vert: 'sous_controle'}[sante.statut.value]" :data-sante="sante.statut.value" />
+                {% else %}
+                    <twig:Badge etat="neutre" libelle="Santé non calculée" />
+                {% endif %}
+            </twig:block>
+        </twig:TitrePage>
+
+        {% block corps %}{% endblock %}
+    </div>
+{% endblock %}

@@ -158,6 +158,80 @@ final class DecisionsContext implements Context
         Verifier::egal($this->ecran, $api, 'Mêmes décisions à l\'écran et dans l\'API.');
     }
 
+    // US-041 : « Cette semaine » et « 8 semaines » des décisions, mêmes sources que la liste des projets (faits quotidiens).
+    #[Given('sur l\'accueil du directeur, l\'atterrissage du projet :nom est de :dimanche jours dimanche dernier et de :aujourdhui jours aujourd\'hui')]
+    public function unAtterrissage(string $nom, string $dimanche, string $aujourdhui): void
+    {
+        $paris = new \DateTimeZone('Europe/Paris');
+        $jour = new \DateTimeImmutable('today', $paris);
+        $this->connexion->executeStatement('UPDATE fait_quotidien_projet SET raf_jours = :raf WHERE projet_id = :p AND jour = :j', ['raf' => $aujourdhui, 'p' => $this->projets[$nom], 'j' => $jour->format('Y-m-d')]);
+        $this->connexion->executeStatement(
+            "INSERT INTO fait_quotidien_projet (projet_id, jour, consomme_jours, raf_jours, statut_calcule, sante_calculee) VALUES (:p, :j, 0, :raf, 'complet', 'rouge')",
+            ['p' => $this->projets[$nom], 'j' => $jour->modify('last sunday')->format('Y-m-d'), 'raf' => $dimanche],
+        );
+    }
+
+    #[Then('sur l\'accueil du directeur, la décision du projet :nom donne la variation :texte')]
+    public function laVariation(string $nom, string $texte): void
+    {
+        $cellule = $this->decision($nom)->filter('[data-semaine]');
+        Verifier::egal(1, $cellule->count(), 'Une variation pour ' . $nom . '.');
+        Verifier::egal($texte, trim((string) preg_replace('/\s+/u', ' ', $cellule->text())), 'Variation de ' . $nom . '.');
+    }
+
+    #[Then('sur l\'accueil du directeur, la décision du projet :nom montre la courbe d\'atterrissage')]
+    public function laCourbe(string $nom): void
+    {
+        Verifier::egal(1, $this->decision($nom)->filter('svg.courbe')->count(), 'Une courbe pour ' . $nom . '.');
+    }
+
+    #[Then('sur l\'accueil du directeur, la décision du projet :nom est non disponible pour :semaine et pour :huit')]
+    public function nonDisponible(string $nom, string $semaine, string $huit): void
+    {
+        $decision = $this->decision($nom);
+        foreach (['data-semaine' => $semaine, 'data-huit-semaines' => $huit] as $attribut => $colonne) {
+            $vide = $decision->filter('.vide[' . $attribut . ']');
+            Verifier::egal(1, $vide->count(), 'Colonne « ' . $colonne . ' » vide pour ' . $nom . '.');
+            Verifier::vrai(str_contains($vide->text(), 'Non disponible') || str_contains($vide->text(), 'Historique insuffisant'), 'Le vide de « ' . $colonne . ' » est dit aux lecteurs d\'écran.');
+        }
+        Verifier::egal(0, $decision->filter('svg.courbe')->count(), 'Aucune courbe sans historique.');
+    }
+
+    #[Then('sur l\'accueil du directeur, l\'API donne pour :nom la variation :variation et une tendance de 8 points dont les deux derniers sont :avant et :dernier')]
+    public function parApi(string $nom, string $variation, string $avant, string $dernier): void
+    {
+        $d = $this->decisionApi($nom);
+        Verifier::egal($variation, $d['variationSemaineJours'] ?? null, 'Variation API de ' . $nom . '.');
+        $tendance = $d['tendance'] ?? [];
+        Verifier::vrai(\is_array($tendance), 'La tendance est une liste.');
+        /** @var list<?string> $tendance */
+        Verifier::egal(8, \count($tendance), 'Huit points de tendance.');
+        Verifier::egal([$avant, $dernier], \array_slice($tendance, -2), 'Deux derniers points.');
+    }
+
+    #[Then('sur l\'accueil du directeur, l\'API ne donne pour :nom ni variation ni tendance connue')]
+    public function sansHistoriqueApi(string $nom): void
+    {
+        $d = $this->decisionApi($nom);
+        Verifier::vrai(null === ($d['variationSemaineJours'] ?? null), 'Pas de variation inventée.');
+        $tendance = $d['tendance'] ?? [];
+        Verifier::vrai(\is_array($tendance) && [] === array_filter($tendance, static fn(mixed $v): bool => null !== $v), 'Aucun point de tendance connu.');
+    }
+
+    /** @return array<string, mixed> */
+    private function decisionApi(string $nom): array
+    {
+        $decisions = $this->api['decisions'] ?? [];
+        $bloc = \is_array($decisions) ? ($decisions['decisions'] ?? []) : [];
+        foreach (\is_array($bloc) ? $bloc : [] as $d) {
+            if (\is_array($d) && ($d['projetId'] ?? null) === $this->projets[$nom]) {
+                /** @var array<string, mixed> $d */
+                return $d;
+            }
+        }
+        throw new \LogicException('Décision absente de l\'API pour ' . $nom);
+    }
+
     private function decision(string $nom): Crawler
     {
         $decision = $this->page()->filter('[data-section=decisions] [data-decision="' . $this->projets[$nom] . '"]');

@@ -720,6 +720,73 @@
                 }
             }
         },
+        "/api/v1/bu/chiffres": {
+            "get": {
+                "operationId": "api_buchiffres_get",
+                "tags": [
+                    "ChiffresBu"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 au directeur de projets et \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Mois mal form\u00e9 ou dans le futur : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "ChiffresBu resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ChiffresBu"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ChiffresBu.jsonld"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Chiffres de pilotage de la BU du mois et leur tendance sur six mois",
+                "description": "Chiffres de pilotage de la BU du mois et leur tendance sur six mois",
+                "parameters": [
+                    {
+                        "name": "mois",
+                        "in": "query",
+                        "description": "Mois \u00e9valu\u00e9, AAAA-MM, pas dans le futur (mois en cours par d\u00e9faut).",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            }
+        },
         "/api/v1/correspondances": {
             "get": {
                 "operationId": "api_correspondances_get_collection",
@@ -948,6 +1015,60 @@
                 ]
             }
         },
+        "/api/v1/sources/fraicheur": {
+            "get": {
+                "operationId": "api_sourcesfraicheur_get_collection",
+                "tags": [
+                    "FraicheurSource"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "200": {
+                        "description": "FraicheurSource collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/FraicheurSource"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "FraicheurSource.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/FraicheurSource.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Fra\u00eecheur des donn\u00e9es : dernier import appliqu\u00e9 de chaque source",
+                "description": "`derniereImportLe` est la date du dernier import appliqu\u00e9 (un import rejet\u00e9 ne compte pas), `null` avec `aucunImport` \u00e0 vrai si la source n'a jamais abouti. `ancienne` est vrai au-del\u00e0 du seuil (2 jours, table `seuil`).",
+                "parameters": []
+            }
+        },
         "/api/v1/imports": {
             "post": {
                 "operationId": "api_imports_post",
@@ -1049,6 +1170,89 @@
                         }
                     },
                     "required": false
+                }
+            }
+        },
+        "/api/v1/imports/float": {
+            "post": {
+                "operationId": "api_importsfloat_post",
+                "tags": [
+                    "Import"
+                ],
+                "responses": {
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "409": {
+                        "description": "Un import Float est d\u00e9j\u00e0 en cours : probl\u00e8me RFC 9457."
+                    },
+                    "202": {
+                        "description": "Import resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Import"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Import.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Lance l'import des affectations depuis Float (lecture seule)",
+                "description": "M\u00eame import que celui de 06:00 et de la commande app:importer-float, trait\u00e9 en t\u00e2che de fond : suivre avec GET /api/v1/imports/{id}. Sans corps de requ\u00eate. R\u00e9serv\u00e9 \u00e0 l'administrateur.",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new Import resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Import"
+                            }
+                        },
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Import"
+                            }
+                        }
+                    },
+                    "required": true
                 }
             }
         },
@@ -2294,6 +2498,172 @@
                     }
                 ]
             }
+        },
+        "/api/v1/projets/{projetId}/points-hebdo/synthese": {
+            "post": {
+                "operationId": "api_projets_projetIdpoints-hebdosynthese_post",
+                "tags": [
+                    "SyntheseProposee"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Proposition (`etat` = `proposition_a_valider`) : \u00e0 relire et modifier avant de la copier dans la synth\u00e8se du point.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SyntheseProposee"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SyntheseProposee.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Champ ou corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe le champ.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "429": {
+                        "description": "Plafond de vingt propositions par jour atteint : aucun appel envoy\u00e9, probl\u00e8me RFC 9457."
+                    },
+                    "502": {
+                        "description": "Le fournisseur d'IA est indisponible ou a refus\u00e9 la demande : probl\u00e8me RFC 9457, sans contenu ni cl\u00e9."
+                    },
+                    "503": {
+                        "description": "Fonction coup\u00e9e (IA_ACTIVE diff\u00e9rent de 1) : probl\u00e8me RFC 9457."
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Propose une synth\u00e8se du point en cours de saisie (proposition, \u00e0 valider)",
+                "description": "Envoie au fournisseur d'IA les niveaux et tendances par axe et le texte libre (justification, notes) : les noms de personnes connues y sont remplac\u00e9s par leur code et les suites de chiffres masqu\u00e9es ; un nom absent du r\u00e9f\u00e9rentiel n'est pas d\u00e9tect\u00e9. Aucun projet, client ni co\u00fbt n'est envoy\u00e9. Plafond de vingt propositions par jour et par profil. Rien n'est enregistr\u00e9 dans le point.",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "SyntheseProposee identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new SyntheseProposee resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "statutGlobal",
+                                    "cotations"
+                                ],
+                                "properties": {
+                                    "statutGlobal": {
+                                        "type": "string",
+                                        "enum": [
+                                            "vert",
+                                            "orange",
+                                            "rouge"
+                                        ]
+                                    },
+                                    "justification": {
+                                        "type": "string",
+                                        "maxLength": 2000
+                                    },
+                                    "notes": {
+                                        "type": "string",
+                                        "maxLength": 2000,
+                                        "description": "Notes de la semaine d\u00e9j\u00e0 saisies, pseudonymis\u00e9es avant l'envoi."
+                                    },
+                                    "cotations": {
+                                        "type": "array",
+                                        "minItems": 4,
+                                        "maxItems": 4,
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "axe",
+                                                "niveau",
+                                                "tendance"
+                                            ],
+                                            "properties": {
+                                                "axe": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "delais",
+                                                        "perimetre_qualite",
+                                                        "budget",
+                                                        "relation_client"
+                                                    ]
+                                                },
+                                                "niveau": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "vert",
+                                                        "orange",
+                                                        "rouge"
+                                                    ]
+                                                },
+                                                "tendance": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "hausse",
+                                                        "stable",
+                                                        "baisse"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
         }
     },
     "components": {
@@ -2873,6 +3243,69 @@
                 ],
                 "description": "Demande d'arbitrage d'un chef de projet au directeur : une question, au moins deux options, une \u00e9ch\u00e9ance souhait\u00e9e ; le directeur\nchoisit une option et r\u00e9pond. M\u00eames handlers et m\u00eames droits (ProjetVoter) que les composants DemandeArbitrage et ReponseArbitrage.\nUne demande dont l'\u00e9ch\u00e9ance passe reste ouverte et porte `enRetard`."
             },
+            "ChiffresBu": {
+                "type": "object",
+                "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "mois": {
+                        "type": "string"
+                    },
+                    "fin": {
+                        "type": "string"
+                    },
+                    "joursOuvresEcoules": {
+                        "type": "integer"
+                    },
+                    "joursOuvresDuMois": {
+                        "type": "integer"
+                    },
+                    "effectif": {
+                        "type": "integer"
+                    },
+                    "chiffres": {
+                        "type": "array",
+                        "items": {}
+                    }
+                }
+            },
+            "ChiffresBu.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "mois": {
+                                "type": "string"
+                            },
+                            "fin": {
+                                "type": "string"
+                            },
+                            "joursOuvresEcoules": {
+                                "type": "integer"
+                            },
+                            "joursOuvresDuMois": {
+                                "type": "integer"
+                            },
+                            "effectif": {
+                                "type": "integer"
+                            },
+                            "chiffres": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        }
+                    }
+                ],
+                "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales."
+            },
             "ConstraintViolation": {
                 "type": "object",
                 "description": "Unprocessable entity",
@@ -3163,6 +3596,63 @@
                     }
                 }
             },
+            "FraicheurSource": {
+                "type": "object",
+                "description": "Date du dernier import appliqu\u00e9 de chaque source. Aucune donn\u00e9e sensible : toute session ouverte (pas de droit particulier).",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "libelle": {
+                        "type": "string"
+                    },
+                    "derniereImportLe": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "ancienne": {
+                        "type": "boolean"
+                    },
+                    "aucunImport": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "FraicheurSource.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "code": {
+                                "type": "string"
+                            },
+                            "libelle": {
+                                "type": "string"
+                            },
+                            "derniereImportLe": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "ancienne": {
+                                "type": "boolean"
+                            },
+                            "aucunImport": {
+                                "type": "boolean"
+                            }
+                        }
+                    }
+                ],
+                "description": "Date du dernier import appliqu\u00e9 de chaque source. Aucune donn\u00e9e sensible : toute session ouverte (pas de droit particulier)."
+            },
             "HydraCollectionBaseSchema": {
                 "allOf": [
                     {
@@ -3451,6 +3941,10 @@
                     "marges": {
                         "type": "array",
                         "items": {}
+                    },
+                    "facture": {
+                        "type": "array",
+                        "items": {}
                     }
                 }
             },
@@ -3494,6 +3988,10 @@
                                 "items": {}
                             },
                             "marges": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "facture": {
                                 "type": "array",
                                 "items": {}
                             }
@@ -4265,6 +4763,49 @@
                         "items": {}
                     }
                 }
+            },
+            "SyntheseProposee": {
+                "type": "object",
+                "description": "Proposition de synth\u00e8se du point en cours de saisie. Le point n'existe pas encore avant sa publication et ne se modifie plus ensuite :\nla route est donc celle de la collection, pas celle d'un point. Rien n'est enregistr\u00e9 ; le chef de projet relit, modifie et publie.\nM\u00eames handler et m\u00eame droit (PROJET_SAISIR_POINT_HEBDO) que l'\u00e9cran.",
+                "properties": {
+                    "projetId": {
+                        "type": "string"
+                    },
+                    "etat": {
+                        "type": "string"
+                    },
+                    "libelle": {
+                        "type": "string"
+                    },
+                    "texte": {
+                        "type": "string"
+                    }
+                }
+            },
+            "SyntheseProposee.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "projetId": {
+                                "type": "string"
+                            },
+                            "etat": {
+                                "type": "string"
+                            },
+                            "libelle": {
+                                "type": "string"
+                            },
+                            "texte": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "description": "Proposition de synth\u00e8se du point en cours de saisie. Le point n'existe pas encore avant sa publication et ne se modifie plus ensuite :\nla route est donc celle de la collection, pas celle d'un point. Rien n'est enregistr\u00e9 ; le chef de projet relit, modifie et publie.\nM\u00eames handler et m\u00eame droit (PROJET_SAISIR_POINT_HEBDO) que l'\u00e9cran."
             }
         },
         "responses": {},
@@ -4295,6 +4836,10 @@
         {
             "name": "Correspondance",
             "description": "Correspondances saisies \u00e0 la main entre la cl\u00e9 d'un outil source et l'identifiant interne. Droit IMPORTER (administrateur)."
+        },
+        {
+            "name": "FraicheurSource",
+            "description": "Date du dernier import appliqu\u00e9 de chaque source. Aucune donn\u00e9e sensible : toute session ouverte (pas de droit particulier)."
         },
         {
             "name": "Import",
@@ -4345,8 +4890,16 @@
             "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi."
         },
         {
+            "name": "SyntheseProposee",
+            "description": "Proposition de synth\u00e8se du point en cours de saisie. Le point n'existe pas encore avant sa publication et ne se modifie plus ensuite :\nla route est donc celle de la collection, pas celle d'un point. Rien n'est enregistr\u00e9 ; le chef de projet relit, modifie et publie.\nM\u00eames handler et m\u00eame droit (PROJET_SAISIR_POINT_HEBDO) que l'\u00e9cran."
+        },
+        {
             "name": "ActiviteBu",
             "description": "Activit\u00e9 des personnes facturables sur les 4 semaines suivantes (1 \u00e0 12 avec `semaines`) : par semaine, effectifs ferme, provisoire,\nen cong\u00e9s et sans mission, taux d'intercontrat en pourcentage et niveau (normal, orange, rouge). Effectifs seulement : ni nom ni motif d'absence.\nM\u00eames handler et droit (ActiviteVoter, directeur seul) que la carte \u00ab Staffing et ressources \u00bb de l'accueil.\nUne semaine se d\u00e9signe par son lundi ; le taux est null sans personne disponible."
+        },
+        {
+            "name": "ChiffresBu",
+            "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales."
         }
     ],
     "webhooks": {}

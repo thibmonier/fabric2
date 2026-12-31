@@ -28,7 +28,7 @@ services:
     build:
       context: .
       target: dev
-    command: ["php", "bin/console", "messenger:consume", "async", "--time-limit=3600", "-vv"]
+    command: ["php", "bin/console", "messenger:consume", "async", "scheduler_default", "--time-limit=3600", "-vv"]
     restart: unless-stopped
     environment:
       DATABASE_URL: "postgresql://app:app@db:5432/app?serverVersion=17&charset=utf8"
@@ -54,6 +54,24 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Vérification mobile à la demande (TASK-248) : docker compose --profile mobile run --rm mobile ou Tools/verifier-mobile.sh.
+  # Partage le réseau du service web : l'application répond sur « localhost », condition du cookie de session « Secure ».
+  mobile:
+    profiles: [mobile]
+    image: mcr.microsoft.com/playwright:v1.49.1-noble
+    network_mode: "service:web"
+    working_dir: /work
+    volumes:
+      - ./Tools/verifier-mobile.mjs:/in/verifier-mobile.mjs:ro
+    depends_on:
+      - web
+    entrypoint:
+      - sh
+      - -c
+      # Playwright est installé à l'exécution, à la version de l'image : aucune dépendance dans composer.json ni package.json.
+      - mkdir -p /work && cd /work && cp /in/verifier-mobile.mjs . && npm init -y >/dev/null && npm i --silent playwright@1.49.1 && node verifier-mobile.mjs "$$@"
+      - verifier-mobile
 
 volumes:
   db_data:

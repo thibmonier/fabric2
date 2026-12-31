@@ -4,8 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Integration;
 
+use App\Acces\Domain\Role;
 use App\Statistiques\Application\ActiviteQuatreSemaines\ConsulterActiviteHandler;
+use App\Statistiques\Application\ChiffresBu\ChiffresBuHandler;
+use App\Statistiques\Domain\NiveauCible;
 use App\Statistiques\Domain\NiveauIntercontrat;
+use App\Statistiques\Infrastructure\Doctrine\DbalChiffresBuLecture;
+use App\Statistiques\Infrastructure\Doctrine\DbalCiblesBuRepository;
+use App\Tests\Support\Integration\HorlogeFixe;
+use App\Tests\Support\Statistiques\MasquageEnMemoire;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -31,6 +38,18 @@ final class JeuDemoRealisteTest extends KernelTestCase
         $code = $application->run(new ArrayInput(['command' => 'doctrine:fixtures:load', '--group' => ['jeu-fictif'], '--append' => true, '--no-interaction' => true]), new NullOutput());
         self::assertSame(0, $code);
         $this->connexion = self::getContainer()->get(Connection::class);
+    }
+
+    public function testLesChiffresDeLaBuMontrentUnChiffreSousLaCibleEtUnChiffreNonDisponible(): void
+    {
+        $chiffres = (new ChiffresBuHandler(new DbalChiffresBuLecture($this->connexion), new DbalCiblesBuRepository($this->connexion), new MasquageEnMemoire(Role::Directeur), new HorlogeFixe(new \DateTimeImmutable())))();
+        $parCode = array_column(array_map(static fn($c): array => ['code' => $c->code, 'chiffre' => $c], $chiffres->chiffres), 'chiffre', 'code');
+
+        self::assertSame(NiveauCible::SousLaCible, $parCode['tace']->niveau, 'Le TACE du mois est sous la cible de 85 %.');
+        self::assertNotNull($parCode['ca_produit']->valeur);
+        self::assertNotNull($parCode['carnet']->valeur);
+        self::assertNull($parCode['ca_produit']->tendance[0]->valeur, 'Le plus ancien mois de la tendance n\'a pas de temps importé : non disponible.');
+        self::assertNull($parCode['tace']->tendance[0]->valeur);
     }
 
     public function testChaqueProjetAUnConsommeCoherentEtUneDeriveRealiste(): void

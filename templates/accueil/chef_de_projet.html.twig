@@ -10,6 +10,7 @@
         {% set total = alertes.total %}
         {% set titreAlertes = total == 0 ? 'Aucune alerte' : (total == 1 ? '1 alerte' : total ~ ' alertes') %}
         <twig:TitrePage :titre="n == 0 ? 'Aucun projet' : titreAlertes ~ (n == 1 ? ' sur votre projet' : ' sur vos ' ~ n ~ ' projets')" :sousTitre="date_du_jour()" />
+        <twig:Fraicheur :sources="fraicheur_sources()" />
 
         <div class="accueil__colonnes">
             <twig:Carte titre="Alertes" sousTitre="Classées par gravité, puis par ancienneté" idTitre="titre-alertes" data-alertes>

@@ -16,14 +16,17 @@
 @import url('./statut.css');
 @import url('./badge.css');
 @import url('./kpi.css');
+@import url('./fraicheur.css');
 @import url('./bandeau.css');
 @import url('./liste-projets.css');
+@import url('./imports.css');
 @import url('./accueil.css');
 @import url('./alertes.css');
 @import url('./fiche-projet.css');
 @import url('./echeancier.css');
 @import url('./staffing.css');
 @import url('./graphique.css');
+@import url('./chiffres-bu.css');
 @import url('./saisie-raf.css');
 @import url('./fil-notes.css');
 @import url('./arbitrage.css');

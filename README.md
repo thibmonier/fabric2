@@ -49,6 +49,17 @@ docker compose run --rm web php bin/console doctrine:database:create --env=test 
 docker compose run --rm web php bin/console doctrine:migrations:migrate --env=test --no-interaction
 ```
 
+### Vérification mobile (TASK-248)
+
+Playwright (Chromium) dans l'image officielle `mcr.microsoft.com/playwright:v1.49.1-noble`, service Compose `mobile` à la demande (profil `mobile`) : aucune dépendance dans `composer.json`. L'application doit tourner (`docker compose up -d web`, données fictives chargées).
+
+```bash
+Tools/verifier-mobile.sh                      # captures dans var/mobile/ (ignoré par git)
+Tools/verifier-mobile.sh --forcer-defilement  # essai de non-régression : l'outil doit échouer
+```
+
+L'outil se connecte avec Camille, Dominique et l'Administrateur démo, parcourt connexion, accueils, projets, fiche, point hebdomadaire, historique, alertes, imports, correspondances et Mon compte, puis capture chaque écran à 375 et 1 470 px en clair et en sombre. Il sort en erreur (code 1) si une page défile horizontalement, si un badge ou une carte (`.badge`, `.panneau`, `.carte`, `.kpi`) déborde de son conteneur, si une réponse est en erreur (≥ 400, hors 403 signalé en information) ou, à 375 px, si une cible tactile visible fait moins de 44 px. Exceptions documentées dans `Tools/verifier-mobile.mjs` : liens en ligne dans un texte courant et lien d'évitement. Variables : `MOBILE_COMPOSE` (ex. `docker compose -p mon-projet`), `MOBILE_URL`, `MOBILE_CAPTURES`. Pas intégré à `composer quality` ni à la CI (durée d'environ 90 s, image de 1,5 Go, dépendance au réseau).
+
 ### Durée de `composer quality` (TASK-197 à TASK-199)
 
 Mesures dans Docker (10 CPU, 16 Go), base et caches chauds, sur 1137 tests PHPUnit et 149 scénarios Behat. `composer quality`
@@ -125,6 +136,13 @@ hexagonale, [ADR-001](docs/adr/ADR-001-monolithe-modulaire.md)). Au sprint 1 : `
 entités `Staffing` (mapping seul, sans couche applicative encore).
 Le domaine est du PHP pur : Deptrac l'impose (`deptrac.yaml`).
 
+## Import Float (US-024)
+
+Import quotidien des affectations depuis Float, **en lecture seule** ([ADR-010](docs/adr/ADR-010-connecteur-float.md)) : chaque jour à 06:00
+(Europe/Paris) par le Scheduler, ou à la demande par `php bin/console app:importer-float`, `POST /api/v1/imports/float` ou le bouton de
+l'écran Imports. Le worker doit consommer `scheduler_default` en plus de `async` (`messenger:consume scheduler_default async`).
+Sans `FLOAT_API_TOKEN`, un adaptateur simulé (`fixtures/float/affectations.json`) répond en dev, test et demo : aucun appel réel. Dans tout autre environnement (prod), l’import est rejeté et journalisé.
+
 ## Import de données (US-002)
 
 Un administrateur dépose un CSV au format commun ([docs/format-commun.md](docs/format-commun.md)) sur `/imports` ou par
@@ -189,7 +207,11 @@ production) viennent des variables d'environnement ; `.env.local` est ignoré pa
 | `APP_SECRET` | secret Symfony, obligatoire |
 | `DATABASE_URL` | PostgreSQL (base, sessions, file Messenger) |
 | `TRUSTED_PROXIES` | proxy TLS de l'hébergeur ; obligatoire derrière un proxy (voir « Demo sur Railway ») |
+| `FLOAT_API_TOKEN`, `FLOAT_API_CONTACT` | jeton de l'API Float (absent : adaptateur simulé en dev, test et demo seulement ; rejet de l’import ailleurs) et e-mail de contact envoyé dans le `User-Agent` ; jamais dans le dépôt |
 | `DEMO_ACCES_UTILISATEUR`, `DEMO_ACCES_MOT_DE_PASSE_HASH` | barrière d'accès de la demo (voir « Demo sur Railway ») ; sans elles, aucune barrière |
+| `IA_ACTIVE` | `1` active la synthèse IA du point hebdomadaire (US-025) ; absente ou autre, elle est coupée (503, bouton absent) |
+| `IA_MODELE` | modèle de la synthèse, `claude-opus-5-6` par défaut |
+| `ANTHROPIC_API_KEY` | clé de l'API Anthropic, lue par l'adaptateur réel seulement. Sans elle, l'adaptateur simulé répond (dev, demo) ; en test, il est toujours simulé. Jamais dans le dépôt |
 
 ## Déploiement
 

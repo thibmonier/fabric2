@@ -1,0 +1,10 @@
+{# Story: US-023 — mention de fraîcheur par source, maquette fraicheur-sources : date du dernier import appliqué, « ancienne (N jours) » ou « aucun import », jamais la couleur seule. #}
+{% props sources %}
+<span {{ attributes.defaults({class: 'fraicheur'}) }} data-fraicheur>
+    {% for s in sources %}
+        {% if not loop.first %}<span class="fraicheur__separateur" aria-hidden="true">·</span>{% endif %}
+        <span class="fraicheur__source" data-fraicheur-source="{{ s.cle }}">
+            {{ s.libelle }} : {% if s.aucunImport %}<twig:Badge etat="neutre" libelle="aucun import" />{% else %}{{ s.date }}{% if s.ancienne %} <twig:Badge etat="a_surveiller" :libelle="s.libelleAnciennete" />{% endif %}{% endif %}
+        </span>
+    {% endfor %}
+</span>

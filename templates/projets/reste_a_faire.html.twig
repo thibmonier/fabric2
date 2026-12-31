@@ -1,0 +1,16 @@
+{# Story: US-040, US-010 — saisie du reste à faire et historique du lot (maquette saisie-reste-a-faire) ; les cartes KPI se rafraîchissent à chaque enregistrement. #}
+{% extends 'projets/sous_ecran.html.twig' %}
+
+{% block corps %}
+    {{ component('FicheIndicateurs', {projetId: projet.id}) }}
+
+    <twig:Carte titre="Reste à faire par lot" sousTitre="Un champ par lot, en jours. Jours : zéro ou plus, deux décimales au plus." idTitre="titre-raf">
+        {{ component('SaisieResteAFaire', {projetId: projet.id}) }}
+    </twig:Carte>
+
+    {% if lots is not empty %}
+        <twig:Carte titre="Historique du reste à faire" sousTitre="Chaque valeur avec son auteur et sa date" idTitre="titre-historique">
+            {% include 'projets/_historique.html.twig' with {lignes: lignes} %}
+        </twig:Carte>
+    {% endif %}
+{% endblock %}

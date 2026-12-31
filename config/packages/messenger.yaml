@@ -13,6 +13,8 @@ framework:
         routing:
             # Un import peut durer : jamais dans la requête HTTP (le service « worker » de compose.yaml consomme « async »).
             'App\Integration\Application\ImporterLot': async
+            # Import Float quotidien (Scheduler) et lancements manuels : même file que les imports CSV.
+            'App\Integration\Application\LancerImportFloat': async
             # Recalcul des alertes d'un projet : 3 réessais puis file « failed », visible sur l'écran Imports (US-016).
             'App\Projet\Application\EvaluerRegles\RecalculerProjetMessage': async
 

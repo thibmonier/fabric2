@@ -72,9 +72,18 @@ deptrac:
         - name: Symfony
           collectors:
               - { type: classLike, value: '^Symfony\\' }
+        # PSR-3 : interface de journalisation (US-024, l'adaptateur Float journalise la cause d'un échec sans jeton).
+        - name: PsrLog
+          collectors:
+              - { type: classLike, value: '^Psr\\Log\\' }
         - name: Doctrine
           collectors:
               - { type: classLike, value: '^Doctrine\\' }
+        # Synthèse IA (US-025, ADR-011) : le SDK Anthropic et son contrat PSR-18, utilisés par un seul adaptateur d'infrastructure.
+        - name: SdkAnthropic
+          collectors:
+              - { type: classLike, value: '^Anthropic\\' }
+              - { type: classLike, value: '^Psr\\Http\\Client\\' }
         - name: Twig
           collectors:
               - { type: classLike, value: '^Twig\\' }
@@ -96,13 +105,14 @@ deptrac:
         AccesPresentation: [AccesDomain, AccesApplication, ProjetApplication, ProjetPresentation, StatistiquesApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
         IntegrationDomain: [SharedDomain]
         IntegrationApplication: [IntegrationDomain, SharedDomain, SharedApplication]
-        IntegrationInfrastructure: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine]
+        IntegrationInfrastructure: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, SharedInfrastructure, Symfony, Doctrine, PsrLog]
         IntegrationPresentation: [IntegrationDomain, IntegrationApplication, SharedDomain, SharedApplication, Symfony, ApiPlatform, Twig]
         ProjetDomain: [SharedDomain]
-        # La liste des projets porte les indicateurs de la fiche : ProjetApplication appelle le cas d'usage de Statistiques.
-        ProjetApplication: [ProjetDomain, SharedDomain, SharedApplication, StatistiquesApplication]
+        # La liste des projets porte les indicateurs de la fiche : ProjetApplication appelle le cas d'usage de Statistiques,
+        # et lit ses quantités en jours (Quantite) pour la variation de la semaine des décisions (US-041).
+        ProjetApplication: [ProjetDomain, SharedDomain, SharedApplication, StatistiquesApplication, StatistiquesDomain]
         # Le recalcul asynchrone (message Messenger) est émis par l'infrastructure : elle connaît le message de l'Application et le port de Shared.
-        ProjetInfrastructure: [ProjetDomain, ProjetApplication, SharedDomain, SharedApplication, Symfony, Doctrine]
+        ProjetInfrastructure: [ProjetDomain, ProjetApplication, SharedDomain, SharedApplication, Symfony, Doctrine, SdkAnthropic, PsrLog]
         ProjetPresentation: [ProjetDomain, ProjetApplication, StatistiquesDomain, StatistiquesApplication, SharedDomain, Symfony, ApiPlatform, Twig]
         StaffingDomain: [SharedDomain]
         # Statistiques : formules et faits. Les écrans (ProjetPresentation) appellent ses cas d'usage.

@@ -18,4 +18,9 @@ final class PointHebdoInvalide extends \DomainException
     {
         return new self('synthese', \sprintf('La synthèse ne dépasse pas %d caractères.', $max));
     }
+
+    public static function texteTropLong(string $champ, int $max): self
+    {
+        return new self($champ, \sprintf('Le texte ne dépasse pas %d caractères.', $max));
+    }
 }

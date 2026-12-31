@@ -6,6 +6,7 @@
 {% block contenu %}
     <div class="liste-projets">
         <twig:TitrePage titre="Projets" />
+        <twig:Fraicheur :sources="fraicheur_sources()" />
 
         {% if recherche is not empty and projets is empty %}
             <twig:Carte titre="Recherche" idTitre="titre-recherche">

@@ -1,11 +1,11 @@
-{# Story: US-003, US-006, US-007, US-008, US-009, US-010, US-013, US-014, US-015, US-022, US-032 #}
+{# Story: US-003, US-006, US-007, US-008, US-009, US-010, US-013, US-014, US-015, US-022, US-032, US-040 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}{{ projet.nom }} · Pilotage de La Fabrique{% endblock %}
 
 {% block contenu %}
     <div class="fiche">
-        <p class="fiche__retour"><a href="{{ path('projets') }}">← Retour aux projets</a></p>
+        <p class="fiche__retour"><a href="{{ path('projets') }}"><span aria-hidden="true">←</span> Retour aux projets</a></p>
 
         <twig:TitrePage :titre="projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code ~ ' · prochain jalon : ' ~ (prochainJalon ? prochainJalon.libelle ~ ' ' ~ prochainJalon.datePrevue|date('d/m') : 'non renseigné') ~ (sante and sante.sansAnalyse ? ' · Aucune analyse du chef de projet' : '')" :data-projet="projet.id">
             <twig:block name="badge">
@@ -24,35 +24,44 @@
                 {% endif %}
             </twig:block>
         </twig:TitrePage>
+        <twig:Fraicheur :sources="fraicheur_sources()" />
 
+        {# Bloc 1 : les quatre indicateurs (US-040, ordre de la maquette fiche-projet). #}
         {{ component('FicheIndicateurs', {projetId: projet.id}) }}
+        <p class="fiche__liens"><a class="bouton bouton--lien" href="{{ path('projet_reste_a_faire', {id: projet.id}) }}" data-sous-ecran="reste-a-faire">Saisir le reste à faire</a></p>
 
-        <twig:Carte titre="Reste à faire par lot" sousTitre="Un champ par lot, en jours. Jours : zéro ou plus, deux décimales au plus." idTitre="titre-raf">
-            {{ component('SaisieResteAFaire', {projetId: projet.id}) }}
-        </twig:Carte>
-
-        {% if lots is not empty %}
-            <twig:Carte titre="Historique du reste à faire" sousTitre="Chaque valeur avec son auteur et sa date" idTitre="titre-historique">
-                {% include 'projets/_historique.html.twig' with {lignes: lignes} %}
-            </twig:Carte>
-        {% endif %}
-
+        {# Bloc 2 : atterrissage et staffing. #}
         <div class="fiche__rangee">
             {{ component('GraphiqueAtterrissage', {projetId: projet.id}) }}
             <twig:Carte titre="Staffing sur 8 semaines" idTitre="titre-graphique-staffing">
-                {% include 'projets/_staffing.html.twig' with {staffing: staffing} only %}
+                {% if staffing.estVide %}
+                    <p class="etat-vide" data-staffing-vide>Aucune affectation sur les {{ staffing.semaines|length }} prochaines semaines. Elles apparaîtront ici dès qu'un fichier d'affectations sera importé.</p>
+                {% else %}
+                    {% include 'projets/_staffing_barres.html.twig' with {staffing: staffing} only %}
+                {% endif %}
+                <p class="fiche__lien"><a href="{{ path('projet_staffing', {id: projet.id}) }}" data-sous-ecran="staffing">Voir le staffing</a></p>
             </twig:Carte>
         </div>
 
+        {# Blocs 3 et 4 : échéancier (résumé) et calcul de la marge. #}
         <div class="fiche__rangee">
             <twig:Carte titre="Échéancier" idTitre="titre-echeancier">
-                {% include 'projets/_echeancier.html.twig' with {echeancier: echeancier} only %}
+                {% include 'projets/_echeancier.html.twig' with {echeancier: echeancier, resume: true} only %}
+                <p class="fiche__lien"><a href="{{ path('projet_echeancier', {id: projet.id}) }}" data-sous-ecran="echeancier">Voir l'échéancier</a></p>
             </twig:Carte>
-            <twig:Carte titre="Notes et décisions" sousTitre="Partagées entre le chef de projet et le directeur" idTitre="titre-notes">
-                {{ component('FilNotes', {projetId: projet.id}) }}
-            </twig:Carte>
+            {{ component('FicheIndicateurs', {projetId: projet.id, partie: 'marge'}) }}
         </div>
 
-        {{ component('DemandeArbitrage', {projetId: projet.id}) }}
+        {# Bloc 5 : notes et décisions (les dernières) et état de la demande d'arbitrage. #}
+        <div class="fiche__rangee">
+            <twig:Carte titre="Notes et décisions" sousTitre="Partagées entre le chef de projet et le directeur" idTitre="titre-notes">
+                {% include 'projets/_notes_resume.html.twig' with {notes: dernieresNotes} only %}
+                <p class="fiche__lien"><a href="{{ path('projet_notes', {id: projet.id}) }}" data-sous-ecran="notes">Tout le fil</a></p>
+            </twig:Carte>
+            <twig:Carte titre="Demande d'arbitrage" idTitre="titre-arbitrage">
+                {% include 'projets/_arbitrage_resume.html.twig' with {arbitrages: arbitrages} only %}
+                <p class="fiche__lien"><a href="{{ path('projet_arbitrage', {id: projet.id}) }}" data-sous-ecran="arbitrage">{{ peutDemanderArbitrage ? 'Demander un arbitrage' : 'Voir les demandes' }}</a></p>
+            </twig:Carte>
+        </div>
     </div>
 {% endblock %}

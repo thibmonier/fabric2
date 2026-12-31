@@ -76,7 +76,7 @@ final class IndicateursContext implements Context
     public function lIndicateurAfficheUneValeurChiffree(string $nom): void
     {
         $texte = trim($this->fiche()->filter('[data-indicateur=' . $nom . ']')->text());
-        Verifier::vrai(1 === preg_match('/^-?[\d ]+,\d{2} (j|%|€)$/u', $texte), 'L\'indicateur ' . $nom . ' affiche une valeur chiffrée (obtenu « ' . $texte . ' »).');
+        Verifier::vrai(1 === preg_match('/^[−+-]?[\d ]+(,\d)? (j|%|€)$/u', Verifier::texte($texte)), 'L\'indicateur ' . $nom . ' affiche une valeur chiffrée (obtenu « ' . $texte . ' »).');
     }
 
     #[Given('un projet :nom de :chef sans aucun temps importé')]
@@ -122,7 +122,7 @@ final class IndicateursContext implements Context
     #[Then('l\'indicateur :nom affiche :valeur')]
     public function lIndicateurAffiche(string $nom, string $valeur): void
     {
-        Verifier::egal($valeur, trim($this->fiche()->filter('[data-indicateur=' . $nom . ']')->text()), 'Indicateur ' . $nom . '.');
+        Verifier::egal($valeur, Verifier::texte(trim($this->fiche()->filter('[data-indicateur=' . $nom . ']')->text())), 'Indicateur ' . $nom . '.');
     }
 
     #[Then('le détail de l\'atterrissage affiche la formule :formule')]

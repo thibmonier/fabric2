@@ -169,3 +169,14 @@
 .decisions__pied p {
   margin: 0;
 }
+
+/* Sur mobile, les noms de projets des décisions et de « À surveiller » sont les seules cibles du bloc : 44 px de haut (WCAG 2.5.8 renforcé, charte). */
+@media (max-width: 480px) {
+  .decision__projet a,
+  .decisions__pied a,
+  .demande__titre > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+  }
+}

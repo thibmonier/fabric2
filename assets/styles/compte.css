@@ -80,7 +80,7 @@
 }
 
 /* Puce neutre « Profil simulé » : icône + texte, jamais la couleur seule. */
-.puce {
+.puce-neutre {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -91,5 +91,6 @@
   color: var(--color-text-muted);
   font-size: 12px;
   font-weight: 600;
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
 }

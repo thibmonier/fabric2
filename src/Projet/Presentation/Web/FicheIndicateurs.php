@@ -6,9 +6,15 @@ declare(strict_types=1);
 
 namespace App\Projet\Presentation\Web;
 
+use App\Projet\Application\Echeancier\Echeancier;
 use App\Projet\Application\VoirProjet\VoirProjetHandler;
+use App\Projet\Domain\Centiemes;
+use App\Projet\Domain\NiveauAlerte;
 use App\Projet\Domain\ProjetInconnu;
+use App\Projet\Domain\RegleDeriveBudget;
+use App\Projet\Domain\SeuilsRepository;
 use App\Projet\Presentation\DroitProjets;
+use App\Projet\Presentation\EcheancierProjet;
 use App\Statistiques\Application\IndicateursProjet;
 use App\Statistiques\Application\IndicateursProjetHandler;
 use App\Statistiques\Domain\ProjetIntrouvable;
@@ -30,15 +36,41 @@ final class FicheIndicateurs
     #[LiveProp]
     public string $projetId = '';
 
+    /** `kpis` : les quatre cartes (rafraîchies par la saisie du reste à faire) ; `marge` : calcul de la marge et détail des formules. */
+    #[LiveProp]
+    public string $partie = 'kpis';
+
     public function __construct(
         private readonly DroitProjets $droit,
         private readonly VoirProjetHandler $voir,
         private readonly IndicateursProjetHandler $indicateurs,
+        private readonly EcheancierProjet $echeancier,
+        private readonly SeuilsRepository $seuils,
     ) {}
 
     /** L'événement émis par la saisie du reste à faire : le rendu qui suit relit les indicateurs, rien d'autre à faire. */
     #[LiveListener('resteAFaireEnregistre')]
     public function rafraichir(): void {}
+
+    /** Échéancier déjà masqué (US-008) quand la marge l'est : aucun euro ne sort pour « Facturé ». */
+    public function echeancier(): Echeancier
+    {
+        return ($this->echeancier)(($this->voir)($this->projetId));
+    }
+
+    /** État du badge de la dérive : les seuils d'alerte de la règle « dérive du budget » (en base), pas des seuils propres à l'écran. */
+    public function etatDerive(IndicateursProjet $indicateurs): string
+    {
+        $niveau = null === $indicateurs->derivePourcentage
+            ? null
+            : $this->seuils->alertes()->pour(RegleDeriveBudget::CODE)->niveau(Centiemes::depuis($indicateurs->derivePourcentage));
+
+        return match ($niveau) {
+            NiveauAlerte::Rouge => 'critique',
+            NiveauAlerte::Orange => 'a_surveiller',
+            null => 'sous_controle',
+        };
+    }
 
     public function indicateurs(): IndicateursProjet
     {

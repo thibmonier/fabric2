@@ -1,0 +1,58 @@
+{# Story: US-020 — détail d'un chiffre de la BU, maquette chiffre-bu-detail (clair et sombre). #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ vue.chiffre.libelle }} · Chiffres de la BU · Pilotage de La Fabrique{% endblock %}
+
+{% block contenu %}
+    {% set c = vue.chiffre %}
+    {% set aDate = donnees.joursOuvresEcoules < donnees.joursOuvresDuMois %}
+    <div class="page chiffre-bu" data-chiffre-bu="{{ c.code }}">
+        <a class="chiffre-bu__retour" href="{{ path('accueil') }}">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5 7 10l5 5"/></svg>Retour à l’accueil
+        </a>
+        <twig:TitrePage :titre="c.libelle" :sousTitre="vue.description ~ ' · Direction de l’entité · ' ~ donnees.effectif ~ (donnees.effectif == 1 ? ' personne' : ' personnes')" />
+
+        <div class="chiffre-bu__synthese">
+            <span class="chiffre-bu__valeur" data-chiffre-valeur>{{ vue.valeur }}</span>
+            {% if c.valeur is not null %}
+                <span data-chiffre-niveau><twig:Badge :etat="vue.etat" :libelle="vue.niveau" /></span>
+            {% endif %}
+            <twig:Badge etat="neutre" :libelle="'Mois : ' ~ vue.libellesMois|last ~ (aDate ? ', à date au ' ~ donnees.fin|date('d/m') : '')" />
+        </div>
+        {% if c.masque %}<p class="aide" data-chiffre-masque>{{ c.masque }}</p>{% endif %}
+
+        <div class="page__rangee chiffre-bu__colonnes">
+            <twig:Carte titre="Tendance sur 6 mois" idTitre="titre-tendance" :sousTitre="vue.libellesMois|first ~ ' à ' ~ vue.libellesMois|last ~ ' · le dernier point est le mois' ~ (aDate ? ' en cours, à date' : '')" class="chiffre-bu__tendance">
+                {% if vue.aUneTendance %}
+                    <div data-tendance class="panneau--graphique" {% if graphiques_sombres() %}data-charts="dark"{% endif %}>
+                        <twig:Graphique :titre="c.libelle ~ ' sur 6 mois'" :unite="vue.unite" enteteCategorie="Mois" :categories="vue.categories" :libelles="vue.libellesMois" :series="vue.series" />
+                    </div>
+                {% else %}
+                    <p class="vide" data-tendance-vide>{{ c.masque ?? 'Aucune donnée importée sur ces six mois.' }}</p>
+                {% endif %}
+            </twig:Carte>
+
+            <twig:Carte titre="Calcul" idTitre="titre-calcul" sousTitre="Formule et données du mois" class="chiffre-bu__calcul">
+                <dl class="chiffre-bu__definitions">
+                    <div><dt>Formule</dt><dd data-formule>{{ c.formule }}</dd></div>
+                    {% if c.operandes is not empty %}
+                        <div>
+                            <dt>Données du mois</dt>
+                            <dd>
+                                <ul class="chiffre-bu__operandes">
+                                    {% for o in c.operandes %}<li data-operande><span>{{ o.libelle }}</span> <strong>{{ vue.operande(o) }}</strong></li>{% endfor %}
+                                </ul>
+                            </dd>
+                        </div>
+                    {% endif %}
+                    {% if vue.precision %}<div data-calcul-precision><dt>{{ vue.precision[0] }}</dt><dd>{{ vue.precision[1] }}</dd></div>{% endif %}
+                    <div>
+                        <dt>Sources</dt>
+                        <dd><twig:Fraicheur :sources="fraicheur_sources()" /></dd>
+                    </div>
+                </dl>
+                {% if aDate %}<p class="aide">Mois en cours, à date : {{ donnees.joursOuvresEcoules }} jours ouvrés sur {{ donnees.joursOuvresDuMois }} sont écoulés, le chiffre peut encore bouger jusqu’à la clôture du mois.</p>{% endif %}
+            </twig:Carte>
+        </div>
+    </div>
+{% endblock %}

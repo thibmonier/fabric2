@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\Response;
+use App\Projet\Application\Echeancier\Echeancier;
 use App\Statistiques\Application\EcartMargeIndicateur;
 use App\Statistiques\Application\IndicateurCalcule;
 use App\Statistiques\Application\IndicateursProjet;
@@ -47,6 +48,7 @@ final readonly class IndicateursApi
      * @param array{jours: ?string, pourcentage: ?string, formule: string, termes: array<string, ?string>} $derive
      * @param array{pourcentage: ?string, formule: string, termes: array<string, ?string>} $avancement
      * @param array{vendue: array<string, mixed>, aTerminaison: array<string, mixed>, ecart: array<string, mixed>} $marges
+     * @param array{euros?: ?string, partContrat?: ?string, raison?: ?string} $facture facturé et encaissé de l'échéancier, sa part du contrat ; masqués comme la marge (US-008)
      */
     public function __construct(
         #[ApiProperty(identifier: true)]
@@ -59,9 +61,10 @@ final readonly class IndicateursApi
         public array $derive,
         public array $avancement,
         public array $marges,
+        public array $facture = [],
     ) {}
 
-    public static function depuis(IndicateursProjet $i): self
+    public static function depuis(IndicateursProjet $i, ?Echeancier $echeancier = null): self
     {
         return new self(
             $i->projetId,
@@ -73,7 +76,22 @@ final readonly class IndicateursApi
             self::calcul($i->derive) + ['pourcentage' => $i->derivePourcentage],
             ['pourcentage' => $i->avancement->valeur, 'formule' => $i->avancement->formule, 'termes' => $i->avancement->termes],
             ['vendue' => self::marge($i->margeVendue), 'aTerminaison' => self::marge($i->margeATerminaison), 'ecart' => self::ecart($i->ecartMarge)],
+            self::facture($i, $echeancier),
         );
+    }
+
+    /**
+     * Montant facturé (facturé et encaissé) et sa part du contrat ; nuls sans échéance, `raison` dit le masquage (US-008) : jamais un zéro.
+     *
+     * @return array{euros: ?string, partContrat: ?string, raison: ?string}
+     */
+    private static function facture(IndicateursProjet $i, ?Echeancier $echeancier): array
+    {
+        return [
+            'euros' => $echeancier?->montantFacture,
+            'partContrat' => $echeancier?->partDuContrat($i->venduEuros),
+            'raison' => $echeancier?->raisonMasquage,
+        ];
     }
 
     /** @return array{jours: ?string, formule: string, termes: array<string, ?string>} */

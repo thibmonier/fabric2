@@ -46,6 +46,22 @@ use App\Integration\Application\SuiviImport;
                 ],
             ),
         ),
+        new Post(
+            uriTemplate: '/imports/float',
+            status: 202,
+            read: false,
+            deserialize: false,
+            validate: false,
+            processor: LancerImportFloatProcessor::class,
+            openapi: new Operation(
+                summary: 'Lance l\'import des affectations depuis Float (lecture seule)',
+                description: 'Même import que celui de 06:00 et de la commande app:importer-float, traité en tâche de fond : suivre avec GET /api/v1/imports/{id}. Sans corps de requête. Réservé à l\'administrateur.',
+                responses: [
+                    '403' => new Response('Réservé à l\'administrateur : problème RFC 9457.'),
+                    '409' => new Response('Un import Float est déjà en cours : problème RFC 9457.'),
+                ],
+            ),
+        ),
         new Get(
             uriTemplate: '/imports/{id}',
             provider: ImportProvider::class,

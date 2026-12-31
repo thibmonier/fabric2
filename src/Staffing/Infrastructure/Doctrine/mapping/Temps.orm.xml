@@ -20,6 +20,7 @@
         <indexes>
             <index name="temps_projet_jour_idx" columns="projet_id,jour"/>
             <index name="temps_collaborateur_jour_idx" columns="collaborateur_id,jour"/>
+            <index name="temps_jour_idx" columns="jour"/>
         </indexes>
     </entity>
 </doctrine-mapping>

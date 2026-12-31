@@ -16,6 +16,11 @@ final class FichierInvalide extends \DomainException
         return new self('Le fichier dépasse la taille maximale de 10 Mo.');
     }
 
+    public static function sourceTropVolumineuse(): self
+    {
+        return new self('La source renvoie trop de lignes pour un seul import : import rejeté.');
+    }
+
     public static function illisible(): self
     {
         return new self('Le fichier est illisible ou vide.');
@@ -54,5 +59,16 @@ final class FichierInvalide extends \DomainException
     public static function absent(): self
     {
         return new self('Aucun fichier n\'a été reçu.');
+    }
+
+    public static function sourceSansFichier(string $libelle): self
+    {
+        return new self(\sprintf('La source « %s » est lue par son API : on n\'y dépose pas de fichier, lancez l\'import depuis sa carte.', $libelle));
+    }
+
+    /** Import par API (Float) : la source n'a pas pu être lue ; la cause précise est dans le journal, jamais le jeton. */
+    public static function sourceInaccessible(string $source): self
+    {
+        return new self(\sprintf('La source « %s » n\'a pas pu être lue : import rejeté, consulter le journal.', $source));
     }
 }

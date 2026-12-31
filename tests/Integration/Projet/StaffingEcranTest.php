@@ -122,7 +122,7 @@ final class StaffingEcranTest extends WebTestCase
         $projet = $this->base->creerProjet('alex-cp');
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'camille-cp']);
 
-        $this->client->request('GET', '/projets/' . $projet);
+        $this->client->request('GET', '/projets/' . $projet . '/staffing');
 
         self::assertResponseStatusCodeSame(403);
     }
@@ -147,7 +147,7 @@ final class StaffingEcranTest extends WebTestCase
     private function ouvrir(string $projet): Crawler
     {
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'camille-cp']);
-        $page = $this->client->request('GET', '/projets/' . $projet);
+        $page = $this->client->request('GET', '/projets/' . $projet . '/staffing');
         self::assertResponseIsSuccessful();
 
         return $page;

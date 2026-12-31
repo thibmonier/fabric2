@@ -155,6 +155,7 @@
 .fil-notes__recherche input {
   flex: 1;
   min-width: 0;
+  min-height: var(--target-min);
   border: 0;
   background: transparent;
   color: var(--color-text);

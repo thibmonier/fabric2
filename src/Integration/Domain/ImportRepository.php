@@ -23,6 +23,9 @@ interface ImportRepository
     /** @return list<Import> les plus récents d'abord */
     public function derniers(int $nombre): array;
 
+    /** Le plus récent import de la source (par code), ou seulement le dernier appliqué : la carte Float de l'écran Imports. */
+    public function dernierDeLaSource(string $code, bool $appliqueSeulement = false): ?Import;
+
     /** @param list<ProblemeLigne> $problemes */
     public function ajouterAnomalies(Import $import, array $problemes): void;
 

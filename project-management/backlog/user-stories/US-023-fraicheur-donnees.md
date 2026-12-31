@@ -76,6 +76,20 @@ THEN la date affichée est celle du dernier import appliqué
 
 Aucune note supplémentaire.
 
+## Décisions du PO (sprint 6)
+
+- Une source est « ancienne » au-delà de 2 jours ; le seuil est la ligne `source_ancienne` de la table `seuil`, modifiable sans redéploiement.
+- Domaine, lecture et API faits (`FraicheurSources`, `GET /api/v1/sources/fraicheur`) ; la mention sur les écrans est faite (TASK-285, 286, 287).
+
+## Écarts admis avec la maquette
+
+Maquette `fraicheur-sources` (clair et sombre) : composant `Fraicheur` (Everwin, Float ; date, « ancienne (N jours) » en badge, « aucun import » en badge) sous le titre des accueils du chef de projet, de la liste et de la fiche projet, dans le bloc « Chiffres de la BU » de l'accueil du directeur et dans le détail d'un chiffre (Calcul > Sources). Les tuiles portent leur propre source quand elle manque ou qu'elle est ancienne.
+
+- **En-tête de la coque** : la maquette y répète la mention ; l'en-tête garde « Données fictives · import du … » (dernier import tous types), inchangé : hors de la tâche, à décider avec le PO.
+- **Accueil du directeur** : la mention est dans le bloc des chiffres (comme la maquette `chiffres-bu`) et non sous le titre de page.
+- Sources affichées : `csv_everwin` (Everwin) et `float_api` (Float) ; l'export CSV Float n'est pas listé.
+- État « À jour » : date seule, sans icône (la maquette montre une icône dans le tableau des états, pas dans les écrans).
+
 ## Tasks
 
 | ID | Type | Description | Estimation |

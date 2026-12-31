@@ -83,7 +83,7 @@ final class MargesPariteTest extends WebTestCase
         self::assertSame($ecart['statut'], $affiche->attr('data-statut'));
         self::assertStringContainsString((string) $ecart['libelle'], (string) preg_replace('/\s+/u', ' ', $affiche->text()));
         if (null !== $ecart['points']) {
-            self::assertStringContainsString(number_format((float) $ecart['points'], 2, ',', ' ') . ' points', (string) preg_replace('/\s+/u', ' ', $affiche->text()));
+            self::assertStringContainsString(str_replace('-', '−', number_format((float) $ecart['points'], 1, ',', ' ')) . ' points', (string) preg_replace('/\s+/u', ' ', $affiche->text()));
         }
     }
 
@@ -91,7 +91,7 @@ final class MargesPariteTest extends WebTestCase
     private function affiche(array $marge): string
     {
         return match ($marge['statut']) {
-            'calcule' => number_format((float) $marge['pourcentage'], 2, ',', ' ') . ' %',
+            'calcule' => number_format((float) $marge['pourcentage'], 1, ',', ' ') . ' %',
             'masque' => (string) $marge['raison'],
             default => 'non calculable',
         };

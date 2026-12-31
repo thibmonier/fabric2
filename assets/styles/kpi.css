@@ -15,8 +15,10 @@
   color: var(--color-text-muted);
 }
 
+/* Le badge de variation passe à la ligne sous la valeur quand le libellé est long : rien ne dépasse la carte (US-041). */
 .kpi__ligne {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
@@ -28,7 +30,13 @@
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.kpi .badge {
+  max-width: 100%;
+  white-space: normal;
 }
 
 .kpi__absence {
@@ -55,4 +63,29 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--color-accent-text);
+}
+
+/* Tuile de chiffre de la BU (US-020) : le badge passe sous la valeur, l'unité est plus petite, « sans donnée » est en pointillés. */
+.kpi--empile .kpi__ligne {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.kpi__unite {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.kpi--pointille {
+  border-style: dashed;
+  border-color: var(--color-text-muted);
+}
+
+.kpi__source {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
 }

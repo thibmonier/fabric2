@@ -1,4 +1,4 @@
-{# Story: US-001, US-015, US-018, US-019, US-035, US-039 #}
+{# Story: US-001, US-015, US-018, US-019, US-020, US-035, US-039 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Accueil du directeur de projets · Pilotage de La Fabrique{% endblock %}
@@ -45,6 +45,9 @@
             {% endif %}
         </div>
 
+        {# Chiffres de pilotage de la BU : huit tuiles avec leur cible (maquette chiffres-bu), même handler et même droit que l'API. #}
+        <twig:ChiffresBu />
+
         {# Les projets critiques et les demandes d'arbitrage ouvertes (l'accès à leur réponse est dans « Décisions attendues », juste dessous) remplacent le tableau « Projets » de la maquette d'origine. #}
         <twig:DecisionsAPrendre :decisions="decisionsAPrendre" />
 
@@ -69,8 +72,5 @@
             {% endif %}
         </twig:Carte>
 
-        <twig:Carte titre="Finance" sousTitre="Production, marge et facturation de l'entité" idTitre="titre-finance" data-section="finance">
-            <p class="etat-vide">Aucune donnée de finance pour le moment : la production et la facturation arriveront avec l'échéancier.</p>
-        </twig:Carte>
     </div>
 {% endblock %}

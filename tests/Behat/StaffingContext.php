@@ -92,7 +92,7 @@ final class StaffingContext implements Context
     #[When('sur le staffing, j\'ouvre la fiche du projet :nom')]
     public function jOuvreLaFiche(string $nom): void
     {
-        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom));
+        $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom) . '/staffing');
         Verifier::egal(200, $this->navigateur->reponse()->getStatusCode(), 'Statut de la fiche.');
         $this->fiche = $this->navigateur->client()->getCrawler();
     }

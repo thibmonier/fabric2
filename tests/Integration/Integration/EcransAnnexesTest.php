@@ -86,7 +86,7 @@ final class EcransAnnexesTest extends WebTestCase
         $this->client->request('GET', '/imports');
 
         self::assertSelectorTextSame('h1', 'Imports');
-        self::assertSelectorTextContains('.panneau h2', 'Déposer un fichier');
+        self::assertAnySelectorTextContains('.panneau h2', 'Déposer un fichier');
         self::assertSelectorExists('form .champ select[name=source]');
         self::assertSelectorExists('table.table-donnees');
         self::assertSelectorExists('table.table-donnees td .badge--sous-controle svg[aria-hidden=true]');

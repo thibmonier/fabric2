@@ -19,10 +19,10 @@ Fonctionnalité: Fiche projet conforme à la maquette
     Quand j'ouvre la fiche du projet "Alpha"
     Alors l'en-tête de la fiche donne le client, le type et le chef de projet
     Et la fiche montre les cartes "Atterrissage", "Marge à terminaison", "Facturé" et "Avancement"
-    Et la carte de la fiche "Atterrissage" affiche "80,00 j"
-    Et la note de la carte "Atterrissage" contient "60,00 j consommés + 20,00 j restants, pour 135,00 j vendus"
-    Et la carte de la fiche "Marge à terminaison" affiche "58,00 %"
-    Et la carte de la fiche "Facturé" affiche "Indisponible"
+    Et la carte de la fiche "Atterrissage" affiche "80 j"
+    Et la note de la carte "Atterrissage" contient "60 jours consommés + 20 jours restants, pour 135 jours vendus"
+    Et la carte de la fiche "Marge à terminaison" affiche "58,0 %"
+    Et la carte de la fiche "Facturé" affiche "Aucune échéance"
     Et le point hebdomadaire est une action qui ouvre le point du projet
     Et la page ne contient pas "style="
 
@@ -30,10 +30,10 @@ Fonctionnalité: Fiche projet conforme à la maquette
   Scénario: CA-2 Le calcul de la marge donne contrat, coût du consommé, coût du reste et marge
     Soit un projet "Alpha" de "camille-cp" valorisé à 6 personnes, montant 100000, coût prévu 70000, achats 10000
     Quand j'ouvre la fiche du projet "Alpha"
-    Alors la ligne "montant-contrat" du calcul de la marge affiche "100 000,00 €"
-    Et la ligne "cout-consomme" du calcul de la marge affiche "−24 000,00 €"
-    Et la ligne "cout-reste-a-faire" du calcul de la marge affiche "−8 000,00 €"
-    Et la ligne "marge" du calcul de la marge affiche "58,00 %"
+    Alors la ligne "montant-contrat" du calcul de la marge affiche "100 000 €"
+    Et la ligne "cout-consomme" du calcul de la marge affiche "−24 000 €"
+    Et la ligne "cout-reste-a-faire" du calcul de la marge affiche "−8 000 €"
+    Et la ligne "marge" du calcul de la marge affiche "58,0 %"
 
   @ecran
   Scénario: CA-3 Une marge masquée affiche « Masquée » et le motif, sans aucun euro
@@ -49,3 +49,23 @@ Fonctionnalité: Fiche projet conforme à la maquette
     Quand j'ouvre la fiche du projet "Alpha"
     Alors le détail "atterrissage" affiche la formule "consomme + reste_a_faire"
     Et le détail "atterrissage" affiche le terme "consomme" à "60,00 j"
+
+  # US-040 CA-3 : l'indicateur « Facturé » est alimenté par l'échéancier.
+  @ecran
+  Scénario: US-040 CA-3 « Facturé » donne le montant facturé et sa part du contrat
+    Soit sur l'échéancier, le projet "Alpha" de "camille-cp" valorisé à 6 personnes
+    Et sur l'échéancier, le projet "Alpha" a l'échéance "Commande" de 20000 € prévue à "J-100", "encaissée"
+    Et sur l'échéancier, le projet "Alpha" a l'échéance "Avancement" de 30000 € prévue à "J-40", "facturée"
+    Et sur l'échéancier, le projet "Alpha" a l'échéance "Solde" de 50000 € prévue à "J+60", "prévue"
+    Quand sur l'échéancier, j'ouvre la fiche du projet "Alpha"
+    Alors la carte de la fiche "Facturé" affiche "50 000 €"
+    Et la note de la carte "Facturé" contient "50 % du contrat de 100 000 €"
+
+  @ecran
+  Scénario: US-040 CA-3 « Facturé » est masqué comme la marge, sans euro ni part du contrat
+    Soit sur l'échéancier, le projet "Alpha" de "camille-cp" valorisé à 2 personnes
+    Et sur l'échéancier, le projet "Alpha" a l'échéance "Commande" de 20000 € prévue à "J-100", "encaissée"
+    Quand sur l'échéancier, j'ouvre la fiche du projet "Alpha"
+    Alors la carte de la fiche "Facturé" affiche "Masqué"
+    Et le HTML de la fiche ne contient aucun euro
+

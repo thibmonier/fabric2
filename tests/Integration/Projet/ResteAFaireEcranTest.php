@@ -50,7 +50,7 @@ final class ResteAFaireEcranTest extends WebTestCase
         self::assertIsArray($ligne);
         self::assertSame([$lot, '12.50', 'camille-cp', null], [$ligne['lot_id'], $ligne['jours'], $ligne['saisi_par'], $ligne['commentaire']]);
         $this->ouvrir('camille-cp', $projet);
-        self::assertSame('110,50 j', trim($this->client->getCrawler()->filter('[data-indicateur=atterrissage]')->text()));
+        self::assertSame("111\u{A0}j", trim($this->client->getCrawler()->filter('[data-indicateur=atterrissage]')->text()));
     }
 
     public function testLHistoriqueListeLesSaisiesLaPlusRecenteEnPremier(): void
@@ -223,7 +223,7 @@ final class ResteAFaireEcranTest extends WebTestCase
     private function ouvrir(string $profil, string $projet, int $statut = 200): void
     {
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => $profil]);
-        $this->client->request('GET', '/projets/' . $projet);
+        $this->client->request('GET', '/projets/' . $projet . '/reste-a-faire');
         self::assertResponseStatusCodeSame($statut);
     }
 }

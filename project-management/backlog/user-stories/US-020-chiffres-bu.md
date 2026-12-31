@@ -26,7 +26,9 @@
 ## Conversation
 
 - Où sont saisies les cibles (TACE 85 %, CA produit 240–320 k€, aligné sur la maquette `dashboard-finance`) au prototype ? → Table `seuil` historisée, semée par migration, modifiable sans redéploiement (décision du PO du 30/12/2026).
-- Mois en cours ou dernier mois clos ?
+- Mois en cours ou dernier mois clos ? → Mois en cours « à date », tendance sur 6 mois (décision du PO du 30/12/2026).
+- Fraîcheur : une source est « ancienne » au-delà de 2 jours (seuil en base, porté par US-023). L'API expose la date du dernier import de chaque source.
+- Formules, sources et cibles : [ADR-009](../../../docs/adr/ADR-009-chiffres-bu.md).
 
 ## Critères d'Acceptation
 
@@ -77,6 +79,27 @@ THEN les indicateurs concernés sont « non disponibles » avec la fraîcheur de
 
 Formules Tace, CaProduit, TjmRealise, CarnetCommandes testées à 100 %. BuVoter.
 
+## Écarts admis avec la maquette
+
+Bloc de l'accueil (`chiffres-bu`) et détail (`chiffre-bu-detail`), clair et sombre : écrans fidèles aux maquettes, aux écarts suivants près.
+
+- **Facturation du mois** : la sous-ligne « 110 000 € prévus au mois · 79 % à date » n'est pas affichée ; elle demande de lire les échéances *prévues* du mois, que la lecture des chiffres ne fait pas aujourd'hui (modification du modèle de lecture et de ses tests). La tuile dit « Échéances facturées dans le mois ».
+- **Intercontrat** : « N personnes sans mission » n'est pas affiché pour la même raison (comptage par personne des affectations du mois, absent de la lecture). La tuile dit « Part des jours disponibles sans affectation ».
+- **TJM** : intitulé « TJM réalisé » (et non « TJM moyen réalisé ») ; la sous-ligne dit « CA produit ÷ jours valorisés » : le TJM est calculé sur le CA produit, non sur le « facturé » de la maquette (ADR-009).
+- **Tuiles** : valeur en 28 px (jeton de `CarteKpi`) au lieu de 30 px ; l'état « non disponible » garde la bordure pointillée mais le message explicatif générique est « Aucune donnée importée pour <mois> » (la maquette cite les échéances).
+- **TJM masqué avec les coûts** (audit de mi-sprint) : le TJM suit le CA produit et la marge quand les coûts sont masqués (valeur, opérandes, tendance), car TJM × jours redonne le CA produit.
+
+## Limites assumées (`shortcut:`)
+
+- Jours ouvrés lundi à vendredi, jours fériés non retirés ; congés comptés par semaine dont le lundi tombe dans la période.
+- Intercontrat mensuel jugé sur les seules semaines ayant une affectation ; jours affectés non plafonnés par personne.
+- Pas de table de faits mensuels : lecture directe des tables sources, mesurée sous 200 ms (`ChiffresBuLectureTest`).
+- Aucun index ajouté : la lecture tient le budget sans.
+
+## Ce que l'écran consomme
+
+`ChiffresBuHandler` (`__invoke(?string $mois)`) renvoie `ChiffresBu` (mois, fin, `list<ChiffreBu>` : code, libellé, unité `pct`/`eur`, formule, valeur, cibleMin/Max, niveau, motif de masquage, fraîcheur, tendance de 6 `PointChiffre`). Droit : `DroitChiffresBu::exigerVoir()` (`BU_VOIR_CHIFFRES`). Même contenu par `GET /api/v1/bu/chiffres`.
+
 ## Tasks
 
 | ID | Type | Description | Estimation |
@@ -86,6 +109,8 @@ Formules Tace, CaProduit, TjmRealise, CarnetCommandes testées à 100 %. BuVoter
 _Les statuts des tasks sont suivis dans `.bmad/sprint-status.yaml`._
 
 ## Progression
+
+TASK-278 (tuiles de l'accueil), TASK-280 (Behat écran, parité écran/API, budget de l'accueil : ≤ 15 requêtes SQL et < 2 s) et TASK-281 (revue de fidélité) faites ; le reste d'US-020 (handler, API, détail) l'était déjà.
 
 0/0 tasks complétées (0%) <!-- dérivé de .bmad/sprint-status.yaml -->
 

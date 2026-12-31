@@ -11,13 +11,14 @@ use ApiPlatform\State\ProviderInterface;
 use App\Projet\Application\VoirProjet\VoirProjetHandler;
 use App\Projet\Domain\ProjetInconnu;
 use App\Projet\Presentation\DroitProjets;
+use App\Projet\Presentation\EcheancierProjet;
 use App\Statistiques\Application\IndicateursProjetHandler;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /** @implements ProviderInterface<IndicateursApi> */
 final readonly class IndicateursProvider implements ProviderInterface
 {
-    public function __construct(private DroitProjets $droit, private VoirProjetHandler $voir, private IndicateursProjetHandler $indicateurs) {}
+    public function __construct(private DroitProjets $droit, private VoirProjetHandler $voir, private IndicateursProjetHandler $indicateurs, private EcheancierProjet $echeancier) {}
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): IndicateursApi
     {
@@ -29,6 +30,6 @@ final readonly class IndicateursProvider implements ProviderInterface
         }
         $this->droit->exigerVoir($projet);
 
-        return IndicateursApi::depuis(($this->indicateurs)($projet->id));
+        return IndicateursApi::depuis(($this->indicateurs)($projet->id), ($this->echeancier)($projet));
     }
 }
