@@ -34,10 +34,14 @@ services:
     # US-042 : le menu (Shared) demande le projet du point hebdomadaire à faire à l'Application de Projet.
     App\Shared\Application\PointHebdoAOuvrir: '@App\Projet\Application\PointHebdoAOuvrir\PointHebdoAOuvrirHandler'
 
-    # US-043 : les sondes de connecteurs (lecture seule) sont toutes passées à app:verifier-connecteurs.
+    # Balises automatiques par interface (une seule clé `_instanceof` par fichier) :
+    # US-043 : les sondes de connecteurs (lecture seule) sont toutes passées à app:verifier-connecteurs ;
+    # US-049 : toute classe qui implémente Indicateur est un indicateur de la BU ; le registre les reçoit par la balise, sans qu'on les liste.
     _instanceof:
         App\Shared\Domain\SondeConnecteur:
             tags: ['app.sonde_connecteur']
+        App\Statistiques\Application\ChiffresBu\Indicateur:
+            tags: ['app.indicateur_bu']
 
     # Un seul adaptateur de synthèse : réel si la clé existe, simulé sinon (IAG-08).
     App\Projet\Domain\Ia\AssistantRedaction:
@@ -55,10 +59,6 @@ services:
             - '../src/Kernel.php'
             - '../src/*/Domain/'
 
-    # US-049 : toute classe qui implémente Indicateur est un indicateur de la BU ; le registre les reçoit par la balise, sans qu'on les liste.
-    _instanceof:
-        App\Statistiques\Application\ChiffresBu\Indicateur:
-            tags: ['app.indicateur_bu']
 
     App\Statistiques\Application\ChiffresBu\RegistreIndicateurs:
         arguments:
