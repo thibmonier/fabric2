@@ -2,6 +2,15 @@
 {# Un nombre en français avec son unité, ou le libellé de son absence : jamais un zéro à la place d'une valeur inconnue. #}
 {% macro nombre(valeur, unite, absent) %}{% if valeur is null %}{{ absent }}{% else %}{{ valeur|number_format(2, ',', ' ') }} {{ unite }}{% endif %}{% endmacro %}
 
+{# Jours de la fiche, arrondis à l'entier comme la maquette (les formules détaillées gardent leurs décimales) ; avec ou sans l'unité, ou le libellé de l'absence. #}
+{% macro joursFiche(valeur, absent, unite = true) %}{% if valeur is null %}{{ absent }}{% else %}{{ valeur|jours_entiers(unite) }}{% endif %}{% endmacro %}
+
+{# Jours d'une sous-ligne de carte : « 214 » à l'écran, « 214 jours » pour les lecteurs d'écran (la maquette n'écrit pas l'unité). #}
+{% macro joursNote(nom, valeur, absent) %}
+    {%- if valeur is null %}<span data-indicateur="{{ nom }}">{{ absent }}</span>
+    {%- else %}<span data-indicateur="{{ nom }}">{{ valeur|jours_entiers }}</span><span class="sr-only"> jours</span>{% endif -%}
+{% endmacro %}
+
 {# Détail d'une formule : identique à l'API (formule et termes). #}
 {% macro detail(nom, titre, calcul, unites, absents) %}
     <details data-detail="{{ nom }}">
@@ -35,6 +44,6 @@
 {% macro ligne(nom, libelle, montant, absent, signe = '') %}
     <div class="calcul-marge__ligne" data-ligne="{{ nom }}">
         <dt>{{ libelle }}</dt>
-        <dd data-montant>{% if montant is null %}{{ absent }}{% else %}{{ signe }}{{ montant|number_format(2, ',', ' ') }} €{% endif %}</dd>
+        <dd data-montant>{% if montant is null %}{{ absent }}{% else %}{{ signe }}{{ montant|euros }}{% endif %}</dd>
     </div>
 {% endmacro %}

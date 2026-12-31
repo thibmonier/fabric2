@@ -63,10 +63,11 @@ final class IndicateursPariteTest extends WebTestCase
             }
             self::assertSame($attendus, $termes, $nom . ' : termes');
         }
-        self::assertSame($this->affiche($api['atterrissage']['jours'], 'atterrissage', 'non calculé'), $this->texte($crawler, 'atterrissage'));
-        self::assertSame($this->affiche($api['derive']['jours'], 'derive', 'non calculée'), $this->texte($crawler, 'derive'));
-        self::assertSame($this->affiche($api['consomme']['jours'], 'consomme'), $this->texte($crawler, 'consomme'));
-        self::assertSame($this->affiche($api['resteAFaire']['jours'], 'reste_a_faire', 'non saisi'), $this->texte($crawler, 'reste-a-faire'));
+        // L'écran arrondit les jours à l'entier (US-040) ; l'API et le détail des formules gardent leurs deux décimales.
+        self::assertSame($this->entier($api['atterrissage']['jours'], 'non calculé', true), $this->texte($crawler, 'atterrissage'));
+        self::assertSame($this->entier($api['derive']['jours'], 'non calculée', true), $this->texte($crawler, 'derive'));
+        self::assertSame($this->entier($api['consomme']['jours'], 'non renseigné', false), $this->texte($crawler, 'consomme'));
+        self::assertSame($this->entier($api['resteAFaire']['jours'], 'non saisi', false), $this->texte($crawler, 'reste-a-faire'));
     }
 
     // US-040 CA-3 et CA-4 : « Facturé » de l'écran et de l'API disent la même chose, masqué comme la marge.
@@ -141,6 +142,11 @@ final class IndicateursPariteTest extends WebTestCase
         return number_format((float) $valeur, 2, ',', ' ') . ' ' . (self::UNITES[$terme] ?? 'j');
     }
 
+    private function entier(mixed $valeur, string $absent, bool $unite): string
+    {
+        return \is_string($valeur) ? str_replace('-', '−', number_format(round((float) $valeur), 0, ',', ' ')) . ($unite ? ' j' : '') : $absent;
+    }
+
     private function normaliser(string $texte): string
     {
         return str_replace(["\u{A0}", "\u{202F}"], ' ', $texte);
@@ -148,6 +154,6 @@ final class IndicateursPariteTest extends WebTestCase
 
     private function texte(\Symfony\Component\DomCrawler\Crawler $crawler, string $nom): string
     {
-        return trim($crawler->filter('[data-indicateur=' . $nom . ']')->text());
+        return $this->normaliser(trim($crawler->filter('[data-indicateur=' . $nom . ']')->text()));
     }
 }

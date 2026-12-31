@@ -119,7 +119,8 @@ final class IndicateursEcranTest extends WebTestCase
         self::assertCount(1, $badge);
         self::assertStringContainsString($classe, (string) $badge->attr('class'));
         self::assertSame($texte, trim((string) $badge->filter('[data-indicateur=derive-pourcentage]')->text()));
-        self::assertStringNotContainsString('Dérive :', $carte->filter('.kpi__note')->text(), 'Plus de ligne de texte « Dérive : … (…) ».');
+        self::assertStringNotContainsString('%', $carte->filter('.kpi__note')->text(), 'Plus de pourcentage de dérive dans la note : il est dans le badge.');
+        self::assertCount(1, $carte->filter('.kpi__note .sr-only [data-indicateur=derive]'), 'La dérive en jours reste dite aux lecteurs d\'écran.');
     }
 
     /** @return iterable<string, array{string, string, string}> */

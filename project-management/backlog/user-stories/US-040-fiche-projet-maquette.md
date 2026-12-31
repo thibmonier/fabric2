@@ -73,6 +73,10 @@ Chaque sous-écran porte « ← Retour à la fiche ».
 - `/projets/{id}/historique` est le fragment du cadre Turbo (sans gabarit de page) : il répond désormais avec le premier lot quand `lot` est absent (404 auparavant) ; les 404 pour un lot d'un autre projet sont conservés.
 - Données fictives et valeurs : celles du jeu de fixtures, pas celles de la maquette (« Portail adhérents »).
 - Les thèmes clair, sombre et « graphiques sombres » sont ceux de la coque existante.
+- Nombres (revue du coordinateur, sprint 6) : jours arrondis à l'entier, montants sans centimes et insécables, pourcentages à une décimale (`jours_entiers`, `euros`, `pourcentage`, `nombre_fiche`), seulement à l'affichage des indicateurs, sous-lignes, calcul de la marge et échéancier. Le détail des formules (parité avec l'API) garde ses deux décimales, de même que les saisies et l'historique du reste à faire (ce qui a été saisi doit se relire tel quel) et le staffing (demi-journées).
+- Sous-lignes : « 214 consommés + 146 restants, pour 320 vendus » sans unité comme la maquette ; « jours » est dit aux lecteurs d'écran (texte masqué).
+- Atterrissage : la dérive est un badge (« +12,5 % ») à côté de la valeur, état selon les seuils de la règle d'alerte « dérive du budget » (à surveiller dès 5 %, critique dès 10 % par défaut) ; sous le seuil ou négative, badge « Sous contrôle » (la maquette n'a que le cas critique). La dérive en jours reste dite aux lecteurs d'écran, plus de ligne visible « Dérive : … ».
+- Ligne « Marge à terminaison » du calcul de la marge : le pourcentage seul ; la maquette ajoute le montant en euros (« 57 200 € · 27,9 % »), non calculé par l'application aujourd'hui (aucun chiffre inventé, à ajouter avec le calcul côté domaine).
 
 ## Tasks
 

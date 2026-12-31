@@ -27,10 +27,10 @@ final class ChiffresFicheExtension extends AbstractExtension
         ];
     }
 
-    /** « 99.99 » devient « 100 » : la précision reste dans les calculs, l'écran dit l'ordre de grandeur. */
-    public static function joursEntiers(string|int|float $jours): string
+    /** « 99.99 » devient « 100 » (« 100 j » avec l'unité) : la précision reste dans les calculs, l'écran dit l'ordre de grandeur. */
+    public static function joursEntiers(string|int|float $jours, bool $avecUnite = false): string
     {
-        return self::nombre($jours, 0);
+        return self::nombre($jours, 0) . ($avecUnite ? self::INSECABLE . 'j' : '');
     }
 
     /** « 122880.40 » devient « 122 880 € » (espaces insécables). */

@@ -20,7 +20,7 @@ Fonctionnalité: Fiche projet conforme à la maquette
     Alors l'en-tête de la fiche donne le client, le type et le chef de projet
     Et la fiche montre les cartes "Atterrissage", "Marge à terminaison", "Facturé" et "Avancement"
     Et la carte de la fiche "Atterrissage" affiche "80 j"
-    Et la note de la carte "Atterrissage" contient "60 consommés + 20 restants, pour 135 vendus"
+    Et la note de la carte "Atterrissage" contient "60 jours consommés + 20 jours restants, pour 135 jours vendus"
     Et la carte de la fiche "Marge à terminaison" affiche "58,0 %"
     Et la carte de la fiche "Facturé" affiche "Aucune échéance"
     Et le point hebdomadaire est une action qui ouvre le point du projet

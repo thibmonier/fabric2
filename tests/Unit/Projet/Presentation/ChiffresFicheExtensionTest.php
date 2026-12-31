@@ -28,6 +28,11 @@ final class ChiffresFicheExtensionTest extends TestCase
         self::assertSame($attendu, ChiffresFicheExtension::joursEntiers($valeur));
     }
 
+    public function testLUniteDesJoursEstInsecable(): void
+    {
+        self::assertSame("360\u{A0}j", ChiffresFicheExtension::joursEntiers('360.00', true));
+    }
+
     /** @return iterable<string, array{string|int|float, string}> */
     public static function euros(): iterable
     {

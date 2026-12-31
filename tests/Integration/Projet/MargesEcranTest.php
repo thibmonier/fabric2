@@ -36,8 +36,8 @@ final class MargesEcranTest extends WebTestCase
         [$projet] = $this->cas->avecPersonnes(6);
         $this->ouvrir('dominique-dp', $projet);
 
-        self::assertSame("30,0\u{A0}%", $this->indicateur('marge-vendue'));
-        self::assertSame("58,0\u{A0}%", $this->indicateur('marge-a-terminaison'));
+        self::assertSame('30,0 %', $this->indicateur('marge-vendue'));
+        self::assertSame('58,0 %', $this->indicateur('marge-a-terminaison'));
         $detail = $this->client->getCrawler()->filter('details[data-detail=marge-a-terminaison]');
         self::assertCount(1, $detail);
         self::assertStringContainsString('Détail de la marge à terminaison', $detail->filter('summary')->text());
@@ -56,8 +56,8 @@ final class MargesEcranTest extends WebTestCase
         [$projet] = $this->cas->avecPersonnes(6);
         $this->ouvrir('camille-cp', $projet);
 
-        self::assertSame("30,0\u{A0}%", $this->indicateur('marge-vendue'));
-        self::assertSame("58,0\u{A0}%", $this->indicateur('marge-a-terminaison'));
+        self::assertSame('30,0 %', $this->indicateur('marge-vendue'));
+        self::assertSame('58,0 %', $this->indicateur('marge-a-terminaison'));
         $page = (string) $this->client->getResponse()->getContent();
         self::assertStringNotContainsString('COL-', $page);
         self::assertStringNotContainsString('400,00', $page);
@@ -72,7 +72,7 @@ final class MargesEcranTest extends WebTestCase
         self::assertSame($raison, $this->indicateur('marge-a-terminaison'));
         self::assertSame('masque', $this->client->getCrawler()->filter('[data-indicateur=marge-a-terminaison]')->attr('data-statut'));
         self::assertStringContainsString($raison, $this->indicateur('ecart-marge'));
-        self::assertSame("30,0\u{A0}%", $this->indicateur('marge-vendue'));
+        self::assertSame('30,0 %', $this->indicateur('marge-vendue'));
         $detail = $this->client->getCrawler()->filter('details[data-detail=marge-a-terminaison]');
         self::assertSame('masqué', $detail->filter('[data-terme=cout_consomme]')->text());
         $page = (string) $this->client->getResponse()->getContent();
@@ -89,7 +89,7 @@ final class MargesEcranTest extends WebTestCase
         $ecart = $this->client->getCrawler()->filter('[data-indicateur=ecart-marge]');
 
         self::assertSame('rouge', $ecart->attr('data-statut'));
-        self::assertStringContainsString('22,00 points', $ecart->text());
+        self::assertStringContainsString('22,0 points', $ecart->text());
         self::assertStringContainsString('Rouge : la marge à terminaison est trop sous la marge vendue', $ecart->text());
     }
 
