@@ -57,6 +57,12 @@ final class AccueilContext implements Context
         Verifier::vrai(str_contains($this->texte('[data-section=' . $nom . ']'), $texte), \sprintf('La partie %s dit « %s ».', $nom, $texte));
     }
 
+    #[Then('l\'accueil n\'a pas la partie :nom')]
+    public function lAccueilNAPasLaPartie(string $nom): void
+    {
+        Verifier::egal(0, $this->page()->filter('[data-section=' . $nom . ']')->count(), 'Partie ' . $nom . ' de l\'accueil.');
+    }
+
     #[Then('la section :section ne contient aucune entrée')]
     public function laSectionEstVide(string $section): void
     {

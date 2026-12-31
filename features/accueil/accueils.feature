@@ -55,4 +55,4 @@ Fonctionnalité: Accueils du chef de projet et du directeur conformes aux maquet
     Et la carte "decisions" affiche "0"
     Et la partie "decisions" de l'accueil dit "Aucune décision à prendre"
     Et la partie "staffing" de l'accueil dit "Aucune donnée de staffing"
-    Et la partie "finance" de l'accueil dit "Aucune donnée de finance"
+    Et l'accueil n'a pas la partie "finance"

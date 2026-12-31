@@ -131,7 +131,8 @@ final class AccueilEcranTest extends WebTestCase
         self::assertSelectorNotExists('[data-projets-directeur]');
         self::assertSelectorTextContains('[data-section=decisions] [data-decisions-vide]', 'Aucune décision à prendre');
         self::assertSelectorTextContains('[data-section=staffing]', 'Aucune donnée de staffing');
-        self::assertSelectorTextContains('[data-section=finance]', 'Aucune donnée de finance');
+        // Sprint 6 : les chiffres de la BU (maquette chiffres-bu) remplacent l'ancienne carte « Finance », restée vide.
+        self::assertSelectorNotExists('[data-section=finance]');
     }
 
     // US-039 CA-1 : montant cumulé, nombre d'échéances et ancienneté de la plus ancienne, avec un lien vers son échéancier.
