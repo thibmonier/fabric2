@@ -11,7 +11,7 @@
                 <div class="alerte-echeance__texte">
                     <p class="alerte-echeance__badge"><twig:Badge :etat="alerte.niveau.value == 'rouge' ? 'critique' : 'a_surveiller'" /></p>
                     <p class="alerte-echeance__message">{{ alerte.message }}</p>
-                    <p class="alerte-echeance__detail">Règle « échéance non facturée » · « {{ alerte.libelleEcheance }} »{% if alerte.montant is not null %}, {{ alerte.montant|number_format(2, ',', ' ') }} €{% endif %}, prévue le {{ alerte.datePrevue|date('d/m/Y', false) }}.</p>
+                    <p class="alerte-echeance__detail">Règle « échéance non facturée » · « {{ alerte.libelleEcheance }} »{% if alerte.montant is not null %}, {{ alerte.montant|euros }}{% endif %}, prévue le {{ alerte.datePrevue|date('d/m/Y', false) }}.</p>
                 </div>
                 <a class="alerte-echeance__lien" href="#echeance-{{ alerte.echeanceId }}">Voir l'échéance</a>
             </section>
@@ -21,9 +21,9 @@
             <p class="etat-vide" data-motif-masquage>{{ echeancier.raisonMasquage }}</p>
         {% elseif not resume %}
             <dl class="echeancier__totaux">
-                <div><dt>Montant des échéances</dt><dd data-total="total">{{ echeancier.montantTotal|number_format(2, ',', ' ') }} €</dd></div>
-                <div><dt>Facturé</dt><dd data-total="facture">{{ echeancier.montantFacture|number_format(2, ',', ' ') }} €</dd></div>
-                <div><dt>Encaissé</dt><dd data-total="encaisse">{{ echeancier.montantEncaisse|number_format(2, ',', ' ') }} €</dd></div>
+                <div><dt>Montant des échéances</dt><dd data-total="total">{{ echeancier.montantTotal|euros }}</dd></div>
+                <div><dt>Facturé</dt><dd data-total="facture">{{ echeancier.montantFacture|euros }}</dd></div>
+                <div><dt>Encaissé</dt><dd data-total="encaisse">{{ echeancier.montantEncaisse|euros }}</dd></div>
             </dl>
         {% endif %}
 
@@ -42,7 +42,7 @@
                 <tr id="echeance-{{ ligne.id }}" data-echeance{% if ligne.niveau is not null %} data-niveau="{{ ligne.niveau.value }}" class="echeancier__ligne--{{ ligne.niveau.value }}"{% endif %}>
                     <th scope="row">{{ ligne.libelle }}</th>
                     <td data-echeance-date>{{ ligne.datePrevue|date('d/m/Y', false) }}</td>
-                    <td class="nombre" data-echeance-montant>{% if ligne.montant is null %}Masqué{% else %}{{ ligne.montant|number_format(2, ',', ' ') }} €{% endif %}</td>
+                    <td class="nombre" data-echeance-montant>{% if ligne.montant is null %}Masqué{% else %}{{ ligne.montant|euros }}{% endif %}</td>
                     <td><span class="statut statut--{{ ligne.statut.value }}" data-echeance-statut>{{ ligne.statut.libelle }}</span></td>
                     <td data-echeance-retard>
                         {%- if ligne.niveau is not null -%}

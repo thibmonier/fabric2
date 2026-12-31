@@ -31,13 +31,13 @@ final class FicheProjetContext implements Context
     #[Then('la carte de la fiche :libelle affiche :valeur')]
     public function laCarteAffiche(string $libelle, string $valeur): void
     {
-        Verifier::egal($valeur, trim($this->carte($libelle)->filter('.kpi__valeur, .kpi__absence')->first()->text()), 'Valeur de la carte ' . $libelle . '.');
+        Verifier::egal($valeur, Verifier::texte(trim($this->carte($libelle)->filter('.kpi__valeur, .kpi__absence')->first()->text())), 'Valeur de la carte ' . $libelle . '.');
     }
 
     #[Then('la note de la carte :libelle contient :texte')]
     public function laNoteContient(string $libelle, string $texte): void
     {
-        $note = (string) preg_replace('/\s+/u', ' ', $this->carte($libelle)->filter('.kpi__note')->first()->text());
+        $note = Verifier::texte((string) preg_replace('/\s+/u', ' ', $this->carte($libelle)->filter('.kpi__note')->first()->text()));
         Verifier::vrai(str_contains($note, $texte), 'La note de ' . $libelle . ' contient « ' . $texte . ' » (obtenu « ' . $note . ' »).');
     }
 
@@ -52,7 +52,7 @@ final class FicheProjetContext implements Context
     public function laLigneDuCalculAffiche(string $ligne, string $valeur): void
     {
         $montant = $this->page()->filter('[data-calcul-marge] [data-ligne=' . $ligne . '] [data-montant]');
-        Verifier::egal($valeur, trim($montant->text()), 'Ligne ' . $ligne . ' du calcul de la marge.');
+        Verifier::egal($valeur, Verifier::texte(trim($montant->text())), 'Ligne ' . $ligne . ' du calcul de la marge.');
     }
 
     #[Then('le motif du masquage est affiché')]

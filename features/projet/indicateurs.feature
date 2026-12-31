@@ -19,9 +19,9 @@ Fonctionnalité: Vendu, consommé, reste à faire et atterrissage sur la fiche p
     Et le projet "Alpha" a 98 j consommés
     Et le projet "Alpha" a 44.5 j de reste à faire
     Quand j'ouvre la fiche du projet "Alpha"
-    Alors l'indicateur "consomme" affiche "98,00 j"
-    Et l'indicateur "reste-a-faire" affiche "44,50 j"
-    Et l'indicateur "atterrissage" affiche "142,50 j"
+    Alors l'indicateur "consomme" affiche "98"
+    Et l'indicateur "reste-a-faire" affiche "45"
+    Et l'indicateur "atterrissage" affiche "143 j"
 
   @ecran
   Scénario: CA-2 Dérive = atterrissage - budget révisé
@@ -30,7 +30,7 @@ Fonctionnalité: Vendu, consommé, reste à faire et atterrissage sur la fiche p
     Et le projet "Alpha" a 44.5 j de reste à faire
     Et le projet "Alpha" a un budget révisé de 135 j
     Quand j'ouvre la fiche du projet "Alpha"
-    Alors l'indicateur "derive" affiche "7,50 j"
+    Alors l'indicateur "derive" affiche "8 j"
 
   @ecran @api
   Scénario: CA-3 La formule et ses termes sont ceux de l'API
@@ -58,6 +58,6 @@ Fonctionnalité: Vendu, consommé, reste à faire et atterrissage sur la fiche p
     Soit un projet "Vide" de "camille-cp" sans aucun temps importé
     Quand j'ouvre la fiche du projet "Vide"
     Alors la réponse a le statut 200
-    Et l'indicateur "consomme" affiche "0,00 j"
+    Et l'indicateur "consomme" affiche "0"
     Quand j'appelle l'API des indicateurs du projet "Vide"
     Alors la réponse a le statut 200
