@@ -20,7 +20,7 @@ final class FichesCollaborateursTest extends KernelTestCase
         $base = new BaseProjets(self::getContainer()->get(Connection::class));
         $id = $base->creerCollaborateur('qa');
 
-        $fiches = self::getContainer()->get(FichesCollaborateurs::class)->parIdentifiants([$id, '0194f1c2-0009-7000-8000-000000000009', 'pas-un-uuid']);
+        $fiches = $this->port()->parIdentifiants([$id, '0194f1c2-0009-7000-8000-000000000009', 'pas-un-uuid']);
 
         self::assertSame([$id], array_keys($fiches));
         self::assertSame('qa', $fiches[$id]->profil);
@@ -29,6 +29,14 @@ final class FichesCollaborateursTest extends KernelTestCase
 
     public function testSansIdentifiantAucuneRequeteNEstEmise(): void
     {
-        self::assertSame([], self::getContainer()->get(FichesCollaborateurs::class)->parIdentifiants([]));
+        self::assertSame([], $this->port()->parIdentifiants([]));
+    }
+
+    private function port(): FichesCollaborateurs
+    {
+        $port = self::getContainer()->get(FichesCollaborateurs::class);
+        self::assertInstanceOf(FichesCollaborateurs::class, $port);
+
+        return $port;
     }
 }
