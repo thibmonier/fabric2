@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Integration;
 
 use App\Integration\Infrastructure\Fixtures\JeuFictifFixtures;
 use App\Integration\Infrastructure\Fixtures\SourcesFixtures;
+use App\Statistiques\Application\ConsulterRessources\ConsulterRessourcesHandler;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -57,6 +58,34 @@ final class JeuFictifFixturesTest extends KernelTestCase
         $this->charger(sources: false);
 
         self::assertSame(12, $connexion->fetchOne('SELECT COUNT(*) FROM jalon'));
+    }
+
+    public function testLeJeuFictifDeclareDesBesoinsSurTroisProjetsSansDoublonAuRechargement(): void
+    {
+        $this->charger();
+        $connexion = self::getContainer()->get(Connection::class);
+
+        self::assertSame(3, $connexion->fetchOne('SELECT COUNT(DISTINCT projet_id) FROM besoin'));
+        self::assertSame(['ferme', 'probable'], $connexion->fetchFirstColumn('SELECT DISTINCT certitude FROM besoin ORDER BY certitude'));
+
+        $this->charger(sources: false);
+
+        self::assertSame(3, $connexion->fetchOne('SELECT COUNT(*) FROM besoin'));
+    }
+
+    public function testLeJeuFictifMontreSurLEcranStaffingDesLibresDesSousChargesDesSurchargesEtDesProvisoires(): void
+    {
+        $this->charger();
+
+        $ressources = self::getContainer()->get(ConsulterRessourcesHandler::class)();
+
+        $statuts = array_merge(...array_map(static fn($p): array => array_map(static fn($c): string => $c->statut->value, $p->cellules), $ressources->personnes));
+        foreach (['libre', 'sous_charge', 'surcharge', 'conges'] as $attendu) {
+            self::assertContains($attendu, $statuts, $attendu);
+        }
+        self::assertGreaterThan(0, $ressources->provisoires->nombre);
+        self::assertTrue($ressources->besoins->declare);
+        self::assertGreaterThan(0, \count($ressources->actions));
     }
 
     private function charger(bool $sources = true): void
