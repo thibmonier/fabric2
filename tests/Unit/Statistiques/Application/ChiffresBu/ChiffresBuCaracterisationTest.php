@@ -16,6 +16,7 @@ use App\Statistiques\Presentation\Web\ChiffreBuVue;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Statistiques\ChiffresBuEnMemoire;
 use App\Tests\Support\Statistiques\CiblesBuEnMemoire;
+use App\Tests\Support\Statistiques\IndicateursStandard;
 use App\Tests\Support\Statistiques\MasquageEnMemoire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -27,8 +28,6 @@ use PHPUnit\Framework\TestCase;
  */
 final class ChiffresBuCaracterisationTest extends TestCase
 {
-    private const array SOURCES = ['tace' => 'temps', 'intercontrat' => 'affectations', 'conges' => 'absences', 'ca_produit' => 'temps', 'marge' => 'temps', 'tjm_realise' => 'temps', 'carnet' => 'temps', 'facturation' => 'echeances'];
-
     /** @return iterable<string, array{string}> */
     public static function etats(): iterable
     {
@@ -55,7 +54,7 @@ final class ChiffresBuCaracterisationTest extends TestCase
             $lecture->declarer('2026-12', $this->mois($etat))->declarer('2026-11', $this->mois('complet', '2026-11', '150'));
         }
         $role = 'masque' === $etat ? Role::Administrateur : Role::Directeur;
-        $handler = new ChiffresBuHandler($lecture, CiblesBuEnMemoire::parDefaut(), new MasquageEnMemoire($role), new HorlogeFixe());
+        $handler = new ChiffresBuHandler($lecture, CiblesBuEnMemoire::parDefaut(), new MasquageEnMemoire($role), new HorlogeFixe(), IndicateursStandard::registre());
         $chiffres = $handler();
         $aDate = $chiffres->joursOuvresEcoules < $chiffres->joursOuvresDuMois;
 
@@ -68,7 +67,7 @@ final class ChiffresBuCaracterisationTest extends TestCase
     /** @return array<string, mixed> */
     private static function chiffre(ChiffreBu $c, bool $aDate): array
     {
-        $vue = new ChiffreBuVue($c, self::SOURCES[$c->code], $aDate);
+        $vue = new ChiffreBuVue($c, IndicateursStandard::parCode($c->code), $aDate);
 
         return [
             'code' => $c->code, 'libelle' => $c->libelle, 'unite' => $c->unite, 'formule' => $c->formule,
@@ -79,8 +78,8 @@ final class ChiffresBuCaracterisationTest extends TestCase
             'vue' => [
                 'description' => $vue->description(), 'source' => $vue->sourceLibelle(), 'systeme' => $vue->systeme(), 'valeur' => $vue->valeur(), 'nombre' => $vue->nombre(),
                 'uniteAffichee' => $vue->uniteAffichee(), 'indisponible' => $vue->indisponible(), 'badge' => $vue->badge(), 'note' => $vue->note(), 'cible' => $vue->cible(),
-                'niveau' => $vue->niveau(), 'etat' => $vue->etat(), 'precision' => $vue->precision(), 'unite' => $vue->unite(), 'aUneTendance' => $vue->aUneTendance(),
-                'moisCourant' => $vue->moisCourant(), 'categories' => $vue->categories(), 'libellesMois' => $vue->libellesMois(), 'series' => $vue->series(),
+                'niveau' => $vue->niveau(), 'etat' => $vue->etat(), 'precision' => $vue->indicateur->precision(), 'unite' => $vue->unite(), 'aUneTendance' => $vue->tendance->aUneTendance(),
+                'moisCourant' => $vue->tendance->moisCourant(), 'categories' => $vue->tendance->categories(), 'libellesMois' => $vue->tendance->libellesMois(), 'series' => $vue->tendance->series(),
                 'operandes' => array_map($vue->operande(...), $c->operandes),
             ],
         ];

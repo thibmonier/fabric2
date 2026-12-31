@@ -47,6 +47,15 @@ services:
             - '../src/Kernel.php'
             - '../src/*/Domain/'
 
+    # US-049 : toute classe qui implémente Indicateur est un indicateur de la BU ; le registre les reçoit par la balise, sans qu'on les liste.
+    _instanceof:
+        App\Statistiques\Application\ChiffresBu\Indicateur:
+            tags: ['app.indicateur_bu']
+
+    App\Statistiques\Application\ChiffresBu\RegistreIndicateurs:
+        arguments:
+            $indicateurs: !tagged_iterator app.indicateur_bu
+
     # Le Domain n'est pas autowiré : ses services sans dépendance se déclarent à la main.
     App\Integration\Domain\ValidateurLigne: ~
     App\Acces\Domain\PolitiqueMasquage:

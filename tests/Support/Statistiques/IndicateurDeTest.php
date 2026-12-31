@@ -49,7 +49,7 @@ final class IndicateurDeTest extends IndicateurAbstrait
 
     public function valeur(MoisChiffres $mois): ?Quantite
     {
-        return Quantite::depuis((string) $mois->personnes);
+        return 0 === $mois->personnes ? null : Quantite::depuis((string) $mois->personnes);
     }
 
     public function operandes(MoisChiffres $mois): array

@@ -64,22 +64,22 @@ final readonly class MoisChiffres
 
     public function caProduit(): ?Quantite
     {
-        return CaProduit::total(array_map(static fn(ProjetValorise $p): ?Quantite => CaProduit::deProjet($p->montant, $p->budgetJours, $p->jours), $this->projets));
+        return $this->contrats()->caProduit();
     }
 
     public function marge(): ?Quantite
     {
-        return MargeBu::pourcentage($this->caProduit(), $this->coutDesJoursValorises());
+        return $this->contrats()->marge();
     }
 
     public function tjmRealise(): ?Quantite
     {
-        return TjmRealise::calculer($this->caProduit(), $this->joursValorises());
+        return $this->contrats()->tjmRealise();
     }
 
     public function carnet(): ?Quantite
     {
-        return CarnetCommandes::total(array_map(static fn(ProjetCarnet $p): ?Quantite => CarnetCommandes::deProjet($p->montant, $p->consomme, $p->resteAFaire), $this->carnet));
+        return $this->contrats()->carnet();
     }
 
     public function facturation(): ?Quantite
@@ -100,25 +100,28 @@ final readonly class MoisChiffres
     /** Jours facturables des seuls projets valorisés. */
     public function joursValorises(): Quantite
     {
-        $valorises = array_filter($this->projets, static fn(ProjetValorise $p): bool => null !== CaProduit::deProjet($p->montant, $p->budgetJours, $p->jours));
-
-        return array_reduce($valorises, static fn(Quantite $somme, ProjetValorise $p): Quantite => $somme->plus($p->jours), Quantite::zero());
+        return $this->contrats()->joursValorises();
     }
 
     /** Un seul tarif manquant rend le coût, donc la marge, non calculables : jamais une marge trompeuse. */
     public function coutDesJoursValorises(): ?Quantite
     {
-        $couts = [];
-        foreach ($this->projets as $projet) {
-            if (null === CaProduit::deProjet($projet->montant, $projet->budgetJours, $projet->jours)) {
-                continue;
-            }
-            if (null === $projet->cout) {
-                return null;
-            }
-            $couts[] = $projet->cout;
-        }
+        return $this->contrats()->coutDesJoursValorises();
+    }
 
-        return Somme::des($couts);
+    public function nombreDeProjetsValorises(): int
+    {
+        return $this->contrats()->nombreValorises();
+    }
+
+    public function nombreDeProjetsAuCarnet(): int
+    {
+        return $this->contrats()->nombreAuCarnet();
+    }
+
+    /** Famille « contrats » : projets valorisés du mois et carnet de commandes. */
+    private function contrats(): ProjetsDuMois
+    {
+        return new ProjetsDuMois($this->projets, $this->carnet);
     }
 }
