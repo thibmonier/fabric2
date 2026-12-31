@@ -181,9 +181,9 @@ final class StaffingEcranTest extends WebTestCase
         $zones = $this->ouvrir($projet)->filter('.table-donnees__zone');
 
         self::assertGreaterThan(0, \count($zones));
-        foreach ($zones as $zone) {
-            self::assertSame(['0', 'region'], [$zone->getAttribute('tabindex'), $zone->getAttribute('role')]);
-            self::assertNotSame('', $zone->getAttribute('aria-label'));
+        foreach ($zones->each(static fn(Crawler $z): array => [$z->attr('tabindex'), $z->attr('role'), $z->attr('aria-label')]) as [$tabindex, $role, $nom]) {
+            self::assertSame(['0', 'region'], [$tabindex, $role]);
+            self::assertNotSame('', $nom);
         }
     }
 

@@ -224,7 +224,7 @@ final class BesoinContext implements Context
     private function champs(array $champs): void
     {
         // Audit UX S7 n° 3 : le focus va sur le résumé d'erreurs (contrôleur Stimulus), et chaque message de champ n'est pas annoncé deux fois.
-        $resume = $this->page()->filter('[data-besoin-erreurs][tabindex="-1"][data-controller~=focus-erreurs]');
+        $resume = $this->page()->filter('[data-besoin-erreurs][tabindex="-1"][data-focus-erreurs-target=resume]');
         Verifier::egal(1, \count($resume), 'Résumé d\'erreurs focalisable.');
         $selecteurs = ['profil' => 'select[data-champ-profil]', 'jours' => 'input[data-champ-jours]', 'du' => 'input[data-champ-du]', 'au' => 'input[data-champ-au]'];
         foreach ($champs as $champ) {
