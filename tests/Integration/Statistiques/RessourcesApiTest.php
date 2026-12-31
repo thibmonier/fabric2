@@ -61,7 +61,9 @@ final class RessourcesApiTest extends WebTestCase
         $projet = $this->base->creerProjet();
         $sur = $this->base->creerCollaborateur('devops');
         $libre = $this->base->creerCollaborateur('qa');
-        $this->base->ajouterAffectation($projet, $sur, self::lundi(1), '6.25');
+        foreach (range(1, 6) as $semaine) {
+            $this->base->ajouterAffectation($projet, $sur, self::lundi($semaine), '6.25');
+        }
         $this->base->ajouterAbsence($libre, self::lundi(2), '5');
         $this->ouvrirSession('dominique-dp');
 
@@ -104,8 +106,8 @@ final class RessourcesApiTest extends WebTestCase
 
         $donnees = $this->staffing();
 
-        self::assertSame(['declare' => true, 'jours' => '5.00', 'projets' => 1], $donnees['besoinsNonCouverts']);
-        self::assertSame(['profil' => 'dev_back', 'effectif' => 1, 'joursLibres' => '16.00', 'besoin' => '5.00', 'ecart' => '11.00'], $donnees['profilsResume'][0]);
+        self::assertSame(['declare' => true, 'jours' => '7.00', 'projets' => 1], $donnees['besoinsNonCouverts']);
+        self::assertSame(['profil' => 'dev_back', 'effectif' => 1, 'joursLibres' => '19.00', 'besoin' => '7.00', 'ecart' => '12.00'], $donnees['profilsResume'][0]);
     }
 
     public function testCA5SansAffectationLesChiffresSontAbsentsEtJamaisInventes(): void
