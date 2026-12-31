@@ -23,7 +23,7 @@ final class MenuTest extends TestCase
     {
         $menu = $this->menu(['PROJETS_LISTER'], 'accueil');
 
-        self::assertSame(['Accueil', 'Projets', 'Fiche projet', 'Point hebdomadaire'], $this->libelles($menu->entrees()));
+        self::assertSame(['Accueil', 'Projets', 'Fiche projet', 'Staffing', 'Point hebdomadaire'], $this->libelles($menu->entrees()));
         self::assertSame([], $menu->entreesAdministration());
     }
 
@@ -59,12 +59,21 @@ final class MenuTest extends TestCase
         self::assertSame(['id' => 'abc-123'], $avec[2]->parametres);
     }
 
+    // Écart maquette staffing-besoin : « Staffing » sous « Fiche projet », sur le dernier projet consulté, actif sur son écran.
+    public function testStaffingOuvreLeDernierProjetEtSeMarqueActifSurSonEcran(): void
+    {
+        $entrees = $this->menu(['PROJETS_LISTER'], 'projet_staffing', 'abc-123')->entrees();
+
+        self::assertSame(['Staffing', 'projet_staffing', ['id' => 'abc-123'], true], [$entrees[3]->libelle, $entrees[3]->route, $entrees[3]->parametres, $entrees[3]->active]);
+        self::assertFalse($entrees[2]->active);
+    }
+
     // US-042 CA-2 et CA-3 : le point hebdomadaire ouvre le projet que le service désigne, jamais la liste des projets.
     public function testLePointHebdomadaireOuvreLeProjetADesigner(): void
     {
         $entrees = $this->menu(['PROJETS_LISTER'], 'accueil', null, 'xyz-789')->entrees();
 
-        self::assertSame(['projet_point_hebdo', ['id' => 'xyz-789']], [$entrees[3]->route, $entrees[3]->parametres]);
+        self::assertSame(['projet_point_hebdo', ['id' => 'xyz-789']], [$entrees[4]->route, $entrees[4]->parametres]);
     }
 
     public function testLePointHebdomadaireDEcranGardeLeProjetOuvertSansRequeteDeplus(): void
@@ -72,7 +81,7 @@ final class MenuTest extends TestCase
         $designe = new CompteurPointHebdo('xyz-789');
         $entrees = $this->menu(['PROJETS_LISTER'], 'projet_point_hebdo', 'abc-123', null, $designe)->entrees();
 
-        self::assertSame(['id' => 'abc-123'], $entrees[3]->parametres);
+        self::assertSame(['id' => 'abc-123'], $entrees[4]->parametres);
         self::assertSame(0, $designe->appels);
     }
 
@@ -81,7 +90,7 @@ final class MenuTest extends TestCase
     {
         $entrees = $this->menu(['PROJETS_LISTER'], 'accueil', null, null)->entrees();
 
-        self::assertSame('projets', $entrees[3]->route);
+        self::assertSame('projets', $entrees[4]->route);
     }
 
     public function testUnAdministrateurVoitImportsEtCorrespondancesDansLaSectionAdministration(): void

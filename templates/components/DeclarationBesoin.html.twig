@@ -93,7 +93,7 @@
                                 <p class="aide">Du {{ b.du|date('d/m/Y', false) }} au {{ b.au|date('d/m/Y', false) }}</p>
                             </div>
                             <div class="besoins__etat">
-                                <twig:Badge :etat="b.certitude.value == 'ferme' ? 'sous_controle' : 'neutre'" :libelle="(b.certitude.value == 'ferme' ? '■ ' : '▨ ') ~ b.certitude.libelle" />
+                                <span class="badge badge--neutre badge--certitude{{ b.certitude.value == 'ferme' ? '' : ' badge--probable' }}" data-certitude="{{ b.certitude.value }}"><span aria-hidden="true">{{ b.certitude.value == 'ferme' ? '■' : '▨' }}</span> {{ b.certitude.libelle }}</span>
                                 <twig:Badge :etat="vue.etat.value == 'non_couvert' ? 'critique' : (vue.etat.value == 'couvert' ? 'sous_controle' : 'a_surveiller')" :libelle="vue.etat.value == 'non_couvert' ? 'Non couvert : ' ~ vue.nonCouvert.enTexte|jours ~ ' j' : vue.etat.libelle" />
                             </div>
                             {% if peutDeclarer %}

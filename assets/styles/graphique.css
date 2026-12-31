@@ -122,3 +122,14 @@
 .graphique-infobulle__ligne {
   white-space: nowrap;
 }
+
+/* Une fois le graphique tracé, l'alternative accessible reste repliée et discrète : un lien de 13 px sous le graphique, jamais un titre au milieu de la carte. */
+.graphique--actif .graphique__donnees:not([open]) summary {
+  display: inline-block;
+  padding: 10px 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--chart-text-muted);
+  text-decoration: underline;
+  cursor: pointer;
+}

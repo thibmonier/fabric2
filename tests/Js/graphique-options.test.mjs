@@ -179,3 +179,87 @@ test('barres : sans annotation, la marge droite reste minimale', () => {
 
   assert.equal(construireOptions(sansAnnotation, couleurs).grid.right, 8);
 });
+
+// Écarts maquette du sprint 7 (US-046) : colonnes verticales empilées par semaine, trait de capacité, écart au-dessus du trait.
+const colonnes = {
+  type: 'colonnes',
+  titre: 'Charge et capacité par semaine',
+  unite: 'personnes',
+  categories: ['S4 · 25/01', 'S5 · 01/02'],
+  annotations: ['−2', '−3'],
+  capacite: [25, 24],
+  series: [
+    { nom: 'Ferme', jeton: '--chart-1', valeurs: [20, 18] },
+    { nom: 'Provisoire', jeton: '--chart-3', hachure: true, valeurs: [3, 2.5] },
+  ],
+};
+const couleursColonnes = { ...couleurs, '--chart-3': '#0F9D8A' };
+
+test('colonnes : les semaines vont de gauche à droite, les personnes vers le haut', () => {
+  const options = construireOptions(colonnes, couleursColonnes);
+
+  assert.equal(options.xAxis.type, 'category');
+  assert.deepEqual(options.xAxis.data, colonnes.categories);
+  assert.equal(options.yAxis.type, 'value');
+});
+
+test('colonnes : fond transparent, jamais une surface blanche posée sur la carte (lisible en clair et en sombre)', () => {
+  const options = construireOptions(colonnes, couleursColonnes);
+
+  assert.equal(options.backgroundColor, 'transparent');
+  assert.equal(options.tooltip.backgroundColor, '#FFFFFF');
+});
+
+test('colonnes : ferme plein, provisoire hachuré avec contour en pointillé', () => {
+  const [ferme, provisoire] = construireOptions(colonnes, couleursColonnes).series;
+
+  assert.equal(ferme.type, 'bar');
+  assert.equal(ferme.stack, 'charge');
+  assert.equal(ferme.itemStyle.color, '#2F6FDB');
+  assert.equal(ferme.itemStyle.decal, undefined);
+  assert.equal(provisoire.itemStyle.borderType, 'dashed');
+  assert.equal(provisoire.itemStyle.borderColor, '#0F9D8A');
+  assert.ok(provisoire.itemStyle.decal, 'une hachure : le statut ne tient pas à la seule couleur');
+});
+
+test('colonnes : le trait de capacité porte l\'écart écrit au-dessus de chaque colonne', () => {
+  const options = construireOptions(colonnes, couleursColonnes);
+  const capacite = options.series[2];
+
+  assert.equal(capacite.name, 'Capacité');
+  assert.deepEqual(capacite.data, [25, 24]);
+  assert.equal(capacite.symbol, 'rect');
+  assert.equal(capacite.lineStyle.width, 0);
+  assert.equal(capacite.label.position, 'top');
+  assert.equal(capacite.label.formatter({ dataIndex: 1 }), '−3');
+  assert.deepEqual(options.legend.data, ['Ferme', 'Provisoire', 'Capacité']);
+});
+
+test('colonnes : les valeurs s\'écrivent à la française, la virgule décimale (2,5 et non 2.5)', () => {
+  const options = construireOptions(colonnes, couleursColonnes);
+
+  assert.equal(options.series[1].label.formatter({ value: 2.5 }), '2,5');
+  assert.equal(options.series[0].label.formatter({ value: 0 }), '');
+  assert.match(options.tooltip.formatter([{ axisValueLabel: 'S5', seriesName: 'Provisoire', value: 2.5 }]), /Provisoire : 2,5 personnes/);
+});
+
+test('barres : les valeurs décimales s\'écrivent aussi avec la virgule', () => {
+  const options = construireOptions({ ...barres, series: [{ nom: 'Ferme', jeton: '--chart-1', valeurs: [1.5, 0] }] }, couleurs);
+
+  assert.equal(options.series[0].label.formatter({ value: 1.5 }), '1,5');
+});
+
+// Racine partagée (écran Finance à venir) : colonnes sans trait de capacité, surface de la carte pour tous les types.
+test('colonnes : sans capacité, ni trait ni entrée de légende (ex. facturé / à facturer)', () => {
+  const { capacite, annotations, ...sansCapacite } = colonnes;
+  const options = construireOptions(sansCapacite, couleursColonnes);
+
+  assert.equal(options.series.length, 2);
+  assert.deepEqual(options.legend.data, ['Ferme', 'Provisoire']);
+});
+
+test('surface « carte » : fond transparent pour les lignes et les barres, la carte porte la surface', () => {
+  assert.equal(construireOptions({ ...donnees, transparent: true }, couleurs).backgroundColor, 'transparent');
+  assert.equal(construireOptions({ ...barres, transparent: true }, couleurs).backgroundColor, 'transparent');
+  assert.equal(construireOptions(donnees, couleurs).backgroundColor, '#FFFFFF');
+});

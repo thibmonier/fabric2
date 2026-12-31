@@ -13,7 +13,7 @@ Fonctionnalité: Barre latérale conforme aux maquettes
   Scénario: CA-1 Menu du chef de projet
     Quand je choisis le profil "Camille" sur la page de connexion
     Et j'ouvre l'écran "/accueil"
-    Alors la barre latérale propose les entrées "Accueil, Projets, Fiche projet, Point hebdomadaire"
+    Alors la barre latérale propose les entrées "Accueil, Projets, Fiche projet, Staffing, Point hebdomadaire"
     Et chaque entrée de la barre latérale porte une icône
     Et l'entrée active de la barre latérale est "Accueil"
     Quand j'ouvre l'écran "/projets"

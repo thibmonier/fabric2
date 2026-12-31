@@ -36,6 +36,6 @@ final readonly class RessourcesController
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
 
-        return new Response($this->twig->render('staffing/ressources.html.twig', ['vue' => new RessourcesVue($ressources), 'horizons' => HorizonRessources::cases()]));
+        return new Response($this->twig->render('staffing/ressources.html.twig', ['vue' => new RessourcesVue($ressources), 'horizons' => HorizonRessources::cases(), 'filtreActif' => '' !== $horizon || '' !== $profil]));
     }
 }
