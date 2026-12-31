@@ -71,4 +71,25 @@ final class ChiffresFicheExtensionTest extends TestCase
     {
         self::assertSame('−8,0', ChiffresFicheExtension::nombre('-8.00', 1));
     }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function textesDAlerte(): iterable
+    {
+        yield 'valeur du consommé' => ['99,99 j', '100 j'];
+        yield 'budget révisé' => ['Budget révisé : 80,50 j', 'Budget révisé : 81 j'];
+        yield 'phrase du moteur' => ['Consommé de 99,99 j pour 80,25 j de budget révisé.', 'Consommé de 100 j pour 80 j de budget révisé.'];
+        yield 'une seule décimale' => ['12,5 j', '13 j'];
+        yield 'milliers' => ['Budget révisé : 1 234,50 j', "Budget révisé : 1\u{A0}235 j"];
+        yield 'jours déjà entiers' => ['360 j', '360 j'];
+        yield 'pourcentage laissé tel quel' => ['+12,50 %', '+12,50 %'];
+        yield 'euros laissés tels quels' => ['14 400,50 €', '14 400,50 €'];
+        yield 'espace insécable avant l\'unité' => ["99,99\u{A0}j", "100\u{A0}j"];
+    }
+
+    // US-042 CA-1 : les alertes disent des jours entiers comme la fiche projet ; la valeur de l'API garde ses centièmes.
+    #[DataProvider('textesDAlerte')]
+    public function testLesJoursDUnTexteDAlerteSontArrondis(string $texte, string $attendu): void
+    {
+        self::assertSame($attendu, ChiffresFicheExtension::joursDansTexte($texte));
+    }
 }

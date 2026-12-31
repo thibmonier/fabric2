@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-002, US-004, US-016, US-024
+// Story: US-002, US-004, US-016, US-024, US-043
 
 namespace App\Integration\Presentation\Web;
 
@@ -20,6 +20,7 @@ use App\Integration\Domain\FichierInvalide;
 use App\Integration\Domain\ImportEnCours;
 use App\Integration\Domain\ImportInconnu;
 use App\Integration\Domain\ImportNonRejouable;
+use App\Integration\Domain\ModeConnecteurFloat;
 use App\Integration\Domain\Source;
 use App\Integration\Domain\SourceInconnue;
 use App\Integration\Domain\TypeObjet;
@@ -60,6 +61,7 @@ final readonly class ImportsController
         private ListerEchecsHandler $echecs,
         private ConsulterSourceFloatHandler $sourceFloat,
         private LancerImportFloatHandler $lancerFloat,
+        private ModeConnecteurFloat $modeFloat,
     ) {}
 
     #[Route('/imports', name: 'imports', methods: ['GET'])]
@@ -158,6 +160,7 @@ final readonly class ImportsController
             // Les sources lues par API n'ont pas de fichier à déposer : elles ont leur propre carte.
             'sources' => array_values(array_filter(($this->sources)(), static fn(Source $source): bool => !$source->estUneApi())),
             'float' => ($this->sourceFloat)(),
+            'floatReel' => $this->modeFloat->estReel(),
             'jetonFloat' => $this->jetons->getToken(self::JETON_FLOAT)->getValue(),
             'types' => TypeObjet::cases(),
             'imports' => ($this->lister)(),

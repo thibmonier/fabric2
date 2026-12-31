@@ -14,8 +14,9 @@ parameters:
     env(IA_MODELE): 'claude-opus-5-6'
     env(ANTHROPIC_API_KEY): ''
 
-    # US-024 : import Float. Sans FLOAT_API_TOKEN, l'adaptateur simulé est utilisé ; FLOAT_API_CONTACT (e-mail) identifie l'application auprès de Float.
+    # US-024 : import Float. Le client réel exige FLOAT_API_TOKEN et FLOAT_ACTIF=1 (US-043) ; sinon l'adaptateur simulé est utilisé ; FLOAT_API_CONTACT (e-mail) identifie l'application auprès de Float.
     env(FLOAT_API_TOKEN): ''
+    env(FLOAT_ACTIF): ''
     env(FLOAT_API_CONTACT): ''
 
 services:
@@ -30,6 +31,13 @@ services:
     # Seul reste ici le port dont l'implémentation est dans l'Application, qui ne dépend pas de Symfony.
     App\Projet\Domain\ChiffresProjet: '@App\Projet\Application\PointHebdoNouveau\ChiffresViaIndicateurs'
     App\Projet\Domain\StatutCalculeProjets: '@App\Projet\Application\EvaluerRegles\EvaluationProjet'
+    # US-042 : le menu (Shared) demande le projet du point hebdomadaire à faire à l'Application de Projet.
+    App\Shared\Application\PointHebdoAOuvrir: '@App\Projet\Application\PointHebdoAOuvrir\PointHebdoAOuvrirHandler'
+
+    # US-043 : les sondes de connecteurs (lecture seule) sont toutes passées à app:verifier-connecteurs.
+    _instanceof:
+        App\Shared\Domain\SondeConnecteur:
+            tags: ['app.sonde_connecteur']
 
     # Un seul adaptateur de synthèse : réel si la clé existe, simulé sinon (IAG-08).
     App\Projet\Domain\Ia\AssistantRedaction:

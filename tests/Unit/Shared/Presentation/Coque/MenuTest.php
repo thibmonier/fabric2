@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Shared\Presentation\Coque;
 
+use App\Shared\Application\PointHebdoAOuvrir;
 use App\Shared\Presentation\Web\Coque\DernierProjetConsulte;
 use App\Shared\Presentation\Web\Coque\EntreeMenu;
 use App\Shared\Presentation\Web\Coque\Menu;
@@ -33,15 +34,39 @@ final class MenuTest extends TestCase
         self::assertSame(['Accueil', 'Projets'], $this->libelles($menu->entrees()));
     }
 
-    public function testFicheEtPointHebdomadaireOuvrentLeDernierProjetConsulteSinonLaListe(): void
+    public function testLaFicheOuvreLeDernierProjetConsulteSinonLaListe(): void
     {
         $sans = $this->menu(['PROJETS_LISTER'], 'accueil')->entrees();
-        self::assertSame(['projets', 'projets'], [$sans[2]->route, $sans[3]->route]);
+        self::assertSame('projets', $sans[2]->route);
 
         $avec = $this->menu(['PROJETS_LISTER'], 'accueil', 'abc-123')->entrees();
-        self::assertSame(['projet_voir', 'projet_point_hebdo'], [$avec[2]->route, $avec[3]->route]);
+        self::assertSame('projet_voir', $avec[2]->route);
         self::assertSame(['id' => 'abc-123'], $avec[2]->parametres);
-        self::assertSame(['id' => 'abc-123'], $avec[3]->parametres);
+    }
+
+    // US-042 CA-2 et CA-3 : le point hebdomadaire ouvre le projet que le service désigne, jamais la liste des projets.
+    public function testLePointHebdomadaireOuvreLeProjetADesigner(): void
+    {
+        $entrees = $this->menu(['PROJETS_LISTER'], 'accueil', null, 'xyz-789')->entrees();
+
+        self::assertSame(['projet_point_hebdo', ['id' => 'xyz-789']], [$entrees[3]->route, $entrees[3]->parametres]);
+    }
+
+    public function testLePointHebdomadaireDEcranGardeLeProjetOuvertSansRequeteDeplus(): void
+    {
+        $designe = new CompteurPointHebdo('xyz-789');
+        $entrees = $this->menu(['PROJETS_LISTER'], 'projet_point_hebdo', 'abc-123', null, $designe)->entrees();
+
+        self::assertSame(['id' => 'abc-123'], $entrees[3]->parametres);
+        self::assertSame(0, $designe->appels);
+    }
+
+    // Périmètre vide : aucun point à ouvrir, la liste des projets (état vide) reste la seule page utile.
+    public function testSansProjetDansLePerimetreLEntreePointHebdomadaireOuvreLaListe(): void
+    {
+        $entrees = $this->menu(['PROJETS_LISTER'], 'accueil', null, null)->entrees();
+
+        self::assertSame('projets', $entrees[3]->route);
     }
 
     public function testUnAdministrateurVoitImportsEtCorrespondancesDansLaSectionAdministration(): void
@@ -79,7 +104,7 @@ final class MenuTest extends TestCase
     }
 
     /** @param list<string> $droits */
-    private function menu(array $droits, string $route, ?string $dernierProjet = null): Menu
+    private function menu(array $droits, string $route, ?string $dernierProjet = null, ?string $aOuvrir = 'abc-123', ?CompteurPointHebdo $designe = null): Menu
     {
         $autorisations = new class ($droits) implements AuthorizationCheckerInterface {
             /** @param list<string> $droits */
@@ -98,7 +123,7 @@ final class MenuTest extends TestCase
         if (null !== $dernierProjet) {
             $dernier->memoriser($dernierProjet);
         }
-        $menu = new Menu($autorisations, $dernier);
+        $menu = new Menu($autorisations, $dernier, $designe ?? new CompteurPointHebdo($aOuvrir));
         $menu->routeCourante = $route;
 
         return $menu;
@@ -112,5 +137,19 @@ final class MenuTest extends TestCase
     private function libelles(iterable $entrees): array
     {
         return array_values(array_map(static fn(EntreeMenu $e): string => $e->libelle, [...$entrees]));
+    }
+}
+
+final class CompteurPointHebdo implements PointHebdoAOuvrir
+{
+    public int $appels = 0;
+
+    public function __construct(private readonly ?string $id) {}
+
+    public function projetId(): ?string
+    {
+        ++$this->appels;
+
+        return $this->id;
     }
 }

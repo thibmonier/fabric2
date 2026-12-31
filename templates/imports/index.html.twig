@@ -30,6 +30,7 @@
                 <twig:Bandeau etat="erreur" role="alert"><strong>L’import Float a été rejeté.</strong> Float a refusé la connexion (jeton refusé, erreur 401) ou n’a pas répondu : la cause est au journal du serveur. Le jeton n’est ni affiché ni journalisé. Faites poser un nouveau jeton sur le serveur si besoin, puis relancez l’import.</twig:Bandeau>
             {% endif %}
             <dl class="source__details">
+                <div><dt>Connecteur</dt><dd data-mode-float>{{ floatReel ? 'Float réel' : 'Float simulé' }}{% if not floatReel %} <span class="source__note">· jeu fictif, aucun appel à Float</span>{% endif %}</dd></div>
                 <div><dt>Type de source</dt><dd>API <span class="puce-neutre"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>Lecture seule</span></dd></div>
                 <div>
                     <dt>Dernier import</dt>

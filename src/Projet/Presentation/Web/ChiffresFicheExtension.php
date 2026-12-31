@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-040
+// Story: US-040, US-042
 
 namespace App\Projet\Presentation\Web;
 
@@ -21,6 +21,7 @@ final class ChiffresFicheExtension extends AbstractExtension
     {
         return [
             new TwigFilter('jours_entiers', self::joursEntiers(...)),
+            new TwigFilter('jours_dans_texte', self::joursDansTexte(...)),
             new TwigFilter('euros', self::euros(...)),
             new TwigFilter('pourcentage', self::pourcentage(...)),
             new TwigFilter('nombre_fiche', self::nombre(...)),
@@ -31,6 +32,16 @@ final class ChiffresFicheExtension extends AbstractExtension
     public static function joursEntiers(string|int|float $jours, bool $avecUnite = false): string
     {
         return self::nombre($jours, 0) . ($avecUnite ? self::INSECABLE . 'j' : '');
+    }
+
+    /** « 99,99 j » devient « 100 j » dans un texte d'alerte (valeur, seuil, phrase) : seuls les nombres suivis de l'unité « j » sont arrondis. */
+    public static function joursDansTexte(string $texte): string
+    {
+        return preg_replace_callback(
+            '/(?<![\d,])(\d{1,3}(?:[ \x{A0}]\d{3})+|\d+),(\d{1,2})(?=[ \x{A0}]j(?![\p{L}\d]))/u',
+            static fn(array $m): string => self::nombre(preg_replace('/\D/u', '', $m[1]) . '.' . $m[2], 0),
+            $texte,
+        ) ?? $texte;
     }
 
     /** « 122880.40 » devient « 122 880 € » (espaces insécables). */

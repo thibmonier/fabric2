@@ -25,12 +25,23 @@ premier appel réel.
 | Pagination | en-tête `X-Pagination-Page-Count` ; sans lui, la lecture s'arrête à la première page de moins de 200 lignes |
 | Allocation | `allocation_id`, `people_id`, `project_id`, `start_date`, `end_date` (AAAA-MM-JJ), `hours` (heures par jour ouvré), `status` (1 = provisoire, sinon ferme) |
 
+### Relecture du 31/12 (TASK-339)
+
+Nouvelle lecture de `developer.float.com` par outil de lecture web (sans navigateur) : **confirmé** : jeton `Authorization: Bearer`, en-tête
+`User-Agent` obligatoire « avec le nom de l'application et un e-mail de contact » ; le menu de la référence nomme la ressource
+**« Allocations »** (distincte de « Project Tasks »), ce qui conforte `GET allocations`. **Toujours non lisible** (contenu chargé côté
+navigateur, page de pagination en 404) : URL de base, champs d'une allocation, valeurs de `status`, pagination. Le mappage ci-dessus reste donc une
+hypothèse, sans champ inventé ; `AllocationsFloatJson` et `FloatHttpAffectations` sont inchangés. C'est la sonde `app:verifier-connecteurs` (US-043)
+qui tranchera au premier appel autorisé, avec un jeton valide ; un écart ouvrira une story.
+
 ## Décision
 
 - Port `AffectationsFloat` (Domain) : une seule méthode de lecture. Adaptateur réel `FloatHttpAffectations`, derrière le
   décorateur `ClientGetSeulement` qui lève `VerbeInterdit` pour tout verbe autre que GET **avant** l'envoi (CA-4).
-- Adaptateur réel actif seulement si `FLOAT_API_TOKEN` n'est pas vide ; sinon `AffectationsFloatSimulees` en dev, test et demo seulement (ailleurs : `JetonFloatRefuse`, import rejeté) (jeu
-  `fixtures/float/affectations.json`, dates relatives à la semaine courante) en dev, test et demo. Aucun appel réel en test.
+- Adaptateur réel actif seulement si `FLOAT_API_TOKEN` n'est pas vide **et** `FLOAT_ACTIF=1` (US-043, décision du PO du 31/12 : le jeton
+  posé sur demo n'est pas encore valide) ; sinon `AffectationsFloatSimulees` (jeu `fixtures/float/affectations.json`, dates relatives à la
+  semaine courante) en dev, test et demo seulement (ailleurs : `JetonFloatRefuse`, import rejeté). Aucun appel réel en test. Le port
+  `ModeConnecteurFloat` (Domain) dit lequel est actif ; l'écran Imports affiche « Float simulé » ou « Float réel ».
 - Le jeton ne figure ni dans un message d'exception, ni dans le journal, ni dans le dépôt (CA-5).
 - `FloatSourceAdapter` implémente `SourceAdapter` : allocations → lignes `affectations` du format commun, une par semaine (lundi),
   `cle_source` = `<allocation_id>-<lundi>`, `collaborateur` = `people_id`, `projet` = `project_id`, `jours` = jours ouvrés × heures / 8,
@@ -43,7 +54,7 @@ premier appel réel.
 
 ## Variables d'environnement (noms seulement)
 
-`FLOAT_API_TOKEN` (jeton Float, absent = simulé en dev, test et demo, refus ailleurs), `FLOAT_API_CONTACT` (e-mail de contact placé dans le `User-Agent`).
+`FLOAT_API_TOKEN` (jeton Float, absent = simulé en dev, test et demo, refus ailleurs), `FLOAT_ACTIF` (`1` pour activer le client réel ; absent ou autre = simulé même avec un jeton, comme `IA_ACTIVE`), `FLOAT_API_CONTACT` (e-mail de contact placé dans le `User-Agent`).
 
 ## Alternatives
 

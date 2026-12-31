@@ -91,3 +91,26 @@ Fonctionnalité: Import Float en lecture seule
     Et sur l'import Float, le worker traite l'import
     Alors sur l'import Float, l'API de suivi donne la source "API Float" et le statut "rejete"
     Et sur l'import Float, le jeton n'apparaît ni dans le journal ni à l'écran
+
+  # US-043 : import simulé sur le jeu fictif de demo, puis sonde des connecteurs (transports simulés, jamais d'appel réel).
+  Scénario: US-043 CA-1 et CA-2 L'import simulé du jeu de demo n'a que l'anomalie volontaire
+    Soit sur l'import Float de demo, le jeu fictif et ses correspondances Float sont chargés
+    Quand sur l'import Float de demo, l'import simulé est lancé
+    Alors sur l'import Float de demo, l'import est appliqué avec une seule anomalie "identifiant_inconnu"
+    Et sur l'import Float de demo, les autres allocations sont visibles dans le staffing
+
+  Scénario: US-043 CA-3 La sonde indique l'état de chaque connecteur sans secret
+    Quand sur la sonde des connecteurs, je lance la vérification avec Float qui répond 200 et Anthropic non configuré
+    Alors sur la sonde des connecteurs, la sortie indique "joignable"
+    Et sur la sonde des connecteurs, la sortie indique "non configuré"
+    Et sur la sonde des connecteurs, aucun jeton ni aucune clé n'apparaît en sortie
+
+  Scénario: US-043 CA-3 Un jeton refusé est signalé avec son statut
+    Quand sur la sonde des connecteurs, je lance la vérification avec Float qui répond 401 et Anthropic non configuré
+    Alors sur la sonde des connecteurs, la sortie indique "refusé (401)"
+    Et sur la sonde des connecteurs, aucun jeton ni aucune clé n'apparaît en sortie
+
+  Scénario: US-043 CA-4 Sans clé la sonde ne fait aucun appel
+    Quand sur la sonde des connecteurs, je lance la vérification sans aucune clé
+    Alors sur la sonde des connecteurs, la sortie indique "non configuré"
+    Et sur la sonde des connecteurs, aucun appel réseau n'a été fait
