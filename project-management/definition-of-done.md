@@ -22,6 +22,7 @@ API Platform, Doctrine / PostgreSQL, Twig + Live Components (voir [tech-spec.md]
 - [ ] Tests parallèles : un test n'écrit que dans sa base (`TEST_TOKEN`) et son dossier de dépôts (`var/imports/test<N>`), sans dépendre d'un ordre ; `composer quality` reste sous 5 minutes (référence : README)
 - [ ] Phrases Behat préfixées par l'écran (« Sur la fiche projet, … », « sur le point hebdomadaire, … ») pour éviter les `Ambiguous step` entre contextes ; `composer etapes-behat` (dans `composer quality`) échoue si deux définitions ont la même phrase
 - [ ] Écran : comparé à sa maquette (clair et sombre) sur l'aperçu HTTP du worker (`Tools/lancer-apercu.sh <projet> <port>`, voir README) ; les écarts observés sont listés dans la fiche, section « Écarts admis avec la maquette »
+- [ ] Écran : `Tools/verifier-mobile.sh --maquette --ecran=<profil>:<chemin>=<maquette>` lancé (README, « Comparaison écran / maquette ») et `var/mobile/comparaison/rapport.md` joint à la fin de la lane ; différences voulues consignées dans « Écarts admis avec la maquette »
 - [ ] Écran : `Tools/verifier-mobile.sh` lancé sur l'écran à 375 px en clair et en sombre (README, « Vérification mobile ») : aucun défilement horizontal, aucun débordement, cibles tactiles ≥ 44 px
 
 ## Critères par couche
@@ -42,7 +43,8 @@ API Platform, Doctrine / PostgreSQL, Twig + Live Components (voir [tech-spec.md]
 ## Documentation
 
 - [ ] Tech-spec, ERD ou api.md mis à jour si la story les change ; ADR si une décision d'architecture est prise
-- [ ] CHANGELOG (Keep a Changelog) mis à jour
+- [ ] Fusion de lane (orchestrateur) : `Tools/fusionner-lane.sh <branche>` (fusion puis `Tools/verifier-avant-push.sh`, journal `var/fusions.log`, README « Lanes parallèles ») ; la lane suivante n'est fusionnée qu'après un « OK » ; échec : arrêt, jamais de défaite automatique (`--defaire-si-echec` sur demande)
+- [ ] CHANGELOG : un fragment `changelog.d/US-0NN.md` (Keep a Changelog, format dans `changelog.d/README.md`) ; ne jamais modifier `CHANGELOG.md` en lane, `Tools/assembler-changelog.sh <version>` l'assemble en fin de sprint
 
 ## Déploiement et validation
 
