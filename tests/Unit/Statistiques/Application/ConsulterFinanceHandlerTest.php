@@ -75,7 +75,7 @@ final class ConsulterFinanceHandlerTest extends TestCase
     {
         $c = array_find($this->consulter()->lignes, static fn(LigneFinance $l): bool => 'Données RH' === $l->nom);
 
-        self::assertSame(['0.00', '-20.00', StatutMargeFinance::Conforme], [$c?->margePerdue?->enTexte(), $c?->ecartPoints?->enTexte(), $c?->statut]);
+        self::assertSame(['0.00', '-20.00', '16000.00', StatutMargeFinance::Conforme], [$c?->margePerdue?->enTexte(), $c?->ecartPoints?->enTexte(), $c?->ecartEuros?->enTexte(), $c?->statut]);
     }
 
     public function testCA3LesColonnesDeLaLigneDonnentProduitFactureResteEtAvance(): void
@@ -139,7 +139,7 @@ final class ConsulterFinanceHandlerTest extends TestCase
         self::assertStringStartsWith('Masqué', (string) $finance->masque);
         self::assertSame([null, null, null], [$finance->margeATerminaison, $finance->margeVendue, $finance->margePerdueTotale]);
         foreach ($finance->lignes as $ligne) {
-            self::assertSame([null, null, null, null, null], [$ligne->margeVendue, $ligne->margeATerminaison, $ligne->margePerdue, $ligne->ecartPoints, $ligne->statut]);
+            self::assertSame([null, null, null, null, null], [$ligne->margeVendue, $ligne->margeATerminaison, $ligne->margePerdue, $ligne->ecartPoints, $ligne->ecartEuros]);
             self::assertNotNull($ligne->produit);
         }
         self::assertSame('32500.00', $finance->caProduit?->enTexte());

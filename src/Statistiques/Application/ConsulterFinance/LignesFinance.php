@@ -41,6 +41,7 @@ final class LignesFinance
             $coutsVisibles ? FormulesProjetFinance::margeATerminaison($p) : null,
             $ecart,
             null === $ecart ? null : FormulesProjetFinance::margePerdue($p, $ecart),
+            null === $ecart ? null : FormulesProjetFinance::ecartEuros($p, $ecart),
             null === $ecart ? null : StatutMargeFinance::depuis($ecart),
         );
     }

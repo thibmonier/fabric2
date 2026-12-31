@@ -28,6 +28,7 @@ final readonly class LigneFinance
         public ?Quantite $margeATerminaison,
         public ?Quantite $ecartPoints,
         public ?Quantite $margePerdue,
+        public ?Quantite $ecartEuros,
         public ?StatutMargeFinance $statut,
     ) {}
 }

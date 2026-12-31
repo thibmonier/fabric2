@@ -46,6 +46,12 @@ final class FormulesProjetFinance
         return $ecartPoints->estNegatif() ? Quantite::zero() : $p->montant->proportion($ecartPoints, Quantite::depuis('100'));
     }
 
+    /** Écart de marge en euros, signé : négatif quand la marge à terminaison passe sous la vendue (la perte), positif au-dessus. */
+    public static function ecartEuros(ProjetFinance $p, Quantite $ecartPoints): Quantite
+    {
+        return $p->montant->proportion(Quantite::zero()->moins($ecartPoints), Quantite::depuis('100'));
+    }
+
     private static function coutResteAFaire(ProjetFinance $p): ?Quantite
     {
         return CoutResteAFaire::valoriser($p->resteAFaire, $p->coutConsomme, $p->consomme);

@@ -1,0 +1,80 @@
+{# Story: US-048 — écran Finance du directeur, maquette dashboard-finance-sprint7 (clair, sombre, mobile, marge masquée, aucune donnée). #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Finance · Pilotage de La Fabrique{% endblock %}
+
+{% block contenu %}
+    {% set f = vue.finance %}
+    {% set filtres = f.filtres %}
+    {% set sombres = graphiques_sombres() %}
+    <div class="finance" data-finance>
+        <twig:TitrePage titre="Finance" sousTitre="Ce que la BU produit, facture et gagne" />
+        <twig:Fraicheur :sources="fraicheur_sources()" />
+
+        <form method="get" action="{{ path('finance') }}" class="formulaire formulaire--ligne" aria-label="Filtrer l’écran Finance" data-turbo-action="advance" data-finance-filtres>
+            <div class="champ champ--souple">
+                <label for="filtre-periode">Période</label>
+                <select id="filtre-periode" name="periode">
+                    {% for periode in enum_cases('App\\Statistiques\\Domain\\PeriodeFinance') %}<option value="{{ periode.value }}"{{ filtres.periode == periode ? ' selected' }}>{{ periode.libelle }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="champ champ--souple">
+                <label for="filtre-client">Client</label>
+                <select id="filtre-client" name="client">
+                    <option value="">Tous</option>
+                    {% for client in clients %}<option value="{{ client.id }}"{{ filtres.client == client.id ? ' selected' }}>{{ client.nom }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="champ champ--souple">
+                <label for="filtre-type">Type de projet</label>
+                <select id="filtre-type" name="type">
+                    <option value="">Tous</option>
+                    {% for code, libelle in types %}<option value="{{ code }}"{{ filtres.type == code ? ' selected' }}>{{ libelle }}</option>{% endfor %}
+                </select>
+            </div>
+            <button class="bouton bouton--principal" type="submit">Filtrer</button>
+            <a class="bouton bouton--lien" href="{{ path('finance') }}">Réinitialiser les filtres</a>
+        </form>
+
+        <div class="finance__tuiles">
+            {% set vide = vue.estVide %}
+            {% set absence = vide ? 'Non disponible' : 'Non calculé' %}
+            <twig:CarteKpi data-finance-tuile="ca_produit" libelle="CA produit" :valeur="vue.tuileKEuros(f.caProduit)" :absence="absence"
+                :variation="f.niveauCa ? f.niveauCa.libelle : null" :etat="f.niveauCa ? vue.etatNiveau : null"
+                :note="f.caProduit ? vue.moisCourant ~ (vue.libelleCible ? ' · ' ~ vue.libelleCible : '') : (vide ? 'Aucun import Everwin' : 'Aucun temps ce mois-ci')" />
+            {% if f.masque %}
+                <twig:CarteKpi data-finance-tuile="marge" libelle="Marge à terminaison" absence="Masquée" variation="Droits" etat="neutre" :note="f.masque ~ ' Aucune marge n’est affichée ni déduite.'" data-finance-masque />
+            {% else %}
+                <twig:CarteKpi data-finance-tuile="marge" libelle="Marge à terminaison" :valeur="vue.pourcentage(f.margeATerminaison)" :absence="absence"
+                    :variation="f.margeATerminaison and f.margeVendue ? (f.margeVendue.plusGrandQue(f.margeATerminaison) ? 'Sous la vendue' : 'Au niveau de la vendue') : null"
+                    :etat="f.margeATerminaison and f.margeVendue ? (f.margeVendue.plusGrandQue(f.margeATerminaison) ? 'a_surveiller' : 'sous_controle') : null"
+                    :note="f.margeVendue ? vue.pourcentage(f.margeVendue) ~ ' vendue' : (vide ? 'Aucun import Everwin' : null)" />
+            {% endif %}
+            <twig:CarteKpi data-finance-tuile="carnet" libelle="Carnet de commandes" :valeur="vue.tuileKEuros(f.carnet)" :absence="absence"
+                :note="f.joursSignes ? f.joursSignes|number_format(0, ',', ' ') ~ ' jours signés' : (vide ? 'Aucun contrat importé' : null)" />
+            <twig:CarteKpi data-finance-tuile="a_facturer" libelle="Produit, reste à facturer" :valeur="vue.tuileKEuros(f.resteAFacturer)" :absence="absence"
+                :note="f.avance and not f.avance.estNul ? 'Et ' ~ vue.kEuros(f.avance) ~ ' facturés d’avance (avance de facturation)' : (vide ? 'Aucune échéance importée' : null)" />
+            <twig:CarteKpi data-finance-tuile="retard" libelle="En retard de facturation" :valeur="vue.euros(f.retard.montant)" absence="Aucun retard"
+                :variation="f.retard.montant ? 'En retard' : null" :etat="f.retard.montant ? 'critique' : null"
+                :note="f.retard.projet ? f.retard.projet ~ ' · ' ~ f.retard.jours ~ (f.retard.jours > 1 ? ' jours' : ' jour') ~ (f.retard.echeances > 1 ? ' · ' ~ f.retard.echeances ~ ' échéances' : '') : null" />
+        </div>
+
+        {% if vue.estVide %}
+            <twig:Carte titre="Aucune donnée à afficher" idTitre="titre-finance-vide" data-finance-vide>
+                <p class="etat-vide">Le CA produit s’affiche dès le premier import Everwin, le tableau dès l’import des projets : jamais zéro à la place d’une donnée absente.</p>
+            </twig:Carte>
+        {% else %}
+            <div class="finance__graphiques">
+                <twig:Carte :titre="vue.moisDansLaCible ?? 'CA produit par mois'" :sousTitre="(vue.totalProduit ? vue.totalProduit ~ ' produits sur la période · ' : '') ~ 'en milliers d’euros par mois'" idTitre="titre-finance-ca" class="panneau--graphique" :data-charts="sombres ? 'dark' : null" data-finance-graphique="ca">
+                    <twig:Graphique titre="CA produit par mois" unite="k€" enteteCategorie="Mois" :categories="vue.categories" :libelles="vue.libelles" decimales="1"
+                        :series="[{nom: 'CA produit', jeton: '--chart-1', trait: 'plein', valeurs: vue.serieCa}]|merge(vue.cible(true) ? [{nom: 'Cible minimale', jeton: '--chart-text-muted', trait: 'pointille', valeurs: vue.cible(true)}, {nom: 'Cible maximale', jeton: '--chart-text-muted', trait: 'pointille', valeurs: vue.cible(false)}] : [])" />
+                </twig:Carte>
+                <twig:Carte :titre="vue.totalAFacturer ? vue.kEuros(vue.totalAFacturer, 0) ~ ' restent à facturer' : 'Échéancier de facturation'" sousTitre="En milliers d’euros, échéances signées" idTitre="titre-finance-echeancier" class="panneau--graphique" :data-charts="sombres ? 'dark' : null" data-finance-graphique="echeancier">
+                    <twig:Graphique type="barres" titre="Échéancier signé" unite="k€" enteteCategorie="Mois" :categories="vue.categories" :libelles="vue.libelles" decimales="1"
+                        :series="[{nom: 'Facturé', jeton: '--chart-1', valeurs: vue.serieFacture}, {nom: 'À facturer', jeton: '--chart-2', valeurs: vue.serieAFacturer}]" />
+                </twig:Carte>
+            </div>
+            {% include 'finance/_projets.html.twig' %}
+        {% endif %}
+    </div>
+{% endblock %}
