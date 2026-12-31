@@ -15,12 +15,12 @@ use App\Projet\Domain\Ia\ConsigneSynthese;
 use App\Projet\Domain\Ia\FournisseurIndisponible;
 use App\Projet\Domain\Ia\IaDesactivee;
 use App\Projet\Domain\Ia\JournalAppelsIa;
-use App\Projet\Domain\Ia\PersonnesConnues;
 use App\Projet\Domain\Ia\PlafondAppelsIa;
 use App\Projet\Domain\Ia\PlafondIaAtteint;
 use App\Projet\Domain\Ia\Pseudonymiseur;
 use App\Projet\Domain\PointHebdoInvalide;
 use App\Projet\Domain\Statut;
+use App\Shared\Application\NomsCollaborateurs;
 use App\Shared\Domain\Horloge;
 
 /**
@@ -29,7 +29,7 @@ use App\Shared\Domain\Horloge;
  */
 final readonly class ProposerSyntheseHandler
 {
-    public function __construct(private ConfigurationIa $configuration, private JournalAppelsIa $journal, private AssistantRedaction $assistant, private PersonnesConnues $personnes, private Horloge $horloge) {}
+    public function __construct(private ConfigurationIa $configuration, private JournalAppelsIa $journal, private AssistantRedaction $assistant, private NomsCollaborateurs $personnes, private Horloge $horloge) {}
 
     /**
      * @throws IaDesactivee

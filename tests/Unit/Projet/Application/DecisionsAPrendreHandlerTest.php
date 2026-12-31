@@ -16,7 +16,6 @@ use App\Projet\Domain\Cotations;
 use App\Projet\Domain\PointHebdo;
 use App\Projet\Domain\ProjetConsomme;
 use App\Projet\Domain\Statut;
-use App\Projet\Domain\StatutCalcule;
 use App\Projet\Domain\StatutGlobal;
 use App\Statistiques\Application\AgregatsProjets;
 use App\Statistiques\Application\EcartMargeIndicateur;
@@ -45,7 +44,7 @@ final class DecisionsAPrendreHandlerTest extends TestCase
         $this->arbitrages->avecProjet('a', 'Portail', 'Armor');
         $this->arbitrages->ajouter($this->arbitrage('arb-1', 'a', 'Réduire la recette ?', ['Réduire', 'Conserver'], '2027-01-14'));
 
-        $decisions = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50')]);
+        $decisions = $this->decisions([$this->ligne('a', 'Portail', Statut::Rouge, '12.50')]);
 
         self::assertCount(1, $decisions->decisions);
         $d = $decisions->decisions[0];
@@ -59,7 +58,7 @@ final class DecisionsAPrendreHandlerTest extends TestCase
     // CA-4 : un rouge sans point de la semaine n'a ni cause ni option, et le dit.
     public function testUnRougeSansPointDeLaSemaineEstSansAnalyse(): void
     {
-        $d = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50', true)])->decisions[0];
+        $d = $this->decisions([$this->ligne('a', 'Portail', Statut::Rouge, '12.50', true)])->decisions[0];
 
         self::assertSame(NatureDecision::SansAnalyse, $d->nature);
         self::assertNull($d->cause);
@@ -71,7 +70,7 @@ final class DecisionsAPrendreHandlerTest extends TestCase
     {
         $this->points->points[] = $this->point('a', 'Recette plus longue que prévu.');
 
-        $d = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50')])->decisions[0];
+        $d = $this->decisions([$this->ligne('a', 'Portail', Statut::Rouge, '12.50')])->decisions[0];
 
         self::assertSame(NatureDecision::Analyse, $d->nature);
         self::assertSame('Recette plus longue que prévu.', $d->cause);
@@ -82,7 +81,7 @@ final class DecisionsAPrendreHandlerTest extends TestCase
     {
         $this->points->points[] = $this->point('b', 'Sous surveillance.');
 
-        $decisions = $this->decisions([$this->ligne('b', 'Intranet', StatutCalcule::Orange, '6.00'), $this->ligne('c', 'TMA', StatutCalcule::Vert, '0.00')]);
+        $decisions = $this->decisions([$this->ligne('b', 'Intranet', Statut::Orange, '6.00'), $this->ligne('c', 'TMA', Statut::Vert, '0.00')]);
 
         self::assertSame([], $decisions->decisions);
         self::assertSame(['Intranet'], array_map(static fn($p): string => $p->nom, $decisions->aSurveiller));
@@ -92,7 +91,7 @@ final class DecisionsAPrendreHandlerTest extends TestCase
 
     public function testUnOrangeSansPointDeLaSemaineEstARelancerNonARegarder(): void
     {
-        $decisions = $this->decisions([$this->ligne('b', 'Intranet', StatutCalcule::Orange, '6.00')]);
+        $decisions = $this->decisions([$this->ligne('b', 'Intranet', Statut::Orange, '6.00')]);
 
         self::assertSame([], $decisions->aSurveiller);
         self::assertSame(1, $decisions->aRelancer);
@@ -104,10 +103,10 @@ final class DecisionsAPrendreHandlerTest extends TestCase
         $this->arbitrages->avecProjet('b', 'Intranet', 'Valmer');
         $this->arbitrages->ajouter($this->arbitrage('arb-2', 'b', 'Décaler la bêta ?', ['Oui', 'Non'], '2027-01-04'));
 
-        $decisions = $this->decisions([$this->ligne('b', 'Intranet', StatutCalcule::Orange, '6.00')]);
+        $decisions = $this->decisions([$this->ligne('b', 'Intranet', Statut::Orange, '6.00')]);
 
         $d = $decisions->decisions[0];
-        self::assertSame([NatureDecision::Arbitrage, false, StatutCalcule::Orange, 'arb-2'], [$d->nature, $d->critique, $d->sante, $d->arbitrageId]);
+        self::assertSame([NatureDecision::Arbitrage, false, Statut::Orange, 'arb-2'], [$d->nature, $d->critique, $d->sante, $d->arbitrageId]);
         self::assertTrue($d->enRetard);
         self::assertSame([0, 1], [$decisions->projetsCritiques, $decisions->arbitragesOuverts]);
     }
@@ -118,7 +117,7 @@ final class DecisionsAPrendreHandlerTest extends TestCase
         $this->arbitrages->ajouter($this->arbitrage('arb-1', 'a', 'Première ?', ['A', 'B'], '2027-01-14'));
         $this->arbitrages->ajouter($this->arbitrage('arb-2', 'a', 'Seconde ?', ['A', 'B'], '2027-01-20'));
 
-        $decisions = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50')]);
+        $decisions = $this->decisions([$this->ligne('a', 'Portail', Statut::Rouge, '12.50')]);
 
         self::assertSame(['arb-1', 'arb-2'], array_map(static fn($d): ?string => $d->arbitrageId, $decisions->decisions));
         self::assertSame([true, true], array_map(static fn($d): bool => $d->critique, $decisions->decisions));
@@ -129,7 +128,7 @@ final class DecisionsAPrendreHandlerTest extends TestCase
         $this->arbitrages->avecProjet('b', 'Intranet', 'Valmer');
         $this->arbitrages->ajouter($this->arbitrage('arb-2', 'b', 'Décaler ?', ['Oui', 'Non'], '2027-01-04'));
 
-        $decisions = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50', true), $this->ligne('b', 'Intranet', StatutCalcule::Orange, '6.00')]);
+        $decisions = $this->decisions([$this->ligne('a', 'Portail', Statut::Rouge, '12.50', true), $this->ligne('b', 'Intranet', Statut::Orange, '6.00')]);
 
         self::assertSame(['a', 'b'], array_map(static fn($d): string => $d->projetId, $decisions->decisions));
     }
@@ -137,14 +136,14 @@ final class DecisionsAPrendreHandlerTest extends TestCase
     // Une seule lecture des points pour tous les projets, jamais une requête par projet (≤ 15 requêtes pour l'accueil).
     public function testLesPointsDeLaSemaineSontLusEnUneSeuleFoisPourTousLesProjets(): void
     {
-        $this->decisions([$this->ligne('a', 'A', StatutCalcule::Rouge, '12.50'), $this->ligne('b', 'B', StatutCalcule::Rouge, '11.00'), $this->ligne('c', 'C', StatutCalcule::Orange, '6.00')]);
+        $this->decisions([$this->ligne('a', 'A', Statut::Rouge, '12.50'), $this->ligne('b', 'B', Statut::Rouge, '11.00'), $this->ligne('c', 'C', Statut::Orange, '6.00')]);
 
         self::assertSame(1, $this->points->lecturesGroupees);
     }
 
     public function testSansProjetCritiqueNiArbitrageIlNYADeDecision(): void
     {
-        $decisions = $this->decisions([$this->ligne('c', 'TMA', StatutCalcule::Vert, '0.00'), $this->ligne('d', 'Jamais évalué', null, null)]);
+        $decisions = $this->decisions([$this->ligne('c', 'TMA', Statut::Vert, '0.00'), $this->ligne('d', 'Jamais évalué', null, null)]);
 
         self::assertSame([], $decisions->decisions);
         self::assertSame([0, 2], [$decisions->projetsCritiques, $decisions->projets]);
@@ -155,7 +154,7 @@ final class DecisionsAPrendreHandlerTest extends TestCase
     {
         $tendance = ['70.00', '71.00', '72.00', '73.00', '74.00', '75.00', '80.00', '77.50'];
 
-        $d = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50', false, $tendance)])->decisions[0];
+        $d = $this->decisions([$this->ligne('a', 'Portail', Statut::Rouge, '12.50', false, $tendance)])->decisions[0];
 
         self::assertSame('-2.50', $d->variationSemaineJours);
         self::assertSame($tendance, $d->tendance);
@@ -164,7 +163,7 @@ final class DecisionsAPrendreHandlerTest extends TestCase
 
     public function testUneVariationNulleResteUnZeroConnuEtNonUneAbsence(): void
     {
-        $d = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50', false, ['1.00', '1.00', '1.00', '1.00', '1.00', '1.00', '5.00', '5.00'])])->decisions[0];
+        $d = $this->decisions([$this->ligne('a', 'Portail', Statut::Rouge, '12.50', false, ['1.00', '1.00', '1.00', '1.00', '1.00', '1.00', '5.00', '5.00'])])->decisions[0];
 
         self::assertSame('0.00', $d->variationSemaineJours);
     }
@@ -172,8 +171,8 @@ final class DecisionsAPrendreHandlerTest extends TestCase
     // US-041 CA-4 : sans historique, ni variation ni tendance inventées.
     public function testSansHistoriqueLaVariationEstNulleJamaisZero(): void
     {
-        $sansHistorique = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50')])->decisions[0];
-        $dimancheManquant = $this->decisions([$this->ligne('a', 'Portail', StatutCalcule::Rouge, '12.50', false, [null, null, null, null, null, null, null, '77.50'])])->decisions[0];
+        $sansHistorique = $this->decisions([$this->ligne('a', 'Portail', Statut::Rouge, '12.50')])->decisions[0];
+        $dimancheManquant = $this->decisions([$this->ligne('a', 'Portail', Statut::Rouge, '12.50', false, [null, null, null, null, null, null, null, '77.50'])])->decisions[0];
 
         self::assertNull($sansHistorique->variationSemaineJours);
         self::assertSame([], $sansHistorique->tendance);
@@ -185,7 +184,7 @@ final class DecisionsAPrendreHandlerTest extends TestCase
         $this->arbitrages->avecProjet('b', 'Intranet', 'Valmer');
         $this->arbitrages->ajouter($this->arbitrage('arb-2', 'b', 'Décaler ?', ['Oui', 'Non'], '2027-01-04'));
 
-        $d = $this->decisions([$this->ligne('b', 'Intranet', StatutCalcule::Orange, '6.00', false, [null, null, null, null, null, null, '10.00', '12.00'])])->decisions[0];
+        $d = $this->decisions([$this->ligne('b', 'Intranet', Statut::Orange, '6.00', false, [null, null, null, null, null, null, '10.00', '12.00'])])->decisions[0];
 
         self::assertSame('2.00', $d->variationSemaineJours);
     }
@@ -200,7 +199,7 @@ final class DecisionsAPrendreHandlerTest extends TestCase
     }
 
     /** @param list<?string> $tendance */
-    private function ligne(string $id, string $nom, ?StatutCalcule $sante, ?string $derive, bool $sansAnalyse = false, array $tendance = []): ProjetListe
+    private function ligne(string $id, string $nom, ?Statut $sante, ?string $derive, bool $sansAnalyse = false, array $tendance = []): ProjetListe
     {
         $vide = new IndicateurCalcule('', [], null);
         $indicateurs = new IndicateursProjet($id, new \DateTimeImmutable('2027-01-06'), '100.00', null, '100.00', null, $vide, $vide, $derive, $vide, $vide, $vide, new EcartMargeIndicateur(null, 'inconnu', ''));

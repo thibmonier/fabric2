@@ -12,7 +12,7 @@ use App\Projet\Domain\RegleDeriveBudget;
 use App\Projet\Domain\RegleResteAFaireAncien;
 use App\Projet\Domain\RegleSansPointHebdo;
 use App\Projet\Domain\SeuilsAlertes;
-use App\Projet\Domain\StatutCalcule;
+use App\Projet\Domain\Statut;
 use PHPUnit\Framework\TestCase;
 
 // US-016 : toutes les règles sur les mêmes faits ; le statut est le niveau le plus grave.
@@ -28,7 +28,7 @@ final class EvaluerReglesTest extends TestCase
         $resultats = $this->moteur()->evaluer(new FaitsProjet(10000, 32000, 31000, true, true, 2, 3), SeuilsAlertes::parDefaut());
 
         self::assertSame([], $resultats);
-        self::assertSame(StatutCalcule::Vert, StatutCalcule::depuis(array_map(static fn($r) => $r->niveau, $resultats)));
+        self::assertSame(Statut::Vert, Statut::depuisNiveaux(array_map(static fn($r) => $r->niveau, $resultats)));
     }
 
     public function testLeConsommeAuDessusDuBudgetPasseRougeEtCumuleAvecLaDerive(): void
@@ -36,15 +36,15 @@ final class EvaluerReglesTest extends TestCase
         $resultats = $this->moteur()->evaluer(new FaitsProjet(33000, 32000, 36000, true, true, 2, 3), SeuilsAlertes::parDefaut());
 
         self::assertSame(['derive_budget', 'consomme_superieur_budget'], array_map(static fn($r): string => $r->regle, $resultats));
-        self::assertSame(StatutCalcule::Rouge, StatutCalcule::depuis(array_map(static fn($r) => $r->niveau, $resultats)));
+        self::assertSame(Statut::Rouge, Statut::depuisNiveaux(array_map(static fn($r) => $r->niveau, $resultats)));
     }
 
     public function testLeStatutEstLeNiveauLePlusGrave(): void
     {
-        self::assertSame(StatutCalcule::Orange, StatutCalcule::depuis([NiveauAlerte::Orange, NiveauAlerte::Orange]));
-        self::assertSame(StatutCalcule::Rouge, StatutCalcule::depuis([NiveauAlerte::Orange, NiveauAlerte::Rouge]));
-        self::assertSame(StatutCalcule::Vert, StatutCalcule::depuis([]));
-        self::assertSame(['Sous contrôle', 'À surveiller', 'Critique'], array_map(static fn(StatutCalcule $s): string => $s->libelle(), StatutCalcule::cases()));
+        self::assertSame(Statut::Orange, Statut::depuisNiveaux([NiveauAlerte::Orange, NiveauAlerte::Orange]));
+        self::assertSame(Statut::Rouge, Statut::depuisNiveaux([NiveauAlerte::Orange, NiveauAlerte::Rouge]));
+        self::assertSame(Statut::Vert, Statut::depuisNiveaux([]));
+        self::assertSame(['Sous contrôle', 'À surveiller', 'Critique'], array_map(static fn(Statut $s): string => $s->libelle(), Statut::cases()));
     }
 
     public function testSansLigneEnBaseLesSeuilsDuCdcSAppliquent(): void

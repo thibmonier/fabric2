@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace App\Projet\Infrastructure\Doctrine;
 
 use App\Projet\Domain\SanteProjets;
-use App\Projet\Domain\StatutCalcule;
+use App\Projet\Domain\Statut;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
@@ -18,7 +18,7 @@ final readonly class DbalSanteProjets implements SanteProjets
 {
     public function __construct(private Connection $connexion) {}
 
-    public function enregistrer(string $projetId, \DateTimeImmutable $jour, StatutCalcule $sante): void
+    public function enregistrer(string $projetId, \DateTimeImmutable $jour, Statut $sante): void
     {
         $this->connexion->executeStatement(
             'UPDATE fait_quotidien_projet SET sante_calculee = :sante WHERE projet_id = :projet AND jour = :jour',
@@ -38,7 +38,7 @@ final readonly class DbalSanteProjets implements SanteProjets
         );
         $sante = [];
         foreach ($lignes as $ligne) {
-            $sante[self::texte($ligne['projet_id'])] = StatutCalcule::from(self::texte($ligne['sante_calculee']));
+            $sante[self::texte($ligne['projet_id'])] = Statut::from(self::texte($ligne['sante_calculee']));
         }
 
         return $sante;

@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Tests\Support\Projet;
 
 use App\Projet\Domain\SanteProjets;
-use App\Projet\Domain\StatutCalcule;
+use App\Projet\Domain\Statut;
 
 /** Santé calculée des projets, en mémoire : la dernière écrite pour chaque projet. */
 final class SanteEnMemoire implements SanteProjets
 {
-    /** @var array<string, StatutCalcule> */
+    /** @var array<string, Statut> */
     public array $sante = [];
     public int $ecritures = 0;
 
-    public function enregistrer(string $projetId, \DateTimeImmutable $jour, StatutCalcule $sante): void
+    public function enregistrer(string $projetId, \DateTimeImmutable $jour, Statut $sante): void
     {
         $this->sante[$projetId] = $sante;
         ++$this->ecritures;

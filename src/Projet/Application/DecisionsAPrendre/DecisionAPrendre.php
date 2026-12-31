@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace App\Projet\Application\DecisionsAPrendre;
 
-use App\Projet\Domain\StatutCalcule;
+use App\Projet\Domain\Statut;
 
 /**
  * Une décision : un projet critique, ou une demande d'arbitrage ouverte. Aucun montant : la dérive est un pourcentage, la marge n'y figure pas (US-008).
@@ -25,7 +25,7 @@ final readonly class DecisionAPrendre
         public string $projetId,
         public string $projetNom,
         public string $client,
-        public ?StatutCalcule $sante,
+        public ?Statut $sante,
         public ?string $derivePourcentage,
         public NatureDecision $nature,
         public bool $critique,
