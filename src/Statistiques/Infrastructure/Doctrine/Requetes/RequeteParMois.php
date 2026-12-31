@@ -13,17 +13,25 @@ abstract readonly class RequeteParMois
 {
     public function __construct(private Connection $connexion) {}
 
-    /** @return list<array<string, mixed>> */
-    protected function lignes(string $requete, MoisSql $mois): array
+    /**
+     * @param array<string, mixed> $parametres paramètres de la requête en plus de ceux des mois (filtres de l'écran Finance, US-048)
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function lignes(string $requete, MoisSql $mois, array $parametres = []): array
     {
-        return $this->connexion->fetchAllAssociative($mois->injecter($requete), $mois->parametres);
+        return $this->connexion->fetchAllAssociative($mois->injecter($requete), $mois->parametres + $parametres);
     }
 
-    /** @return array<int, list<array<string, mixed>>> les lignes de chaque mois, par rang */
-    protected function parRang(string $requete, MoisSql $mois): array
+    /**
+     * @param array<string, mixed> $parametres
+     *
+     * @return array<int, list<array<string, mixed>>> les lignes de chaque mois, par rang
+     */
+    protected function parRang(string $requete, MoisSql $mois, array $parametres = []): array
     {
         $parRang = [];
-        foreach ($this->lignes($requete, $mois) as $ligne) {
+        foreach ($this->lignes($requete, $mois, $parametres) as $ligne) {
             $parRang[Valeurs::entier($ligne['rang'])][] = $ligne;
         }
 

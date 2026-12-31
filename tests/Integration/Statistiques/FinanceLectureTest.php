@@ -71,7 +71,7 @@ final class FinanceLectureTest extends KernelTestCase
         self::assertCount(2, $projets);
         $a = array_find($projets, fn($p): bool => $p->id === $this->projet);
         self::assertNotNull($a);
-        self::assertSame(['Projet 1', 'Client de test'], [$a->nom, $a->client]);
+        self::assertSame([$this->nomDe($this->projet), 'Client de test'], [$a->nom, $a->client]);
         self::assertSame(['100000.00', '200.00', '60000.00', '1000.00'], [$a->montant->enTexte(), $a->budgetJours->enTexte(), $a->coutPrevu?->enTexte(), $a->achats->enTexte()]);
         self::assertSame(['20.00', '180.00', '6000.00'], [$a->consomme->enTexte(), $a->resteAFaire?->enTexte(), $a->coutConsomme?->enTexte()]);
         self::assertSame(['20.00', '12000.00'], [$a->joursPeriode->enTexte(), $a->facture?->enTexte()]);
@@ -130,7 +130,7 @@ final class FinanceLectureTest extends KernelTestCase
     {
         $retard = $this->lire()->retard;
 
-        self::assertSame([1, '3000.00', 'Projet 1', 'Jalon 0', 27], [$retard->echeances, $retard->montant?->enTexte(), $retard->projet, $retard->libelle, $retard->jours]);
+        self::assertSame([1, '3000.00', $this->nomDe($this->projet), 'Jalon 0', 27], [$retard->echeances, $retard->montant?->enTexte(), $retard->projet, $retard->libelle, $retard->jours]);
     }
 
     public function testSansEcheanceEnRetardLeMontantEstAbsent(): void
@@ -153,6 +153,11 @@ final class FinanceLectureTest extends KernelTestCase
         $clients = array_map(static fn($c): string => $c->nom, $this->lecture()->clients());
 
         self::assertSame(['Banque du Littoral', 'Client de test'], $clients);
+    }
+
+    private function nomDe(string $projet): string
+    {
+        return (string) $this->connexion()->fetchOne('SELECT nom FROM projet WHERE id = ?', [$projet]);
     }
 
     private function lire(?FiltresFinance $filtres = null): DonneesFinance
