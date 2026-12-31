@@ -15,7 +15,7 @@ final class BesoinsEnMemoire implements BesoinsLecture
 
     public function ligne(string $projet, string $profil, string $lundi, string $besoin, string $ferme = '0', string $provisoire = '0'): self
     {
-        $this->lignes[] = new LigneCouverture('b-' . $projet . $profil, $projet, $profil, new \DateTimeImmutable($lundi), Quantite::depuis($besoin), Quantite::depuis($ferme), Quantite::depuis($provisoire));
+        $this->lignes[] = new LigneCouverture('b-' . $projet . $profil, $projet, $profil, new \DateTimeImmutable($lundi), Quantite::depuis($besoin), Quantite::depuis($ferme), Quantite::depuis($provisoire), 'Projet ' . $projet);
 
         return $this;
     }

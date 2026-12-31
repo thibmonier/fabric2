@@ -178,6 +178,47 @@ final class ConsulterRessourcesHandlerTest extends TestCase
         self::assertSame(['0.00', 0], [$besoins->jours->enTexte(), $besoins->projets]);
     }
 
+    public function testLesActionsAttenduesNommentLeProjetLeProfilEtLesPersonnesLibres(): void
+    {
+        foreach (['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25'] as $rang => $lundi) {
+            $this->personne('Tom', 'dev_back', $lundi, ferme: $rang < 3 ? '0' : '5');
+            $this->personne('Julie', 'dev_back', $lundi, ferme: '5');
+            $this->personne('Ana', 'devops', $lundi, ferme: '5');
+        }
+        $this->besoins->ligne('portail', 'dev_back', '2027-01-04', '3')->ligne('portail', 'dev_back', '2027-01-11', '3')->ligne('api', 'devops', '2027-01-18', '4');
+
+        $actions = $this->consulter()->actions;
+
+        self::assertSame(['Projet portail', 'Projet api'], array_map(static fn($a): string => $a->projet, $actions), 'Les plus gros besoins d\'abord.');
+        self::assertSame(['dev_back', '6.00'], [$actions[0]->profil, $actions[0]->jours->enTexte()]);
+        self::assertSame([['Tom', 1, 3]], array_map(static fn($l): array => [$l->nom, $l->premiereSemaine, $l->derniereSemaine], $actions[0]->libres));
+        self::assertSame([], $actions[1]->libres, 'Aucun DevOps libre.');
+    }
+
+    public function testLesAffectationsProvisoiresSontAConfirmer(): void
+    {
+        $this->personne('Julie', 'dev_back', '2027-01-04', ferme: '3');
+        $this->personne('Julie', 'dev_back', '2027-01-11', provisoire: '2');
+        $this->personne('Paul', 'qa', '2027-01-18', provisoire: '5');
+        $this->personne('Paul', 'qa', '2027-02-08', provisoire: '5');
+
+        $provisoires = $this->consulter()->provisoires;
+
+        self::assertSame(2, $provisoires->nombre, 'Quatre premières semaines : le provisoire du 08/02 est hors fenêtre.');
+        self::assertSame('2027-01-11', $provisoires->depuis?->format('Y-m-d'));
+    }
+
+    public function testSansBesoinNiProvisoireAucuneActionAttendue(): void
+    {
+        $this->personne('Julie', 'dev_back', '2027-01-04', ferme: '5');
+
+        $ressources = $this->consulter();
+
+        self::assertSame([], $ressources->actions);
+        self::assertSame(0, $ressources->provisoires->nombre);
+        self::assertNull($ressources->provisoires->depuis);
+    }
+
     private function personne(string $nom, string $profil, string $lundi, string $ferme = '0', string $provisoire = '0', string $conges = '0'): void
     {
         $this->ressources->personne($nom, $profil, $lundi, $ferme, $provisoire, $conges);

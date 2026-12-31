@@ -34,6 +34,7 @@ final class BesoinsLectureTest extends KernelTestCase
 
         self::assertSame(['2027-01-18', '2027-01-25', '2027-02-01'], array_map(static fn($l): string => $l->semaine->format('Y-m-d'), $lignes), 'Du mercredi 20/01 au jeudi 04/02 : trois semaines.');
         self::assertSame('3.00', $lignes[0]->besoin->enTexte());
+        self::assertSame('Projet 1', $lignes[0]->projetNom);
     }
 
     public function testLesAffectationsDuMemeProfilEtDuMemeProjetCouvrentLeBesoin(): void
