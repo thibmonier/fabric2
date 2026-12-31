@@ -8,6 +8,7 @@ use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Test\Factories;
@@ -101,6 +102,32 @@ final class IndicateursEcranTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSame('0', $this->indicateur('consomme'));
         self::assertCount(0, $this->client->getCrawler()->filter('[data-indicateur=vendu-euros]'));
+    }
+
+    /** US-040 : la dérive est un badge à côté de l'atterrissage (forme, texte et couleur), jamais une ligne de texte. */
+    #[DataProvider('derivesParNiveau')]
+    public function testLaDeriveDeLAtterrissageEstUnBadgeSelonSonNiveau(string $resteAFaire, string $classe, string $texte): void
+    {
+        $projet = $this->base->creerProjet('camille-cp', '94500', '135');
+        $lot = $this->base->creerLot($projet, '135');
+        $this->base->ajouterTemps($projet, $lot, '2026-01-05', '98');
+        $this->base->ajouterResteAFaire($lot, $resteAFaire);
+        $this->ouvrir('camille-cp', $projet);
+
+        $carte = $this->client->getCrawler()->filter('.kpi')->first();
+        $badge = $carte->filter('.kpi__ligne .badge');
+        self::assertCount(1, $badge);
+        self::assertStringContainsString($classe, (string) $badge->attr('class'));
+        self::assertSame($texte, trim((string) $badge->filter('[data-indicateur=derive-pourcentage]')->text()));
+        self::assertStringNotContainsString('Dérive :', $carte->filter('.kpi__note')->text(), 'Plus de ligne de texte « Dérive : … (…) ».');
+    }
+
+    /** @return iterable<string, array{string, string, string}> */
+    public static function derivesParNiveau(): iterable
+    {
+        yield 'à surveiller dès 5 %' => ['44.5', 'badge--a-surveiller', "+5,6\u{A0}%"];
+        yield 'critique dès 10 %' => ['60', 'badge--critique', "+17,0\u{A0}%"];
+        yield 'sous contrôle sous le budget' => ['30', 'badge--sous-controle', "−5,2\u{A0}%"];
     }
 
     public function testLeChefDeProjetEstRefuseSurLeProjetDUnAutre(): void
