@@ -46,6 +46,7 @@ final class FinanceEcranTest extends WebTestCase
         }
         self::assertSelectorTextContains('[data-finance-tuile="marge"]', '39,0 %');
         self::assertSelectorTextContains('[data-finance-tuile="a_facturer"]', 'avance');
+        self::assertSelectorTextContains('[data-finance-tuile="carnet"]', '200 jours signés');
         self::assertSelectorExists('[data-finance-graphique="ca"]');
         self::assertSelectorExists('[data-finance-graphique="echeancier"]');
         self::assertSelectorExists('[data-finance-projets]');

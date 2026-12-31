@@ -51,7 +51,7 @@
                     :note="f.margeVendue ? vue.pourcentage(f.margeVendue) ~ ' vendue' : (vide ? 'Aucun import Everwin' : null)" />
             {% endif %}
             <twig:CarteKpi data-finance-tuile="carnet" libelle="Carnet de commandes" :valeur="vue.tuileKEuros(f.carnet)" :absence="absence"
-                :note="f.joursSignes ? f.joursSignes|number_format(0, ',', ' ') ~ ' jours signés' : (vide ? 'Aucun contrat importé' : null)" />
+                :note="f.joursSignes ? f.joursSignes.enTexte|number_format(0, ',', ' ') ~ ' jours signés' : (vide ? 'Aucun contrat importé' : null)" />
             <twig:CarteKpi data-finance-tuile="a_facturer" libelle="Produit, reste à facturer" :valeur="vue.tuileKEuros(f.resteAFacturer)" :absence="absence"
                 :note="f.avance and not f.avance.estNul ? 'Et ' ~ vue.kEuros(f.avance) ~ ' facturés d’avance (avance de facturation)' : (vide ? 'Aucune échéance importée' : null)" />
             <twig:CarteKpi data-finance-tuile="retard" libelle="En retard de facturation" :valeur="vue.euros(f.retard.montant)" absence="Aucun retard"
