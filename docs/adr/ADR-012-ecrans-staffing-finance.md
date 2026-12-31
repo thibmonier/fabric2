@@ -21,7 +21,7 @@ démarre à la semaine suivant la semaine courante ; un horizon hors de cette li
 |---|---|---|---|
 | Capacité de la semaine (`CapaciteSemaine`) | Σ personnes facturables de `capacite_hebdo_jours` − jours d'absence de la semaine (plancher 0) | `collaborateur`, `absence` | — |
 | Charge ferme / provisoire (`ChargeSemaine`) | Σ `affectation.jours` de la semaine, par `affectation.nature` | `affectation` | — |
-| Écart du graphique | capacité − (charge ferme + provisoire), arrondi à l'entier ; positif = activité manquante | idem | — |
+| Écart du graphique | capacité − (charge ferme + provisoire), en personnes-équivalent (jours ÷ 5, arrondi à l'entier) ; positif = activité manquante | idem | — |
 | Taux d'occupation d'une personne (`TauxOccupation`) | jours affectés (ferme + provisoire) ÷ capacité nette de la personne (capacité hebdo − absences), en % ; `null` si la capacité nette est nulle (congés) | `affectation`, `absence` | — |
 | Statut d'occupation (`StatutOccupation`) | **libre** : aucune affectation sur la semaine ; **sous-chargé** : taux > 0 et < 80 % ; **normal** : de 80 % à 100 % inclus ; **surchargé** : > 100 % ; **congés** : capacité nette nulle | idem | `occupation_sous_charge` = 80 %, `occupation_surcharge` = 100 % |
 | Personnes à traiter | personnes libres, sous-chargées ou surchargées au moins une semaine des six premières de l'horizon, triées libres d'abord puis par taux décroissant ; les congés s'affichent « Congés » sans motif (confidentialité) | idem | — |
@@ -31,10 +31,10 @@ démarre à la semaine suivant la semaine courante ; un horizon hors de cette li
 | Jours libres d'un profil | Σ sur les quatre premières semaines de max(0, capacité nette − jours affectés) des personnes du profil (`collaborateur.profil_code`) | idem | — |
 | Besoin d'un profil | Σ sur les quatre premières semaines des besoins déclarés du profil (jours par semaine × semaines couvertes) | `besoin` | — |
 | Écart d'un profil | jours libres − besoin ; positif « libres », négatif « manque » | idem | — |
-| Besoin non couvert (`BesoinNonCouvert`) | par projet, profil et semaine : max(0, jours par semaine du besoin − jours affectés au même projet sur des personnes du même profil) ; somme sur les semaines du besoin comprises dans l'horizon | `besoin`, `affectation` | — |
+| Besoin non couvert (`BesoinNonCouvert`) | par projet, profil et semaine : max(0, jours par semaine du besoin − (jours fermes + provisoires affectés au même projet sur des personnes du même profil)) ; somme sur les semaines du besoin comprises dans l'horizon | `besoin`, `affectation` | — |
 | Titre du graphique (« Fin mars, il manquera de l'activité pour N personnes ») | écart de la dernière semaine, calculé sur l'activité ferme et provisoire seulement (sans affaires en vente) | idem | — |
 
-Les affectations rattachées à un besoin « probable » comptent en provisoire (libellé « Couvert en provisoire ») ; un besoin « ferme » n'est couvert que par des affectations fermes.
+Un besoin est couvert par les affectations fermes et provisoires du même profil sur le même projet, quelle que soit sa certitude ; il se lit « Couvert en provisoire » quand le provisoire est nécessaire pour atteindre le besoin (amendement de la livraison US-046/US-047 : la règle d'origine réservait les besoins fermes aux affectations fermes).
 Valeur absente = `null`, jamais zéro : sans affectation importée, chaque bloc dit « Non disponible » avec la fraîcheur de la source ; sans besoin déclaré, la tuile dit « Aucun besoin déclaré ».
 
 **Besoin (US-047)** : déclaré par le chef de projet, jamais déduit du reste à faire (FR-043, retenu par le PO). Profil de la liste des profils, de 0,5 à 5 jours par semaine par pas de 0,5,
