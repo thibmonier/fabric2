@@ -8,6 +8,13 @@ FROM dunglas/frankenphp:1.14.3-php8.6 AS base
 
 RUN install-php-extensions intl mbstring opcache pdo_pgsql zip
 
+# Correctifs de sécurité des paquets Debian de l'image de base (par exemple linux-libc-dev, signalé par Trivy) :
+# sans eux, le scan HIGH/CRITICAL de la CI échoue dès qu'un correctif amont paraît avant une nouvelle image FrankenPHP.
+# hadolint ignore=DL3005
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 # Utilisateur non-root ; Caddy écrit dans /data et /config.
 RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin app \
     && mkdir -p /app /data/caddy /config/caddy \
