@@ -36,4 +36,14 @@ enum StatutMargeFinance: string
             self::Critique => 'Critique',
         };
     }
+
+    /** Pastille de la maquette : la forme et le libellé portent le statut, la couleur n'est qu'un renfort. */
+    public function pastille(): string
+    {
+        return match ($this) {
+            self::Conforme => '●',
+            self::Vigilance => '▲',
+            self::Critique => '◆',
+        };
+    }
 }

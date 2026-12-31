@@ -6,7 +6,6 @@
 {% block contenu %}
     {% set f = vue.finance %}
     {% set filtres = f.filtres %}
-    {% set sombres = graphiques_sombres() %}
     <div class="finance" data-finance>
         <twig:TitrePage titre="Finance" sousTitre="Ce que la BU produit, facture et gagne" />
         <twig:Fraicheur :sources="fraicheur_sources()" />
@@ -32,8 +31,8 @@
                     {% for code, libelle in types %}<option value="{{ code }}"{{ filtres.type == code ? ' selected' }}>{{ libelle }}</option>{% endfor %}
                 </select>
             </div>
-            <button class="bouton bouton--principal" type="submit">Filtrer</button>
-            <a class="bouton bouton--lien" href="{{ path('finance') }}">Réinitialiser les filtres</a>
+            <button class="bouton bouton--compact" type="submit">Filtrer</button>
+            {% if vue.filtreActif %}<a class="lien-discret" href="{{ path('finance') }}" data-reinitialiser>Réinitialiser</a>{% endif %}
         </form>
 
         <div class="finance__tuiles">
@@ -65,13 +64,13 @@
             </twig:Carte>
         {% else %}
             <div class="finance__graphiques">
-                <twig:Carte :titre="vue.moisDansLaCible ?? 'CA produit par mois'" :sousTitre="(vue.totalProduit ? vue.totalProduit ~ ' produits sur la période · ' : '') ~ 'en milliers d’euros par mois'" idTitre="titre-finance-ca" class="panneau--graphique" :data-charts="sombres ? 'dark' : null" data-finance-graphique="ca">
-                    <twig:Graphique titre="CA produit par mois" unite="k€" enteteCategorie="Mois" :categories="vue.categories" :libelles="vue.libelles" decimales="1"
-                        :series="[{nom: 'CA produit', jeton: '--chart-1', trait: 'plein', valeurs: vue.serieCa}]|merge(vue.cible(true) ? [{nom: 'Cible minimale', jeton: '--chart-text-muted', trait: 'pointille', valeurs: vue.cible(true)}, {nom: 'Cible maximale', jeton: '--chart-text-muted', trait: 'pointille', valeurs: vue.cible(false)}] : [])" />
+                <twig:Carte :titre="vue.moisDansLaCible ?? 'CA produit par mois'" :sousTitre="(vue.totalProduit ? vue.totalProduit ~ ' produits sur la période · ' : '') ~ 'en milliers d’euros par mois'" idTitre="titre-finance-ca" data-finance-graphique="ca">
+                    <twig:Graphique type="colonnes" surface="carte" titre="CA produit par mois" unite="k€" enteteCategorie="Mois" :categories="vue.categories" :libelles="vue.libelles" decimales="1" :decimalesEtiquettes="0"
+                        :series="[{nom: 'CA produit', jeton: '--chart-1', valeurs: vue.serieCa}]" :bande="vue.bandeCible" :annotations="vue.reperesCa" />
                 </twig:Carte>
-                <twig:Carte :titre="vue.totalAFacturer ? vue.kEuros(vue.totalAFacturer, 0) ~ ' restent à facturer' : 'Échéancier de facturation'" sousTitre="En milliers d’euros, échéances signées" idTitre="titre-finance-echeancier" class="panneau--graphique" :data-charts="sombres ? 'dark' : null" data-finance-graphique="echeancier">
-                    <twig:Graphique type="barres" titre="Échéancier signé" unite="k€" enteteCategorie="Mois" :categories="vue.categories" :libelles="vue.libelles" decimales="1"
-                        :series="[{nom: 'Facturé', jeton: '--chart-1', valeurs: vue.serieFacture}, {nom: 'À facturer', jeton: '--chart-2', valeurs: vue.serieAFacturer}]" />
+                <twig:Carte :titre="vue.totalAFacturer ? vue.kEuros(vue.totalAFacturer, 0) ~ ' restent à facturer' : 'Échéancier de facturation'" sousTitre="En milliers d’euros, échéances signées" idTitre="titre-finance-echeancier" data-finance-graphique="echeancier">
+                    <twig:Graphique type="colonnes" surface="carte" titre="Échéancier signé" unite="k€" enteteCategorie="Mois" :categories="vue.categories" :libelles="vue.libelles" decimales="1" :decimalesEtiquettes="0"
+                        :series="[{nom: 'Facturé', jeton: '--chart-1', valeurs: vue.serieFacture}, {nom: 'À facturer', jeton: '--chart-2', hachure: true, valeurs: vue.serieAFacturer}]" />
                 </twig:Carte>
             </div>
             {% include 'finance/_projets.html.twig' %}

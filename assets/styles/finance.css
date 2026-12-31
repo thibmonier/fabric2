@@ -22,3 +22,17 @@
   flex: 1 1 420px;
   min-width: 0;
 }
+
+/* Statut de la marge (tableau) : la pastille et le libellé portent le statut, la couleur ne fait que le renforcer. */
+.finance__statut--critique {
+  color: var(--color-critical);
+}
+
+.finance__statut--vigilance {
+  color: var(--color-warning);
+}
+
+/* En cartes (mobile), le pourcentage de marge ne se coupe jamais entre le chiffre et « % ». */
+.finance [data-finance-marge] {
+  white-space: nowrap;
+}

@@ -46,7 +46,7 @@
                                 {% if l.margeATerminaison is null %}non calculée
                                 {% else %}
                                     <span data-finance-marge><strong>{{ vue.pourcentage(l.margeATerminaison) }}</strong></span><br>
-                                    <span class="sous-ligne">{{ vue.ecart(l.ecartEuros) }} · {{ l.statut.libelle|lower }}</span>
+                                    <span class="sous-ligne finance__statut finance__statut--{{ l.statut.value }}" data-finance-statut><span aria-hidden="true">{{ l.statut.pastille }}</span> {{ vue.ecart(l.ecartEuros) }} · {{ l.statut.libelle|lower }}</span>
                                 {% endif %}
                             </td>
                         {% endif %}

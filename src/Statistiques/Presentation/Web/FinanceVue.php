@@ -9,6 +9,7 @@ namespace App\Statistiques\Presentation\Web;
 use App\Statistiques\Application\ConsulterFinance\Finance;
 use App\Statistiques\Domain\MoisFinance;
 use App\Statistiques\Domain\NiveauCible;
+use App\Statistiques\Domain\PeriodeFinance;
 use App\Statistiques\Domain\Quantite;
 
 /** Mise en forme française de l'écran Finance (k€, pourcentages, libellés de mois, séries des graphiques). Aucun calcul métier ici : tout vient du handler. */
@@ -64,7 +65,12 @@ final readonly class FinanceVue
     /** @return list<string> */
     public function categories(): array
     {
-        return array_map(static fn(MoisFinance $m): string => self::MOIS_COURTS[(int) $m->periode->debut->format('n') - 1] . ' ' . $m->periode->debut->format('y'), $this->finance->mois);
+        // L'année s'écrit sous le premier mois et sous chaque janvier : douze mois tiennent sur l'axe, sans perdre le repère.
+        return array_map(static function (MoisFinance $m, int $rang): string {
+            $numero = (int) $m->periode->debut->format('n');
+
+            return self::MOIS_COURTS[$numero - 1] . (0 === $rang || 1 === $numero ? ' · ' . $m->periode->debut->format('y') : '');
+        }, $this->finance->mois, array_keys($this->finance->mois));
     }
 
     /** @return list<string> */
@@ -98,6 +104,33 @@ final readonly class FinanceVue
         $jugeable = null === $this->finance->filtres->client && null === $this->finance->filtres->type;
 
         return null === $valeur || !$jugeable ? [] : array_fill(0, \count($this->finance->mois), $this->enK($valeur) ?? 0.0);
+    }
+
+    /** @return ?array{nom: string, jeton: string, min: float, max: float} la bande de cible des colonnes du CA, absente quand la cible ne se juge pas */
+    public function bandeCible(): ?array
+    {
+        $min = $this->cible(true)[0] ?? null;
+        $max = $this->cible(false)[0] ?? null;
+
+        return null === $min || null === $max ? null : ['nom' => 'Cible de ' . number_format($min, 0, ',', ' ') . ' à ' . number_format($max, 0, ',', ' ') . ' k€', 'jeton' => '--chart-3', 'min' => $min, 'max' => $max];
+    }
+
+    /** @return list<string> « ▲ » au-dessus de chaque mois sous la cible, vide quand la cible ne se juge pas ; le signe dit l'état, la couleur ne le porte pas seule */
+    public function reperesCa(): array
+    {
+        $f = $this->finance;
+        if (null === $this->bandeCible() || null === $f->cibleMin || null === $f->cibleMax) {
+            return [];
+        }
+
+        return array_map(static fn(MoisFinance $m): string => null !== $m->caProduit() && NiveauCible::SousLaCible === NiveauCible::evaluer($m->caProduit(), $f->cibleMin, $f->cibleMax) ? '▲' : '', $f->mois);
+    }
+
+    public function filtreActif(): bool
+    {
+        $filtres = $this->finance->filtres;
+
+        return PeriodeFinance::DouzeMois !== $filtres->periode || null !== $filtres->client || null !== $filtres->type;
     }
 
     public function libelleCible(): ?string

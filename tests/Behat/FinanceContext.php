@@ -95,6 +95,42 @@ final class FinanceContext implements Context
         Verifier::vrai($mois >= 1 && $mois <= $nombre, 'Le graphique ' . $nom . ' compte ' . $mois . ' mois.');
     }
 
+    #[Then('sur la finance, le graphique :nom est en colonnes sur la carte, alternative repliée')]
+    public function leGraphiqueEstEnColonnes(string $nom): void
+    {
+        $graphique = $this->page()->filter('[data-finance-graphique=' . $nom . '] [data-controller=graphique]');
+        Verifier::egal(1, $graphique->count(), 'Graphique ' . $nom . '.');
+        $options = json_decode((string) $graphique->attr('data-graphique-options-value'), true);
+        \assert(\is_array($options));
+        Verifier::egal('colonnes', $options['type'] ?? null, 'Type du graphique ' . $nom . '.');
+        Verifier::egal(true, $options['transparent'] ?? null, 'Fond transparent du graphique ' . $nom . '.');
+        Verifier::egal(0, $this->page()->filter('[data-finance-graphique=' . $nom . '].panneau--graphique')->count(), 'Pas de surface blanche imposée à la carte ' . $nom . '.');
+    }
+
+    #[Then('sur la finance, le graphique :nom repère les mois sous la cible')]
+    public function leGraphiqueRepere(string $nom): void
+    {
+        $graphique = $this->page()->filter('[data-finance-graphique=' . $nom . '] [data-controller=graphique]');
+        $options = json_decode((string) $graphique->attr('data-graphique-options-value'), true);
+        \assert(\is_array($options));
+        $annotations = $options['annotations'] ?? [];
+        \assert(\is_array($annotations));
+        Verifier::vrai(\is_array($options['bande'] ?? null) && \in_array('▲', $annotations, true), 'Bande de cible et ▲ sur les mois sous la cible.');
+    }
+
+    #[Then('sur la finance, le bouton de réinitialisation est :etat')]
+    public function leBoutonDeReinitialisation(string $etat): void
+    {
+        Verifier::egal('visible' === $etat ? 1 : 0, $this->page()->filter('[data-finance-filtres] [data-reinitialiser]')->count(), 'Lien « Réinitialiser ».');
+    }
+
+    #[Then('sur la finance, le statut du premier projet commence par :pastille')]
+    public function leStatutCommencePar(string $pastille): void
+    {
+        $statut = $this->texte('[data-finance-projet] [data-finance-statut]');
+        Verifier::vrai(str_starts_with($statut, $pastille), 'Statut « ' . $statut . ' » commence par ' . $pastille . '.');
+    }
+
     #[Then('sur la finance, le tableau compte :nombre projet(s) renvoyant vers sa fiche')]
     public function leTableauCompte(int $nombre): void
     {

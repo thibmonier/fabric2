@@ -6,9 +6,11 @@
    type « colonnes » (US-046) : colonnes verticales empilées par semaine ; series = {nom, jeton, hachure?, valeurs}, capacite = un trait par colonne,
    annotations = l'écart écrit au-dessus du trait.
    capacite est facultative (sans elle, ni trait ni entrée de légende) ; une série « hachure: true » est hachurée au contour pointillé.
+   bande (facultative, colonnes) : {nom, jeton, min, max}, zone de cible derrière les colonnes ; annotations sans capacité : texte au-dessus de chaque colonne.
+   decimalesEtiquettes (facultative, colonnes) : décimales du chiffre écrit dans la colonne (le tableau de données garde `decimales`).
    libelles : une ligne de tableau par catégorie. #}
-{% props titre, unite, enteteCategorie, categories, libelles, series, type = 'lignes', annotations = [], complements = [], decimales = null, capacite = [], surface = 'claire' %}
-{% set options = {type: type, titre: titre, unite: unite, categories: categories, annotations: annotations, series: series, capacite: capacite, transparent: surface == 'carte'} %}
+{% props titre, unite, enteteCategorie, categories, libelles, series, type = 'lignes', annotations = [], complements = [], decimales = null, capacite = [], bande = null, decimalesEtiquettes = null, surface = 'claire' %}
+{% set options = {type: type, titre: titre, unite: unite, categories: categories, annotations: annotations, series: series, capacite: capacite, bande: bande, decimalesEtiquettes: decimalesEtiquettes, transparent: surface == 'carte'} %}
 {# surface « claire » (défaut, DES-03) : le graphique garde sa surface claire, option « graphiques sombres » ; surface « carte » : fond transparent et jetons --chart-* du thème courant, le graphique se lit sur la carte en clair comme en sombre. #}
 <figure {{ attributes.defaults({class: 'graphique', 'data-charts': surface == 'carte' ? 'dark' : null, 'data-controller': 'graphique', 'data-graphique-options-value': options|json_encode}) }}>
     <div class="graphique__zone" data-graphique-target="zone" role="img" aria-label="{{ titre }}, en {{ unite == 'j' ? 'jours' : unite }}, du {{ libelles|first }} au {{ libelles|last }}"></div>

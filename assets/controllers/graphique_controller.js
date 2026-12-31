@@ -31,7 +31,7 @@ export default class extends Controller {
   dessiner() {
     const style = getComputedStyle(this.element);
     const couleurs = {};
-    [...JETONS, ...this.optionsValue.series.flatMap((serie) => [serie.jeton, serie.etiquette].filter(Boolean))].forEach((jeton) => {
+    [...JETONS, ...this.optionsValue.series.flatMap((serie) => [serie.jeton, serie.etiquette].filter(Boolean)), ...(this.optionsValue.bande ? [this.optionsValue.bande.jeton] : [])].forEach((jeton) => {
       couleurs[jeton] = style.getPropertyValue(jeton).trim();
     });
     this.graphique.setOption(construireOptions(this.optionsValue, couleurs), true);

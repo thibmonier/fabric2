@@ -158,8 +158,8 @@ function echapper(valeur) {
 }
 
 // Les nombres du graphique s'écrivent comme ceux des tableaux : virgule décimale, jamais « 2.5 ».
-function formater(valeur) {
-  return 'number' === typeof valeur ? valeur.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) : String(valeur);
+function formater(valeur, decimales = 2) {
+  return 'number' === typeof valeur ? valeur.toLocaleString('fr-FR', { maximumFractionDigits: decimales ?? 2 }) : String(valeur);
 }
 
 // Colonnes empilées par semaine (écran Staffing et ressources) : ferme plein, provisoire hachuré au contour pointillé, trait de capacité
@@ -169,7 +169,9 @@ function construireOptionsColonnes(donnees, couleurs) {
   const texte = couleurs['--chart-text'];
   const annotations = donnees.annotations || [];
   const avecCapacite = Array.isArray(donnees.capacite) && donnees.capacite.length > 0;
-  const noms = [...donnees.series.map((serie) => serie.nom), ...(avecCapacite ? ['Capacité'] : [])];
+  const bande = donnees.bande || null;
+  const avecReperes = !avecCapacite && annotations.length > 0;
+  const noms = [...donnees.series.map((serie) => serie.nom), ...(avecCapacite ? ['Capacité'] : []), ...(bande ? [bande.nom] : [])];
 
   return {
     animation: false,
@@ -191,13 +193,16 @@ function construireOptionsColonnes(donnees, couleurs) {
     xAxis: {
       type: 'category',
       data: donnees.categories,
-      axisLabel: { color: texte, fontWeight: 600, interval: 0, formatter: (libelle) => libelle.replace(' · ', '\n') },
+      axisLabel: { color: texte, fontWeight: 600, interval: donnees.categories.length > 8 ? 'auto' : 0, formatter: (libelle) => libelle.replace(' · ', '\n') },
       axisLine: { lineStyle: { color: couleurs['--chart-axis'] } },
       axisTick: { show: false },
     },
-    yAxis: { type: 'value', min: 0, axisLabel: { color: couleurs['--chart-text-muted'], formatter: formater }, splitLine: { lineStyle: { color: couleurs['--chart-grid'] } } },
+    // La bande de cible reste dans le champ même quand toutes les colonnes sont plus basses : l'écart se voit.
+    yAxis: { type: 'value', min: 0, ...(bande ? { max: (valeurs) => Math.max(valeurs.max, bande.max) } : {}), axisLabel: { color: couleurs['--chart-text-muted'], formatter: formater }, splitLine: { lineStyle: { color: couleurs['--chart-grid'] } } },
     series: [
-      ...donnees.series.map((serie) => construireColonne(serie, couleurs)),
+      ...donnees.series.map((serie) => construireColonne(serie, couleurs, donnees.decimalesEtiquettes)),
+      ...(bande ? [construireBande(bande, couleurs)] : []),
+      ...(avecReperes ? [construireReperes(donnees, couleurs)] : []),
       ...(avecCapacite ? [{
         name: 'Capacité',
         type: 'line',
@@ -212,7 +217,37 @@ function construireOptionsColonnes(donnees, couleurs) {
   };
 }
 
-function construireColonne(serie, couleurs) {
+// Bande de cible (écran Finance) : une zone entre le minimum et le maximum, derrière les colonnes. Elle vit dans une série vide pour figurer dans la légende.
+// shortcut: bande unique, la même sur toutes les colonnes ; une cible par mois quand elle variera.
+function construireBande(bande, couleurs) {
+  return {
+    name: bande.nom,
+    type: 'bar',
+    data: [],
+    itemStyle: { color: couleurs[bande.jeton], opacity: 0.25 },
+    markArea: { silent: true, itemStyle: { color: couleurs[bande.jeton], opacity: 0.25 }, data: [[{ yAxis: bande.min }, { yAxis: bande.max }]] },
+  };
+}
+
+// Repères sans trait de capacité : le texte du serveur (▲ sous la cible) s'écrit au-dessus de chaque colonne, à la hauteur de son total.
+function construireReperes(donnees, couleurs) {
+  const annotations = donnees.annotations;
+  const totaux = donnees.categories.map((_, rang) => donnees.series.reduce((somme, serie) => somme + (serie.valeurs[rang] || 0), 0));
+
+  return {
+    name: 'Repères',
+    type: 'line',
+    data: totaux,
+    silent: true,
+    symbol: 'rect',
+    symbolSize: 0,
+    lineStyle: { width: 0 },
+    tooltip: { show: false },
+    label: { show: true, position: 'top', color: couleurs['--chart-text'], fontWeight: 700, formatter: (point) => annotations[point.dataIndex] || '' },
+  };
+}
+
+function construireColonne(serie, couleurs, decimales) {
   const couleur = couleurs[serie.jeton];
   const style = { color: couleur, borderColor: couleurs['--chart-axis'], borderWidth: serie.contour ? 1 : 0 };
   if (serie.hachure) {
@@ -226,7 +261,7 @@ function construireColonne(serie, couleurs) {
     data: serie.valeurs,
     barMaxWidth: 42,
     itemStyle: style,
-    label: { show: true, position: 'inside', color: couleurs[serie.etiquette] || texteSurSerie(serie, couleurs), fontWeight: 600, formatter: (point) => (point.value ? formater(point.value) : '') },
+    label: { show: true, position: 'inside', color: couleurs[serie.etiquette] || texteSurSerie(serie, couleurs), fontWeight: 600, formatter: (point) => (point.value ? formater(point.value, decimales) : '') },
   };
 }
 

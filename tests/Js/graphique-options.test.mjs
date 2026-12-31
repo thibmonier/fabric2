@@ -263,3 +263,63 @@ test('surface « carte » : fond transparent pour les lignes et les barres, la c
   assert.equal(construireOptions({ ...barres, transparent: true }, couleurs).backgroundColor, 'transparent');
   assert.equal(construireOptions(donnees, couleurs).backgroundColor, '#FFFFFF');
 });
+
+// Écarts maquette du sprint 7 (US-048) : bande de cible derrière les colonnes, ▲ au-dessus des mois sous la cible, sans trait de capacité.
+const colonnesCible = {
+  type: 'colonnes',
+  titre: 'CA produit par mois',
+  unite: 'k€',
+  categories: ['janv. 26', 'févr. 26'],
+  annotations: ['▲', ''],
+  bande: { nom: 'Cible de 240 à 320 k€', jeton: '--chart-3', min: 240, max: 320 },
+  series: [{ nom: 'CA produit', jeton: '--chart-1', valeurs: [200, 260] }],
+};
+
+test('colonnes : la bande de cible est une zone entre le minimum et le maximum, nommée dans la légende', () => {
+  const options = construireOptions(colonnesCible, couleursColonnes);
+  const bande = options.series.find((serie) => serie.name === 'Cible de 240 à 320 k€');
+
+  assert.ok(bande, 'une série porte la bande');
+  assert.deepEqual(bande.markArea.data[0].map((borne) => borne.yAxis), [240, 320]);
+  assert.ok(options.legend.data.includes('Cible de 240 à 320 k€'));
+  assert.equal(bande.markArea.itemStyle.color, '#0F9D8A');
+});
+
+test('colonnes : sans capacité, les annotations s\'écrivent au-dessus des colonnes (▲ sous la cible)', () => {
+  const options = construireOptions(colonnesCible, couleursColonnes);
+  const reperes = options.series.find((serie) => serie.name === 'Repères');
+
+  assert.deepEqual(reperes.data, [200, 260]);
+  assert.equal(reperes.label.formatter({ dataIndex: 0 }), '▲');
+  assert.equal(reperes.label.formatter({ dataIndex: 1 }), '');
+  assert.ok(!options.legend.data.includes('Repères'), 'repères jamais dans la légende');
+});
+
+test('colonnes : sans bande ni annotation, aucune série en plus', () => {
+  const options = construireOptions({ ...colonnesCible, bande: undefined, annotations: [] }, couleursColonnes);
+
+  assert.equal(options.series.length, 1);
+});
+
+test('colonnes : decimalesEtiquettes arrondit le chiffre écrit dans la colonne, sans toucher aux données', () => {
+  const options = construireOptions({ ...colonnesCible, decimalesEtiquettes: 0, series: [{ nom: 'CA produit', jeton: '--chart-1', valeurs: [200.4, 260.6] }] }, couleursColonnes);
+  const [ca] = options.series;
+
+  assert.equal(ca.label.formatter({ value: 260.6 }), '261');
+  assert.deepEqual(ca.data, [200.4, 260.6]);
+});
+
+test('colonnes : l\'axe vertical monte au moins jusqu\'au maximum de la bande de cible', () => {
+  const { yAxis } = construireOptions(colonnesCible, couleursColonnes);
+
+  assert.equal(yAxis.max({ max: 130 }), 320);
+  assert.equal(yAxis.max({ max: 400 }), 400);
+});
+
+test('colonnes : douze mois sur 375 px, l\'axe masque les libellés qui se chevauchent au lieu de les écraser', () => {
+  const mois = Array.from({ length: 12 }, (_, rang) => `m${rang}`);
+  const options = construireOptions({ ...colonnesCible, categories: mois, annotations: [], bande: undefined, series: [{ nom: 'CA', jeton: '--chart-1', valeurs: mois.map(() => 1) }] }, couleursColonnes);
+
+  assert.equal(options.xAxis.axisLabel.interval, 'auto');
+  assert.equal(construireOptions(colonnes, couleursColonnes).xAxis.axisLabel.interval, 0, 'quelques semaines : toutes les étiquettes');
+});
