@@ -20,7 +20,7 @@
 
 > « Le directeur suit les chiffres de la BU avec leurs cibles, la fiche projet suit la maquette avec ses sous-écrans, les écarts de la démonstration du sprint 5 sont corrigés, et les fonctions non bloquantes (fraîcheur par source, Float en lecture seule, synthèse IA) sont démontrées sur des adaptateurs simulés. »
 
-**Atteint : ✅ atteint sous réserve de la démonstration.** Les six stories sont en revue, tests et audits au vert. Le mot « démontrées » n'est tenu qu'une fois TASK-307 faite : rechargement des données fictives sur demo, `IA_ACTIVE=1` posé par le PO, déroulé devant lui.
+**Atteint : ✅ atteint.** Démonstration faite sur demo le 31/12/2026 après le merge de la PR #21 (commit 5155516), voir « Démonstration réalisée » ci-dessous.
 
 ## User stories livrées
 
@@ -77,6 +77,21 @@ Prérequis : variables Railway posées, données fictives rechargées.
 3. **US-023 et US-024** (~5 min) : écran Imports, fraîcheur par source, import Float simulé manuel, mention « ancienne » au-delà de 2 jours.
 4. **US-025** (~5 min) : synthèse du point hebdomadaire, relecture et modification avant publication, mention de pseudonymisation.
 5. **Mobile** (~3 min) : mêmes écrans à 375 px, clair et sombre.
+
+## Démonstration réalisée (31/12/2026, demo)
+
+Déploiement Railway du commit 5155516 : SUCCESS, `/sante` 200. Données fictives rechargées (12 projets, 10 alertes, 27 points hebdomadaires, 9 imports). `IA_ACTIVE` posé par le PO.
+
+- **Connexion** : la page de connexion n'a ni menu ni en-tête ; une personne déjà connectée qui l'ouvre revient sur son accueil.
+- **Dominique (directeur)** : accueil avec les 8 tuiles « Chiffres de la BU » et leurs cibles (TACE 62,5 % sous la cible de 85 %, CA produit 121 k€ sous la cible de 240 à 320 k€), mention de fraîcheur Everwin/Float ; détail du TACE (tendance sur 6 mois, formule, données du mois, barre « Sources »).
+- **Administrateur** : carte Float de l'écran Imports (API en lecture seule, prochain import le 01/01 à 06:00, jeton jamais affiché). « Lancer l'import Float » affiche « Import Float lancé » ; import simulé appliqué, 8 allocations lues, 8 anomalies attendues (clés Float sans correspondance sur demo).
+- **Camille (chef de projet)** : la fraîcheur Float passe à 31/12 18:02 sous le titre de l'accueil ; fiche projet au format de la maquette (« 100 j » avec le badge « +11,1 % », « 22,5 % », « 22 950 € », « 62 % »).
+- **Synthèse IA** : le point hebdomadaire de la semaine 53 existe déjà pour les trois projets de Camille dans le jeu fictif, le bloc « Synthèse » n'a donc pas pu être montré à l'écran. Vérifiée par l'API avec le profil de Camille : `POST /api/v1/projets/{id}/points-hebdo/synthese` répond 200, « Proposition, à valider », adaptateur simulé.
+
+Écarts relevés pendant la démonstration, pour le sprint 7 :
+1. Les alertes de l'accueil du chef de projet affichent encore les jours au centième (« 99,99 j ») : le format de la fiche n'est appliqué qu'à la fiche.
+2. Le lien « Point hebdomadaire » de la barre latérale ramène à la liste des projets hors fiche ; le jeu fictif remplit déjà la semaine en cours, ce qui empêche de montrer le formulaire et la synthèse.
+3. Les clés de l'import Float simulé n'ont pas de correspondance sur demo : toutes les lignes partent en anomalie.
 
 ## Écarts admis (consignés dans les fiches)
 
