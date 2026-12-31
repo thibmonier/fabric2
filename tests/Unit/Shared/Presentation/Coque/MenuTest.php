@@ -34,6 +34,21 @@ final class MenuTest extends TestCase
         self::assertSame(['Accueil', 'Projets'], $this->libelles($menu->entrees()));
     }
 
+    // US-048 : « Finance » est réservée au droit BU_VOIR_FINANCE (directeur, administrateur) ; le chef de projet ne la voit pas.
+    public function testFinanceEstVisibleAvecLeDroitDeLEcranEtActiveSurLEcran(): void
+    {
+        $menu = $this->menu(['PROJETS_LISTER', 'DECISIONS_VOIR', 'BU_VOIR_FINANCE'], 'finance');
+
+        self::assertSame(['Accueil', 'Projets', 'Finance'], $this->libelles($menu->entrees()));
+        self::assertSame(['Finance'], $this->libelles(array_filter($menu->entrees(), static fn(EntreeMenu $e): bool => $e->active)));
+        self::assertSame('finance', array_values(array_filter($menu->entrees(), static fn(EntreeMenu $e): bool => 'Finance' === $e->libelle))[0]->route);
+    }
+
+    public function testLeChefDeProjetNeVoitPasFinance(): void
+    {
+        self::assertNotContains('Finance', $this->libelles($this->menu(['PROJETS_LISTER'], 'accueil')->entrees()));
+    }
+
     public function testLaFicheOuvreLeDernierProjetConsulteSinonLaListe(): void
     {
         $sans = $this->menu(['PROJETS_LISTER'], 'accueil')->entrees();
