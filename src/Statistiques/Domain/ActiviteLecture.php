@@ -10,9 +10,9 @@ namespace App\Statistiques\Domain;
 interface ActiviteLecture
 {
     /**
-     * Chaque personne facturable pour chaque lundi de la plage (inclus), les non facturables exclues. Aucun motif d'absence : seulement des jours.
+     * Chaque personne facturable pour chaque lundi de la plage (inclus), les non facturables exclues ; `$profil` restreint aux personnes de ce profil (US-046). Aucun motif d'absence : seulement des jours.
      *
      * @return list<ActivitePersonneSemaine>
      */
-    public function personnes(\DateTimeImmutable $debut, \DateTimeImmutable $fin): array;
+    public function personnes(\DateTimeImmutable $debut, \DateTimeImmutable $fin, ?string $profil = null): array;
 }

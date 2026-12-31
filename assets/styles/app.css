@@ -25,11 +25,13 @@
 @import url('./fiche-projet.css');
 @import url('./echeancier.css');
 @import url('./staffing.css');
+@import url('./ressources.css');
 @import url('./graphique.css');
 @import url('./chiffres-bu.css');
 @import url('./saisie-raf.css');
 @import url('./fil-notes.css');
 @import url('./arbitrage.css');
+@import url('./besoins.css');
 @import url('./historique-lot.css');
 @import url('./point-hebdo.css');
 @import url('./turbo.css');

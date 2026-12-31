@@ -52,6 +52,10 @@ final class ProjetVoterTest extends TestCase
         yield 'CP ne demande pas sur le projet d\'un autre' => [Role::ChefDeProjet, 'PROJET_DEMANDER_ARBITRAGE', 'autre-cp', $refuse];
         yield 'DP ne demande pas d\'arbitrage' => [Role::Directeur, 'PROJET_DEMANDER_ARBITRAGE', 'u', $refuse];
         yield 'administrateur ne demande pas d\'arbitrage' => [Role::Administrateur, 'PROJET_DEMANDER_ARBITRAGE', 'u', $refuse];
+        yield 'CP déclare un besoin sur son projet' => [Role::ChefDeProjet, 'PROJET_DECLARER_BESOIN', 'u', $accorde];
+        yield 'CP ne déclare pas sur le projet d\'un autre' => [Role::ChefDeProjet, 'PROJET_DECLARER_BESOIN', 'autre-cp', $refuse];
+        yield 'DP ne déclare pas de besoin' => [Role::Directeur, 'PROJET_DECLARER_BESOIN', 'u', $refuse];
+        yield 'administrateur ne déclare pas de besoin' => [Role::Administrateur, 'PROJET_DECLARER_BESOIN', 'u', $refuse];
         yield 'DP répond sur tous les projets' => [Role::Directeur, 'PROJET_REPONDRE_ARBITRAGE', 'autre-cp', $accorde];
         yield 'CP ne répond pas, même sur son projet' => [Role::ChefDeProjet, 'PROJET_REPONDRE_ARBITRAGE', 'u', $refuse];
         yield 'administrateur ne répond pas' => [Role::Administrateur, 'PROJET_REPONDRE_ARBITRAGE', 'u', $refuse];

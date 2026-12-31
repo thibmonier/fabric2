@@ -21,7 +21,7 @@ final readonly class DbalActiviteLecture implements ActiviteLecture
 {
     public function __construct(private Connection $connexion) {}
 
-    public function personnes(\DateTimeImmutable $debut, \DateTimeImmutable $fin): array
+    public function personnes(\DateTimeImmutable $debut, \DateTimeImmutable $fin, ?string $profil = null): array
     {
         // Aucune colonne de motif n'existe dans `absence` : seuls des jours sortent d'ici.
         // Agrégats calculés une fois par table puis joints : des sous-requêtes corrélées gonflaient le coût estimé
@@ -46,9 +46,9 @@ final readonly class DbalActiviteLecture implements ActiviteLecture
              CROSS JOIN semaines s
              LEFT JOIN affectations a ON a.collaborateur_id = c.id AND a.semaine = s.semaine
              LEFT JOIN absences b ON b.collaborateur_id = c.id AND b.semaine = s.semaine
-             WHERE c.facturable
+             WHERE c.facturable AND (CAST(:profil AS text) IS NULL OR c.profil_code = :profil)
              ORDER BY s.semaine, c.id",
-            ['debut' => $debut->format('Y-m-d'), 'fin' => $fin->format('Y-m-d')],
+            ['debut' => $debut->format('Y-m-d'), 'fin' => $fin->format('Y-m-d'), 'profil' => $profil],
         );
 
         return array_map(static fn(array $l): ActivitePersonneSemaine => new ActivitePersonneSemaine(

@@ -1,0 +1,96 @@
+/* Besoins de staffing d'un projet (US-047) : formulaire de déclaration et besoins déclarés avec leur couverture. Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.besoins {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-cards);
+  margin-top: var(--gap-cards);
+}
+
+.besoins__colonnes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-cards);
+  align-items: flex-start;
+}
+
+.besoins__declaration {
+  flex: 1 1 320px;
+}
+
+.besoins__liste {
+  flex: 1.2 1 320px;
+  min-width: 0;
+}
+
+.besoins__formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.besoins__periode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.besoins [aria-invalid='true'] {
+  border-color: var(--color-critical);
+  border-width: 2px;
+}
+
+.besoins .alerte {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.besoins__lignes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.besoins__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.besoins__ligne:last-child {
+  border-bottom: 0;
+}
+
+.besoins__ligne p {
+  margin: 2px 0 0;
+}
+
+.besoins__etat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.besoins__confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.besoins__confirmation p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.besoins .bouton {
+  min-height: 44px;
+}

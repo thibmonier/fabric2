@@ -27,14 +27,14 @@ final readonly class ConsulterActiviteHandler
     public function __construct(private ActiviteLecture $lecture, private SeuilsIntercontratRepository $seuils, private Horloge $horloge) {}
 
     /** @throws \InvalidArgumentException hors de 1 à 12 semaines */
-    public function __invoke(int $semaines = self::SEMAINES): ActiviteQuatreSemaines
+    public function __invoke(int $semaines = self::SEMAINES, ?string $profil = null): ActiviteQuatreSemaines
     {
         if ($semaines < 1 || $semaines > self::SEMAINES_MAX) {
             throw new \InvalidArgumentException(\sprintf('Le nombre de semaines doit être compris entre 1 et %d.', self::SEMAINES_MAX));
         }
         $lundis = $this->lundis($semaines);
         $seuils = $this->seuils->seuils();
-        $lignes = $this->lecture->personnes($lundis[0], $lundis[$semaines - 1]);
+        $lignes = $this->lecture->personnes($lundis[0], $lundis[$semaines - 1], $profil);
         $parSemaine = [];
         foreach ($lignes as $ligne) {
             $parSemaine[$ligne->semaine->format('Y-m-d')][] = $ligne;

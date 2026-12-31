@@ -218,6 +218,25 @@ final class BaseProjets
         ]);
     }
 
+    /** Un besoin déclaré (US-047) : `$du` et `$au` sont des dates quelconques, la semaine se déduit du lundi. */
+    public function ajouterBesoin(string $projetId, string $profil, string $joursParSemaine, string $du, string $au, string $certitude = 'ferme'): string
+    {
+        $id = Uuid::v7()->toRfc4122();
+        $this->connexion->insert('besoin', [
+            'id' => $id,
+            'projet_id' => $projetId,
+            'profil_code' => $profil,
+            'jours_par_semaine' => $joursParSemaine,
+            'du' => $du,
+            'au' => $au,
+            'certitude' => $certitude,
+            'declare_par' => 'camille-cp',
+            'declare_le' => '2027-01-04T09:00:00+01:00',
+        ]);
+
+        return $id;
+    }
+
     public function nombreNotes(): int
     {
         $nombre = $this->connexion->fetchOne('SELECT COUNT(*) FROM note');
