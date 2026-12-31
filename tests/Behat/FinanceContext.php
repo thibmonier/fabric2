@@ -113,7 +113,9 @@ final class FinanceContext implements Context
         $graphique = $this->page()->filter('[data-finance-graphique=' . $nom . '] [data-controller=graphique]');
         $options = json_decode((string) $graphique->attr('data-graphique-options-value'), true);
         \assert(\is_array($options));
-        Verifier::vrai(\is_array($options['bande'] ?? null) && \in_array('▲', $options['annotations'] ?? [], true), 'Bande de cible et ▲ sur les mois sous la cible.');
+        $annotations = $options['annotations'] ?? [];
+        \assert(\is_array($annotations));
+        Verifier::vrai(\is_array($options['bande'] ?? null) && \in_array('▲', $annotations, true), 'Bande de cible et ▲ sur les mois sous la cible.');
     }
 
     #[Then('sur la finance, le bouton de réinitialisation est :etat')]
