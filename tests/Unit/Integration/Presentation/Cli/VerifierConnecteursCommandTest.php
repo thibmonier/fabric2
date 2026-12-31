@@ -16,9 +16,9 @@ use Symfony\Component\Console\Tester\CommandTester;
 // US-043 : la commande n'affiche que le nom, l'état et la durée de chaque connecteur.
 final class VerifierConnecteursCommandTest extends TestCase
 {
-    public function testChaqueConnecteurAffichesonEtatEtLaCommandeReussitQuandTousRepondent(): void
+    public function testChaqueConnecteurAfficheSonEtatEtLaCommandeReussitQuandTousRepondent(): void
     {
-        $sortie = $this->lancer([$this->sonde('Float', new ResultatSonde(EtatSonde::Joignable, null, 120)), $this->sonde('Anthropic', new ResultatSonde(EtatSonde::NonConfigure, null, 0))], $code);
+        [$code, $sortie] = $this->lancer([$this->sonde('Float', new ResultatSonde(EtatSonde::Joignable, null, 120)), $this->sonde('Anthropic', new ResultatSonde(EtatSonde::NonConfigure, null, 0))]);
 
         self::assertSame(Command::SUCCESS, $code);
         self::assertStringContainsString('Float', $sortie);
@@ -30,21 +30,25 @@ final class VerifierConnecteursCommandTest extends TestCase
 
     public function testUnConnecteurRefuseOuInjoignableFaitEchouerLaCommande(): void
     {
-        $sortie = $this->lancer([$this->sonde('Float', new ResultatSonde(EtatSonde::Refuse, 401, 80))], $code);
+        [$code, $sortie] = $this->lancer([$this->sonde('Float', new ResultatSonde(EtatSonde::Refuse, 401, 80))]);
 
         self::assertSame(Command::FAILURE, $code);
         self::assertStringContainsString('refusé (401)', $sortie);
     }
 
-    /** @param list<SondeConnecteur> $sondes */
-    private function lancer(array $sondes, ?int &$code): string
+    /**
+     * @param list<SondeConnecteur> $sondes
+     *
+     * @return array{int, string}
+     */
+    private function lancer(array $sondes): array
     {
         $application = new Application();
         $application->addCommand(new VerifierConnecteursCommand($sondes));
         $testeur = new CommandTester($application->find('app:verifier-connecteurs'));
         $code = $testeur->execute([]);
 
-        return $testeur->getDisplay();
+        return [$code, $testeur->getDisplay()];
     }
 
     private function sonde(string $nom, ResultatSonde $resultat): SondeConnecteur

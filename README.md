@@ -166,6 +166,13 @@ Import quotidien des affectations depuis Float, **en lecture seule** ([ADR-010](
 l'écran Imports. Le worker doit consommer `scheduler_default` en plus de `async` (`messenger:consume scheduler_default async`).
 Le client réel n’est utilisé que si `FLOAT_API_TOKEN` est posé **et** `FLOAT_ACTIF=1` (comme `IA_ACTIVE`). Sinon, un adaptateur simulé (`fixtures/float/affectations.json`) répond en dev, test et demo : aucun appel réel, même si un jeton est posé ; l’écran Imports indique « Float simulé » ou « Float réel ». Dans tout autre environnement (prod), l’import est rejeté et journalisé.
 
+### Vérifier les connecteurs réels (US-043)
+
+`php bin/console app:verifier-connecteurs` (exploitation : sur demo, `railway run php bin/console app:verifier-connecteurs`) fait **un seul** appel en
+lecture seule par connecteur : un GET d'une allocation chez Float (teste le jeton sans activer l'import, `FLOAT_ACTIF` n'est pas lu) et un appel
+Anthropic de 8 jetons sur un texte fictif (quelques centimes). Sortie : « joignable », « refusé (401) », « injoignable (503) » ou « non configuré »
+(aucun appel dans ce cas), avec la durée ; jamais le jeton, la clé ni le corps des réponses. Code retour non nul si un connecteur est refusé ou injoignable.
+
 ## Import de données (US-002)
 
 Un administrateur dépose un CSV au format commun ([docs/format-commun.md](docs/format-commun.md)) sur `/imports` ou par

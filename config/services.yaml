@@ -32,6 +32,11 @@ services:
     App\Projet\Domain\ChiffresProjet: '@App\Projet\Application\PointHebdoNouveau\ChiffresViaIndicateurs'
     App\Projet\Domain\StatutCalculeProjets: '@App\Projet\Application\EvaluerRegles\EvaluationProjet'
 
+    # US-043 : les sondes de connecteurs (lecture seule) sont toutes passées à app:verifier-connecteurs.
+    _instanceof:
+        App\Shared\Domain\SondeConnecteur:
+            tags: ['app.sonde_connecteur']
+
     # Un seul adaptateur de synthèse : réel si la clé existe, simulé sinon (IAG-08).
     App\Projet\Domain\Ia\AssistantRedaction:
         factory: ['App\Projet\Infrastructure\Ia\FabriqueAssistantRedaction', 'creer']
