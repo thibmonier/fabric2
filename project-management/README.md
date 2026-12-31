@@ -42,6 +42,7 @@ décision de lancer.
 | [4 Suivi hebdo](./sprints/sprint-4-suivi_hebdo/sprint-goal.md) | Point hebdo prérempli, notes, arbitrages, graphiques | 28 |
 | [5 Alertes et accueils](./sprints/sprint-5-alertes_accueils/sprint-goal.md) | Rouge automatique, accueils CP et DP, facturation en retard | 28 |
 | [6 BU et P1](./sprints/sprint-6-bu_et_p1/sprint-goal.md) | Fiche projet, chiffres BU, Float lecture seule, synthèse IA, fraîcheur | 30 |
+| [7 Staffing et finance](./sprints/sprint-7-staffing_finance/sprint-goal.md) | Écrans Staffing et Finance, écarts de la démo du sprint 6, Float et IA sur demo, tuiles BU, dette technique | 26 |
 
 **Total** : 37 stories, 187 points, 6 sprints. Sprint 3 ajouté le 2026-12-28 pour aligner les écrans sur les maquettes
 (décision du PO) ; les sprints suivants sont décalés d'un rang.
