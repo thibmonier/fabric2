@@ -105,7 +105,21 @@ docker compose -p s4a run --rm web php bin/console doctrine:fixtures:load --no-i
 Tools/lancer-apercu.sh --arreter s4a
 ```
 
-Tests des scripts : `Tools/tests/creer-worktree-lane.test.sh`, `Tools/tests/lancer-apercu.test.sh`. Le contrôle
+Fusion d'une lane dans la branche du sprint, suivie de la vérification complète (TASK-309) :
+
+```bash
+Tools/fusionner-lane.sh lane/staffing                       # fusion --no-ff, puis Tools/verifier-avant-push.sh
+Tools/fusionner-lane.sh --defaire-si-echec lane/staffing    # défait la fusion (reset --hard ORIG_HEAD) si la vérification échoue
+```
+
+À lancer depuis la branche du sprint, arbre propre. Conflit : arrêt, fusion laissée en cours. Vérification en échec :
+arrêt avec le code de `verifier-avant-push.sh`, fusion conservée (jamais défaite automatiquement). Chaque fusion est
+journalisée (date, branches, résultat) dans `var/fusions.log`. Ne fusionner la lane suivante qu'après un « OK ».
+
+Fragments de changelog : `changelog.d/README.md`, assemblage `Tools/assembler-changelog.sh <version>`.
+
+Tests des scripts : `Tools/tests/creer-worktree-lane.test.sh`, `Tools/tests/lancer-apercu.test.sh`,
+`Tools/tests/fusionner-lane.test.sh`, `Tools/tests/assembler-changelog.test.sh`. Le contrôle
 `composer etapes-behat` (`Tools/verifier-etapes-behat.php`) échoue si deux étapes Behat ont la même phrase.
 
 ## Contrat OpenAPI

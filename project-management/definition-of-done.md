@@ -42,6 +42,7 @@ API Platform, Doctrine / PostgreSQL, Twig + Live Components (voir [tech-spec.md]
 ## Documentation
 
 - [ ] Tech-spec, ERD ou api.md mis à jour si la story les change ; ADR si une décision d'architecture est prise
+- [ ] Fusion de lane (orchestrateur) : `Tools/fusionner-lane.sh <branche>` (fusion puis `Tools/verifier-avant-push.sh`, journal `var/fusions.log`, README « Lanes parallèles ») ; la lane suivante n'est fusionnée qu'après un « OK » ; échec : arrêt, jamais de défaite automatique (`--defaire-si-echec` sur demande)
 - [ ] CHANGELOG : un fragment `changelog.d/US-0NN.md` (Keep a Changelog, format dans `changelog.d/README.md`) ; ne jamais modifier `CHANGELOG.md` en lane, `Tools/assembler-changelog.sh <version>` l'assemble en fin de sprint
 
 ## Déploiement et validation
