@@ -64,6 +64,6 @@ final class BesoinDepotTest extends KernelTestCase
     {
         $fin = (new \DateTimeImmutable($du))->modify('+25 days');
 
-        return Besoin::declarer($this->depot->identifiantSuivant(), $this->projet, $profil, '3.5', $du, $fin->format('Y-m-d'), 'ferme', 'camille-cp', new \DateTimeImmutable('2027-01-04T09:00:00+01:00'));
+        return Besoin::declarer($this->depot->identifiantSuivant(), $this->projet, $profil, '3.5', $du, $fin->format('Y-m-d'), 'ferme', 'camille-cp', new \DateTimeImmutable('2027-01-04T09:00:00+01:00'), [$profil]);
     }
 }

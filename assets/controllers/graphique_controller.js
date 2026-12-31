@@ -21,7 +21,13 @@ export default class extends Controller {
       this.tableauTarget.open = false;
     }
 
-    this.observateur = new ResizeObserver(() => this.graphique.resize());
+    this.observateur = new ResizeObserver(() => {
+      this.graphique.resize();
+      // Le choix des étiquettes dépend de la largeur : on redessine quand on passe d'un seuil à l'autre, pas à chaque pixel.
+      if (Math.abs(this.zoneTarget.clientWidth - this.largeurDessinee) > 40) {
+        this.dessiner();
+      }
+    });
     this.observateur.observe(this.zoneTarget);
     // Un changement de thème sans rechargement de la page redessine le graphique avec les jetons du nouveau thème.
     this.themeObservateur = new MutationObserver(() => this.dessiner());
@@ -34,7 +40,8 @@ export default class extends Controller {
     [...JETONS, ...this.optionsValue.series.flatMap((serie) => [serie.jeton, serie.etiquette].filter(Boolean)), ...(this.optionsValue.bande ? [this.optionsValue.bande.jeton] : [])].forEach((jeton) => {
       couleurs[jeton] = style.getPropertyValue(jeton).trim();
     });
-    this.graphique.setOption(construireOptions(this.optionsValue, couleurs), true);
+    this.largeurDessinee = this.zoneTarget.clientWidth;
+    this.graphique.setOption(construireOptions({ ...this.optionsValue, largeur: this.zoneTarget.clientWidth }, couleurs), true);
   }
 
   disconnect() {

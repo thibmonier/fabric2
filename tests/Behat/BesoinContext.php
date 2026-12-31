@@ -223,15 +223,18 @@ final class BesoinContext implements Context
     /** @param list<string> $champs */
     private function champs(array $champs): void
     {
+        // Audit UX S7 n° 3 : le focus va sur le résumé d'erreurs (contrôleur Stimulus), et chaque message de champ n'est pas annoncé deux fois.
+        $resume = $this->page()->filter('[data-besoin-erreurs][tabindex="-1"][data-focus-erreurs-target=resume]');
+        Verifier::egal(1, \count($resume), 'Résumé d\'erreurs focalisable.');
         $selecteurs = ['profil' => 'select[data-champ-profil]', 'jours' => 'input[data-champ-jours]', 'du' => 'input[data-champ-du]', 'au' => 'input[data-champ-au]'];
         foreach ($champs as $champ) {
             if ('certitude' === $champ) {
-                Verifier::vrai(\count($this->page()->filter('#champ-besoin-certitude [role=alert]')) > 0, 'Message sur la certitude.');
+                Verifier::vrai(\count($this->page()->filter('#champ-besoin-certitude [data-besoin-erreur-champ]')) > 0, 'Message sur la certitude.');
                 continue;
             }
             $noeud = $this->page()->filter($selecteurs[$champ]);
             Verifier::egal('true', $noeud->attr('aria-invalid'), 'Champ ' . $champ . ' invalide.');
-            Verifier::vrai(\count($this->page()->filter('#' . $noeud->attr('aria-describedby') . '[role=alert]')) > 0, 'Message lié au champ ' . $champ . '.');
+            Verifier::vrai(\count($this->page()->filter('#' . $noeud->attr('aria-describedby') . '[data-besoin-erreur-champ]')) > 0, 'Message lié au champ ' . $champ . '.');
         }
     }
 

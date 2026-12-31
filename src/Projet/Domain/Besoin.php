@@ -12,6 +12,10 @@ namespace App\Projet\Domain;
  */
 final readonly class Besoin
 {
+    /** Bornes de la période (audit sécurité S7 n° 2) : sans elles, un besoin « jusqu'en 9999 » fausserait les écrans de staffing. */
+    public const string DUREE_MAX = '+2 years';
+    public const string HORIZON_MAX = '+3 years';
+    public const int PLAFOND_PAR_PROJET = 50;
     public const string MESSAGE_JOURS = 'Saisissez un nombre de jours par semaine, de 0,5 à 5.';
 
     public function __construct(
@@ -27,11 +31,11 @@ final readonly class Besoin
     ) {}
 
     /**
-     * @param list<string> $profilsConnus liste fermée des profils ; vide : seule la présence du profil est vérifiée
+     * @param list<string> $profilsConnus liste fermée des profils ; vide : aucun profil n'est accepté
      *
      * @throws ChampsInvalides un message par champ fautif (profil, jours, du, au, certitude)
      */
-    public static function declarer(string $id, string $projetId, string $profil, string $jours, string $du, string $au, string $certitude, string $par, \DateTimeImmutable $le, array $profilsConnus = []): self
+    public static function declarer(string $id, string $projetId, string $profil, string $jours, string $du, string $au, string $certitude, string $par, \DateTimeImmutable $le, array $profilsConnus): self
     {
         $profil = trim($profil);
         $normalises = self::jours($jours);
@@ -39,10 +43,10 @@ final readonly class Besoin
         $fin = DateSaisie::depuis($au);
         $certitudeValide = CertitudeBesoin::tryFrom(trim($certitude));
         $erreurs = array_filter([
-            'profil' => '' === $profil || ([] !== $profilsConnus && !\in_array($profil, $profilsConnus, true)) ? 'Choisissez un profil dans la liste.' : null,
+            'profil' => !\in_array($profil, $profilsConnus, true) ? 'Choisissez un profil dans la liste.' : null,
             'jours' => null === $normalises ? self::MESSAGE_JOURS : null,
             'du' => null === $debut ? 'Date attendue au format jj/mm/aaaa.' : null,
-            'au' => self::erreurFin($debut, $fin),
+            'au' => self::erreurFin($debut, $fin, $le),
             'certitude' => null === $certitudeValide ? 'Choisissez ferme ou probable.' : null,
         ]);
         if ([] !== $erreurs || null === $normalises || null === $debut || null === $fin || null === $certitudeValide) {
@@ -64,12 +68,18 @@ final readonly class Besoin
         return $demis >= 1 && $demis <= 10 && $demis === floor($demis) ? number_format($demis / 2, 1, '.', '') : null;
     }
 
-    private static function erreurFin(?\DateTimeImmutable $debut, ?\DateTimeImmutable $fin): ?string
+    private static function erreurFin(?\DateTimeImmutable $debut, ?\DateTimeImmutable $fin, \DateTimeImmutable $aujourdhui): ?string
     {
         if (null === $fin) {
             return 'Date attendue au format jj/mm/aaaa.';
         }
+        if (null !== $debut && $fin < $debut) {
+            return 'La date de fin doit être le jour du début ou après.';
+        }
+        if (null !== $debut && $fin > $debut->modify(self::DUREE_MAX)) {
+            return 'La période d\'un besoin ne peut pas dépasser 2 ans.';
+        }
 
-        return null !== $debut && $fin < $debut ? 'La date de fin doit être le jour du début ou après.' : null;
+        return $fin->format('Y-m-d') > $aujourdhui->modify(self::HORIZON_MAX)->format('Y-m-d') ? 'La date de fin ne peut pas dépasser 3 ans à partir d\'aujourd\'hui.' : null;
     }
 }

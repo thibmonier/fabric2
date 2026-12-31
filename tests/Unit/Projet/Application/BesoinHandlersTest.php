@@ -67,6 +67,23 @@ final class BesoinHandlersTest extends TestCase
         self::assertSame([], $this->base->besoins);
     }
 
+    // Audit sécurité S7 n° 2 : plafond de besoins par projet.
+    public function testLePlafondDeBesoinsParProjetRefuseLeBesoinEnTrop(): void
+    {
+        for ($i = 0; $i < 50; ++$i) {
+            $this->declarer(new DeclarerBesoin(self::PROJET, 'qa', '2', '18/01/2027', '12/02/2027', 'probable', 'camille-cp'));
+        }
+        $this->declarer(new DeclarerBesoin(self::AUTRE, 'qa', '2', '18/01/2027', '12/02/2027', 'probable', 'camille-cp'));
+
+        try {
+            $this->declarer(new DeclarerBesoin(self::PROJET, 'qa', '2', '18/01/2027', '12/02/2027', 'probable', 'camille-cp'));
+            self::fail('Le 51e besoin du projet doit être refusé.');
+        } catch (ChampsInvalides $erreur) {
+            self::assertSame(['besoins' => 'Un projet ne peut pas porter plus de 50 besoins : supprimez-en avant d\'en déclarer un autre.'], $erreur->erreurs);
+        }
+        self::assertCount(51, $this->base->besoins);
+    }
+
     public function testSupprimerUnBesoinDuProjetLeRetire(): void
     {
         $besoin = $this->declarer(new DeclarerBesoin(self::PROJET, 'qa', '2', '18/01/2027', '12/02/2027', 'probable', 'camille-cp'));

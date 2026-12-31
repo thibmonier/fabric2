@@ -4,6 +4,7 @@
     {% set libelles = semaines|map(s => 'S' ~ s.numero ~ ' · ' ~ s.debut|date('d/m', false)) %}
     <twig:Graphique
         type="barres"
+        surface="carte"
         titre="Staffing du projet"
         unite="j"
         decimales="2"

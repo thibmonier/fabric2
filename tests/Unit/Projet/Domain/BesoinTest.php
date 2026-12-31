@@ -87,9 +87,33 @@ final class BesoinTest extends TestCase
         self::assertEquals($besoin->du, $besoin->au);
     }
 
+    // Audit sécurité S7 n° 2 : une période sans borne (jusqu'en 9999) fausserait les écrans de staffing.
+    public function testUneDureeDePlusDeDeuxAnsEstRefusee(): void
+    {
+        self::assertSame(['au' => 'La période d\'un besoin ne peut pas dépasser 2 ans.'], $this->erreurs('dev_back', '3', '18/01/2027', '19/01/2029', 'ferme'));
+        self::assertSame('2029-01-18', $this->declarer('dev_back', '3', '18/01/2027', '18/01/2029', 'ferme')->au->format('Y-m-d'));
+    }
+
+    public function testUneFinAuDelaDeTroisAnsEstRefusee(): void
+    {
+        self::assertSame(['au' => 'La date de fin ne peut pas dépasser 3 ans à partir d\'aujourd\'hui.'], $this->erreurs('dev_back', '3', '01/01/2030', '10/01/2030', 'ferme'));
+        self::assertSame('2030-01-04', $this->declarer('dev_back', '3', '01/01/2030', '04/01/2030', 'ferme')->au->format('Y-m-d'));
+    }
+
+    // Audit sécurité S7 n° 3 : sans liste de profils connus, plus aucun profil ne doit passer.
+    public function testUnProfilEstRefuseQuandLaListeDesProfilsConnusEstVide(): void
+    {
+        try {
+            Besoin::declarer('b-1', 'p-1', 'dev_back', '3', '18/01/2027', '12/02/2027', 'ferme', 'camille-cp', new \DateTimeImmutable('2027-01-04T09:00:00+01:00'), []);
+            self::fail('Un profil doit être refusé sans profil connu.');
+        } catch (ChampsInvalides $erreur) {
+            self::assertSame(['profil' => 'Choisissez un profil dans la liste.'], $erreur->erreurs);
+        }
+    }
+
     private function declarer(string $profil, string $jours, string $du, string $au, string $certitude): Besoin
     {
-        return Besoin::declarer('b-1', 'p-1', $profil, $jours, $du, $au, $certitude, 'camille-cp', new \DateTimeImmutable('2027-01-04T09:00:00+01:00'));
+        return Besoin::declarer('b-1', 'p-1', $profil, $jours, $du, $au, $certitude, 'camille-cp', new \DateTimeImmutable('2027-01-04T09:00:00+01:00'), ['dev_back', 'qa']);
     }
 
     /** @return array<string, string> */

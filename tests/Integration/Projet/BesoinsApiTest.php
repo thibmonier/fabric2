@@ -81,6 +81,19 @@ final class BesoinsApiTest extends WebTestCase
         self::assertSame(0, $this->nombre());
     }
 
+    // Audit sécurité S7 n° 4 : un POST sans Content-Type JSON (formulaire inter-sites) est refusé avant toute lecture.
+    public function testUnCorpsQuiNEstPasDuJsonRepond415EtNEcritRien(): void
+    {
+        $projet = $this->base->creerProjet();
+        $this->ouvrirSession('camille-cp');
+
+        $this->client->request('POST', '/api/v1/projets/' . $projet . '/besoins', $this->corps(), [], ['CONTENT_TYPE' => 'application/x-www-form-urlencoded']);
+
+        self::assertResponseStatusCodeSame(415);
+        self::assertResponseHeaderSame('content-type', 'application/problem+json');
+        self::assertSame(0, $this->nombre());
+    }
+
     public function testLeChefDUnAutreProjetEtLeDirecteurNeDeclarentPas(): void
     {
         $projet = $this->base->creerProjet('camille-cp');
