@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Behat;
 
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use App\Tests\Support\Projet\ComposantLive;
 use Behat\Behat\Context\Context;
@@ -36,7 +37,7 @@ final class PointHebdoContext implements Context
         $lot = $this->base->creerLot($this->projets[$nom], '135');
         $this->base->ajouterTemps($this->projets[$nom], $lot, '2026-01-05', $consomme);
         // Saisi il y a deux jours : un reste à faire de plus de 28 jours rendrait le projet rouge (règle d'ancienneté) et exigerait une justification.
-        $this->base->ajouterResteAFaire($lot, str_replace(',', '.', $reste), (new \DateTimeImmutable('-2 days', new \DateTimeZone('Europe/Paris')))->format(\DATE_ATOM));
+        $this->base->ajouterResteAFaire($lot, str_replace(',', '.', $reste), (HorlogeFigee::relatif('-2 days'))->format(\DATE_ATOM));
     }
 
     #[Given('sur le point hebdomadaire, le projet :nom a un point de la semaine précédente avec la note :note')]
@@ -46,7 +47,7 @@ final class PointHebdoContext implements Context
         $this->connexion->insert('point_hebdo', [
             'id' => $id,
             'projet_id' => $this->projet($nom),
-            'semaine' => (new \DateTimeImmutable('monday last week', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'),
+            'semaine' => (HorlogeFigee::relatif('monday last week'))->format('Y-m-d'),
             'synthese' => $note,
             'statut_global' => 'vert',
             'statut_affiche' => 'vert',
@@ -221,7 +222,7 @@ final class PointHebdoContext implements Context
     /** Une date relative au lundi de la semaine courante : les scénarios ne dépendent pas du jour où ils tournent. */
     private function dans(int $jours): string
     {
-        return (new \DateTimeImmutable('monday this week', new \DateTimeZone('Europe/Paris')))->modify('+' . $jours . ' days')->format('Y-m-d');
+        return (HorlogeFigee::relatif('monday this week'))->modify('+' . $jours . ' days')->format('Y-m-d');
     }
 
     #[When('sur le point hebdomadaire, j\'ouvre l\'écran du projet :nom')]

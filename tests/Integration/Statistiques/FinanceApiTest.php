@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Statistiques;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -36,7 +37,7 @@ final class FinanceApiTest extends WebTestCase
         UtilisateurFactory::createOne(['code' => 'dominique-dp', 'nom' => 'Dominique', 'role' => Role::Directeur]);
         UtilisateurFactory::createOne(['code' => 'admin', 'nom' => 'Admin', 'role' => Role::Administrateur]);
         $this->base = new BaseProjets(self::getContainer()->get(Connection::class));
-        $this->moisDernier = (new \DateTimeImmutable('first day of last month'))->format('Y-m');
+        $this->moisDernier = (HorlogeFigee::relatif('first day of last month'))->format('Y-m');
         $this->peuplerLeMoisDernier();
     }
 

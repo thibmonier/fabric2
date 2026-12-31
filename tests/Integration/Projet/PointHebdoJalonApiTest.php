@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\DriverException;
@@ -34,7 +35,7 @@ final class PointHebdoJalonApiTest extends WebTestCase
         UtilisateurFactory::createOne(['code' => 'camille-cp', 'nom' => 'Camille', 'role' => Role::ChefDeProjet]);
         $this->connexion = self::getContainer()->get(Connection::class);
         $this->base = new BaseProjets($this->connexion);
-        $lundi = new \DateTimeImmutable('monday this week', new \DateTimeZone('Europe/Paris'));
+        $lundi = HorlogeFigee::relatif('monday this week');
         $this->jalon15 = $lundi->modify('+21 days')->format('Y-m-d');
         $this->jalon22 = $lundi->modify('+28 days')->format('Y-m-d');
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'camille-cp']);
@@ -162,7 +163,7 @@ final class PointHebdoJalonApiTest extends WebTestCase
         $this->connexion->insert('point_hebdo', [
             'id' => $id,
             'projet_id' => $projet,
-            'semaine' => (new \DateTimeImmutable('monday last week', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'),
+            'semaine' => (HorlogeFigee::relatif('monday last week'))->format('Y-m-d'),
             'statut_global' => 'vert',
             'statut_affiche' => 'vert',
             'jalon_id' => $jalon,

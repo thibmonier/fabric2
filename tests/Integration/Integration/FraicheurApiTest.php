@@ -11,6 +11,7 @@ use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\SourceRepository;
 use App\Integration\Domain\TypeObjet;
 use App\Shared\Application\FraicheurSources;
+use App\Tests\Support\HorlogeFigee;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Test\Factories;
@@ -42,9 +43,9 @@ final class FraicheurApiTest extends WebTestCase
     {
         $imports = self::getContainer()->get(ImportRepository::class);
         $source = self::getContainer()->get(SourceRepository::class)->parCode('float_api') ?? throw new \LogicException('float_api');
-        $import = Import::recevoir($imports->prochaineIdentite(), $source, TypeObjet::Affectations, new \DateTimeImmutable('-1 hour'));
+        $import = Import::recevoir($imports->prochaineIdentite(), $source, TypeObjet::Affectations, HorlogeFigee::relatif('-1 hour'));
         $import->valider();
-        $import->appliquer(5, new \DateTimeImmutable('-1 hour'));
+        $import->appliquer(5, HorlogeFigee::relatif('-1 hour'));
         $imports->enregistrer($import);
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'camille-cp']);
 

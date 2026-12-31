@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use App\Tests\Support\Projet\CasMarges;
 use Doctrine\DBAL\Connection;
@@ -183,7 +184,7 @@ final class AccueilEcranTest extends WebTestCase
 
     private function enAlerte(string $projet, string $libelle, string $decalage, string $montant): string
     {
-        $id = $this->base->ajouterEcheance($projet, $libelle, (new \DateTimeImmutable('today', new \DateTimeZone('Europe/Paris')))->modify($decalage)->format('Y-m-d'), $montant);
+        $id = $this->base->ajouterEcheance($projet, $libelle, (HorlogeFigee::relatif('today'))->modify($decalage)->format('Y-m-d'), $montant);
         $this->base->ouvrirAlerteEcheance($projet, $id);
 
         return $id;

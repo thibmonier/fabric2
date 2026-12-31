@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -198,7 +199,7 @@ final class PointHebdoCotationsApiTest extends WebTestCase
         $this->connexion->insert('point_hebdo', [
             'id' => $id,
             'projet_id' => $projet,
-            'semaine' => (new \DateTimeImmutable('monday last week', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'),
+            'semaine' => (HorlogeFigee::relatif('monday last week'))->format('Y-m-d'),
             'statut_global' => 'orange',
             'statut_affiche' => 'orange',
             'justification' => 'Reprise',

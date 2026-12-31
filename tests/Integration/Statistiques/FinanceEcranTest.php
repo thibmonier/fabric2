@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Statistiques;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -22,6 +23,12 @@ final class FinanceEcranTest extends WebTestCase
     private KernelBrowser $client;
     private BaseProjets $base;
     private string $projet;
+
+    protected function tearDown(): void
+    {
+        HorlogeFigee::degeler();
+        parent::tearDown();
+    }
 
     protected function setUp(): void
     {
@@ -68,6 +75,8 @@ final class FinanceEcranTest extends WebTestCase
 
     public function testCA4LesFiltresSontConservesDansLAdresseEtLePeriodeEstChoisie(): void
     {
+        // Mi-trimestre : le mois dernier appartient au trimestre en cours, quel que soit le jour réel (au 1er janvier il serait hors période).
+        HorlogeFigee::figer('2026-11-18T10:00:00+01:00');
         $this->peupler();
         $this->ouvrir('dominique-dp');
 
@@ -144,7 +153,7 @@ final class FinanceEcranTest extends WebTestCase
         $this->base->definirCoutProfil('dev', '300');
         $this->projet = $this->base->creerProjet(montantContrat: '100000', coutPrevu: '60000', achats: '1000');
         $lot = $this->base->creerLot($this->projet, '200');
-        $lundi = (new \DateTimeImmutable('first day of last month'))->modify('first monday of this month')->format('Y-m-d');
+        $lundi = (HorlogeFigee::relatif('first day of last month'))->modify('first monday of this month')->format('Y-m-d');
         $this->base->ajouterTempsDe($this->base->creerCollaborateur('dev'), $this->projet, $lot, $lundi, '20');
         $this->base->ajouterEcheance($this->projet, 'Jalon 1', $lundi, '12000', 'facturee', $lundi);
         self::getContainer()->get(Connection::class)->insert('fait_quotidien_projet', ['projet_id' => $this->projet, 'jour' => $lundi, 'consomme_jours' => '20', 'raf_jours' => '180', 'statut_calcule' => 'complet']);

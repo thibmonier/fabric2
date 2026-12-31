@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Statistiques;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -37,7 +38,7 @@ final class ChiffresBuApiTest extends WebTestCase
         UtilisateurFactory::createOne(['code' => 'admin', 'nom' => 'Admin', 'role' => Role::Administrateur]);
         $this->base = new BaseProjets(self::getContainer()->get(Connection::class));
         // Le mois précédent est clos : ses chiffres ne dépendent pas du jour du test.
-        $this->mois = (new \DateTimeImmutable('first day of last month'))->format('Y-m');
+        $this->mois = (HorlogeFigee::relatif('first day of last month'))->format('Y-m');
     }
 
     public function testCA1LeDirecteurObtientLesHuitChiffresDuMoisAvecLeurCible(): void

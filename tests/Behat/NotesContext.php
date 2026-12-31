@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Behat;
 
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use App\Tests\Support\Projet\ComposantLive;
 use Behat\Behat\Context\Context;
@@ -96,7 +97,7 @@ final class NotesContext implements Context
         $note = $this->navigateur->client()->getCrawler()->filter('[data-note]')->first();
         Verifier::egal($type, $note->attr('data-note'), 'Type de la première note.');
         Verifier::vrai(str_contains($note->text(), $auteur), 'La note est attribuée à ' . $auteur . '.');
-        Verifier::vrai(str_contains($note->text(), (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('d/m')), 'La note est datée du jour.');
+        Verifier::vrai(str_contains($note->text(), (HorlogeFigee::relatif('now'))->format('d/m')), 'La note est datée du jour.');
     }
 
     #[Then('sur le fil de notes, le contenu n\'apparaît dans aucun journal')]
@@ -139,7 +140,7 @@ final class NotesContext implements Context
 
     private function inserer(string $type, string $contenu): void
     {
-        $this->connexion->insert('note', ['id' => Uuid::v7()->toRfc4122(), 'projet_id' => $this->projet($this->courant), 'type' => $type, 'contenu' => $contenu, 'auteur' => 'camille-cp', 'cree_le' => (new \DateTimeImmutable())->format('c')]);
+        $this->connexion->insert('note', ['id' => Uuid::v7()->toRfc4122(), 'projet_id' => $this->projet($this->courant), 'type' => $type, 'contenu' => $contenu, 'auteur' => 'camille-cp', 'cree_le' => (HorlogeFigee::instant())->format('c')]);
         usleep(2000);
     }
 

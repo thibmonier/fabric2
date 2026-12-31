@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Behat;
 
 use App\Projet\Infrastructure\Ia\AssistantRedactionSimule;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use App\Tests\Support\Projet\ComposantLive;
 use Behat\Behat\Context\Context;
@@ -74,7 +75,7 @@ final class SyntheseIaContext implements Context
     public function desSynthesesDejaDemandees(int $nombre): void
     {
         for ($i = 0; $i < $nombre; ++$i) {
-            $this->connexion->insert('appel_ia', ['id' => Uuid::v7()->toRfc4122(), 'profil' => 'camille-cp', 'appele_le' => (new \DateTimeImmutable())->format('c'), 'taille_entree' => 10, 'duree_ms' => 1, 'resultat' => 'ok']);
+            $this->connexion->insert('appel_ia', ['id' => Uuid::v7()->toRfc4122(), 'profil' => 'camille-cp', 'appele_le' => (HorlogeFigee::instant())->format('c'), 'taille_entree' => 10, 'duree_ms' => 1, 'resultat' => 'ok']);
         }
     }
 

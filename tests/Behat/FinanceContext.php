@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Behat;
 
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Behat\Behat\Context\Context;
 use Behat\Step\Given;
@@ -31,7 +32,7 @@ final class FinanceContext implements Context
         $this->base->definirCoutProfil('dev', '300');
         $projet = $this->base->creerProjet(montantContrat: $montant, coutPrevu: '60000', achats: '1000');
         $lot = $this->base->creerLot($projet, '200');
-        $lundi = (new \DateTimeImmutable('first day of last month'))->modify('first monday of this month')->format('Y-m-d');
+        $lundi = (HorlogeFigee::relatif('first day of last month'))->modify('first monday of this month')->format('Y-m-d');
         $this->base->ajouterTempsDe($this->base->creerCollaborateur('dev'), $projet, $lot, $lundi, $jours);
         $this->base->ajouterEcheance($projet, 'Jalon 1', $lundi, $facture, 'facturee', $lundi);
         $this->connexion->insert('fait_quotidien_projet', ['projet_id' => $projet, 'jour' => $lundi, 'consomme_jours' => $jours, 'raf_jours' => '180', 'statut_calcule' => 'complet']);

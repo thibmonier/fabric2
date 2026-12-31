@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Behat;
 
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Behat\Behat\Context\Context;
 use Behat\Step\Given;
@@ -263,6 +264,6 @@ final class RessourcesContext implements Context
 
     private static function lundi(int $decalage): string
     {
-        return (new \DateTimeImmutable('monday this week'))->modify(\sprintf('+%d weeks', $decalage))->format('Y-m-d');
+        return (HorlogeFigee::relatif('monday this week'))->modify(\sprintf('+%d weeks', $decalage))->format('Y-m-d');
     }
 }

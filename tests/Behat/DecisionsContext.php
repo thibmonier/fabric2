@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Behat;
 
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Behat\Behat\Context\Context;
 use Behat\Step\Given;
@@ -37,7 +38,7 @@ final class DecisionsContext implements Context
         $this->connexion->update('projet', ['nom' => $nom], ['id' => $this->projets[$nom]]);
         $this->connexion->executeStatement(
             "INSERT INTO fait_quotidien_projet (projet_id, jour, consomme_jours, raf_jours, statut_calcule, sante_calculee) VALUES (:p, :j, 0, NULL, 'raf_incomplet', :s)",
-            ['p' => $this->projets[$nom], 'j' => (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'), 's' => $niveau],
+            ['p' => $this->projets[$nom], 'j' => (HorlogeFigee::relatif('now'))->format('Y-m-d'), 's' => $niveau],
         );
     }
 
@@ -48,12 +49,12 @@ final class DecisionsContext implements Context
         $this->connexion->insert('point_hebdo', [
             'id' => $id,
             'projet_id' => $this->projets[$nom],
-            'semaine' => (new \DateTimeImmutable('monday this week', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'),
+            'semaine' => (HorlogeFigee::relatif('monday this week'))->format('Y-m-d'),
             'synthese' => $synthese,
             'statut_global' => 'rouge',
             'statut_affiche' => 'rouge',
             'saisi_par' => 'camille-cp',
-            'saisi_le' => (new \DateTimeImmutable('now'))->format('Y-m-d\TH:i:sP'),
+            'saisi_le' => (HorlogeFigee::relatif('now'))->format('Y-m-d\TH:i:sP'),
         ]);
         foreach (['delais', 'perimetre_qualite', 'budget', 'relation_client'] as $axe) {
             $this->connexion->insert('cotation', ['id' => Uuid::v7()->toRfc4122(), 'point_hebdo_id' => $id, 'axe' => $axe, 'niveau' => 'vert', 'tendance' => 'stable']);
@@ -68,10 +69,10 @@ final class DecisionsContext implements Context
             'projet_id' => $this->projets[$nom],
             'cause' => $cause,
             'options' => json_encode(['Réduire', 'Prolonger'], JSON_THROW_ON_ERROR),
-            'echeance' => (new \DateTimeImmutable('+10 days', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'),
+            'echeance' => (HorlogeFigee::relatif('+10 days'))->format('Y-m-d'),
             'statut' => 'ouverte',
             'demande_par' => 'camille-cp',
-            'demande_le' => (new \DateTimeImmutable('-1 day'))->format('Y-m-d H:i:sP'),
+            'demande_le' => (HorlogeFigee::relatif('-1 day'))->format('Y-m-d H:i:sP'),
         ]);
     }
 
@@ -162,8 +163,7 @@ final class DecisionsContext implements Context
     #[Given('sur l\'accueil du directeur, l\'atterrissage du projet :nom est de :dimanche jours dimanche dernier et de :aujourdhui jours aujourd\'hui')]
     public function unAtterrissage(string $nom, string $dimanche, string $aujourdhui): void
     {
-        $paris = new \DateTimeZone('Europe/Paris');
-        $jour = new \DateTimeImmutable('today', $paris);
+        $jour = HorlogeFigee::relatif('today');
         $this->connexion->executeStatement('UPDATE fait_quotidien_projet SET raf_jours = :raf WHERE projet_id = :p AND jour = :j', ['raf' => $aujourdhui, 'p' => $this->projets[$nom], 'j' => $jour->format('Y-m-d')]);
         $this->connexion->executeStatement(
             "INSERT INTO fait_quotidien_projet (projet_id, jour, consomme_jours, raf_jours, statut_calcule, sante_calculee) VALUES (:p, :j, 0, :raf, 'complet', 'rouge')",

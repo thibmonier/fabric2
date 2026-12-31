@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use App\Tests\Support\Projet\ComposantLive;
 use Doctrine\DBAL\Connection;
@@ -187,7 +188,7 @@ final class FilNotesEcranTest extends WebTestCase
 
     private function noter(string $projet, string $type, string $contenu): void
     {
-        $this->connexion->insert('note', ['id' => \Symfony\Component\Uid\Uuid::v7()->toRfc4122(), 'projet_id' => $projet, 'type' => $type, 'contenu' => $contenu, 'auteur' => 'camille-cp', 'cree_le' => (new \DateTimeImmutable())->format('c')]);
+        $this->connexion->insert('note', ['id' => \Symfony\Component\Uid\Uuid::v7()->toRfc4122(), 'projet_id' => $projet, 'type' => $type, 'contenu' => $contenu, 'auteur' => 'camille-cp', 'cree_le' => (HorlogeFigee::instant())->format('c')]);
         usleep(2000);
     }
 

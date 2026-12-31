@@ -15,6 +15,7 @@ use App\Integration\Domain\TypeObjet;
 use App\Integration\Domain\ValidateurLigne;
 use App\Integration\Infrastructure\Doctrine\DoctrineTransaction;
 use App\Integration\Infrastructure\Fixtures\GabaritDates;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Integration\StockageEnMemoire;
 use Doctrine\ORM\EntityManagerInterface;
@@ -47,7 +48,7 @@ final class JeuFictif
     private function resoudre(string $gabarit): string
     {
         $chemin = tempnam(sys_get_temp_dir(), 'jeu') ?: throw new \RuntimeException('Fichier temporaire impossible.');
-        file_put_contents($chemin, GabaritDates::resoudre((string) file_get_contents($gabarit), new \DateTimeImmutable()));
+        file_put_contents($chemin, GabaritDates::resoudre((string) file_get_contents($gabarit), HorlogeFigee::instant()));
 
         return $chemin;
     }

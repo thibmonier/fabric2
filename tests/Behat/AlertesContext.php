@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Behat;
 
 use App\Projet\Application\EvaluerRegles\EvaluerReglesProjetHandler;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseAlertes;
 use App\Tests\Support\Projet\BaseProjets;
 use Behat\Behat\Context\Context;
@@ -42,7 +43,7 @@ final class AlertesContext implements Context
         $this->lots[$nom] = $this->base->creerLot($this->projets[$nom], str_replace(',', '.', $vendu));
         $this->base->ajouterTemps($this->projets[$nom], $this->lots[$nom], '2026-01-05', str_replace(',', '.', $consomme));
         // Saisi il y a deux jours : un reste à faire ancien ouvrirait sa propre alerte.
-        $this->base->ajouterResteAFaire($this->lots[$nom], str_replace(',', '.', $reste), (new \DateTimeImmutable('-2 days', new \DateTimeZone('Europe/Paris')))->format(\DATE_ATOM));
+        $this->base->ajouterResteAFaire($this->lots[$nom], str_replace(',', '.', $reste), (HorlogeFigee::relatif('-2 days'))->format(\DATE_ATOM));
     }
 
     #[Given('sur les alertes, :nombre alertes ouvertes réparties sur les projets :a et :b')]
@@ -69,7 +70,7 @@ final class AlertesContext implements Context
     #[When('sur les alertes, le reste à faire du projet :nom passe à :reste j')]
     public function leResteAFairePasseA(string $nom, string $reste): void
     {
-        $this->base->ajouterResteAFaire($this->lots[$nom], str_replace(',', '.', $reste), (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format(\DATE_ATOM));
+        $this->base->ajouterResteAFaire($this->lots[$nom], str_replace(',', '.', $reste), (HorlogeFigee::relatif('now'))->format(\DATE_ATOM));
     }
 
     #[When('sur les alertes, le chef de projet enregistre un statut vert justifié sur le projet :nom')]

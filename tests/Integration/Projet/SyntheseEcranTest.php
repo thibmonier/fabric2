@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Projet;
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
 use App\Projet\Domain\Ia\AssistantRedaction;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use App\Tests\Support\Projet\ComposantLive;
 use App\Tests\Support\Projet\IaEnMemoire;
@@ -103,7 +104,7 @@ final class SyntheseEcranTest extends WebTestCase
     public function testLePlafondAtteintDesactiveLeBoutonEtLeDit(): void
     {
         for ($i = 0; $i < 20; ++$i) {
-            $this->connexion->insert('appel_ia', ['id' => Uuid::v7()->toRfc4122(), 'profil' => 'camille-cp', 'appele_le' => (new \DateTimeImmutable())->format('c'), 'taille_entree' => 10, 'duree_ms' => 1, 'resultat' => 'ok']);
+            $this->connexion->insert('appel_ia', ['id' => Uuid::v7()->toRfc4122(), 'profil' => 'camille-cp', 'appele_le' => (HorlogeFigee::instant())->format('c'), 'taille_entree' => 10, 'duree_ms' => 1, 'resultat' => 'ok']);
         }
         $this->ouvrir();
 
@@ -117,7 +118,7 @@ final class SyntheseEcranTest extends WebTestCase
     {
         $this->ouvrir();
         for ($i = 0; $i < 20; ++$i) {
-            $this->connexion->insert('appel_ia', ['id' => Uuid::v7()->toRfc4122(), 'profil' => 'camille-cp', 'appele_le' => (new \DateTimeImmutable())->format('c'), 'taille_entree' => 10, 'duree_ms' => 1, 'resultat' => 'ok']);
+            $this->connexion->insert('appel_ia', ['id' => Uuid::v7()->toRfc4122(), 'profil' => 'camille-cp', 'appele_le' => (HorlogeFigee::instant())->format('c'), 'taille_entree' => 10, 'duree_ms' => 1, 'resultat' => 'ok']);
         }
 
         $this->appeler('proposerSynthese', []);

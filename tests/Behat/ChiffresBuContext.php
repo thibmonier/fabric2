@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Behat;
 
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Behat\Behat\Context\Context;
 use Behat\Step\Given;
@@ -54,8 +55,8 @@ final class ChiffresBuContext implements Context
     public function desEcheancesPrevues(string $prevu, string $facture): void
     {
         $projet = $this->base->creerProjet(montantContrat: '500000');
-        $aujourdhui = (new \DateTimeImmutable('today'))->format('Y-m-d');
-        $finDuMois = (new \DateTimeImmutable('last day of this month'))->format('Y-m-d');
+        $aujourdhui = (HorlogeFigee::relatif('today'))->format('Y-m-d');
+        $finDuMois = (HorlogeFigee::relatif('last day of this month'))->format('Y-m-d');
         $this->base->ajouterEcheance($projet, 'Jalon facturé', $aujourdhui, $facture, 'facturee', $aujourdhui);
         $this->base->ajouterEcheance($projet, 'Solde', $finDuMois, (string) ((int) $prevu - (int) $facture), 'a_facturer');
     }
@@ -64,7 +65,7 @@ final class ChiffresBuContext implements Context
     public function desPersonnesAffectees(int $total, int $affectees): void
     {
         $projet = $this->base->creerProjet(montantContrat: '100000');
-        $lundi = (new \DateTimeImmutable('last day of last month'))->modify('monday this week')->format('Y-m-d');
+        $lundi = (HorlogeFigee::relatif('last day of last month'))->modify('monday this week')->format('Y-m-d');
         foreach (range(1, $total) as $rang) {
             $personne = $this->base->creerCollaborateur('dev');
             if ($rang <= $affectees) {
@@ -318,7 +319,7 @@ final class ChiffresBuContext implements Context
 
     private static function moisDernier(): string
     {
-        return (new \DateTimeImmutable('first day of last month'))->format('Y-m');
+        return (HorlogeFigee::relatif('first day of last month'))->format('Y-m');
     }
 
     private static function joursOuvres(string $mois): int

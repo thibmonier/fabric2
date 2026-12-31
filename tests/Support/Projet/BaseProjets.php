@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Projet;
 
+use App\Tests\Support\HorlogeFigee;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Uid\Uuid;
 
@@ -190,14 +191,14 @@ final class BaseProjets
             'echeance_id' => $echeanceId,
             'regle' => 'echeance_non_facturee',
             'niveau' => $niveau,
-            'ouverte_le' => (new \DateTimeImmutable())->format('Y-m-d H:i:sP'),
+            'ouverte_le' => (HorlogeFigee::instant())->format('Y-m-d H:i:sP'),
         ]);
     }
 
     /** L'échéance vient d'être facturée, son alerte n'a pas encore été recalculée. */
     public function marquerFacturee(string $echeanceId): void
     {
-        $this->connexion->update('echeance', ['statut' => 'facturee', 'date_facturation' => (new \DateTimeImmutable())->format('Y-m-d')], ['id' => $echeanceId]);
+        $this->connexion->update('echeance', ['statut' => 'facturee', 'date_facturation' => (HorlogeFigee::instant())->format('Y-m-d')], ['id' => $echeanceId]);
     }
 
     /** Une affectation (US-010) : `$semaine` est le lundi de la semaine. */

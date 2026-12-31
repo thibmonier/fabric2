@@ -10,6 +10,7 @@ use App\Integration\Domain\Import;
 use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\SourceRepository;
 use App\Integration\Domain\TypeObjet;
+use App\Tests\Support\HorlogeFigee;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Uid\Uuid;
@@ -34,7 +35,7 @@ final class FraicheurPariteTest extends WebTestCase
         }
         $imports = self::getContainer()->get(ImportRepository::class);
         foreach (['csv_everwin' => '-1 hour', 'float_api' => '-5 days'] as $code => $quand) {
-            $date = new \DateTimeImmutable($quand);
+            $date = HorlogeFigee::relatif($quand);
             $import = Import::recevoir($imports->prochaineIdentite(), self::getContainer()->get(SourceRepository::class)->parCode($code) ?? throw new \LogicException($code), TypeObjet::Affectations, $date);
             $import->valider();
             $import->appliquer(1, $date);

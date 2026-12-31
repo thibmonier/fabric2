@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Parite;
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
 use App\Tests\Support\CompteurRequetes;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -35,7 +36,7 @@ final class ChiffresBuPariteTest extends WebTestCase
         $projet = $base->creerProjet(montantContrat: '100000');
         $lot = $base->creerLot($projet, '200');
         // Le premier jour ouvré du mois en cours : il n'est écoulé que si le mois a commencé, sinon le chiffre reste « non disponible » des deux côtés.
-        $jour = (new \DateTimeImmutable('first day of this month'))->modify('first weekday')->format('Y-m-d');
+        $jour = (HorlogeFigee::relatif('first day of this month'))->modify('first weekday')->format('Y-m-d');
         $base->ajouterTempsDe($base->creerCollaborateur('dev'), $projet, $lot, $jour, '1');
     }
 

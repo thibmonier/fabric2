@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -53,13 +54,13 @@ final class GraphiqueAtterrissageEcranTest extends WebTestCase
         self::assertGreaterThanOrEqual(3, $lignes->count());
         $derniere = $lignes->last()->filter('th, td')->each(static fn($n): string => trim($n->text()));
         self::assertSame(['3,00', '13,00', '135,00'], \array_slice($derniere, 1));
-        self::assertSame((new \DateTimeImmutable('today', new \DateTimeZone('Europe/Paris')))->format('d/m/Y'), $derniere[0]);
+        self::assertSame((HorlogeFigee::relatif('today'))->format('d/m/Y'), $derniere[0]);
     }
 
     public function testUnAtterrissageNonCalculeEstDitEnToutesLettresDansLeTableau(): void
     {
         $projet = $this->base->creerProjet(budgetJoursRevise: '135');
-        $this->base->ajouterTemps($projet, $this->base->creerLot($projet, '135'), (new \DateTimeImmutable('today -9 days'))->format('Y-m-d'), '2');
+        $this->base->ajouterTemps($projet, $this->base->creerLot($projet, '135'), (HorlogeFigee::relatif('today -9 days'))->format('Y-m-d'), '2');
         $this->ouvrir($projet);
 
         $lignes = $this->carte()->filter('tbody tr');
@@ -179,10 +180,10 @@ final class GraphiqueAtterrissageEcranTest extends WebTestCase
     {
         $projet = $this->base->creerProjet(budgetJoursRevise: '135');
         $lot = $this->base->creerLot($projet, '135');
-        $this->base->ajouterTemps($projet, $lot, (new \DateTimeImmutable('today -16 days'))->format('Y-m-d'), '1');
-        $this->base->ajouterTemps($projet, $lot, (new \DateTimeImmutable('today -9 days'))->format('Y-m-d'), '1');
-        $this->base->ajouterTemps($projet, $lot, (new \DateTimeImmutable('today'))->format('Y-m-d'), '1');
-        $this->base->ajouterResteAFaire($lot, '10', (new \DateTimeImmutable('today -12 days'))->format('Y-m-d') . 'T09:00:00+01:00');
+        $this->base->ajouterTemps($projet, $lot, (HorlogeFigee::relatif('today -16 days'))->format('Y-m-d'), '1');
+        $this->base->ajouterTemps($projet, $lot, (HorlogeFigee::relatif('today -9 days'))->format('Y-m-d'), '1');
+        $this->base->ajouterTemps($projet, $lot, (HorlogeFigee::relatif('today'))->format('Y-m-d'), '1');
+        $this->base->ajouterResteAFaire($lot, '10', (HorlogeFigee::relatif('today -12 days'))->format('Y-m-d') . 'T09:00:00+01:00');
 
         return $projet;
     }

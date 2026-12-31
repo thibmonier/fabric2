@@ -10,6 +10,7 @@ use App\Integration\Domain\Import;
 use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\SourceRepository;
 use App\Integration\Domain\TypeObjet;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -110,14 +111,14 @@ final class FraicheurEcransTest extends WebTestCase
 
     private function hier(): string
     {
-        return (new \DateTimeImmutable('-1 day', new \DateTimeZone('Europe/Paris')))->format('d/m H:i');
+        return (HorlogeFigee::relatif('-1 day'))->format('d/m H:i');
     }
 
     private function importer(string $code, string $statut, string $quand): void
     {
         $imports = self::getContainer()->get(ImportRepository::class);
         $source = self::getContainer()->get(SourceRepository::class)->parCode($code) ?? throw new \LogicException($code);
-        $date = new \DateTimeImmutable($quand);
+        $date = HorlogeFigee::relatif($quand);
         $import = Import::recevoir($imports->prochaineIdentite(), $source, TypeObjet::Affectations, $date);
         $import->valider();
         'applique' === $statut ? $import->appliquer(10, $date) : $import->rejeter();

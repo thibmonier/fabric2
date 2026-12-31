@@ -13,6 +13,7 @@ use App\Integration\Domain\StockageFichiers;
 use App\Integration\Domain\TypeObjet;
 use App\Shared\Domain\Horloge;
 use App\Shared\Domain\LibelleProfil;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
@@ -239,6 +240,6 @@ final class StaffingContext implements Context
 
     private static function lundi(int $decalage): string
     {
-        return (new \DateTimeImmutable('monday this week'))->modify(\sprintf('+%d weeks', $decalage))->format('Y-m-d');
+        return (HorlogeFigee::relatif('monday this week'))->modify(\sprintf('+%d weeks', $decalage))->format('Y-m-d');
     }
 }
