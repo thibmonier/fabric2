@@ -25,6 +25,15 @@ premier appel réel.
 | Pagination | en-tête `X-Pagination-Page-Count` ; sans lui, la lecture s'arrête à la première page de moins de 200 lignes |
 | Allocation | `allocation_id`, `people_id`, `project_id`, `start_date`, `end_date` (AAAA-MM-JJ), `hours` (heures par jour ouvré), `status` (1 = provisoire, sinon ferme) |
 
+### Relecture du 31/12 (TASK-339)
+
+Nouvelle lecture de `developer.float.com` par outil de lecture web (sans navigateur) : **confirmé** : jeton `Authorization: Bearer`, en-tête
+`User-Agent` obligatoire « avec le nom de l'application et un e-mail de contact » ; le menu de la référence nomme la ressource
+**« Allocations »** (distincte de « Project Tasks »), ce qui conforte `GET allocations`. **Toujours non lisible** (contenu chargé côté
+navigateur, page de pagination en 404) : URL de base, champs d'une allocation, valeurs de `status`, pagination. Le mappage ci-dessus reste donc une
+hypothèse, sans champ inventé ; `AllocationsFloatJson` et `FloatHttpAffectations` sont inchangés. C'est la sonde `app:verifier-connecteurs` (US-043)
+qui tranchera au premier appel autorisé, avec un jeton valide ; un écart ouvrira une story.
+
 ## Décision
 
 - Port `AffectationsFloat` (Domain) : une seule méthode de lecture. Adaptateur réel `FloatHttpAffectations`, derrière le
