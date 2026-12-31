@@ -67,3 +67,9 @@ THEN `ProjetInfrastructure` ne dépend ni d'Integration ni de Staffing, et aucun
 ## Notes techniques
 
 Audit technique du sprint 6, constat 6. Fusion à livrer en premier (lane E) : 38 fichiers touchés, conflits probables si elle arrive après les autres lanes.
+
+## Réalisation
+
+- `Statut` absorbe `StatutCalcule` : `Statut::depuis($texte, $champ)` (saisie) et `Statut::depuisNiveaux($niveaux)` (moteur d'alertes). Valeurs stockées inchangées, aucune migration.
+- Port `Shared\Application\NomsCollaborateurs`, adaptateur `Integration\Infrastructure\Doctrine\DbalNomsCollaborateurs` ; `PersonnesConnues` et `DbalPersonnesConnues` supprimés, aucune exception Deptrac.
+- Test d'architecture `tests/Architecture/ModuleProjetSansTableCollaborateurTest.php`. Dette connue, hors périmètre : `DbalStaffingLecture` joint encore `collaborateur` ; elle est listée dans le test avec un `shortcut:` et sera reprise avec US-047.

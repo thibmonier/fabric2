@@ -9,10 +9,10 @@ use App\Projet\Domain\Ia\ConfigurationIa;
 use App\Projet\Domain\Ia\ConsigneSynthese;
 use App\Projet\Domain\Ia\FournisseurIndisponible;
 use App\Projet\Domain\Ia\JournalAppelsIa;
-use App\Projet\Domain\Ia\PersonnesConnues;
+use App\Shared\Application\NomsCollaborateurs;
 
 /** Les quatre ports de l'IA en mémoire : journal, configuration, personnes connues et assistant qui garde ce qu'il a reçu. */
-final class IaEnMemoire implements AssistantRedaction, ConfigurationIa, JournalAppelsIa, PersonnesConnues
+final class IaEnMemoire implements AssistantRedaction, ConfigurationIa, JournalAppelsIa, NomsCollaborateurs
 {
     public bool $active = true;
     public bool $enPanne = false;
