@@ -165,11 +165,26 @@ final class StaffingEcranTest extends WebTestCase
         $fil = $page->filter('nav[aria-label="Fil d’Ariane"]');
         self::assertSame('Projets › Projet 1 › Staffing', $this->texte($fil));
         self::assertCount(1, $fil->filter('a[data-retour-fiche]'));
-        self::assertSame('Staffing du Projet 1', $this->texte($page->filter('h1')));
+        self::assertSame('Staffing — Projet 1', $this->texte($page->filter('h1')));
         self::assertStringContainsString('Forfait', $this->texte($page->filter('.titre-page__sous-titre')));
         self::assertStringContainsString('huit semaines, du lundi', $this->texte($page->filter('.titre-page__sous-titre')));
         $bouton = $page->filter('.titre-page__actions a[href="#titre-declaration-besoin"]');
         self::assertSame('Déclarer un besoin', trim(str_replace('+', '', $this->texte($bouton))));
+    }
+
+    // Audit UX S7 n° 5 : une zone qui défile sans élément focusable doit s'atteindre au clavier (WCAG 2.1.1).
+    public function testLesZonesDeTableauDefilantesSontAtteignablesAuClavier(): void
+    {
+        $projet = $this->base->creerProjet();
+        $this->base->ajouterAffectation($projet, $this->base->creerCollaborateur('dev_back'), self::lundi(0), '5');
+
+        $zones = $this->ouvrir($projet)->filter('.table-donnees__zone');
+
+        self::assertGreaterThan(0, \count($zones));
+        foreach ($zones as $zone) {
+            self::assertSame(['0', 'region'], [$zone->getAttribute('tabindex'), $zone->getAttribute('role')]);
+            self::assertNotSame('', $zone->getAttribute('aria-label'));
+        }
     }
 
     public function testLesProfilsDesTableauxPortentLeurLibelleJamaisLeCode(): void

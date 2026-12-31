@@ -64,7 +64,8 @@ final class ActiviteEcranTest extends WebTestCase
         $this->ouvrir('dominique-dp');
 
         $kpi = $this->texte('[data-kpi=intercontrat]');
-        self::assertStringContainsString('Intercontrat en S', $kpi);
+        // Audit UX S7 n° 6 : le libellé dit la grandeur (la semaine la plus exposée), pas seulement le nom.
+        self::assertMatchesRegularExpression('/Intercontrat, semaine la plus exposée \(S\d+\)/', $kpi);
         self::assertStringContainsString('100,0 %', $kpi);
         self::assertStringContainsString('8 personnes sans mission', $kpi);
         self::assertStringContainsString('Critique', $kpi);
