@@ -47,7 +47,7 @@ final class EcheancierEcranTest extends WebTestCase
         self::assertCount(3, $lignes);
         self::assertSame('Commande', trim($lignes->eq(0)->filter('th[scope=row]')->text()));
         self::assertSame('15/09/2026', trim($lignes->eq(0)->filter('[data-echeance-date]')->text()));
-        self::assertSame('21 600,00 €', $this->texte($lignes->eq(0)->filter('[data-echeance-montant]')));
+        self::assertSame('21 600 €', $this->texte($lignes->eq(0)->filter('[data-echeance-montant]')));
         self::assertSame('Encaissée', $this->texte($lignes->eq(0)->filter('[data-echeance-statut]')));
         self::assertSame('Sans objet', $this->texte($lignes->eq(0)->filter('[data-echeance-retard]')));
         self::assertSame('À facturer', $this->texte($lignes->eq(1)->filter('[data-echeance-statut]')));
@@ -71,7 +71,7 @@ final class EcheancierEcranTest extends WebTestCase
         self::assertSame('orange', $alerte->attr('data-niveau'));
         self::assertStringContainsString('À surveiller', $alerte->text());
         self::assertStringContainsString('Échéance non facturée : 8 jours pour un seuil à surveiller de 5 jours.', $this->texte($alerte));
-        self::assertStringContainsString('« Revue trimestrielle », 14 400,00 €', $this->texte($alerte));
+        self::assertStringContainsString('« Revue trimestrielle », 14 400 €', $this->texte($alerte));
         self::assertSame('#echeance-' . $id, $alerte->filter('a')->attr('href'));
         self::assertCount(1, $page->filter('tr#echeance-' . $id));
     }

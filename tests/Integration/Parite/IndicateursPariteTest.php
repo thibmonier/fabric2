@@ -86,8 +86,8 @@ final class IndicateursPariteTest extends WebTestCase
         self::assertSame('50000.00', $api['facture']['euros']);
         self::assertSame('50.00', $api['facture']['partContrat']);
         self::assertNull($api['facture']['raison']);
-        self::assertSame('50 000,00 €', $this->texte($ecran, 'facture'));
-        self::assertSame('50,00 % du contrat de 100 000,00 €', $this->texte($ecran, 'facture-part-contrat'));
+        self::assertSame('50 000 €', $this->normaliser($this->texte($ecran, 'facture')));
+        self::assertSame('50 % du contrat de 100 000 €', $this->normaliser($this->texte($ecran, 'facture-part-contrat')));
     }
 
     public function testMasqueeLApiNeDonneNiMontantNiPart(): void
@@ -139,6 +139,11 @@ final class IndicateursPariteTest extends WebTestCase
         }
 
         return number_format((float) $valeur, 2, ',', ' ') . ' ' . (self::UNITES[$terme] ?? 'j');
+    }
+
+    private function normaliser(string $texte): string
+    {
+        return str_replace(["\u{A0}", "\u{202F}"], ' ', $texte);
     }
 
     private function texte(\Symfony\Component\DomCrawler\Crawler $crawler, string $nom): string

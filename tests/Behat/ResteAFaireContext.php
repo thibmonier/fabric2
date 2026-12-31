@@ -158,7 +158,7 @@ final class ResteAFaireContext implements Context
     public function laFicheAfficheLAtterrissage(string $nom, string $valeur): void
     {
         $this->jOuvreLaFiche($nom);
-        Verifier::egal($valeur, trim($this->fiche()->filter('[data-indicateur=atterrissage]')->text()), 'Atterrissage affiché.');
+        Verifier::egal($valeur, Verifier::texte(trim($this->fiche()->filter('[data-indicateur=atterrissage]')->text())), 'Atterrissage affiché.');
     }
 
     #[Then('l\'historique du lot affiche :a, :b, :c')]
@@ -238,7 +238,7 @@ final class ResteAFaireContext implements Context
         Verifier::vrai(str_contains($evenements, 'resteAFaireEnregistre'), 'La saisie émet l\'événement qui rafraîchit les cartes.');
         $client = $this->navigateur->client();
         ComposantLive::appeler($client, $this->ficheAvant ?? throw new \LogicException('Aucune saisie faite.'), 'rafraichir', [], 'FicheIndicateurs');
-        Verifier::egal($valeur, trim($client->getCrawler()->filter('[data-indicateur=atterrissage]')->text()), 'Atterrissage des cartes rafraîchies.');
+        Verifier::egal($valeur, Verifier::texte(trim($client->getCrawler()->filter('[data-indicateur=atterrissage]')->text())), 'Atterrissage des cartes rafraîchies.');
     }
 
     private function saisirSur(string $lot, string $nom, string $jours): void

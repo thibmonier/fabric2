@@ -145,7 +145,7 @@ final class EcheancierContext implements Context
         foreach ($lignes as $ligne) {
             $ligne = new Crawler($ligne);
             Verifier::vrai(1 === preg_match('#^\d{2}/\d{2}/\d{4}$#', trim($ligne->filter('[data-echeance-date]')->text())), 'La date est jj/mm/aaaa.');
-            Verifier::vrai(1 === preg_match('/^[\d  ]+,\d{2} €$/u', trim($ligne->filter('[data-echeance-montant]')->text())), 'Le montant est en euros.');
+            Verifier::vrai(1 === preg_match('/^[\d\x{A0} ]+\x{A0}€$/u', trim($ligne->filter('[data-echeance-montant]')->text())), 'Le montant est en euros, sans centimes.');
             Verifier::vrai('' !== trim($ligne->filter('[data-echeance-statut]')->text()), 'Le statut est dit en toutes lettres.');
         }
     }
@@ -176,7 +176,7 @@ final class EcheancierContext implements Context
     #[Then('sur l\'échéancier, l\'alerte dit :texte')]
     public function lAlerteDit(string $texte): void
     {
-        Verifier::vrai(str_contains($this->page()->filter('[data-alerte-echeance]')->text(), $texte), 'L\'alerte dit « ' . $texte . ' ».');
+        Verifier::vrai(str_contains(Verifier::texte($this->page()->filter('[data-alerte-echeance]')->text()), $texte), 'L\'alerte dit « ' . $texte . ' ».');
     }
 
     #[Then('sur l\'échéancier, :nombre alerte(s) ouverte(s) est/sont enregistrée(s)')]

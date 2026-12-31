@@ -15,7 +15,7 @@ Fonctionnalité: Saisir le reste à faire d'un lot
     Soit un projet "Alpha" de "camille-cp" avec un lot et 98 j consommés
     Quand je saisis à l'écran un reste à faire de "12,5" j sur le lot du projet "Alpha"
     Alors la saisie est historisée avec l'auteur "camille-cp" et une date
-    Et la fiche du projet "Alpha" affiche l'atterrissage "110,50 j"
+    Et la fiche du projet "Alpha" affiche l'atterrissage "111 j"
 
   @ecran
   Scénario: CA-2 Historique du lot, la plus récente en premier
@@ -73,7 +73,7 @@ Fonctionnalité: Saisir le reste à faire d'un lot
     Quand je saisis à l'écran "42,5" j dans le champ du lot "Recette" du projet "Alpha"
     Alors le bandeau annonce "Enregistré."
     Et le total retenu est "160,50 j"
-    Et les cartes KPI sont rafraîchies sans rechargement et affichent l'atterrissage "258,50 j"
+    Et les cartes KPI sont rafraîchies sans rechargement et affichent l'atterrissage "259 j"
     Et 4 saisies sont conservées sans écrasement
 
   @ecran

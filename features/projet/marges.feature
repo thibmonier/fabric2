@@ -14,8 +14,8 @@ Fonctionnalité: Marge vendue et marge à terminaison, avec masquage des coûts 
     Soit je suis connecté avec le profil "Dominique"
     Et un projet "Alpha" de "camille-cp" valorisé à 6 personnes, montant 100000, coût prévu 70000, achats 10000
     Quand j'ouvre la fiche du projet "Alpha"
-    Alors l'indicateur "marge-vendue" affiche "30,00 %"
-    Et l'indicateur "marge-a-terminaison" affiche "58,00 %"
+    Alors l'indicateur "marge-vendue" affiche "30,0 %"
+    Et l'indicateur "marge-a-terminaison" affiche "58,0 %"
     Et le détail "marge-a-terminaison" affiche la formule "(montant_contrat - cout_consomme - cout_reste_a_faire - achats) / montant_contrat"
     Et le détail "marge-a-terminaison" affiche le terme "cout_consomme" à "24 000,00 €"
 
@@ -33,8 +33,8 @@ Fonctionnalité: Marge vendue et marge à terminaison, avec masquage des coûts 
     Soit je suis connecté avec le profil "Camille"
     Et un projet "Alpha" de "camille-cp" valorisé à 6 personnes, montant 100000, coût prévu 70000, achats 10000
     Quand j'ouvre la fiche du projet "Alpha"
-    Alors l'indicateur "marge-vendue" affiche "30,00 %"
-    Et l'indicateur "marge-a-terminaison" affiche "58,00 %"
+    Alors l'indicateur "marge-vendue" affiche "30,0 %"
+    Et l'indicateur "marge-a-terminaison" affiche "58,0 %"
     Et la page ne contient aucun coût par personne
     Quand j'appelle l'API des indicateurs du projet "Alpha"
     Alors l'API donne la marge "vendue" à "30.00" et la marge "aTerminaison" à "58.00"
@@ -55,7 +55,7 @@ Fonctionnalité: Marge vendue et marge à terminaison, avec masquage des coûts 
     Soit je suis connecté avec le profil "Dominique"
     Et un projet "Alpha" de "camille-cp" valorisé à 2 personnes, montant 100000, coût prévu 70000, achats 10000
     Quand j'ouvre la fiche du projet "Alpha"
-    Alors l'indicateur "marge-a-terminaison" affiche "74,00 %"
+    Alors l'indicateur "marge-a-terminaison" affiche "74,0 %"
     Quand j'appelle l'API des indicateurs du projet "Alpha"
     Alors l'API donne la marge "vendue" à "30.00" et la marge "aTerminaison" à "74.00"
 

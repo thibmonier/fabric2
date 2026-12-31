@@ -14,6 +14,12 @@ final class Verifier
         }
     }
 
+    /** Espaces insécables (milliers, unité) ramenés à une espace : les scénarios s'écrivent avec des espaces ordinaires. */
+    public static function texte(string $texte): string
+    {
+        return str_replace(["\u{A0}", "\u{202F}"], ' ', $texte);
+    }
+
     public static function egal(mixed $attendu, mixed $reel, string $contexte = ''): void
     {
         self::vrai($attendu === $reel, \sprintf(
