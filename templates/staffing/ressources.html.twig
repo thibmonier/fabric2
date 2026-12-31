@@ -1,0 +1,163 @@
+{# Story: US-046 — écran « Staffing et ressources » du directeur (maquette dashboard-staffing, version du sprint 7). #}
+{% extends 'base.html.twig' %}
+{% import 'accueil/_activite.html.twig' as a %}
+
+{% block title %}Staffing et ressources · Pilotage de La Fabrique{% endblock %}
+
+{% block contenu %}
+    {% set r = vue.ressources %}
+    {% set activite = r.activite %}
+    {% set moyenne = activite.moyenne %}
+    {% set connu = r.staffingConnu %}
+    <div class="page ressources" data-ressources>
+        <twig:TitrePage titre="Staffing et ressources" sousTitre="Qui est disponible, où il manque du monde, et jusqu’où l’activité est couverte" />
+        <twig:Fraicheur :sources="fraicheur_sources()" />
+
+        <form method="get" action="{{ path('staffing_ressources') }}" class="formulaire formulaire--ligne" aria-label="Filtrer l’écran" data-filtres data-turbo-action="advance">
+            <div class="champ champ--souple">
+                <label for="filtre-profil">Profil</label>
+                <select id="filtre-profil" name="profil">
+                    <option value="">Tous</option>
+                    {% for code in r.profils %}<option value="{{ code }}"{{ r.profil == code ? ' selected' }}>{{ code|libelle_profil }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="champ champ--souple">
+                <label for="filtre-horizon">Horizon</label>
+                <select id="filtre-horizon" name="horizon">
+                    {% for h in horizons %}<option value="{{ h.value }}"{{ r.horizon == h ? ' selected' }}>{{ h.libelle }}</option>{% endfor %}
+                </select>
+            </div>
+            <button class="bouton bouton--principal" type="submit">Filtrer</button>
+            <a class="bouton bouton--lien" href="{{ path('staffing_ressources') }}">Réinitialiser les filtres</a>
+        </form>
+
+        <div class="page__kpis">
+            <twig:CarteKpi data-tuile="intercontrat" libelle="Intercontrat" absence="Non disponible"
+                :valeur="connu and moyenne is not null ? a.pourcent(moyenne) : null"
+                :etat="moyenne is not null ? a.etat(moyenne.niveau(activite.seuils)) : null" :variation="moyenne is not null ? moyenne.niveau(activite.seuils).libelle : null"
+                :note="connu and moyenne is not null ? 'Moyenne ' ~ vue.fenetreResume ~ ' · critique à ' ~ activite.seuils.rouge.enTexte|number_format(0) ~ ' %' : 'Aucune affectation importée'" />
+            {% set tace = r.tace %}
+            <twig:CarteKpi data-tuile="tace" libelle="Taux d’activité (TACE)" absence="Non disponible"
+                :valeur="tace.valeur is not null ? tace.valeur.enTexte|number_format(0, ',', ' ') ~ ' %' : null"
+                :etat="tace.niveau is not null ? (tace.niveau.value == 'sous' ? 'a_surveiller' : 'sous_controle') : null" :variation="tace.niveau.libelle|default(null)"
+                :note="tace.valeur is not null ? vue.moisTace ~ ' · entité entière' ~ (tace.cibleMin is not null ? ' · cible de ' ~ tace.cibleMin.enTexte|number_format(0) ~ ' %' : '') : 'Aucun temps importé sur le mois'" />
+            <twig:CarteKpi data-tuile="conges" libelle="En congés" absence="Non disponible"
+                :valeur="connu ? (activite.congesMinimum == activite.congesMaximum ? activite.congesMaximum ~ ' pers.' : activite.congesMinimum ~ ' à ' ~ activite.congesMaximum ~ ' pers.') : null"
+                :note="connu ? 'Par semaine, de ' ~ vue.fenetreResume : 'Aucune affectation importée'" />
+            {% set besoins = r.besoins %}
+            <twig:CarteKpi data-tuile="besoins" libelle="Besoins non couverts"
+                :absence="connu ? 'Aucun besoin déclaré' : 'Non disponible'"
+                :valeur="connu and besoins.declare ? (besoins.jours.enTexte|number_format(2, ',', ' ')|replace({',00': ''}) ~ ' j') : null"
+                :etat="connu and besoins.declare ? (besoins.jours.estNul ? 'sous_controle' : 'critique') : null" :variation="connu and besoins.declare ? (besoins.jours.estNul ? 'Couvert' : 'À couvrir') : null"
+                :note="not connu ? 'Dépend des affectations importées' : (besoins.declare ? (besoins.projets == 1 ? '1 projet' : besoins.projets ~ ' projets') ~ ', de ' ~ vue.fenetreResume : 'Les chefs de projet déclarent leurs besoins sur le staffing de leur projet')" />
+        </div>
+
+        <twig:Carte :titre="connu ? vue.titreGraphique : 'Charge et capacité sur ' ~ r.horizon.libelle|lower" idTitre="titre-charge" :sousTitre="connu ? 'En nombre de personnes (5 jours par personne) · le chiffre en fin de barre est l’écart entre charge et capacité, congés déduits (− : capacité inutilisée)' : null">
+            {% if connu %}
+                <div data-ressources-graphique class="panneau--graphique" {% if graphiques_sombres() %}data-charts="dark"{% endif %}>
+                    <twig:Graphique type="barres" titre="Charge et capacité par semaine" unite="personnes" enteteCategorie="Semaine"
+                        :categories="vue.categories" :libelles="vue.categories" :series="vue.series" :annotations="vue.annotations" :complements="vue.complements" />
+                </div>
+            {% else %}
+                <p class="vide" data-ressources-graphique-vide>Non disponible : aucune affectation importée. La charge et la capacité s’affichent dès le premier import Float.</p>
+            {% endif %}
+        </twig:Carte>
+
+        <div class="page__rangee">
+            <twig:Carte titre="Personnes à traiter" idTitre="titre-personnes" :sousTitre="'Libres, sous-chargées (sous ' ~ r.seuils.sousCharge.enTexte|number_format(0) ~ ' %) ou au-dessus de ' ~ r.seuils.surcharge.enTexte|number_format(0) ~ ' % · de ' ~ vue.fenetrePersonnes">
+                {% if not connu %}
+                    <p class="vide" data-ressources-personnes-vide>Non disponible : aucune affectation importée, aucun taux de charge n’est affiché.</p>
+                {% elseif r.personnes is empty %}
+                    <p class="vide" data-ressources-personnes-vide>Aucune personne libre, sous-chargée ou au-dessus de 100 % sur ces semaines.</p>
+                {% else %}
+                    <twig:Tableau :legende="'Taux de charge par personne et par semaine, de ' ~ vue.fenetrePersonnes" data-ressources-personnes class="table-donnees--cartes">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="table-donnees__entete--gauche">Personne</th>
+                                <th scope="col" class="table-donnees__entete--gauche">Profil</th>
+                                {% for lundi in r.semainesPersonnes %}<th scope="col">S{{ lundi|date('W') }}<br><span class="sous-ligne">{{ lundi|date('d/m') }}</span></th>{% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in r.personnes %}
+                                <tr data-personne="{{ p.id }}">
+                                    <th scope="row">{{ p.nom }}</th>
+                                    <td>{{ p.profil is null ? 'Sans profil' : p.profil|libelle_profil }}</td>
+                                    {% for c in p.cellules %}
+                                        <td class="ressources__cellule ressources__cellule--{{ c.statut.value }}" data-semaine="{{ c.semaine|date('Y-m-d') }}" data-statut="{{ c.statut.value }}">
+                                            {% if c.statut.value == 'libre' %}Libre
+                                            {% elseif c.statut.value == 'conges' %}Congés
+                                            {% else %}{% if c.statut.value == 'surcharge' %}<span aria-hidden="true">▲ </span>{% endif %}{{ c.taux.enTexte|number_format(0, ',', ' ') }} %{% if c.statut.value == 'surcharge' %}<span class="sr-only"> (au-dessus de {{ r.seuils.surcharge.enTexte|number_format(0) }} %)</span>{% elseif c.statut.value == 'sous_charge' %}<span class="sr-only"> (sous {{ r.seuils.sousCharge.enTexte|number_format(0) }} %)</span>{% endif %}
+                                            {% endif %}
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </twig:Tableau>
+                {% endif %}
+            </twig:Carte>
+        </div>
+
+        <div class="page__rangee">
+            <twig:Carte titre="Jours libres et besoins par profil" idTitre="titre-profils" :sousTitre="'De ' ~ vue.fenetreResume ~ ' · le besoin est celui qui reste à couvrir'">
+                {% if not connu or r.parProfil is empty %}
+                    <p class="vide" data-ressources-profils-vide>Non disponible : aucune affectation importée. Les profils s’affichent dès le premier import Float.</p>
+                {% else %}
+                    <twig:Tableau :legende="'Jours libres et besoins par profil, de ' ~ vue.fenetreResume" data-ressources-profils class="table-donnees--cartes">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="table-donnees__entete--gauche">Profil</th>
+                                <th scope="col" class="table-donnees__entete--droite">Effectif</th>
+                                <th scope="col" class="table-donnees__entete--droite">Jours libres</th>
+                                <th scope="col" class="table-donnees__entete--droite">Besoins</th>
+                                <th scope="col" class="table-donnees__entete--droite">Écart</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for l in r.parProfil %}
+                                {% set ecart = l.ecart %}
+                                <tr data-profil="{{ l.profil }}">
+                                    <th scope="row">{{ l.profil|libelle_profil }}</th>
+                                    <td class="nombre">{{ l.effectif }}</td>
+                                    <td class="nombre">{{ l.joursLibres.enTexte|number_format(2, ',', ' ')|replace({',00': ''}) }} j</td>
+                                    <td class="nombre">{{ l.besoin.enTexte|number_format(2, ',', ' ')|replace({',00': ''}) }} j</td>
+                                    <td class="nombre" data-ecart>{{ ecart.estNegatif ? '−' ~ ecart.enTexte|trim('-')|number_format(2, ',', ' ')|replace({',00': ''}) ~ ' j manque' : '+' ~ ecart.enTexte|number_format(2, ',', ' ')|replace({',00': ''}) ~ ' j libres' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </twig:Tableau>
+                {% endif %}
+            </twig:Carte>
+
+            <twig:Carte titre="À traiter" idTitre="titre-actions" sousTitre="Lecture seule">
+                <div data-ressources-actions>
+                    {% if not connu %}
+                        <p class="vide">Rien à traiter tant que les données manquent.</p>
+                    {% elseif r.actions is empty and r.provisoires.nombre == 0 %}
+                        <p class="vide">Rien à traiter sur {{ vue.fenetreResume }} : aucun besoin à couvrir, aucune affectation provisoire.</p>
+                    {% else %}
+                        <ul class="ressources__actions">
+                            {% for action in r.actions %}
+                                <li data-action-besoin>
+                                    <strong>{{ action.projet }} : {{ action.jours.enTexte|number_format(2, ',', ' ')|replace({',00': ''}) }} {{ action.jours.enTexte == '1.00' ? 'jour' : 'jours' }} de {{ action.profil|libelle_profil }}</strong>
+                                    <span class="ressources__detail">
+                                        {% if action.libres is empty %}Aucun profil « {{ action.profil|libelle_profil }} » libre
+                                        {% else %}{% for l in action.libres %}{{ l.nom }} est libre de S{{ l.premiereSemaine }} à S{{ l.derniereSemaine }}{{ loop.last ? '' : ', ' }}{% endfor %}
+                                        {% endif %}
+                                    </span>
+                                </li>
+                            {% endfor %}
+                            {% if r.provisoires.nombre > 0 %}
+                                <li data-action-provisoires>
+                                    <strong>{{ r.provisoires.nombre }} {{ r.provisoires.nombre == 1 ? 'affectation provisoire' : 'affectations provisoires' }}</strong>
+                                    <span class="ressources__detail">À confirmer dès la semaine du {{ r.provisoires.depuis|date('d/m') }}</span>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </twig:Carte>
+        </div>
+    </div>
+{% endblock %}

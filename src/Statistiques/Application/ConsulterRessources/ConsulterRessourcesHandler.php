@@ -53,10 +53,11 @@ final readonly class ConsulterRessourcesHandler
         $lignes = $this->lecture->personnes($lundis[0], $lundis[\count($lundis) - 1], $profil);
         $seuils = $this->seuils->seuils();
         $couvertures = $this->besoins->couvertures($lundis[0], $lundis[\count($lundis) - 1], $profil);
+        /** @var non-empty-list<\DateTimeImmutable> $premiers */
         $premiers = \array_slice($lundis, 0, self::SEMAINES_RESUME);
         $semainesPersonnes = \array_slice($lundis, 0, self::SEMAINES_PERSONNES);
         $aTraiter = $this->personnesATraiter($lignes, $semainesPersonnes, $seuils);
-        $derniere = end($premiers) ?: $lundis[0];
+        $derniere = $premiers[\count($premiers) - 1];
 
         return new Ressources(
             $periode,
@@ -93,16 +94,24 @@ final readonly class ConsulterRessourcesHandler
     /** @param list<OccupationPersonneSemaine> $lignes */
     private static function semaine(\DateTimeImmutable $lundi, array $lignes): SemaineRessources
     {
-        $duJour = array_filter($lignes, static fn(OccupationPersonneSemaine $l): bool => $l->semaine == $lundi);
-        $somme = static fn(callable $jours): Quantite => array_reduce($duJour, static fn(Quantite $total, OccupationPersonneSemaine $l): Quantite => $total->plus($jours($l)), Quantite::zero());
+        $duJour = array_values(array_filter($lignes, static fn(OccupationPersonneSemaine $l): bool => $l->semaine == $lundi));
 
         return new SemaineRessources(
             $lundi,
             (int) $lundi->format('W'),
-            $somme(static fn(OccupationPersonneSemaine $l): Quantite => $l->capaciteNette()),
-            $somme(static fn(OccupationPersonneSemaine $l): Quantite => $l->ferme),
-            $somme(static fn(OccupationPersonneSemaine $l): Quantite => $l->provisoire),
+            self::somme($duJour, static fn(OccupationPersonneSemaine $l): Quantite => $l->capaciteNette()),
+            self::somme($duJour, static fn(OccupationPersonneSemaine $l): Quantite => $l->ferme),
+            self::somme($duJour, static fn(OccupationPersonneSemaine $l): Quantite => $l->provisoire),
         );
+    }
+
+    /**
+     * @param list<OccupationPersonneSemaine>              $lignes
+     * @param \Closure(OccupationPersonneSemaine): Quantite $jours
+     */
+    private static function somme(array $lignes, \Closure $jours): Quantite
+    {
+        return array_reduce($lignes, static fn(Quantite $total, OccupationPersonneSemaine $l): Quantite => $total->plus($jours($l)), Quantite::zero());
     }
 
     /**
@@ -207,7 +216,7 @@ final readonly class ConsulterRessourcesHandler
         }
         ksort($parProfil);
 
-        return array_values(array_map(static function (array $semaines, string $profil) use ($couvertures, $derniere): LigneProfil {
+        return array_map(static function (array $semaines, string $profil) use ($couvertures, $derniere): LigneProfil {
             /** @var list<OccupationPersonneSemaine> $semaines */
             $libres = array_reduce($semaines, static fn(Quantite $total, OccupationPersonneSemaine $l): Quantite => $total->plus($l->joursLibres()), Quantite::zero());
             $besoin = array_reduce(
@@ -217,6 +226,6 @@ final readonly class ConsulterRessourcesHandler
             );
 
             return new LigneProfil($profil, \count(array_unique(array_map(static fn(OccupationPersonneSemaine $l): string => $l->personneId, $semaines))), $libres, $besoin);
-        }, $parProfil, array_keys($parProfil)));
+        }, $parProfil, array_keys($parProfil));
     }
 }

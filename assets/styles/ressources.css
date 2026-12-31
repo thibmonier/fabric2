@@ -1,0 +1,52 @@
+/* Écran « Staffing et ressources » (US-046). Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.ressources__cellule {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* L'état se lit d'abord au texte (« Libre », « ▲ 125 % ») ; la teinte et le trait ne sont qu'un renfort. */
+.ressources__cellule--libre {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.ressources__cellule--conges {
+  color: var(--color-text-muted);
+  border-bottom: 2px dotted var(--mark-absence);
+}
+
+.ressources__cellule--sous_charge {
+  background: var(--color-warning-soft);
+}
+
+.ressources__cellule--surcharge {
+  background: var(--color-critical-soft);
+  font-weight: 700;
+}
+
+.ressources__actions {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ressources__actions li {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ressources__actions li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.ressources__detail {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}

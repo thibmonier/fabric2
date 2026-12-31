@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Statistiques;
 
-use App\Statistiques\Domain\RessourcesLecture;
-use App\Statistiques\Domain\StatutOccupation;
-use App\Statistiques\Domain\SeuilsOccupation;
 use App\Statistiques\Domain\Quantite;
+use App\Statistiques\Domain\RessourcesLecture;
+use App\Statistiques\Domain\SeuilsOccupation;
+use App\Statistiques\Domain\StatutOccupation;
 use App\Statistiques\Infrastructure\Doctrine\DbalRessourcesLecture;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;

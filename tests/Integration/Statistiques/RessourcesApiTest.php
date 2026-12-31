@@ -13,6 +13,10 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
+/**
+ * @phpstan-type Cellule array{debut: string, statut: string, taux: ?string}
+ * @phpstan-type Staffing array{id: string, horizon: string, profil: ?string, debut: string, fin: string, profils: list<string>, staffingConnu: bool, seuils: array{sousCharge: string, surcharge: string}, intercontrat: array{moyenne: ?string, niveau: ?string}, besoinsNonCouverts: array{declare: bool, jours: string, projets: int}, semaines: list<array{debut: string, numero: int, capacite: string, ferme: string, provisoire: string, ecart: string, ecartPersonnes: int}>, personnesATraiter: list<array{id: string, nom: string, profil: ?string, semaines: list<Cellule>}>, profilsResume: list<array{profil: string, effectif: int, joursLibres: string, besoin: string, ecart: string}>}
+ */
 // US-046 : GET /api/v1/bu/staffing?profil=&horizon= (CA-1, CA-2, CA-3, CA-4, CA-5), directeur et administrateur, erreurs RFC 9457.
 final class RessourcesApiTest extends WebTestCase
 {
@@ -159,7 +163,7 @@ final class RessourcesApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(401);
     }
 
-    /** @return array<string, mixed> */
+    /** @return Staffing */
     private function staffing(): array
     {
         $this->client->request('GET', '/api/v1/bu/staffing', server: ['HTTP_ACCEPT' => 'application/json']);
@@ -168,13 +172,13 @@ final class RessourcesApiTest extends WebTestCase
         return $this->decoder();
     }
 
-    /** @return array<string, mixed> */
+    /** @return Staffing */
     private function decoder(): array
     {
         $donnees = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($donnees);
 
-        /** @var array<string, mixed> */
+        /** @var Staffing */
         return $donnees;
     }
 

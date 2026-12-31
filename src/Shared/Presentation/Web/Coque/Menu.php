@@ -8,7 +8,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
 // Barre latérale (maquettes accueil-chef-de-projet, accueil-directeur) : les entrées suivent les droits, pas le rôle.
-// Staffing et ressources, Finance (maquette du directeur) : écrans non livrés, donc aucune entrée (pas de lien mort).
+// Finance (maquette du directeur) : écran non livré, donc aucune entrée (pas de lien mort). Staffing et ressources : directeur et administrateur.
 #[AsTwigComponent('Coque:Menu', template: 'components/Coque/Menu.html.twig')]
 final class Menu
 {
@@ -19,6 +19,7 @@ final class Menu
     private const array PRINCIPALES = [
         ['Accueil', 'accueil', 'accueil', null, ['accueil'], false, false],
         ['Projets', 'projets', 'projets', 'PROJETS_LISTER', ['projets'], false, false],
+        ['Staffing et ressources', 'staffing_ressources', 'staffing', 'BU_VOIR_STAFFING', ['staffing_ressources'], false, false],
         ['Fiche projet', 'projet_voir', 'fiche', 'PROJETS_LISTER', ['projet_voir', 'projet_historique'], true, true],
         ['Point hebdomadaire', 'projet_point_hebdo', 'point', 'PROJETS_LISTER', ['projet_point_hebdo'], true, true],
     ];

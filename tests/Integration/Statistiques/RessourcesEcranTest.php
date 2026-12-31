@@ -63,7 +63,7 @@ final class RessourcesEcranTest extends WebTestCase
         self::assertStringContainsString('125 %', $sur[2]);
         self::assertStringContainsString('au-dessus de 100 %', mb_strtolower($sur[2]), 'Le statut se lit aussi au texte, jamais à la seule couleur.');
         $conges = array_values(array_filter($lignes, static fn(array $l): bool => 'Nina Conges' === $l[0]));
-        self::assertSame('Congés', $conges[0][3]);
+        self::assertSame('Congés', $conges[0][2]);
     }
 
     public function testCA3LeFiltreDeProfilEtDHorizonSeLitDansLAdresse(): void
@@ -164,6 +164,7 @@ final class RessourcesEcranTest extends WebTestCase
     {
         $this->jeu();
         $compteur = self::getContainer()->get(CompteurRequetes::class);
+        self::assertInstanceOf(CompteurRequetes::class, $compteur);
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'dominique-dp']);
         $compteur->remettreAZero();
 
