@@ -16,7 +16,7 @@ final class Menu
     /**
      * [libellé, route, icône, droit requis (null : tous), routes qui activent l'entrée, réservée au profil sans DECISIONS_VOIR (le chef de projet), route d'un projet].
      * Une entrée « de projet » ouvre le dernier projet consulté, la liste des projets à défaut ; « Point hebdomadaire » ouvre le projet à faire
-     * (US-042), jamais la liste des projets.
+     * (US-042) ; sans aucun projet dans le périmètre, la liste des projets reste la seule page utile (état vide).
      */
     private const array PRINCIPALES = [
         ['Accueil', 'accueil', 'accueil', null, ['accueil'], false, false],
@@ -59,9 +59,6 @@ final class Menu
                 continue;
             }
             $projet = $deProjet ? $this->projetDe($route) : null;
-            if ($deProjet && null === $projet && 'projet_point_hebdo' === $route) {
-                continue;
-            }
             $entrees[] = new EntreeMenu($libelle, null === $projet && $deProjet ? 'projets' : $route, $icone, \in_array($this->routeCourante, $routesActives, true), null === $projet ? [] : ['id' => $projet]);
         }
 

@@ -81,11 +81,15 @@ final class JeuDemoRealisteTest extends KernelTestCase
         self::assertSame(1, $compte($camille, 'rouge'), 'Camille : un projet critique.');
         self::assertGreaterThanOrEqual(1, $compte($camille, 'orange'), 'Camille : au moins un projet à surveiller.');
         self::assertLessThanOrEqual(2, $compte($camille, 'orange'), 'Camille : deux projets à surveiller au plus.');
-        self::assertGreaterThanOrEqual(1, $compte($camille, 'vert'), 'Camille : un projet sous contrôle.');
+        // US-042 : Camille n'a plus de point cette semaine (démonstration du formulaire vide) ; à partir du jeudi l'alerte « point manquant » passe son projet
+        // sans autre alerte à surveiller. Un projet sous contrôle n'est donc attendu que du lundi au mercredi.
+        $jeudiOuApres = (int) (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('N') >= 4;
+        self::assertGreaterThanOrEqual($jeudiOuApres ? 0 : 1, $compte($camille, 'vert'), 'Camille : un projet sous contrôle.');
         self::assertGreaterThanOrEqual(2, $compte($tous, 'rouge'), 'Directeur : deux à trois projets critiques.');
         self::assertLessThanOrEqual(3, $compte($tous, 'rouge'), 'Directeur : deux à trois projets critiques.');
         self::assertGreaterThanOrEqual(2, $compte($tous, 'orange'), 'Directeur : quelques projets à surveiller.');
-        self::assertGreaterThanOrEqual($compte($tous, 'rouge') + $compte($tous, 'orange'), $compte($tous, 'vert'), 'Directeur : au moins la moitié des projets est verte.');
+        // Même raison que pour Camille : jusqu'à deux projets sans point (alerte du jeudi) glissent du vert à l'orange, soit presque la moitié verte.
+        self::assertGreaterThanOrEqual($compte($tous, 'rouge') + $compte($tous, 'orange') - ($jeudiOuApres ? 2 : 0), $compte($tous, 'vert'), 'Directeur : au moins la moitié des projets est verte.');
     }
 
     public function testLesCourbesOntHuitSemainesDHistoriqueDeTempsDeResteAFaireEtDeFaits(): void

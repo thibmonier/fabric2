@@ -61,11 +61,12 @@ final class MenuTest extends TestCase
         self::assertSame(0, $designe->appels);
     }
 
-    public function testSansProjetDansLePerimetreLEntreePointHebdomadaireEstAbsente(): void
+    // Périmètre vide : aucun point à ouvrir, la liste des projets (état vide) reste la seule page utile.
+    public function testSansProjetDansLePerimetreLEntreePointHebdomadaireOuvreLaListe(): void
     {
         $entrees = $this->menu(['PROJETS_LISTER'], 'accueil', null, null)->entrees();
 
-        self::assertSame(['Accueil', 'Projets', 'Fiche projet'], $this->libelles($entrees));
+        self::assertSame('projets', $entrees[3]->route);
     }
 
     public function testUnAdministrateurVoitImportsEtCorrespondancesDansLaSectionAdministration(): void
