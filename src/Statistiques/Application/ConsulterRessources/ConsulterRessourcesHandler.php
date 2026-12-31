@@ -10,7 +10,7 @@ use App\Shared\Domain\Horloge;
 use App\Statistiques\Application\ActiviteQuatreSemaines\ConsulterActiviteHandler;
 use App\Statistiques\Application\ChiffresBu\ChiffreBu;
 use App\Statistiques\Application\ChiffresBu\ChiffresBuHandler;
-use App\Statistiques\Application\ChiffresBu\IndicateurBu;
+use App\Statistiques\Application\ChiffresBu\Indicateurs\Tace;
 use App\Statistiques\Domain\BesoinsLecture;
 use App\Statistiques\Domain\LigneCouverture;
 use App\Statistiques\Domain\OccupationPersonneSemaine;
@@ -88,7 +88,7 @@ final readonly class ConsulterRessourcesHandler
 
     private function tace(): ?ChiffreBu
     {
-        return array_find(($this->chiffres)()->chiffres, static fn(ChiffreBu $c): bool => IndicateurBu::Tace->value === $c->code);
+        return array_find(($this->chiffres)()->chiffres, static fn(ChiffreBu $c): bool => new Tace()->code() === $c->code);
     }
 
     /** @param list<OccupationPersonneSemaine> $lignes */

@@ -16,6 +16,7 @@ use App\Tests\Support\Statistiques\ActiviteEnMemoire;
 use App\Tests\Support\Statistiques\BesoinsEnMemoire;
 use App\Tests\Support\Statistiques\ChiffresBuEnMemoire;
 use App\Tests\Support\Statistiques\CiblesBuEnMemoire;
+use App\Tests\Support\Statistiques\IndicateursStandard;
 use App\Tests\Support\Statistiques\MasquageEnMemoire;
 use App\Tests\Support\Statistiques\RessourcesEnMemoire;
 use App\Tests\Support\Statistiques\SeuilsIntercontratEnMemoire;
@@ -240,7 +241,7 @@ final class ConsulterRessourcesHandlerTest extends TestCase
     {
         $horloge = new HorlogeFixe();
         $activite = new ConsulterActiviteHandler($this->activite, new SeuilsIntercontratEnMemoire(), $horloge);
-        $chiffres = new ChiffresBuHandler(new ChiffresBuEnMemoire(), CiblesBuEnMemoire::parDefaut(), new MasquageEnMemoire(Role::Directeur), $horloge);
+        $chiffres = new ChiffresBuHandler(new ChiffresBuEnMemoire(), CiblesBuEnMemoire::parDefaut(), new MasquageEnMemoire(Role::Directeur), $horloge, IndicateursStandard::registre());
 
         return (new ConsulterRessourcesHandler($this->ressources, $this->besoins, new SeuilsOccupationEnMemoire(), $activite, $chiffres, $horloge))($horizon, $profil);
     }
