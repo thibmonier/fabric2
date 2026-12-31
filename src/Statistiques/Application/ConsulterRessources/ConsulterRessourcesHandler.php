@@ -63,7 +63,7 @@ final readonly class ConsulterRessourcesHandler
             $periode,
             $profil,
             $profils,
-            array_any($lignes, static fn(OccupationPersonneSemaine $l): bool => !$l->affecte()->estNul()),
+            $this->lecture->affectationsConnues($lundis[0], $lundis[\count($lundis) - 1]),
             array_map(fn(\DateTimeImmutable $lundi): SemaineRessources => self::semaine($lundi, $lignes), $lundis),
             ($this->activite)(self::SEMAINES_RESUME, $profil),
             $this->tace(),

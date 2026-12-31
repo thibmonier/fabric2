@@ -30,6 +30,11 @@ final class RessourcesEnMemoire implements RessourcesLecture
         return array_values(array_filter($this->lignes, static fn(OccupationPersonneSemaine $l): bool => $l->semaine >= $debut && $l->semaine <= $fin && (null === $profil || $l->profil === $profil)));
     }
 
+    public function affectationsConnues(\DateTimeImmutable $debut, \DateTimeImmutable $fin): bool
+    {
+        return array_any($this->lignes, static fn(OccupationPersonneSemaine $l): bool => $l->semaine >= $debut && $l->semaine <= $fin && !$l->affecte()->estNul());
+    }
+
     public function profils(): array
     {
         $profils = array_unique(array_filter(array_map(static fn(OccupationPersonneSemaine $l): ?string => $l->profil, $this->lignes)));

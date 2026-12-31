@@ -62,6 +62,11 @@ final readonly class DbalRessourcesLecture implements RessourcesLecture
         ), $lignes);
     }
 
+    public function affectationsConnues(\DateTimeImmutable $debut, \DateTimeImmutable $fin): bool
+    {
+        return (bool) $this->connexion->fetchOne('SELECT EXISTS (SELECT 1 FROM affectation WHERE semaine BETWEEN CAST(:debut AS date) AND CAST(:fin AS date))', ['debut' => $debut->format('Y-m-d'), 'fin' => $fin->format('Y-m-d')]);
+    }
+
     public function profils(): array
     {
         /** @var list<string> $profils */

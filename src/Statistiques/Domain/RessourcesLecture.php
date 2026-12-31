@@ -17,6 +17,9 @@ interface RessourcesLecture
      */
     public function personnes(\DateTimeImmutable $debut, \DateTimeImmutable $fin, ?string $profil = null): array;
 
+    /** Vrai si au moins une affectation existe sur la plage (tous profils) : sans elle, le staffing n'est sans doute pas importé et aucun taux ne s'affiche. */
+    public function affectationsConnues(\DateTimeImmutable $debut, \DateTimeImmutable $fin): bool;
+
     /** @return list<string> codes des profils des personnes facturables, triés */
     public function profils(): array;
 }

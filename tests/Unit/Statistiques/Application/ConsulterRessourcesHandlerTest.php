@@ -129,6 +129,17 @@ final class ConsulterRessourcesHandlerTest extends TestCase
         self::assertNull($ressources->activite->moyenne(), 'Jamais un 100 % inventé.');
     }
 
+    public function testLeStaffingResteConnuQuandLeProfilFiltreNAAucuneAffectation(): void
+    {
+        $this->personne('Julie', 'dev_back', '2027-01-04', ferme: '5');
+        $this->personne('Paul', 'qa', '2027-01-04');
+
+        $ressources = $this->consulter(profil: 'qa');
+
+        self::assertTrue($ressources->staffingConnu, 'L\'import existe : le QA est simplement libre, ce n\'est pas une donnée absente.');
+        self::assertSame('0.00', $ressources->semaines[0]->ferme->enTexte());
+    }
+
     public function testLesJoursLibresEtLesBesoinsParProfilSurQuatreSemaines(): void
     {
         foreach (['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25'] as $lundi) {

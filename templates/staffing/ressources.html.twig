@@ -35,7 +35,7 @@
             <twig:CarteKpi data-tuile="intercontrat" libelle="Intercontrat" absence="Non disponible"
                 :valeur="connu and moyenne is not null ? a.pourcent(moyenne) : null"
                 :etat="moyenne is not null ? a.etat(moyenne.niveau(activite.seuils)) : null" :variation="moyenne is not null ? moyenne.niveau(activite.seuils).libelle : null"
-                :note="connu and moyenne is not null ? 'Moyenne ' ~ vue.fenetreResume ~ ' · critique à ' ~ activite.seuils.rouge.enTexte|number_format(0) ~ ' %' : 'Aucune affectation importée'" />
+                :note="connu and moyenne is not null ? 'Moyenne ' ~ vue.fenetreResume ~ ' · critique à ' ~ activite.seuils.rouge.enTexte|number_format(0) ~ ' %' : (connu ? 'Aucune affectation de ce profil sur ' ~ vue.fenetreResume : 'Aucune affectation importée')" />
             {% set tace = r.tace %}
             <twig:CarteKpi data-tuile="tace" libelle="Taux d’activité (TACE)" absence="Non disponible"
                 :valeur="tace.valeur is not null ? tace.valeur.enTexte|number_format(0, ',', ' ') ~ ' %' : null"

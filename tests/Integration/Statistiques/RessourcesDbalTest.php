@@ -64,6 +64,15 @@ final class RessourcesDbalTest extends KernelTestCase
         self::assertSame(['dev_back', 'qa'], $this->lecture()->profils(), 'Ni le profil vide ni celui d\'une personne non facturable.');
     }
 
+    public function testLesAffectationsSontConnuesSeulementSiUneExisteSurLaPlage(): void
+    {
+        $projet = $this->base->creerProjet();
+        $this->base->ajouterAffectation($projet, $this->base->creerCollaborateur('qa'), '2027-01-11', '2');
+
+        self::assertTrue($this->lecture()->affectationsConnues(new \DateTimeImmutable('2027-01-04'), new \DateTimeImmutable('2027-01-25')));
+        self::assertFalse($this->lecture()->affectationsConnues(new \DateTimeImmutable('2027-02-01'), new \DateTimeImmutable('2027-02-22')));
+    }
+
     public function testAucunMotifDAbsenceNEstLu(): void
     {
         self::assertSame(
