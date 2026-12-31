@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -61,6 +62,6 @@ final class FicheEnteteJalonEcranTest extends WebTestCase
 
     private static function jour(string $decalage): string
     {
-        return (new \DateTimeImmutable('today ' . $decalage))->format('Y-m-d');
+        return (HorlogeFigee::relatif('today ' . $decalage))->format('Y-m-d');
     }
 }

@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Parite;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -103,8 +104,8 @@ final class AccueilPariteTest extends WebTestCase
     {
         $this->connexion->insert('note', [
             'id' => Uuid::v7()->toRfc4122(), 'projet_id' => $projet, 'type' => 'action', 'contenu' => $contenu, 'auteur' => 'camille-cp',
-            'cree_le' => (new \DateTimeImmutable('-20 days'))->format('Y-m-d\TH:i:sP'), 'responsable' => 'camille-cp',
-            'echeance' => (new \DateTimeImmutable($echeance, new \DateTimeZone('Europe/Paris')))->format('Y-m-d'),
+            'cree_le' => (HorlogeFigee::relatif('-20 days'))->format('Y-m-d\TH:i:sP'), 'responsable' => 'camille-cp',
+            'echeance' => HorlogeFigee::relatif($echeance)->format('Y-m-d'),
         ]);
     }
 

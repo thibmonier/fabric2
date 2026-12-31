@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Integration;
 use App\Integration\Infrastructure\Fixtures\JeuFictifFixtures;
 use App\Integration\Infrastructure\Fixtures\PointsHebdoFixtures;
 use App\Integration\Infrastructure\Fixtures\SourcesFixtures;
+use App\Tests\Support\HorlogeFigee;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -52,7 +53,7 @@ final class PointsHebdoFixturesTest extends KernelTestCase
 
     private function nombreDePoints(string $filtre, int $semainesEnArriere): int
     {
-        $lundi = (new \DateTimeImmutable('monday this week', new \DateTimeZone('Europe/Paris')))->modify(\sprintf('-%d weeks', $semainesEnArriere))->format('Y-m-d');
+        $lundi = (HorlogeFigee::relatif('monday this week'))->modify(\sprintf('-%d weeks', $semainesEnArriere))->format('Y-m-d');
         $nombre = $this->connexion()->fetchOne("SELECT COUNT(*) FROM point_hebdo h JOIN projet p ON p.id = h.projet_id WHERE h.semaine = :s AND $filtre", ['s' => $lundi]);
 
         return \is_int($nombre) ? $nombre : 0;

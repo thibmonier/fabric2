@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -107,7 +108,7 @@ final class ArbitragesApiTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $arbitrage = $this->corps();
         self::assertSame(['tranchee', 2, 'Après la recette', 'dominique-dp'], [$arbitrage['statut'], $arbitrage['optionRetenue'], $arbitrage['reponse'], $arbitrage['reponduPar']]);
-        self::assertEqualsWithDelta(time(), (new \DateTimeImmutable(self::texte($arbitrage['reponduLe'])))->getTimestamp(), 30);
+        self::assertEqualsWithDelta(HorlogeFigee::instant()->getTimestamp(), (new \DateTimeImmutable(self::texte($arbitrage['reponduLe'])))->getTimestamp(), 30);
     }
 
     public function testUneReponseDuChefDeProjetRepond403(): void

@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -88,7 +89,7 @@ final class SanteEcranTest extends WebTestCase
 
     private function ecrireSante(string $projet, string $sante): void
     {
-        $jour = (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('Y-m-d');
+        $jour = (HorlogeFigee::relatif('now'))->format('Y-m-d');
         self::getContainer()->get(Connection::class)->executeStatement(
             "INSERT INTO fait_quotidien_projet (projet_id, jour, consomme_jours, raf_jours, statut_calcule, sante_calculee) VALUES (:p, :j, 0, NULL, 'raf_incomplet', :s)",
             ['p' => $projet, 'j' => $jour, 's' => $sante],

@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Projet;
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
 use App\Projet\Infrastructure\Ia\AssistantRedactionSimule;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -90,7 +91,7 @@ final class SyntheseApiTest extends WebTestCase
         $projet = $this->base->creerProjet();
         $this->ouvrirSession('camille-cp');
         for ($i = 0; $i < 20; ++$i) {
-            $this->connexion->insert('appel_ia', ['id' => \Symfony\Component\Uid\Uuid::v7()->toRfc4122(), 'profil' => 'camille-cp', 'appele_le' => (new \DateTimeImmutable())->format('c'), 'taille_entree' => 10, 'duree_ms' => 1, 'resultat' => 'ok']);
+            $this->connexion->insert('appel_ia', ['id' => \Symfony\Component\Uid\Uuid::v7()->toRfc4122(), 'profil' => 'camille-cp', 'appele_le' => (HorlogeFigee::instant())->format('c'), 'taille_entree' => 10, 'duree_ms' => 1, 'resultat' => 'ok']);
         }
 
         $this->demander($projet, []);

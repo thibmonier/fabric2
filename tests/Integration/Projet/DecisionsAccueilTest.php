@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -187,7 +188,7 @@ final class DecisionsAccueilTest extends WebTestCase
     private function projet(string $sante): string
     {
         $projet = $this->base->creerProjet('camille-cp', '100000', '100');
-        $jour = (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('Y-m-d');
+        $jour = (HorlogeFigee::relatif('now'))->format('Y-m-d');
         $this->connexion->executeStatement(
             "INSERT INTO fait_quotidien_projet (projet_id, jour, consomme_jours, raf_jours, statut_calcule, sante_calculee) VALUES (:p, :j, 0, NULL, 'raf_incomplet', :s)",
             ['p' => $projet, 'j' => $jour, 's' => $sante],
@@ -202,12 +203,12 @@ final class DecisionsAccueilTest extends WebTestCase
         $this->connexion->insert('point_hebdo', [
             'id' => $id,
             'projet_id' => $projet,
-            'semaine' => (new \DateTimeImmutable('monday this week', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'),
+            'semaine' => (HorlogeFigee::relatif('monday this week'))->format('Y-m-d'),
             'synthese' => $synthese,
             'statut_global' => 'rouge',
             'statut_affiche' => 'rouge',
             'saisi_par' => 'camille-cp',
-            'saisi_le' => (new \DateTimeImmutable('now'))->format('Y-m-d\TH:i:sP'),
+            'saisi_le' => (HorlogeFigee::relatif('now'))->format('Y-m-d\TH:i:sP'),
         ]);
         foreach (['delais', 'perimetre_qualite', 'budget', 'relation_client'] as $axe) {
             $this->connexion->insert('cotation', ['id' => Uuid::v7()->toRfc4122(), 'point_hebdo_id' => $id, 'axe' => $axe, 'niveau' => 'vert', 'tendance' => 'stable']);
@@ -218,7 +219,7 @@ final class DecisionsAccueilTest extends WebTestCase
     private function arbitrage(string $projet, string $cause, string $decalage, array $options = ['Oui', 'Non']): string
     {
         $id = Uuid::v7()->toRfc4122();
-        $this->connexion->insert('arbitrage', ['id' => $id, 'projet_id' => $projet, 'cause' => $cause, 'options' => json_encode($options, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), 'echeance' => (new \DateTimeImmutable('today', new \DateTimeZone('Europe/Paris')))->modify($decalage)->format('Y-m-d'), 'statut' => 'ouverte', 'demande_par' => 'camille-cp', 'demande_le' => (new \DateTimeImmutable('-1 day'))->format('Y-m-d H:i:sP')]);
+        $this->connexion->insert('arbitrage', ['id' => $id, 'projet_id' => $projet, 'cause' => $cause, 'options' => json_encode($options, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), 'echeance' => (HorlogeFigee::relatif('today'))->modify($decalage)->format('Y-m-d'), 'statut' => 'ouverte', 'demande_par' => 'camille-cp', 'demande_le' => (HorlogeFigee::relatif('-1 day'))->format('Y-m-d H:i:sP')]);
 
         return $id;
     }

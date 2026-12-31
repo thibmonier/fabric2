@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Parite;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use App\Tests\Support\Projet\ComposantLive;
 use Doctrine\DBAL\Connection;
@@ -54,7 +55,7 @@ final class SynthesePariteTest extends WebTestCase
     public function testLePlafondEstRefuseParLesDeuxCanaux(): void
     {
         for ($i = 0; $i < 20; ++$i) {
-            $this->connexion->insert('appel_ia', ['id' => Uuid::v7()->toRfc4122(), 'profil' => 'camille-cp', 'appele_le' => (new \DateTimeImmutable())->format('c'), 'taille_entree' => 10, 'duree_ms' => 1, 'resultat' => 'ok']);
+            $this->connexion->insert('appel_ia', ['id' => Uuid::v7()->toRfc4122(), 'profil' => 'camille-cp', 'appele_le' => (HorlogeFigee::instant())->format('c'), 'taille_entree' => 10, 'duree_ms' => 1, 'resultat' => 'ok']);
         }
 
         $this->api();

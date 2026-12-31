@@ -74,3 +74,8 @@ services:
         class: Doctrine\DBAL\Logging\Middleware
         arguments: ['@App\Tests\Support\CompteurRequetes']
         tags: ['doctrine.middleware']
+
+    # Horloge figée : aucun test ne dépend du jour réel (règle 07). Voir HorlogeFigee pour la date et la façon de la changer.
+    App\Tests\Support\HorlogeFigee: ~
+    App\Shared\Domain\Horloge:
+        alias: App\Tests\Support\HorlogeFigee

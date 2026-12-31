@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -48,7 +49,7 @@ final class ResteAFaireApiTest extends WebTestCase
         self::assertSame('Reprise du périmètre', $saisie['commentaire']);
         self::assertSame($lot, $saisie['lotId']);
         self::assertIsString($saisie['saisiLe']);
-        self::assertEqualsWithDelta(time(), (new \DateTimeImmutable((string) $saisie['saisiLe']))->getTimestamp(), 30);
+        self::assertEqualsWithDelta(HorlogeFigee::instant()->getTimestamp(), (new \DateTimeImmutable((string) $saisie['saisiLe']))->getTimestamp(), 30);
         $indicateurs = $this->lireIndicateurs($projet);
         self::assertSame('12.50', $indicateurs['resteAFaire']['jours']);
         self::assertSame('110.50', $indicateurs['atterrissage']['jours']);
