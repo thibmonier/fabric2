@@ -28,6 +28,28 @@ Fonctionnalité: Écran Finance du directeur
     Alors sur la finance, le graphique "ca" compte 12 mois
     Et sur la finance, le graphique "echeancier" compte 12 mois
 
+  Scénario: Les graphiques sont des colonnes posées sur la carte, avec l'alternative accessible repliée
+    Soit je suis connecté avec le profil "Dominique"
+    Et sur la finance, un projet de 100000 € a produit 20 jours le mois dernier et facturé 12000 €
+    Quand sur la finance, j'ouvre l'écran
+    Alors sur la finance, le graphique "ca" est en colonnes sur la carte, alternative repliée
+    Et sur la finance, le graphique "echeancier" est en colonnes sur la carte, alternative repliée
+    Et sur la finance, le graphique "ca" repère les mois sous la cible
+
+  Scénario: Le lien « Réinitialiser » n'apparaît que lorsqu'un filtre est actif
+    Soit je suis connecté avec le profil "Dominique"
+    Et sur la finance, un projet de 100000 € a produit 20 jours le mois dernier et facturé 12000 €
+    Quand sur la finance, j'ouvre l'écran
+    Alors sur la finance, le bouton de réinitialisation est "masqué"
+    Quand sur la finance, j'ouvre l'écran avec "?periode=trimestre"
+    Alors sur la finance, le bouton de réinitialisation est "visible"
+
+  Scénario: Le statut de marge s'écrit avec sa pastille
+    Soit je suis connecté avec le profil "Dominique"
+    Et sur la finance, un projet de 100000 € a produit 20 jours le mois dernier et facturé 12000 €
+    Quand sur la finance, j'ouvre l'écran
+    Alors sur la finance, le statut du premier projet commence par "●"
+
   Scénario: CA-3 Le tableau renvoie chaque ligne vers la fiche projet et donne la marge perdue totale
     Soit je suis connecté avec le profil "Dominique"
     Et sur la finance, un projet de 100000 € a produit 20 jours le mois dernier et facturé 12000 €

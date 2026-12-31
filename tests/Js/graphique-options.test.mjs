@@ -263,3 +263,40 @@ test('surface « carte » : fond transparent pour les lignes et les barres, la c
   assert.equal(construireOptions({ ...barres, transparent: true }, couleurs).backgroundColor, 'transparent');
   assert.equal(construireOptions(donnees, couleurs).backgroundColor, '#FFFFFF');
 });
+
+// Écarts maquette du sprint 7 (US-048) : bande de cible derrière les colonnes, ▲ au-dessus des mois sous la cible, sans trait de capacité.
+const colonnesCible = {
+  type: 'colonnes',
+  titre: 'CA produit par mois',
+  unite: 'k€',
+  categories: ['janv. 26', 'févr. 26'],
+  annotations: ['▲', ''],
+  bande: { nom: 'Cible de 240 à 320 k€', jeton: '--chart-3', min: 240, max: 320 },
+  series: [{ nom: 'CA produit', jeton: '--chart-1', valeurs: [200, 260] }],
+};
+
+test('colonnes : la bande de cible est une zone entre le minimum et le maximum, nommée dans la légende', () => {
+  const options = construireOptions(colonnesCible, couleursColonnes);
+  const bande = options.series.find((serie) => serie.name === 'Cible de 240 à 320 k€');
+
+  assert.ok(bande, 'une série porte la bande');
+  assert.deepEqual(bande.markArea.data[0].map((borne) => borne.yAxis), [240, 320]);
+  assert.ok(options.legend.data.includes('Cible de 240 à 320 k€'));
+  assert.equal(bande.markArea.itemStyle.color, '#0F9D8A');
+});
+
+test('colonnes : sans capacité, les annotations s\'écrivent au-dessus des colonnes (▲ sous la cible)', () => {
+  const options = construireOptions(colonnesCible, couleursColonnes);
+  const reperes = options.series.find((serie) => serie.name === 'Repères');
+
+  assert.deepEqual(reperes.data, [200, 260]);
+  assert.equal(reperes.label.formatter({ dataIndex: 0 }), '▲');
+  assert.equal(reperes.label.formatter({ dataIndex: 1 }), '');
+  assert.ok(!options.legend.data.includes('Repères'), 'repères jamais dans la légende');
+});
+
+test('colonnes : sans bande ni annotation, aucune série en plus', () => {
+  const options = construireOptions({ ...colonnesCible, bande: undefined, annotations: [] }, couleursColonnes);
+
+  assert.equal(options.series.length, 1);
+});
