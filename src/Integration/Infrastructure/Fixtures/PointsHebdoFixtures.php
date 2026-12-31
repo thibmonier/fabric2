@@ -24,12 +24,10 @@ final class PointsHebdoFixtures extends Fixture implements DependentFixtureInter
     private const array AXES = ['delais', 'perimetre_qualite', 'budget', 'relation_client'];
     /** @var list<array{string, int, string, string, string}> projet, semaines en arrière, statut, synthèse, niveau des axes */
     private const array POINTS = [
-        // Cette semaine : un critique analysé avec ses options, un autre critique analysé, deux à surveiller, les projets sous contrôle à jour.
-        ['PRJ-003', 0, 'rouge', 'La recette usager dépasse le budget révisé : la reprise des données est plus longue que prévu. Deux options sont à l\'étude, à trancher.', 'rouge'],
+        // Cette semaine : un critique analysé, un projet à surveiller analysé, les projets sous contrôle à jour. Aucun point cette semaine pour les trois
+        // projets de Camille (PRJ-001 à PRJ-003) : la démonstration du point hebdomadaire part d'un formulaire vide (US-042) ; leurs points des semaines passées restent.
         ['PRJ-011', 0, 'rouge', 'Les demandes hors périmètre s\'accumulent depuis la conception : un avenant est à proposer au client, ou le surcoût sera absorbé.', 'rouge'],
-        ['PRJ-002', 0, 'orange', 'La version bêta est tenue, mais la reprise des données consomme plus que prévu ; atterrissage à surveiller.', 'orange'],
         ['PRJ-005', 0, 'orange', 'La recette révèle des anomalies sur le parcours de réservation ; le reste à faire a été revu avec l\'équipe.', 'orange'],
-        ['PRJ-001', 0, 'vert', 'Rien à signaler : le projet suit son planning.', 'vert'],
         ['PRJ-004', 0, 'vert', 'Livraison du lot 2 conforme au planning.', 'vert'],
         ['PRJ-006', 0, 'vert', 'Préparation de la recette de jalon, sans écart.', 'vert'],
         ['PRJ-007', 0, 'vert', 'La version 2.4 est prête ; recette prévue la semaine prochaine.', 'vert'],
