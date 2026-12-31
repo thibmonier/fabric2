@@ -20,6 +20,7 @@
             <twig:Badge etat="neutre" :libelle="'Mois : ' ~ vue.tendance.libellesMois|last ~ (aDate ? ', à date au ' ~ donnees.fin|date('d/m') : '')" />
         </div>
         {% if c.masque %}<p class="aide" data-chiffre-masque>{{ c.masque }}</p>{% endif %}
+        {% if c.sousLigne %}<p class="chiffre-bu__sous-ligne" data-chiffre-sous-ligne>{{ c.sousLigne.texte }}</p>{% endif %}
 
         <div class="page__rangee chiffre-bu__colonnes">
             <twig:Carte titre="Tendance sur 6 mois" idTitre="titre-tendance" :sousTitre="vue.tendance.libellesMois|first ~ ' à ' ~ vue.tendance.libellesMois|last ~ ' · le dernier point est le mois' ~ (aDate ? ' en cours, à date' : '')" class="chiffre-bu__tendance">
