@@ -6,13 +6,11 @@ namespace App\Tests\Integration\Projet;
 
 use App\Projet\Domain\Ia\JournalAppelsIa;
 use App\Projet\Infrastructure\Ia\DbalJournalAppelsIa;
-use App\Projet\Infrastructure\Ia\DbalPersonnesConnues;
-use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
-// US-025 : journal appel_ia (sans contenu, plafond du jour par profil) et personnes connues, sur PostgreSQL réel.
+// US-025 : journal appel_ia (sans contenu, plafond du jour par profil), sur PostgreSQL réel.
 final class DbalIaTest extends KernelTestCase
 {
     use ResetDatabase;
@@ -71,16 +69,6 @@ final class DbalIaTest extends KernelTestCase
 
         sort($noms);
         self::assertSame(['appele_le', 'duree_ms', 'id', 'profil', 'resultat', 'taille_entree'], $noms);
-    }
-
-    public function testLesPersonnesConnuesSontLesCollaborateursParNomAffiche(): void
-    {
-        $base = new BaseProjets($this->connexion());
-        $base->ajouterTemps($base->creerProjet(), null, '2026-12-01', '1');
-
-        $noms = (new DbalPersonnesConnues($this->connexion()))->noms();
-
-        self::assertSame('COL1', $noms['Collaborateur 1'] ?? null);
     }
 
     private function journal(): JournalAppelsIa
