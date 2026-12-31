@@ -43,7 +43,8 @@ final class StaffingEcranTest extends WebTestCase
         self::assertCount(8, $page->filter('[data-staffing] thead th[data-semaine]'));
         $ligne = $page->filter('[data-staffing] tr[data-personne]');
         self::assertCount(1, $ligne);
-        self::assertStringContainsString('dev_back', $ligne->filter('th')->text());
+        self::assertStringContainsString('Dév. back', $ligne->filter('th')->text());
+        self::assertStringNotContainsString('dev_back', $ligne->filter('th')->text(), 'Le libellé du profil, jamais son code.');
         self::assertSame('5 j ferme', $this->texte($ligne->filter('td[data-cellule]')->eq(0)));
         self::assertSame('5,5 j ferme', $this->texte($ligne->filter('td[data-cellule]')->eq(1)));
         self::assertSame('10,5 j', $this->texte($ligne->filter('[data-total-personne]')));
@@ -142,6 +143,45 @@ final class StaffingEcranTest extends WebTestCase
         self::assertCount(\count($api['personnes']), $page->filter('[data-staffing] tr[data-personne]'));
         self::assertSame('7,5 j', $this->texte($page->filter('[data-total-personne]')));
         self::assertSame('7.50', $api['personnes'][0]['totalAffecte']);
+    }
+
+    public function testLeMenuMarqueStaffingCommeEntreeActiveSousLaFicheProjet(): void
+    {
+        $page = $this->ouvrir($this->base->creerProjet());
+
+        $actif = $page->filter('nav[aria-label="Navigation principale"] a[aria-current=page]');
+        self::assertCount(1, $actif);
+        self::assertSame('Staffing', $this->texte($actif));
+        self::assertSame('Fiche projet', $this->texte($page->filter('nav[aria-label="Navigation principale"] [data-menu-section=principale] li a')->eq(2)));
+    }
+
+    public function testLEnteteReprendLeFilDArianeLeTitreLeSousTitreEtLeBoutonDeDeclaration(): void
+    {
+        $projet = $this->base->creerProjet();
+        $this->base->ajouterAffectation($projet, $this->base->creerCollaborateur('dev_back'), self::lundi(0), '5');
+
+        $page = $this->ouvrir($projet);
+
+        $fil = $page->filter('nav[aria-label="Fil d’Ariane"]');
+        self::assertSame('Projets › Projet 1 › Staffing', $this->texte($fil));
+        self::assertCount(1, $fil->filter('a[data-retour-fiche]'));
+        self::assertSame('Staffing du Projet 1', $this->texte($page->filter('h1')));
+        self::assertStringContainsString('Forfait', $this->texte($page->filter('.titre-page__sous-titre')));
+        self::assertStringContainsString('huit semaines, du lundi', $this->texte($page->filter('.titre-page__sous-titre')));
+        $bouton = $page->filter('.titre-page__actions a[href="#titre-declaration-besoin"]');
+        self::assertSame('Déclarer un besoin', trim(str_replace('+', '', $this->texte($bouton))));
+    }
+
+    public function testLesProfilsDesTableauxPortentLeurLibelleJamaisLeCode(): void
+    {
+        $projet = $this->base->creerProjet();
+        $this->base->ajouterAffectation($projet, $this->base->creerCollaborateur('chef-de-projet'), self::lundi(0), '2.5');
+
+        $page = $this->ouvrir($projet);
+
+        self::assertSame('Chef de projet', $this->texte($page->filter('[data-staffing-profils] tr[data-profil] th')));
+        self::assertStringContainsString('Chef de projet', $this->texte($page->filter('[data-staffing] tr[data-personne] th')));
+        self::assertStringNotContainsString('chef-de-projet', (string) $this->client->getResponse()->getContent());
     }
 
     private function ouvrir(string $projet): Crawler

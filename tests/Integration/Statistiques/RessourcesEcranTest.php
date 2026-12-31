@@ -148,6 +148,83 @@ final class RessourcesEcranTest extends WebTestCase
         self::assertStringContainsString('affectation provisoire', $actions);
     }
 
+    public function testLeGraphiqueEstEnColonnesSurLaSurfaceDeLaCarteSansFondBlanc(): void
+    {
+        $this->jeu();
+
+        $this->ouvrir('dominique-dp', '/staffing');
+
+        $page = $this->client->getCrawler();
+        $options = (string) $page->filter('[data-ressources-graphique] [data-controller=graphique]')->attr('data-graphique-options-value');
+        self::assertStringContainsString('"type":"colonnes"', $options, 'Colonnes verticales empilées par semaine, comme la maquette.');
+        self::assertStringContainsString('"capacite":', $options);
+        self::assertCount(1, $page->filter('[data-ressources-graphique][data-charts=dark]'), 'En thème sombre, les jetons sombres des graphiques s\'appliquent à la carte.');
+        self::assertCount(0, $page->filter('[data-ressources-graphique].panneau--graphique'), 'Aucune surface blanche posée sur la carte.');
+    }
+
+    public function testLeTableauDeDonneesDuGraphiqueResteUneAlternativeReplieeSousLeGraphique(): void
+    {
+        $this->jeu();
+
+        $this->ouvrir('dominique-dp', '/staffing');
+
+        $details = $this->client->getCrawler()->filter('[data-ressources-graphique] details[data-graphique-tableau]');
+        self::assertCount(1, $details);
+        self::assertCount(12, $details->filter('tbody tr'), 'L\'alternative accessible garde toutes les semaines.');
+    }
+
+    public function testLesPersonnesATraiterEtLesProfilsSontSurDeuxColonnes(): void
+    {
+        $this->jeu();
+
+        $this->ouvrir('dominique-dp', '/staffing');
+
+        $page = $this->client->getCrawler();
+        self::assertCount(1, $page->filter('[data-ressources-colonnes] > [data-ressources-colonne=gauche] [data-ressources-personnes]'));
+        self::assertCount(1, $page->filter('[data-ressources-colonnes] > [data-ressources-colonne=droite] [data-ressources-profils]'));
+        self::assertCount(1, $page->filter('[data-ressources-colonnes] > [data-ressources-colonne=droite] [data-ressources-actions]'));
+    }
+
+    public function testLesCellulesSontDesPastillesAvecUneFormePourLaSurcharge(): void
+    {
+        $this->jeu();
+
+        $this->ouvrir('dominique-dp', '/staffing');
+
+        $page = $this->client->getCrawler();
+        self::assertSame('Libre', trim($page->filter('td[data-statut=libre] .pastille')->first()->text()));
+        self::assertSame('Congés', trim($page->filter('td[data-statut=conges] .pastille--conges')->first()->text()));
+        self::assertStringContainsString('▲', $page->filter('td[data-statut=surcharge] .pastille')->first()->text());
+        self::assertSame('true', $page->filter('td[data-statut=surcharge] .pastille [aria-hidden]')->first()->attr('aria-hidden'));
+    }
+
+    public function testLeBlocDesProfilsDitSiLesProfilsLibresCouvrentLesBesoins(): void
+    {
+        $this->jeu();
+        $this->ouvrir('dominique-dp', '/staffing');
+        self::assertSelectorTextContains('#titre-profils', 'Les profils libres couvrent les besoins');
+        self::assertStringContainsString('j libres', $this->texte('[data-profil=dev_back] [data-ecart]'));
+
+        $this->base->ajouterBesoin($this->base->creerProjet(), 'devops', '2', self::lundi(1), self::lundi(2));
+        $this->ouvrir('dominique-dp', '/staffing');
+
+        self::assertSelectorTextContains('#titre-profils', 'Les profils libres ne couvrent pas tous les besoins');
+        self::assertStringContainsString('◆ −', $this->texte('[data-profil=devops] [data-ecart]'));
+        self::assertStringContainsString('j manque', $this->texte('[data-profil=devops] [data-ecart]'));
+    }
+
+    public function testLesFiltresSeSoumettentAuChangementEtGardentLeBoutonSansJavaScript(): void
+    {
+        $this->jeu();
+
+        $this->ouvrir('dominique-dp', '/staffing');
+
+        $formulaire = $this->client->getCrawler()->filter('form[data-filtres]');
+        self::assertSame('soumission-auto', $formulaire->attr('data-controller'));
+        self::assertCount(2, $formulaire->filter('select[data-action="change->soumission-auto#soumettre"]'));
+        self::assertCount(1, $formulaire->filter('button[type=submit].bouton--compact'), 'Le bouton reste pour qui n\'a pas JavaScript.');
+    }
+
     public function testLEcranNeRevelePasDeMotifDAbsence(): void
     {
         $this->jeu();
