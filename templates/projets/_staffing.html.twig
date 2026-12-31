@@ -18,7 +18,7 @@
             <tbody>
             {% for personne in staffing.personnes %}
                 <tr data-personne>
-                    <th scope="row">{{ personne.nom }}<br><span class="staffing__profil">{{ personne.profil ?? 'Sans profil' }}</span></th>
+                    <th scope="row">{{ personne.nom }}<br><span class="staffing__profil">{{ personne.profil is null ? 'Sans profil' : personne.profil|libelle_profil }}</span></th>
                     {% for cellule in personne.cellules %}
                         <td data-cellule>
                             {%- if cellule.estVide -%}
@@ -62,7 +62,7 @@
             <tbody>
             {% for profil in staffing.profils %}
                 <tr data-profil>
-                    <th scope="row">{{ profil.profil }}</th>
+                    <th scope="row">{{ profil.profil|libelle_profil }}</th>
                     {% for cellule in profil.cellules %}
                         <td>
                             {%- if not cellule.aUneAffectation -%}

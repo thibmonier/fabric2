@@ -248,3 +248,18 @@ test('barres : les valeurs décimales s\'écrivent aussi avec la virgule', () =>
 
   assert.equal(options.series[0].label.formatter({ value: 1.5 }), '1,5');
 });
+
+// Racine partagée (écran Finance à venir) : colonnes sans trait de capacité, surface de la carte pour tous les types.
+test('colonnes : sans capacité, ni trait ni entrée de légende (ex. facturé / à facturer)', () => {
+  const { capacite, annotations, ...sansCapacite } = colonnes;
+  const options = construireOptions(sansCapacite, couleursColonnes);
+
+  assert.equal(options.series.length, 2);
+  assert.deepEqual(options.legend.data, ['Ferme', 'Provisoire']);
+});
+
+test('surface « carte » : fond transparent pour les lignes et les barres, la carte porte la surface', () => {
+  assert.equal(construireOptions({ ...donnees, transparent: true }, couleurs).backgroundColor, 'transparent');
+  assert.equal(construireOptions({ ...barres, transparent: true }, couleurs).backgroundColor, 'transparent');
+  assert.equal(construireOptions(donnees, couleurs).backgroundColor, '#FFFFFF');
+});

@@ -3,7 +3,7 @@
 /* Deux colonnes en bureau (personnes à traiter | profils et actions), une seule sous 900 px. */
 .ressources__colonnes {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   gap: 18px;
   align-items: start;
 }
@@ -32,8 +32,8 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-width: 54px;
-  padding: 2px 9px;
+  min-width: 46px;
+  padding: 2px 6px;
   border: 1px solid transparent;
   border-radius: var(--radius-chip);
   font-size: 12.5px;
@@ -93,4 +93,13 @@
 .ressources__detail {
   font-size: 13px;
   color: var(--color-text-muted);
+}
+
+/* Filtres discrets : deux listes de largeur raisonnable, le bouton à leur suite. */
+.ressources [data-filtres] .champ--souple {
+  flex: 0 1 200px;
+}
+
+.ressources .ressources__cellule {
+  padding-inline: 4px;
 }

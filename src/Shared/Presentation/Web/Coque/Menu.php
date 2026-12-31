@@ -23,6 +23,7 @@ final class Menu
         ['Projets', 'projets', 'projets', 'PROJETS_LISTER', ['projets'], false, false],
         ['Staffing et ressources', 'staffing_ressources', 'staffing', 'BU_VOIR_STAFFING', ['staffing_ressources'], false, false],
         ['Fiche projet', 'projet_voir', 'fiche', 'PROJETS_LISTER', ['projet_voir', 'projet_historique'], true, true],
+        ['Staffing', 'projet_staffing', 'staffing', 'PROJETS_LISTER', ['projet_staffing'], true, true],
         ['Point hebdomadaire', 'projet_point_hebdo', 'point', 'PROJETS_LISTER', ['projet_point_hebdo'], true, true],
     ];
 

@@ -158,7 +158,7 @@ final class RessourcesEcranTest extends WebTestCase
         $options = (string) $page->filter('[data-ressources-graphique] [data-controller=graphique]')->attr('data-graphique-options-value');
         self::assertStringContainsString('"type":"colonnes"', $options, 'Colonnes verticales empilées par semaine, comme la maquette.');
         self::assertStringContainsString('"capacite":', $options);
-        self::assertCount(1, $page->filter('[data-ressources-graphique][data-charts=dark]'), 'En thème sombre, les jetons sombres des graphiques s\'appliquent à la carte.');
+        self::assertCount(1, $page->filter('[data-ressources-graphique] figure[data-charts=dark]'), 'En thème sombre, les jetons sombres des graphiques s\'appliquent à la carte.');
         self::assertCount(0, $page->filter('[data-ressources-graphique].panneau--graphique'), 'Aucune surface blanche posée sur la carte.');
     }
 

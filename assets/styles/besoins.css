@@ -7,32 +7,49 @@
   margin-top: var(--gap-cards);
 }
 
+/* Maquette staffing-besoin : le formulaire, puis la liste des besoins déclarés, sur une seule colonne. */
 .besoins__colonnes {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--gap-cards);
-  align-items: flex-start;
-}
-
-.besoins__declaration {
-  flex: 1 1 320px;
 }
 
 .besoins__liste {
-  flex: 1.2 1 320px;
   min-width: 0;
 }
 
+/* Champs sur deux colonnes en bureau (profil | jours, du | au), une seule sous 600 px ; certitude, erreurs et validation sur toute la largeur. */
 .besoins__formulaire {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
 }
 
 .besoins__periode {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
+  display: contents;
+}
+
+.besoins__formulaire > .alerte,
+.besoins__formulaire > fieldset,
+.besoins__validation {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  .besoins__formulaire {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Certitude : texte et forme (■ plein, ▨ hachuré), le contour en pointillé du probable ne tient pas à la seule couleur. */
+.badge--certitude {
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.badge--probable {
+  border-style: dashed;
+  border-color: var(--color-text-muted);
 }
 
 .besoins [aria-invalid='true'] {

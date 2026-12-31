@@ -16,7 +16,7 @@ export function construireOptions(donnees, couleurs) {
 
   return {
     animation: false,
-    backgroundColor: couleurs['--chart-surface'],
+    backgroundColor: fond(donnees, couleurs),
     textStyle: { color: couleurs['--chart-text'], fontFamily: 'inherit' },
     aria: { enabled: true, label: { description: decrire(donnees) } },
     grid: { left: 8, right: 16, top: 16, bottom: 48, containLabel: true },
@@ -81,7 +81,7 @@ function construireOptionsBarres(donnees, couleurs) {
 
   return {
     animation: false,
-    backgroundColor: couleurs['--chart-surface'],
+    backgroundColor: fond(donnees, couleurs),
     textStyle: { color: texte, fontFamily: 'inherit' },
     aria: { enabled: true, label: { description: decrire(donnees) } },
     grid: { left: 8, right: margeDroite(annotations), top: 8, bottom: 40, containLabel: true },
@@ -96,7 +96,7 @@ function construireOptionsBarres(donnees, couleurs) {
       borderColor: couleurs['--chart-grid'],
       textStyle: { color: texte },
     },
-    xAxis: { type: 'value', min: 0, axisLabel: { color: texteMuet }, splitLine: { lineStyle: { color: couleurs['--chart-grid'] } } },
+    xAxis: { type: 'value', min: 0, axisLabel: { color: texteMuet, formatter: formater }, splitLine: { lineStyle: { color: couleurs['--chart-grid'] } } },
     yAxis: {
       type: 'category',
       inverse: true,
@@ -168,7 +168,8 @@ function formater(valeur) {
 function construireOptionsColonnes(donnees, couleurs) {
   const texte = couleurs['--chart-text'];
   const annotations = donnees.annotations || [];
-  const noms = [...donnees.series.map((serie) => serie.nom), 'Capacité'];
+  const avecCapacite = Array.isArray(donnees.capacite) && donnees.capacite.length > 0;
+  const noms = [...donnees.series.map((serie) => serie.nom), ...(avecCapacite ? ['Capacité'] : [])];
 
   return {
     animation: false,
@@ -194,10 +195,10 @@ function construireOptionsColonnes(donnees, couleurs) {
       axisLine: { lineStyle: { color: couleurs['--chart-axis'] } },
       axisTick: { show: false },
     },
-    yAxis: { type: 'value', min: 0, axisLabel: { color: couleurs['--chart-text-muted'] }, splitLine: { lineStyle: { color: couleurs['--chart-grid'] } } },
+    yAxis: { type: 'value', min: 0, axisLabel: { color: couleurs['--chart-text-muted'], formatter: formater }, splitLine: { lineStyle: { color: couleurs['--chart-grid'] } } },
     series: [
       ...donnees.series.map((serie) => construireColonne(serie, couleurs)),
-      {
+      ...(avecCapacite ? [{
         name: 'Capacité',
         type: 'line',
         data: donnees.capacite,
@@ -206,7 +207,7 @@ function construireOptionsColonnes(donnees, couleurs) {
         lineStyle: { width: 0 },
         itemStyle: { color: texte },
         label: { show: true, position: 'top', color: texte, fontWeight: 700, formatter: (point) => annotations[point.dataIndex] || '' },
-      },
+      }] : []),
     ],
   };
 }
@@ -231,4 +232,9 @@ function construireColonne(serie, couleurs) {
 
 function texteSurSerie(serie, couleurs) {
   return serie.hachure ? couleurs['--chart-text'] : couleurs['--chart-surface'];
+}
+
+// Surface « carte » (donnees.transparent) : le graphique n'impose aucun fond, la carte porte la surface claire ou sombre.
+function fond(donnees, couleurs) {
+  return donnees.transparent ? 'transparent' : couleurs['--chart-surface'];
 }

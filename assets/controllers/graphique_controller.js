@@ -14,14 +14,8 @@ export default class extends Controller {
   static values = { options: Object };
 
   connect() {
-    const style = getComputedStyle(this.element);
-    const couleurs = {};
-    [...JETONS, ...this.optionsValue.series.flatMap((serie) => [serie.jeton, serie.etiquette].filter(Boolean))].forEach((jeton) => {
-      couleurs[jeton] = style.getPropertyValue(jeton).trim();
-    });
-
     this.graphique = echarts.init(this.zoneTarget, null, { renderer: 'svg' });
-    this.graphique.setOption(construireOptions(this.optionsValue, couleurs));
+    this.dessiner();
     this.element.classList.add('graphique--actif');
     if (this.hasTableauTarget) {
       this.tableauTarget.open = false;
@@ -29,10 +23,23 @@ export default class extends Controller {
 
     this.observateur = new ResizeObserver(() => this.graphique.resize());
     this.observateur.observe(this.zoneTarget);
+    // Un changement de thème sans rechargement de la page redessine le graphique avec les jetons du nouveau thème.
+    this.themeObservateur = new MutationObserver(() => this.dessiner());
+    this.themeObservateur.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-charts'] });
+  }
+
+  dessiner() {
+    const style = getComputedStyle(this.element);
+    const couleurs = {};
+    [...JETONS, ...this.optionsValue.series.flatMap((serie) => [serie.jeton, serie.etiquette].filter(Boolean))].forEach((jeton) => {
+      couleurs[jeton] = style.getPropertyValue(jeton).trim();
+    });
+    this.graphique.setOption(construireOptions(this.optionsValue, couleurs), true);
   }
 
   disconnect() {
     this.observateur?.disconnect();
+    this.themeObservateur?.disconnect();
     this.graphique?.dispose();
   }
 }

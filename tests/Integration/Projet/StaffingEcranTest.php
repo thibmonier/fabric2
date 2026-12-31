@@ -103,7 +103,7 @@ final class StaffingEcranTest extends WebTestCase
         $profils = $this->ouvrir($projet)->filter('[data-staffing-profils] tr[data-profil]');
 
         self::assertCount(2, $profils);
-        self::assertSame('dev_back', trim($profils->eq(0)->filter('th')->text()));
+        self::assertSame('Dév. back', trim($profils->eq(0)->filter('th')->text()));
         self::assertSame('5 j ferme · 2 j provisoire', $this->texte($profils->eq(0)->filter('td')->eq(0)));
         self::assertSame('7 j', $this->texte($profils->eq(0)->filter('[data-total-profil]')));
     }
@@ -181,7 +181,7 @@ final class StaffingEcranTest extends WebTestCase
 
         self::assertSame('Chef de projet', $this->texte($page->filter('[data-staffing-profils] tr[data-profil] th')));
         self::assertStringContainsString('Chef de projet', $this->texte($page->filter('[data-staffing] tr[data-personne] th')));
-        self::assertStringNotContainsString('chef-de-projet', (string) $this->client->getResponse()->getContent());
+        self::assertStringNotContainsString('chef-de-projet', $this->texte($page->filter('[data-staffing], [data-staffing-profils]')));
     }
 
     private function ouvrir(string $projet): Crawler

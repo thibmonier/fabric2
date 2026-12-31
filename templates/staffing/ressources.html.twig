@@ -54,9 +54,8 @@
 
         <twig:Carte :titre="connu ? vue.titreGraphique : 'Charge et capacité sur ' ~ r.horizon.libelle|lower" idTitre="titre-charge" :sousTitre="connu ? 'En nombre de personnes (5 jours par personne) · le chiffre au-dessus du trait est l’écart entre charge et capacité, congés déduits (− : capacité inutilisée)' : null">
             {% if connu %}
-                {# Surface de la carte, fond du graphique transparent : en thème sombre, les jetons --chart-* sont ceux de la surface sombre (data-charts), jamais un fond blanc. #}
-                <div data-ressources-graphique data-charts="dark">
-                    <twig:Graphique type="colonnes" titre="Charge et capacité par semaine" unite="personnes" enteteCategorie="Semaine"
+                <div data-ressources-graphique>
+                    <twig:Graphique type="colonnes" surface="carte" titre="Charge et capacité par semaine" unite="personnes" enteteCategorie="Semaine"
                         :categories="vue.categories" :libelles="vue.categories" :series="vue.series" :capacite="vue.capacite" :annotations="vue.annotations" :complements="vue.complements" />
                 </div>
             {% else %}
