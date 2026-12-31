@@ -18,6 +18,7 @@ use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\RessourcesLecture;
 use App\Statistiques\Domain\SeuilsOccupation;
 use App\Statistiques\Domain\SeuilsOccupationRepository;
+use App\Statistiques\Domain\StatutOccupation;
 
 /**
  * Ressources des prochaines semaines (ADR-012) : l'horizon et le profil sont validés dans des listes fermées, la semaine est le lundi (Europe/Paris).
@@ -53,7 +54,9 @@ final readonly class ConsulterRessourcesHandler
         $seuils = $this->seuils->seuils();
         $couvertures = $this->besoins->couvertures($lundis[0], $lundis[\count($lundis) - 1], $profil);
         $premiers = \array_slice($lundis, 0, self::SEMAINES_RESUME);
-        $personnes = \array_slice($lundis, 0, self::SEMAINES_PERSONNES);
+        $semainesPersonnes = \array_slice($lundis, 0, self::SEMAINES_PERSONNES);
+        $aTraiter = $this->personnesATraiter($lignes, $semainesPersonnes, $seuils);
+        $derniere = end($premiers) ?: $lundis[0];
 
         return new Ressources(
             $periode,
@@ -63,11 +66,13 @@ final readonly class ConsulterRessourcesHandler
             array_map(fn(\DateTimeImmutable $lundi): SemaineRessources => self::semaine($lundi, $lignes), $lundis),
             ($this->activite)(self::SEMAINES_RESUME, $profil),
             $this->tace(),
-            self::tuileBesoins($couvertures, end($premiers) ?: $lundis[0]),
+            self::tuileBesoins($couvertures, $derniere),
             $seuils,
-            $personnes,
-            $this->personnesATraiter($lignes, $personnes, $seuils),
-            self::parProfil($lignes, $couvertures, end($premiers) ?: $lundis[0]),
+            $semainesPersonnes,
+            $aTraiter,
+            self::parProfil($lignes, $couvertures, $derniere),
+            self::actions($couvertures, $aTraiter, $derniere),
+            self::provisoires($lignes, $derniere),
         );
     }
 
@@ -133,6 +138,57 @@ final readonly class ConsulterRessourcesHandler
         $jours = array_reduce($resume, static fn(Quantite $total, LigneCouverture $l): Quantite => $total->plus($l->nonCouvert()), Quantite::zero());
 
         return new BesoinsNonCouverts([] !== $couvertures, $jours, \count(array_unique(array_map(static fn(LigneCouverture $l): string => $l->projetId, $resume))));
+    }
+
+    /**
+     * @param list<LigneCouverture> $couvertures
+     * @param list<PersonneATraiter> $personnes
+     *
+     * @return list<ActionBesoin> les plus gros besoins d'abord
+     */
+    private static function actions(array $couvertures, array $personnes, \DateTimeImmutable $derniere): array
+    {
+        $groupes = [];
+        foreach ($couvertures as $ligne) {
+            if ($ligne->semaine <= $derniere && !$ligne->estCouvert()) {
+                $groupes[$ligne->projetId . '|' . $ligne->profil][] = $ligne;
+            }
+        }
+        $actions = array_map(static fn(array $lignes): ActionBesoin => new ActionBesoin(
+            $lignes[0]->projetNom,
+            $lignes[0]->profil,
+            array_reduce($lignes, static fn(Quantite $total, LigneCouverture $l): Quantite => $total->plus($l->nonCouvert()), Quantite::zero()),
+            self::libres($personnes, $lignes[0]->profil),
+        ), array_values($groupes));
+        usort($actions, static fn(ActionBesoin $a, ActionBesoin $b): int => [$b->jours->centiemes(), $a->projet] <=> [$a->jours->centiemes(), $b->projet]);
+
+        return $actions;
+    }
+
+    /**
+     * @param list<PersonneATraiter> $personnes
+     *
+     * @return list<PersonneLibre>
+     */
+    private static function libres(array $personnes, string $profil): array
+    {
+        $libres = [];
+        foreach ($personnes as $personne) {
+            $semaines = $personne->profil === $profil ? array_values(array_filter($personne->cellules, static fn(CelluleOccupation $c): bool => StatutOccupation::Libre === $c->statut)) : [];
+            if ([] !== $semaines) {
+                $libres[] = new PersonneLibre($personne->nom, (int) $semaines[0]->semaine->format('W'), (int) $semaines[\count($semaines) - 1]->semaine->format('W'));
+            }
+        }
+
+        return $libres;
+    }
+
+    /** @param list<OccupationPersonneSemaine> $lignes */
+    private static function provisoires(array $lignes, \DateTimeImmutable $derniere): ProvisoiresAConfirmer
+    {
+        $provisoires = array_values(array_filter($lignes, static fn(OccupationPersonneSemaine $l): bool => $l->semaine <= $derniere && !$l->provisoire->estNul()));
+
+        return new ProvisoiresAConfirmer(\count($provisoires), $provisoires[0]->semaine ?? null);
     }
 
     /**

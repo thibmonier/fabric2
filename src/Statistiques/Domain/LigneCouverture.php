@@ -21,6 +21,7 @@ final readonly class LigneCouverture
         public Quantite $besoin,
         public Quantite $ferme,
         public Quantite $provisoire,
+        public string $projetNom = '',
     ) {}
 
     public function nonCouvert(): Quantite

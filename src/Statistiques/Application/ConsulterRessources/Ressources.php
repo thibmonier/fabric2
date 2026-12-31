@@ -19,6 +19,7 @@ final readonly class Ressources
      * @param list<PersonneATraiter>    $personnes sur les six premières semaines
      * @param list<LigneProfil>         $parProfil sur les quatre premières semaines
      * @param list<\DateTimeImmutable>  $semainesPersonnes
+     * @param list<ActionBesoin>        $actions
      */
     public function __construct(
         public HorizonRessources $horizon,
@@ -33,5 +34,7 @@ final readonly class Ressources
         public array $semainesPersonnes,
         public array $personnes,
         public array $parProfil,
+        public array $actions,
+        public ProvisoiresAConfirmer $provisoires,
     ) {}
 }

@@ -37,9 +37,10 @@ final readonly class DbalBesoinsLecture implements BesoinsLecture
                  WHERE a.semaine BETWEEN CAST(:debut AS date) AND CAST(:fin AS date)
                  GROUP BY a.projet_id, c.profil_code, a.semaine
              )
-             SELECT b.id, b.projet_id, b.profil_code, s.semaine::text AS semaine, b.jours_par_semaine::text AS besoin,
+             SELECT b.id, b.projet_id, p.nom AS projet_nom, b.profil_code, s.semaine::text AS semaine, b.jours_par_semaine::text AS besoin,
                     COALESCE(a.ferme, 0)::text AS ferme, COALESCE(a.provisoire, 0)::text AS provisoire
              FROM besoin b
+             JOIN projet p ON p.id = b.projet_id
              JOIN semaines s ON s.semaine BETWEEN date_trunc('week', b.du)::date AND date_trunc('week', b.au)::date
              LEFT JOIN affectations a ON a.projet_id = b.projet_id AND a.profil_code = b.profil_code AND a.semaine = s.semaine
              WHERE (CAST(:profil AS text) IS NULL OR b.profil_code = :profil) AND (CAST(:projet AS uuid) IS NULL OR b.projet_id = CAST(:projet AS uuid))
@@ -55,6 +56,7 @@ final readonly class DbalBesoinsLecture implements BesoinsLecture
             Quantite::depuis(self::texte($l['besoin'])),
             Quantite::depuis(self::texte($l['ferme'])),
             Quantite::depuis(self::texte($l['provisoire'])),
+            self::texte($l['projet_nom']),
         ), $lignes);
     }
 
