@@ -107,7 +107,9 @@ final class FicheProjetContext implements Context
     {
         $retour = $this->page()->filter('a[data-retour-fiche]');
         Verifier::egal(1, $retour->count(), 'Un lien de retour à la fiche.');
-        Verifier::vrai(str_contains($retour->text(), 'Retour à la fiche'), 'Le lien dit « Retour à la fiche ».');
+        // Le staffing suit la maquette : le lien de retour est le projet du fil d'Ariane.
+        $filDArianne = $this->page()->filter('nav[aria-label="Fil d’Ariane"] a[data-retour-fiche]')->count() > 0;
+        Verifier::vrai($filDArianne || str_contains($retour->text(), 'Retour à la fiche'), 'Le lien dit « Retour à la fiche » ou ouvre la fiche depuis le fil d’Ariane.');
     }
 
     private function carte(string $libelle): Crawler
