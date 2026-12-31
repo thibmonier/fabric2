@@ -14,6 +14,7 @@ use App\Statistiques\Domain\DonneesFinance;
 use App\Statistiques\Domain\FiltresFinance;
 use App\Statistiques\Domain\MoisFinance;
 use App\Statistiques\Domain\NiveauCible;
+use App\Statistiques\Domain\Periode;
 use App\Statistiques\Domain\PeriodeFinance;
 use App\Statistiques\Domain\ProjetFinance;
 use App\Statistiques\Domain\ProjetValorise;
@@ -154,17 +155,17 @@ final class ConsulterFinanceHandlerTest extends TestCase
         self::assertSame(['Données RH', 'Application terrain', 'Back-office'], array_map(static fn(LigneFinance $l): string => $l->nom, $finance->lignes));
     }
 
-    public function testCA5LeDirecteurDontLeFiltreNeLaisseQueDeuxPersonnesNeVoitPasLesMarges(): void
+    public function testLeDirecteurVoitLesMargesMemeSiLeFiltreNeLaisseQueDeuxPersonnes(): void
     {
         $finance = $this->consulter(masquage: new MasquageEnMemoire(Role::Directeur), personnes: 2);
 
-        self::assertNotNull($finance->masque);
-        self::assertNull($finance->margeATerminaison);
+        self::assertNull($finance->masque);
+        self::assertNotNull($finance->margeATerminaison);
     }
 
     public function testSansProjetNiTempsRienNEstInvente(): void
     {
-        $vide = new DonneesFinance(array_map(static fn(): MoisFinance => new MoisFinance(\App\Statistiques\Domain\Periode::mois(new \DateTimeImmutable('2026-12-01'), new \DateTimeImmutable('2026-12-28')), [], null, null), range(1, 12)), [], new RetardFacturation(0, null, null, null, 0), 0);
+        $vide = new DonneesFinance(array_map(static fn(): MoisFinance => new MoisFinance(Periode::mois(new \DateTimeImmutable('2026-12-01'), new \DateTimeImmutable('2026-12-28')), [], null, null), range(1, 12)), [], new RetardFacturation(0, null, null, null, 0), 0);
 
         $finance = $this->handler($this->lecture($vide))(new ConsulterFinance($this->filtres()));
 
@@ -206,7 +207,7 @@ final class ConsulterFinanceHandlerTest extends TestCase
             $premier = (new \DateTimeImmutable('2026-01-01'))->modify("+{$rang} months");
             $decembre = 11 === $rang;
             $mois[] = new MoisFinance(
-                \App\Statistiques\Domain\Periode::mois($premier, new \DateTimeImmutable('2026-12-28')),
+                Periode::mois($premier, new \DateTimeImmutable('2026-12-28')),
                 $decembre ? [new ProjetValorise(Quantite::depuis('100000'), Quantite::depuis('200'), Quantite::depuis('20'), null), new ProjetValorise(Quantite::depuis('50000'), Quantite::depuis('100'), Quantite::depuis('5'), null), new ProjetValorise(Quantite::depuis('80000'), Quantite::depuis('40'), Quantite::depuis('10'), null)] : [],
                 $decembre ? Quantite::depuis('32000') : null,
                 $decembre ? Quantite::depuis('8000') : null,
