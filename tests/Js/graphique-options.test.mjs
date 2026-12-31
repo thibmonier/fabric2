@@ -312,8 +312,39 @@ test('colonnes : decimalesEtiquettes arrondit le chiffre écrit dans la colonne,
 test('colonnes : l\'axe vertical monte au moins jusqu\'au maximum de la bande de cible', () => {
   const { yAxis } = construireOptions(colonnesCible, couleursColonnes);
 
-  assert.equal(yAxis.max({ max: 130 }), 320);
+  assert.ok(yAxis.max({ max: 130 }) >= 320);
   assert.equal(yAxis.max({ max: 400 }), 400);
+});
+
+// Audit UX S7 n° 2 : « 320 » et « 300 » se superposaient sur l'axe du CA (bande de cible 240–320) ; le maximum tombe sur un palier rond.
+test('colonnes : le maximum de l\'axe est arrondi au demi-palier supérieur, pour ne pas écrire 320 contre 300', () => {
+  const { yAxis } = construireOptions(colonnesCible, couleursColonnes);
+
+  assert.equal(yAxis.max({ max: 130 }), 350);
+  assert.equal(yAxis.max({ max: 12 }), 12);
+});
+
+test('colonnes : sous 600 px, une annotation sur deux seulement (le tableau de données donne les autres)', () => {
+  const etroit = construireOptions({ ...colonnes, categories: ['a', 'b', 'c', 'd'], annotations: ['−3', '−4', '−12', '−12'], capacite: [1, 1, 1, 1], largeur: 375 }, couleursColonnes).series[2].label;
+  const large = construireOptions({ ...colonnes, categories: ['a', 'b', 'c', 'd'], annotations: ['−3', '−4', '−12', '−12'], capacite: [1, 1, 1, 1], largeur: 1470 }, couleursColonnes).series[2].label;
+
+  assert.deepEqual([0, 1, 2, 3].map((dataIndex) => etroit.formatter({ dataIndex })), ['−3', '', '−12', '']);
+  assert.deepEqual([0, 1, 2, 3].map((dataIndex) => large.formatter({ dataIndex })), ['−3', '−4', '−12', '−12']);
+});
+
+test('colonnes : une colonne trop étroite pour son chiffre ne l\'écrit pas (jamais rogné ni recouvert par le ▲)', () => {
+  const mois = Array.from({ length: 12 }, (_, rang) => `m${rang}`);
+  const donneesFinance = { ...colonnesCible, categories: mois, annotations: mois.map(() => '▲'), series: [{ nom: 'CA', jeton: '--chart-1', valeurs: mois.map(() => 121) }] };
+
+  assert.equal(construireOptions({ ...donneesFinance, largeur: 375 }, couleursColonnes).series[0].label.formatter({ value: 121 }), '');
+  assert.equal(construireOptions({ ...donneesFinance, largeur: 1470 }, couleursColonnes).series[0].label.formatter({ value: 121 }), '121');
+  assert.equal(construireOptions(donneesFinance, couleursColonnes).series[0].label.formatter({ value: 121 }), '121', 'largeur inconnue : le chiffre est écrit');
+});
+
+test('colonnes : le ▲ est décalé au-dessus du chiffre de la colonne', () => {
+  const reperes = construireOptions(colonnesCible, couleursColonnes).series.find((serie) => serie.name === 'Repères');
+
+  assert.ok(reperes.label.offset[1] < 0);
 });
 
 test('colonnes : douze mois sur 375 px, l\'axe masque les libellés qui se chevauchent au lieu de les écraser', () => {
