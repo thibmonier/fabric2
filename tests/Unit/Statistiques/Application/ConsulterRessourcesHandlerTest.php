@@ -1,0 +1,194 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Unit\Statistiques\Application;
+
+use App\Acces\Domain\Role;
+use App\Statistiques\Application\ActiviteQuatreSemaines\ConsulterActiviteHandler;
+use App\Statistiques\Application\ChiffresBu\ChiffresBuHandler;
+use App\Statistiques\Application\ConsulterRessources\ConsulterRessourcesHandler;
+use App\Statistiques\Application\ConsulterRessources\HorizonRessources;
+use App\Statistiques\Application\ConsulterRessources\Ressources;
+use App\Statistiques\Domain\StatutOccupation;
+use App\Tests\Support\Integration\HorlogeFixe;
+use App\Tests\Support\Statistiques\ActiviteEnMemoire;
+use App\Tests\Support\Statistiques\BesoinsEnMemoire;
+use App\Tests\Support\Statistiques\ChiffresBuEnMemoire;
+use App\Tests\Support\Statistiques\CiblesBuEnMemoire;
+use App\Tests\Support\Statistiques\MasquageEnMemoire;
+use App\Tests\Support\Statistiques\RessourcesEnMemoire;
+use App\Tests\Support\Statistiques\SeuilsIntercontratEnMemoire;
+use App\Tests\Support\Statistiques\SeuilsOccupationEnMemoire;
+use PHPUnit\Framework\TestCase;
+
+// US-046 : écran « Staffing et ressources ». L'horloge fixe est le lundi 28/12/2026 : l'horizon commence le lundi 04/01/2027 (S1).
+final class ConsulterRessourcesHandlerTest extends TestCase
+{
+    private RessourcesEnMemoire $ressources;
+    private BesoinsEnMemoire $besoins;
+    private ActiviteEnMemoire $activite;
+
+    protected function setUp(): void
+    {
+        $this->ressources = new RessourcesEnMemoire();
+        $this->besoins = new BesoinsEnMemoire();
+        $this->activite = new ActiviteEnMemoire();
+    }
+
+    public function testCA1LHorizonParDefautCompteDouzeSemainesDepuisLeLundiSuivant(): void
+    {
+        $this->personne('Julie', 'dev_back', '2027-01-04', ferme: '5');
+
+        $ressources = $this->consulter();
+
+        self::assertSame(HorizonRessources::DouzeSemaines, $ressources->horizon);
+        self::assertCount(12, $ressources->semaines);
+        self::assertSame('2027-01-04', $ressources->semaines[0]->debut->format('Y-m-d'));
+        self::assertSame('2027-03-22', $ressources->semaines[11]->debut->format('Y-m-d'));
+        self::assertSame([1, 2], [$ressources->semaines[0]->numero, $ressources->semaines[1]->numero]);
+    }
+
+    public function testCA1LaChargeEtLaCapaciteSontSommeesParSemaineCongesDeduits(): void
+    {
+        $this->personne('Julie', 'dev_back', '2027-01-04', ferme: '5');
+        $this->personne('Paul', 'qa', '2027-01-04', provisoire: '2.5');
+        $this->personne('Léa', 'dev_front', '2027-01-04', conges: '2');
+
+        $semaine = $this->consulter()->semaines[0];
+
+        self::assertSame(['13.00', '5.00', '2.50'], [$semaine->capacite->enTexte(), $semaine->ferme->enTexte(), $semaine->provisoire->enTexte()]);
+        self::assertSame('5.50', $semaine->ecart()->enTexte(), 'Capacité de 13 j moins 7,5 j de charge.');
+        self::assertSame(1, $semaine->ecartEnPersonnes(), '5,5 j ÷ 5 j par personne, arrondi à l\'entier.');
+    }
+
+    public function testCA2LesPersonnesATraiterSontLibresSousChargeesOuAuDessusDeCentPourCent(): void
+    {
+        $this->personne('Libre', 'dev_back', '2027-01-04');
+        $this->personne('Libre', 'dev_back', '2027-01-11', ferme: '5');
+        $this->personne('Sous', 'qa', '2027-01-04', ferme: '3');
+        $this->personne('Sur', 'devops', '2027-01-04', ferme: '6.25');
+        $this->personne('Normale', 'qa', '2027-01-04', ferme: '5');
+        $this->personne('Conges', 'qa', '2027-01-04', conges: '5');
+
+        $personnes = $this->consulter()->personnes;
+
+        self::assertSame(['Libre', 'Sous', 'Sur'], array_map(static fn($p): string => $p->nom, $personnes), 'Libres d\'abord, puis les autres par taux croissant.');
+        self::assertSame([StatutOccupation::Libre, StatutOccupation::Normal], array_map(static fn($c): StatutOccupation => $c->statut, \array_slice($personnes[0]->cellules, 0, 2)));
+        self::assertSame('125.00', $personnes[2]->cellules[0]->taux?->enTexte());
+        self::assertCount(6, $personnes[0]->cellules, 'Six semaines affichées.');
+    }
+
+    public function testCA3LeFiltreDeProfilRestreintTout(): void
+    {
+        $this->personne('Julie', 'dev_back', '2027-01-04', ferme: '5');
+        $this->personne('Paul', 'qa', '2027-01-04');
+
+        $ressources = $this->consulter(profil: 'qa');
+
+        self::assertSame('qa', $ressources->profil);
+        self::assertSame(['dev_back', 'qa'], $ressources->profils, 'Le filtre propose toujours tous les profils.');
+        self::assertSame('5.00', $ressources->semaines[0]->capacite->enTexte());
+        self::assertSame(['Paul'], array_map(static fn($p): string => $p->nom, $ressources->personnes));
+        self::assertSame(['qa'], array_map(static fn($l): string => $l->profil, $ressources->parProfil));
+    }
+
+    public function testCA3UnProfilOuUnHorizonInconnusSontRefuses(): void
+    {
+        $this->personne('Julie', 'dev_back', '2027-01-04');
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->consulter(profil: 'inconnu');
+    }
+
+    public function testUnHorizonHorsListeEstRefuse(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->consulter(horizon: '7s');
+    }
+
+    public function testLesQuatreHorizonsDeLaMaquette(): void
+    {
+        foreach (['12s' => 12, '4s' => 4, '6m' => 26, '12m' => 52] as $code => $semaines) {
+            $this->personne('Julie', 'dev_back', '2027-01-04');
+
+            self::assertCount($semaines, $this->consulter(horizon: $code)->semaines, $code);
+        }
+    }
+
+    public function testCA5SansAucuneAffectationLeStaffingEstInconnu(): void
+    {
+        $this->personne('Julie', 'dev_back', '2027-01-04');
+
+        $ressources = $this->consulter();
+
+        self::assertFalse($ressources->staffingConnu);
+        self::assertNull($ressources->activite->moyenne(), 'Jamais un 100 % inventé.');
+    }
+
+    public function testLesJoursLibresEtLesBesoinsParProfilSurQuatreSemaines(): void
+    {
+        foreach (['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25'] as $lundi) {
+            $this->personne('Julie', 'dev_back', $lundi, ferme: '4');
+            $this->personne('Paul', 'dev_back', $lundi, ferme: '5');
+            $this->personne('Ana', 'devops', $lundi, ferme: '5');
+        }
+        $this->personne('Julie', 'dev_back', '2027-02-01');
+        $this->besoins->ligne('p-1', 'dev_back', '2027-01-04', '3')->ligne('p-1', 'dev_back', '2027-01-11', '3', ferme: '1')->ligne('p-1', 'devops', '2027-01-04', '2')->ligne('p-1', 'devops', '2027-02-01', '5');
+
+        $profils = $this->consulter()->parProfil;
+
+        self::assertSame(['dev_back', 'devops'], array_map(static fn($l): string => $l->profil, $profils));
+        self::assertSame([2, '4.00', '5.00', '-1.00'], [$profils[0]->effectif, $profils[0]->joursLibres->enTexte(), $profils[0]->besoin->enTexte(), $profils[0]->ecart()->enTexte()], 'Dev back : 4 j libres, besoin non couvert de 3 + 2 j.');
+        self::assertSame(['0.00', '2.00'], [$profils[1]->joursLibres->enTexte(), $profils[1]->besoin->enTexte()], 'Le besoin du 01/02 est hors des quatre semaines.');
+    }
+
+    public function testLeBesoinNonCouvertDeLaTuileCompteLesJoursEtLesProjets(): void
+    {
+        $this->personne('Julie', 'dev_back', '2027-01-04', ferme: '5');
+        $this->besoins->ligne('p-1', 'dev_back', '2027-01-04', '4', ferme: '1')->ligne('p-2', 'qa', '2027-01-11', '2')->ligne('p-3', 'qa', '2027-01-11', '2', ferme: '2');
+
+        $besoins = $this->consulter()->besoins;
+
+        self::assertTrue($besoins->declare);
+        self::assertSame('5.00', $besoins->jours->enTexte());
+        self::assertSame(2, $besoins->projets, 'Le projet p-3, entièrement couvert, ne compte pas.');
+    }
+
+    public function testSansBesoinDeclareLaTuileLeDitEtNaPasDeZero(): void
+    {
+        $this->personne('Julie', 'dev_back', '2027-01-04', ferme: '5');
+
+        $besoins = $this->consulter()->besoins;
+
+        self::assertFalse($besoins->declare);
+    }
+
+    public function testDesBesoinsToutsCouvertsDonnentZeroJour(): void
+    {
+        $this->personne('Julie', 'dev_back', '2027-01-04', ferme: '5');
+        $this->besoins->ligne('p-1', 'dev_back', '2027-01-04', '2', ferme: '2');
+
+        $besoins = $this->consulter()->besoins;
+
+        self::assertTrue($besoins->declare);
+        self::assertSame(['0.00', 0], [$besoins->jours->enTexte(), $besoins->projets]);
+    }
+
+    private function personne(string $nom, string $profil, string $lundi, string $ferme = '0', string $provisoire = '0', string $conges = '0'): void
+    {
+        $this->ressources->personne($nom, $profil, $lundi, $ferme, $provisoire, $conges);
+        $this->activite->personne($lundi, $ferme, $provisoire, $conges, profil: $profil);
+    }
+
+    private function consulter(?string $horizon = null, ?string $profil = null): Ressources
+    {
+        $horloge = new HorlogeFixe();
+        $activite = new ConsulterActiviteHandler($this->activite, new SeuilsIntercontratEnMemoire(), $horloge);
+        $chiffres = new ChiffresBuHandler(new ChiffresBuEnMemoire(), CiblesBuEnMemoire::parDefaut(), new MasquageEnMemoire(Role::Directeur), $horloge);
+
+        return (new ConsulterRessourcesHandler($this->ressources, $this->besoins, new SeuilsOccupationEnMemoire(), $activite, $chiffres, $horloge))($horizon, $profil);
+    }
+}
