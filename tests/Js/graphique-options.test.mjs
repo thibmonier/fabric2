@@ -308,3 +308,18 @@ test('colonnes : decimalesEtiquettes arrondit le chiffre écrit dans la colonne,
   assert.equal(ca.label.formatter({ value: 260.6 }), '261');
   assert.deepEqual(ca.data, [200.4, 260.6]);
 });
+
+test('colonnes : l\'axe vertical monte au moins jusqu\'au maximum de la bande de cible', () => {
+  const { yAxis } = construireOptions(colonnesCible, couleursColonnes);
+
+  assert.equal(yAxis.max({ max: 130 }), 320);
+  assert.equal(yAxis.max({ max: 400 }), 400);
+});
+
+test('colonnes : douze mois sur 375 px, l\'axe masque les libellés qui se chevauchent au lieu de les écraser', () => {
+  const mois = Array.from({ length: 12 }, (_, rang) => `m${rang}`);
+  const options = construireOptions({ ...colonnesCible, categories: mois, annotations: [], bande: undefined, series: [{ nom: 'CA', jeton: '--chart-1', valeurs: mois.map(() => 1) }] }, couleursColonnes);
+
+  assert.equal(options.xAxis.axisLabel.interval, 'auto');
+  assert.equal(construireOptions(colonnes, couleursColonnes).xAxis.axisLabel.interval, 0, 'quelques semaines : toutes les étiquettes');
+});
