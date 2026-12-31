@@ -34,6 +34,7 @@
                         "unite": "j"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -85,6 +86,7 @@
                         "unite": "j"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -136,6 +138,7 @@
                         "unite": "j"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -185,6 +188,7 @@
                         "unite": "n"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -236,6 +240,7 @@
                         "unite": "eur"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -287,6 +292,7 @@
                         "unite": "j"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -333,6 +339,7 @@
                         "unite": "n"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -379,6 +386,13 @@
                         "unite": "eur"
                     }
                 ],
+                "sousLigne": {
+                    "texte": "12 000 € prévus au mois · 100 % à date",
+                    "mesures": {
+                        "prevuDuMois": "12000.00",
+                        "pourcentageADate": "100.00"
+                    }
+                },
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -443,6 +457,7 @@
                         "unite": "j"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -494,6 +509,7 @@
                         "unite": "j"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -545,6 +561,7 @@
                         "unite": "j"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -588,6 +605,7 @@
                 "masque": "Masqué : les coûts sont réservés au directeur de projets.",
                 "fraicheur": null,
                 "operandes": [],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -628,6 +646,7 @@
                 "masque": "Masqué : les coûts sont réservés au directeur de projets.",
                 "fraicheur": null,
                 "operandes": [],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -668,6 +687,7 @@
                 "masque": "Masqué : les coûts sont réservés au directeur de projets.",
                 "fraicheur": null,
                 "operandes": [],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -714,6 +734,7 @@
                         "unite": "n"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -760,6 +781,13 @@
                         "unite": "eur"
                     }
                 ],
+                "sousLigne": {
+                    "texte": "12 000 € prévus au mois · 100 % à date",
+                    "mesures": {
+                        "prevuDuMois": "12000.00",
+                        "pourcentageADate": "100.00"
+                    }
+                },
                 "tendance": [
                     {
                         "mois": "2026-06",
@@ -824,6 +852,7 @@
                         "unite": "j"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2019-08",
@@ -875,6 +904,7 @@
                         "unite": "j"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2019-08",
@@ -926,6 +956,7 @@
                         "unite": "j"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2019-08",
@@ -975,6 +1006,7 @@
                         "unite": "n"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2019-08",
@@ -1026,6 +1058,7 @@
                         "unite": "eur"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2019-08",
@@ -1077,6 +1110,7 @@
                         "unite": "j"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2019-08",
@@ -1123,6 +1157,7 @@
                         "unite": "n"
                     }
                 ],
+                "sousLigne": null,
                 "tendance": [
                     {
                         "mois": "2019-08",
@@ -1169,6 +1204,13 @@
                         "unite": "eur"
                     }
                 ],
+                "sousLigne": {
+                    "texte": "Aucune échéance prévue",
+                    "mesures": {
+                        "prevuDuMois": null,
+                        "pourcentageADate": null
+                    }
+                },
                 "tendance": [
                     {
                         "mois": "2019-08",
