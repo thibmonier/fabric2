@@ -55,7 +55,7 @@ final class BesoinTest extends TestCase
     {
         $erreurs = $this->erreurs('dev_back', $saisie, '18/01/2027', '12/02/2027', 'ferme');
 
-        self::assertSame(['jours' => 'Saisissez un nombre de jours par semaine, de 0,5 à 5, par pas de 0,5.'], $erreurs);
+        self::assertSame(['jours' => 'Saisissez un nombre de jours par semaine, de 0,5 à 5.'], $erreurs);
     }
 
     public function testCA2UnMessageParChampManquant(): void
