@@ -300,3 +300,11 @@ test('colonnes : sans bande ni annotation, aucune série en plus', () => {
 
   assert.equal(options.series.length, 1);
 });
+
+test('colonnes : decimalesEtiquettes arrondit le chiffre écrit dans la colonne, sans toucher aux données', () => {
+  const options = construireOptions({ ...colonnesCible, decimalesEtiquettes: 0, series: [{ nom: 'CA produit', jeton: '--chart-1', valeurs: [200.4, 260.6] }] }, couleursColonnes);
+  const [ca] = options.series;
+
+  assert.equal(ca.label.formatter({ value: 260.6 }), '261');
+  assert.deepEqual(ca.data, [200.4, 260.6]);
+});
