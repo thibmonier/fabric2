@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace App\Statistiques\Presentation\Web;
 
 use App\Statistiques\Application\ChiffresBu\ChiffresBuHandler;
-use App\Statistiques\Application\ChiffresBu\IndicateurBu;
+use App\Statistiques\Application\ChiffresBu\RegistreIndicateurs;
 use App\Statistiques\Presentation\DroitChiffresBu;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,14 +20,14 @@ use Twig\Environment;
 #[AsController]
 final readonly class ChiffresBuController
 {
-    public function __construct(private Environment $twig, private DroitChiffresBu $droit, private ChiffresBuHandler $chiffres) {}
+    public function __construct(private Environment $twig, private DroitChiffresBu $droit, private ChiffresBuHandler $chiffres, private RegistreIndicateurs $indicateurs) {}
 
     #[Route('/bu/chiffres/{indicateur}', name: 'bu_chiffre', methods: ['GET'])]
     public function detail(string $indicateur, Request $requete): Response
     {
         $this->droit->exigerVoir();
         // Liste fermée des indicateurs : tout autre nom est inconnu (404).
-        $code = IndicateurBu::tryFrom($indicateur) ?? throw new NotFoundHttpException('Chiffre inconnu.');
+        $strategie = $this->indicateurs->parCode($indicateur) ?? throw new NotFoundHttpException('Chiffre inconnu.');
         $mois = $requete->query->get('mois');
 
         try {
@@ -35,8 +35,8 @@ final readonly class ChiffresBuController
         } catch (\InvalidArgumentException $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $chiffre = array_find($donnees->chiffres, static fn($c): bool => $c->code === $code->value) ?? throw new NotFoundHttpException('Chiffre inconnu.');
+        $chiffre = array_find($donnees->chiffres, static fn($c): bool => $c->code === $strategie->code()) ?? throw new NotFoundHttpException('Chiffre inconnu.');
 
-        return new Response($this->twig->render('bu/chiffre.html.twig', ['donnees' => $donnees, 'vue' => new ChiffreBuVue($chiffre, $code->source(), $donnees->joursOuvresEcoules < $donnees->joursOuvresDuMois)]));
+        return new Response($this->twig->render('bu/chiffre.html.twig', ['donnees' => $donnees, 'vue' => new ChiffreBuVue($chiffre, $strategie, $donnees->joursOuvresEcoules < $donnees->joursOuvresDuMois)]));
     }
 }

@@ -33,7 +33,7 @@ Fonctionnalité: Fiche projet conforme à la maquette
     Alors la ligne "montant-contrat" du calcul de la marge affiche "100 000 €"
     Et la ligne "cout-consomme" du calcul de la marge affiche "−24 000 €"
     Et la ligne "cout-reste-a-faire" du calcul de la marge affiche "−8 000 €"
-    Et la ligne "marge" du calcul de la marge affiche "58,0 %"
+    Et la ligne "marge" du calcul de la marge affiche "58 000 € · 58,0 %"
 
   @ecran
   Scénario: CA-3 Une marge masquée affiche « Masquée » et le motif, sans aucun euro
@@ -69,3 +69,17 @@ Fonctionnalité: Fiche projet conforme à la maquette
     Alors la carte de la fiche "Facturé" affiche "Masqué"
     Et le HTML de la fiche ne contient aucun euro
 
+
+  # US-045 : la ligne « Marge à terminaison » du calcul de la marge donne le montant en euros puis le pourcentage.
+  @ecran
+  Scénario: US-045 CA-1 La marge à terminaison donne le montant en euros puis le pourcentage
+    Soit un projet "Alpha" de "camille-cp" valorisé à 6 personnes, montant 100000, coût prévu 70000, achats 10000
+    Quand j'ouvre la fiche du projet "Alpha"
+    Alors la ligne "marge" du calcul de la marge affiche "58 000 € · 58,0 %"
+
+  @ecran
+  Scénario: US-045 CA-2 Une marge masquée n'affiche ni montant ni pourcentage
+    Soit un projet "Alpha" de "camille-cp" valorisé à 2 personnes, montant 100000, coût prévu 70000, achats 10000
+    Quand j'ouvre la fiche du projet "Alpha"
+    Alors la carte de la fiche "Marge à terminaison" affiche "Masquée"
+    Et le HTML de la fiche ne contient aucun euro

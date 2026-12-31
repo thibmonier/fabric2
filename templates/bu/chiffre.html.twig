@@ -17,15 +17,16 @@
             {% if c.valeur is not null %}
                 <span data-chiffre-niveau><twig:Badge :etat="vue.etat" :libelle="vue.niveau" /></span>
             {% endif %}
-            <twig:Badge etat="neutre" :libelle="'Mois : ' ~ vue.libellesMois|last ~ (aDate ? ', à date au ' ~ donnees.fin|date('d/m') : '')" />
+            <twig:Badge etat="neutre" :libelle="'Mois : ' ~ vue.tendance.libellesMois|last ~ (aDate ? ', à date au ' ~ donnees.fin|date('d/m') : '')" />
         </div>
         {% if c.masque %}<p class="aide" data-chiffre-masque>{{ c.masque }}</p>{% endif %}
+        {% if c.sousLigne %}<p class="chiffre-bu__sous-ligne" data-chiffre-sous-ligne>{{ c.sousLigne.texte }}</p>{% endif %}
 
         <div class="page__rangee chiffre-bu__colonnes">
-            <twig:Carte titre="Tendance sur 6 mois" idTitre="titre-tendance" :sousTitre="vue.libellesMois|first ~ ' à ' ~ vue.libellesMois|last ~ ' · le dernier point est le mois' ~ (aDate ? ' en cours, à date' : '')" class="chiffre-bu__tendance">
-                {% if vue.aUneTendance %}
+            <twig:Carte titre="Tendance sur 6 mois" idTitre="titre-tendance" :sousTitre="vue.tendance.libellesMois|first ~ ' à ' ~ vue.tendance.libellesMois|last ~ ' · le dernier point est le mois' ~ (aDate ? ' en cours, à date' : '')" class="chiffre-bu__tendance">
+                {% if vue.tendance.aUneTendance %}
                     <div data-tendance class="panneau--graphique" {% if graphiques_sombres() %}data-charts="dark"{% endif %}>
-                        <twig:Graphique :titre="c.libelle ~ ' sur 6 mois'" :unite="vue.unite" enteteCategorie="Mois" :categories="vue.categories" :libelles="vue.libellesMois" :series="vue.series" />
+                        <twig:Graphique :titre="c.libelle ~ ' sur 6 mois'" :unite="vue.unite" enteteCategorie="Mois" :categories="vue.tendance.categories" :libelles="vue.tendance.libellesMois" :series="vue.tendance.series" />
                     </div>
                 {% else %}
                     <p class="vide" data-tendance-vide>{{ c.masque ?? 'Aucune donnée importée sur ces six mois.' }}</p>
@@ -45,7 +46,7 @@
                             </dd>
                         </div>
                     {% endif %}
-                    {% if vue.precision %}<div data-calcul-precision><dt>{{ vue.precision[0] }}</dt><dd>{{ vue.precision[1] }}</dd></div>{% endif %}
+                    {% if vue.indicateur.precision %}<div data-calcul-precision><dt>{{ vue.indicateur.precision[0] }}</dt><dd>{{ vue.indicateur.precision[1] }}</dd></div>{% endif %}
                     <div>
                         <dt>Sources</dt>
                         <dd><twig:Fraicheur :sources="fraicheur_sources()" /></dd>

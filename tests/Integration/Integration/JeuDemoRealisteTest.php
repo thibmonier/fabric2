@@ -12,6 +12,7 @@ use App\Statistiques\Domain\NiveauIntercontrat;
 use App\Statistiques\Infrastructure\Doctrine\DbalChiffresBuLecture;
 use App\Statistiques\Infrastructure\Doctrine\DbalCiblesBuRepository;
 use App\Tests\Support\Integration\HorlogeFixe;
+use App\Tests\Support\Statistiques\IndicateursStandard;
 use App\Tests\Support\Statistiques\MasquageEnMemoire;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -42,7 +43,7 @@ final class JeuDemoRealisteTest extends KernelTestCase
 
     public function testLesChiffresDeLaBuMontrentUnChiffreSousLaCibleEtUnChiffreNonDisponible(): void
     {
-        $chiffres = (new ChiffresBuHandler(new DbalChiffresBuLecture($this->connexion), new DbalCiblesBuRepository($this->connexion), new MasquageEnMemoire(Role::Directeur), new HorlogeFixe(new \DateTimeImmutable())))();
+        $chiffres = (new ChiffresBuHandler(new DbalChiffresBuLecture($this->connexion), new DbalCiblesBuRepository($this->connexion), new MasquageEnMemoire(Role::Directeur), new HorlogeFixe(new \DateTimeImmutable()), IndicateursStandard::registre()))();
         $parCode = array_column(array_map(static fn($c): array => ['code' => $c->code, 'chiffre' => $c], $chiffres->chiffres), 'chiffre', 'code');
 
         self::assertSame(NiveauCible::SousLaCible, $parCode['tace']->niveau, 'Le TACE du mois est sous la cible de 85 %.');

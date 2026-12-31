@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace App\Statistiques\Presentation\Web;
 
 use App\Statistiques\Application\ChiffresBu\ChiffreBu;
+use App\Statistiques\Application\ChiffresBu\ContexteNote;
+use App\Statistiques\Application\ChiffresBu\Indicateur;
 use App\Statistiques\Application\ChiffresBu\Operande;
 use App\Statistiques\Domain\NiveauCible;
 use App\Statistiques\Domain\Quantite;
@@ -14,31 +16,24 @@ use App\Statistiques\Domain\Quantite;
 /** Mise en forme française d'un chiffre de la BU pour son écran de détail : valeurs, cible, niveau, tendance. Aucun calcul ici. */
 final readonly class ChiffreBuVue
 {
-    private const array MOIS_LONGS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-    private const array MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-    private const array DESCRIPTIONS = [
-        'tace' => 'Taux d\'activité congés exclus',
-        'intercontrat' => 'Part des jours disponibles sans affectation',
-        'conges' => 'Part des jours ouvrés passés en congés',
-        'ca_produit' => 'Chiffre d\'affaires produit sur le mois',
-        'marge' => 'Marge sur le chiffre d\'affaires produit',
-        'tjm_realise' => 'TJM moyen réalisé : CA produit par jour facturé',
-        'carnet' => 'Montant restant à produire sur les contrats',
-        'facturation' => 'Échéances facturées dans le mois',
-    ];
     private const array SOURCES = ['temps' => 'temps', 'affectations' => 'affectations', 'absences' => 'congés', 'echeances' => 'échéances'];
 
     /** @param bool $aDate vrai pour le mois en cours, évalué « à date » */
-    public function __construct(public ChiffreBu $chiffre, public string $source, public bool $aDate = false) {}
+    public TendanceChiffreVue $tendance;
+
+    public function __construct(public ChiffreBu $chiffre, public Indicateur $indicateur, public bool $aDate = false)
+    {
+        $this->tendance = new TendanceChiffreVue($chiffre);
+    }
 
     public function description(): string
     {
-        return self::DESCRIPTIONS[$this->chiffre->code] ?? '';
+        return $this->indicateur->description();
     }
 
     public function sourceLibelle(): string
     {
-        return self::SOURCES[$this->source] ?? $this->source;
+        return self::SOURCES[$this->indicateur->source()] ?? $this->indicateur->source();
     }
 
     /** « Non disponible » ou « Masqué » à la place d'un chiffre inventé. */
@@ -82,28 +77,17 @@ final readonly class ChiffreBuVue
         if (null !== $this->chiffre->masque) {
             return $this->chiffre->masque;
         }
-        if ($this->indisponible()) {
-            return 'Aucune donnée importée pour ' . $this->moisCourant() . '.';
+        if ($this->indisponible() && null === $this->chiffre->sousLigne) {
+            return 'Aucune donnée importée pour ' . $this->tendance->moisCourant() . '.';
         }
-        $precedent = $this->precedent();
-        $adate = $this->aDate ? ' à date' : '';
 
-        return match ($this->chiffre->code) {
-            'tace' => 'Cible ' . $this->cible() . $this->ecart() . $precedent,
-            'intercontrat' => 'Part des jours disponibles sans affectation' . $precedent,
-            'conges' => 'Part des jours ouvrés' . ($this->aDate ? ', à date' : ''),
-            'ca_produit' => ($this->aDate ? 'Mois en cours, à date' : 'Mois clos') . $precedent,
-            'marge' => 'Sur le CA produit' . $adate . $precedent,
-            'tjm_realise' => 'CA produit ÷ jours valorisés' . $precedent,
-            'carnet' => 'Montant restant à produire sur les contrats',
-            default => 'Échéances facturées dans le mois',
-        };
+        return $this->indicateur->note(new ContexteNote($this->aDate, $this->precedent(), ($this->cible() ?? '') . $this->ecart(), $this->chiffre->sousLigne?->texte));
     }
 
     /** Système d'où vient la donnée : les congés viennent de Float, le reste d'Everwin. */
     public function systeme(): string
     {
-        return 'absences' === $this->source ? 'float' : 'everwin';
+        return 'absences' === $this->indicateur->source() ? 'float' : 'everwin';
     }
 
     public function cible(): ?string
@@ -152,48 +136,6 @@ final readonly class ChiffreBuVue
         };
     }
 
-    /** @return list<string> */
-    public function categories(): array
-    {
-        return array_map(static fn($p): string => self::libelleMois($p->mois), $this->chiffre->tendance);
-    }
-
-    /** @return list<string> */
-    public function libellesMois(): array
-    {
-        return array_map(static fn($p): string => self::libelleMois($p->mois, true), $this->chiffre->tendance);
-    }
-
-    /** @return list<array<string, mixed>> */
-    public function series(): array
-    {
-        $valeurs = array_map(static fn($p): ?float => null === $p->valeur ? null : (float) $p->valeur->enTexte(), $this->chiffre->tendance);
-        $series = [['nom' => $this->chiffre->libelle, 'jeton' => '--chart-1', 'trait' => 'plein', 'valeurs' => $valeurs]];
-        foreach ([['Cible', $this->chiffre->cibleMin], ['Cible haute', $this->chiffre->cibleMax]] as [$nom, $cible]) {
-            if (null !== $cible) {
-                $series[] = ['nom' => $nom, 'jeton' => '--chart-neutral', 'trait' => 'pointille', 'valeurs' => array_fill(0, \count($valeurs), (float) $cible->enTexte())];
-            }
-        }
-
-        return $series;
-    }
-
-    /** @return ?array{string, string} titre et phrase lisible du terme du calcul qui demande une explication (maquette chiffre-bu-detail) */
-    public function precision(): ?array
-    {
-        return match ($this->chiffre->code) {
-            'tace' => ['Jours disponibles', 'Effectif × jours ouvrés écoulés, moins les congés (source Float).'],
-            'intercontrat' => ['Jours disponibles', 'Effectif × jours ouvrés des semaines staffées, moins les congés (source Float).'],
-            'conges' => ['Jours ouvrés de l\'effectif', 'Effectif × jours ouvrés écoulés (congés : source Float).'],
-            default => null,
-        };
-    }
-
-    public function aUneTendance(): bool
-    {
-        return array_any($this->chiffre->tendance, static fn($p): bool => null !== $p->valeur);
-    }
-
     public function unite(): string
     {
         return 'pct' === $this->chiffre->unite ? '%' : '€';
@@ -206,7 +148,7 @@ final readonly class ChiffreBuVue
 
         return match (true) {
             'pct' === $this->chiffre->unite => [number_format($x, 1, ',', ' '), '%'],
-            \in_array($this->chiffre->code, ['ca_produit', 'carnet'], true) => [number_format($x / 1000, 0, ',', ' '), 'k€'],
+            $this->indicateur->enKiloEuros() => [number_format($x / 1000, 0, ',', ' '), 'k€'],
             default => [number_format($x, 0, ',', ' '), '€'],
         };
     }
@@ -225,22 +167,8 @@ final readonly class ChiffreBuVue
     /** « · décembre : 82,3 % » : le mois d'avant, quand il a une valeur. */
     private function precedent(): string
     {
-        $point = $this->chiffre->tendance[\count($this->chiffre->tendance) - 2] ?? null;
+        $avant = $this->tendance->precedent();
 
-        return null === $point || null === $point->valeur ? '' : ' · ' . self::MOIS_LONGS[(int) substr($point->mois, 5, 2) - 1] . ' : ' . $this->forme($point->valeur);
-    }
-
-    public function moisCourant(): string
-    {
-        $mois = $this->chiffre->tendance[\count($this->chiffre->tendance) - 1]->mois ?? '0000-01';
-
-        return self::MOIS_LONGS[(int) substr($mois, 5, 2) - 1] . ' ' . substr($mois, 0, 4);
-    }
-
-    private static function libelleMois(string $cle, bool $long = false): string
-    {
-        $mois = (int) substr($cle, 5, 2);
-
-        return $long ? self::MOIS_COURTS[$mois - 1] . ' ' . substr($cle, 0, 4) : self::MOIS_COURTS[$mois - 1];
+        return null === $avant ? '' : ' · ' . $avant[0] . ' : ' . $this->forme($avant[1]);
     }
 }

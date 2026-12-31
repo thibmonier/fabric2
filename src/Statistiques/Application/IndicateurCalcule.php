@@ -12,8 +12,8 @@ namespace App\Statistiques\Application;
  */
 final readonly class IndicateurCalcule
 {
-    /** @param array<string, ?string> $termes jours, euros ou pourcentage de chaque terme de la formule, nul si non saisi (ou masqué) */
-    public function __construct(public string $formule, public array $termes, public ?string $valeur, public ?string $raisonMasquage = null) {}
+    /** @param array<string, ?string> $termes jours, euros ou pourcentage de chaque terme de la formule, nul si non saisi (ou masqué) ; $montant la marge à terminaison en euros (US-045), nulle comme sa valeur */
+    public function __construct(public string $formule, public array $termes, public ?string $valeur, public ?string $raisonMasquage = null, public ?string $montant = null) {}
 
     public function statut(): StatutIndicateur
     {

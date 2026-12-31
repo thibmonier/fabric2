@@ -9,6 +9,7 @@ use App\Statistiques\Application\ChiffresBu\PointChiffre;
 use App\Statistiques\Domain\NiveauCible;
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Presentation\Web\ChiffreBuVue;
+use App\Tests\Support\Statistiques\IndicateursStandard;
 use PHPUnit\Framework\TestCase;
 
 // US-020 (TASK-278) : ce que la tuile de l'accueil du directeur dit de chaque chiffre, d'après la maquette chiffres-bu.
@@ -81,7 +82,7 @@ final class ChiffreBuVueTuileTest extends TestCase
 
     public function testUnChiffreMasqueDitMasqueEtJamaisUnMontant(): void
     {
-        $vue = new ChiffreBuVue($this->chiffre('marge', 'pct', null, null, null, null, ['22.4', null], 'Masqué : vous n\'avez pas accès aux coûts.'), 'temps', true);
+        $vue = new ChiffreBuVue($this->chiffre('marge', 'pct', null, null, null, null, ['22.4', null], 'Masqué : vous n\'avez pas accès aux coûts.'), IndicateursStandard::parCode('marge'), true);
 
         self::assertSame('Masqué', $vue->badge());
         self::assertSame('Masqué : vous n\'avez pas accès aux coûts.', $vue->note());
@@ -97,7 +98,7 @@ final class ChiffreBuVueTuileTest extends TestCase
     /** @param list<?string> $tendance deux derniers mois : décembre 2026 puis janvier 2027 */
     private function vue(string $code, string $unite, ?string $valeur, ?string $min, ?string $max, ?NiveauCible $niveau, array $tendance, string $source, bool $aDate): ChiffreBuVue
     {
-        return new ChiffreBuVue($this->chiffre($code, $unite, $valeur, $min, $max, $niveau, $tendance, null), $source, $aDate);
+        return new ChiffreBuVue($this->chiffre($code, $unite, $valeur, $min, $max, $niveau, $tendance, null), IndicateursStandard::parCode($code), $aDate);
     }
 
     /** @param list<?string> $tendance */

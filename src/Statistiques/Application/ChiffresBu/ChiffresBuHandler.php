@@ -28,6 +28,7 @@ final readonly class ChiffresBuHandler
         private CiblesBuRepository $cibles,
         private MasquageCouts $masquage,
         private Horloge $horloge,
+        private RegistreIndicateurs $indicateurs,
     ) {}
 
     /** @throws \InvalidArgumentException mois mal formé (AAAA-MM attendu) ou dans le futur */
@@ -47,21 +48,21 @@ final readonly class ChiffresBuHandler
             $courant->periode->joursOuvres,
             $courant->periode->joursOuvresDuMois,
             $courant->effectif(),
-            array_map(fn(IndicateurBu $i): ChiffreBu => $this->chiffre($i, $donnees, $cibles, $fraicheurs[$i->source()] ?? null, $i->revelerCout() ? $raison : null), IndicateurBu::cases()),
+            array_map(fn(Indicateur $i): ChiffreBu => $this->chiffre($i, $donnees, $cibles, $fraicheurs[$i->source()] ?? null, $i->revelerCout() ? $raison : null), $this->indicateurs->tous()),
         );
     }
 
     /**
      * @param list<MoisChiffres> $donnees
      */
-    private function chiffre(IndicateurBu $indicateur, array $donnees, CiblesBu $cibles, ?\DateTimeImmutable $fraicheur, ?string $masque): ChiffreBu
+    private function chiffre(Indicateur $indicateur, array $donnees, CiblesBu $cibles, ?\DateTimeImmutable $fraicheur, ?string $masque): ChiffreBu
     {
         [$min, $max] = $indicateur->cible($cibles);
         $valeur = null === $masque ? $indicateur->valeur($donnees[self::MOIS_DE_TENDANCE - 1]) : null;
         $tendance = array_map(static fn(MoisChiffres $m): PointChiffre => new PointChiffre($m->periode->cle(), null === $masque ? $indicateur->valeur($m) : null), $donnees);
 
         return new ChiffreBu(
-            $indicateur->value,
+            $indicateur->code(),
             $indicateur->libelle(),
             $indicateur->unite(),
             $indicateur->formule(),
@@ -73,6 +74,7 @@ final readonly class ChiffresBuHandler
             $fraicheur,
             $tendance,
             null === $masque ? $indicateur->operandes($donnees[self::MOIS_DE_TENDANCE - 1]) : [],
+            null === $masque ? $indicateur->sousLigne($donnees[self::MOIS_DE_TENDANCE - 1]) : null,
         );
     }
 

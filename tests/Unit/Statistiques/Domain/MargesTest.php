@@ -16,6 +16,19 @@ use PHPUnit\Framework\TestCase;
 // Formules du CDC §10 (US-008, NFR-020) : marge vendue, marge à terminaison, écart et valorisation du reste à faire. 100 % couvertes.
 final class MargesTest extends TestCase
 {
+    public function testUs045LeMontantDeLaMargeATerminaisonEstEnEuros(): void
+    {
+        // 100 000 − 24 000 − 8 000 − 10 000 = 58 000 €
+        self::assertSame('58000.00', MargeATerminaison::montant(self::q('100000'), self::q('24000'), self::q('8000'), self::q('10000'))?->enTexte());
+    }
+
+    public function testUs045LeMontantEstAbsentSiUnTermeManqueJamaisZero(): void
+    {
+        self::assertNull(MargeATerminaison::montant(self::q('100000'), self::q('24000'), null, self::q('0')));
+        self::assertNull(MargeATerminaison::montant(null, self::q('24000'), self::q('8000'), self::q('0')));
+        self::assertNull(MargeATerminaison::montant(self::q('100000'), null, self::q('8000'), self::q('0')));
+    }
+
     public function testLaMargeVendueEstLeMontantMoinsLeCoutPrevuSurLeMontant(): void
     {
         // (94 500 − 66 150) / 94 500 = 30 %

@@ -67,3 +67,10 @@ THEN la ligne indique « Non disponible » et jamais zéro
 ## Notes techniques
 
 Écart admis consigné dans `US-040-fiche-projet-maquette.md`. Le montant existe déjà dans `MargeATerminaison` (Statistiques) : il s'agit de l'exposer.
+
+## Réalisation (sprint 7)
+
+- **Domaine** : `MargeATerminaison::montant()` (même base que le pourcentage : contrat − consommé − reste à faire − achats), nul si le contrat ou un coût manque. `IndicateurCalcule` porte le `montant` (nul comme la valeur) ; `MargesProjet` le renseigne, et le masque le vide avec la marge (aucune requête SQL de plus).
+- **API** : `GET /api/v1/projets/{id}/indicateurs` ajoute `marges.aTerminaison.montant` (euros, deux décimales ; nul si masqué ou non calculable). Le schéma OpenAPI est inchangé (objets libres).
+- **Écran** : la ligne « Marge à terminaison » du calcul de la marge affiche « 58 000 € · 58,0 % » (filtres `euros` et `pourcentage`, espaces insécables) ; « non calculable » sinon ; masquée : la carte entière l'est, aucun euro. L'écart admis de l'US-040 est retiré.
+- **Écarts admis** : aucun. La carte KPI « Marge à terminaison » garde ses libellés propres (écart consigné à l'US-040).

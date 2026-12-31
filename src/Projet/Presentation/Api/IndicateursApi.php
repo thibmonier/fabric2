@@ -75,7 +75,7 @@ final readonly class IndicateursApi
             self::calcul($i->atterrissage),
             self::calcul($i->derive) + ['pourcentage' => $i->derivePourcentage],
             ['pourcentage' => $i->avancement->valeur, 'formule' => $i->avancement->formule, 'termes' => $i->avancement->termes],
-            ['vendue' => self::marge($i->margeVendue), 'aTerminaison' => self::marge($i->margeATerminaison), 'ecart' => self::ecart($i->ecartMarge)],
+            ['vendue' => self::marge($i->margeVendue), 'aTerminaison' => self::marge($i->margeATerminaison) + ['montant' => $i->margeATerminaison->montant], 'ecart' => self::ecart($i->ecartMarge)],
             self::facture($i, $echeancier),
         );
     }

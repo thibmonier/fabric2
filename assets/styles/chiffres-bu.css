@@ -23,6 +23,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.chiffre-bu__sous-ligne {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
+
 .chiffre-bu__colonnes > .chiffre-bu__tendance {
   flex: 1.6 1 460px;
 }
