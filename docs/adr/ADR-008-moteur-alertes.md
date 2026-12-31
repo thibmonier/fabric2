@@ -28,7 +28,7 @@ fausse). La dérive négative ou sous le seuil n'alerte pas.
 
 ### Santé calculée
 
-- `StatutCalcule` (vert, orange, rouge) est le niveau le plus grave de toutes les alertes du projet ; il est écrit dans la
+- `Statut` (vert, orange, rouge) est le niveau le plus grave de toutes les alertes du projet ; il est écrit dans la
   **nouvelle colonne `fait_quotidien_projet.sante_calculee`** (nullable : tant qu'aucun recalcul n'a eu lieu, la santé est
   « non évaluée », jamais verte par défaut). `statut_calcule` garde son sens (complétude du fait, ADR-003).
 - Un statut saisi par le chef de projet (point hebdomadaire) ne masque jamais un rouge calculé : le statut affiché reste rouge.

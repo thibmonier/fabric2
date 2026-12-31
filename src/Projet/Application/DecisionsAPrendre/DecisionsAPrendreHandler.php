@@ -12,7 +12,7 @@ use App\Projet\Application\Arbitrage\ArbitragesOuverts;
 use App\Projet\Application\ListerProjets\ProjetListe;
 use App\Projet\Domain\PointHebdo;
 use App\Projet\Domain\PointHebdoRepository;
-use App\Projet\Domain\StatutCalcule;
+use App\Projet\Domain\Statut;
 use App\Shared\Domain\Horloge;
 use App\Statistiques\Domain\Quantite;
 
@@ -27,8 +27,8 @@ final readonly class DecisionsAPrendreHandler
 
     public function __invoke(SyntheseProjets $synthese, ArbitragesOuverts $arbitrages): DecisionsAPrendre
     {
-        $rouges = $this->avecSante($synthese->projets, StatutCalcule::Rouge);
-        $oranges = $this->avecSante($synthese->projets, StatutCalcule::Orange);
+        $rouges = $this->avecSante($synthese->projets, Statut::Rouge);
+        $oranges = $this->avecSante($synthese->projets, Statut::Orange);
         $points = $this->points->deLaSemaineDesProjets(array_map(static fn(ProjetListe $l): string => $l->projet->id, [...$rouges, ...$oranges]), PointHebdo::lundiDe($this->horloge->maintenant()));
         $parProjet = $this->premierParProjet($arbitrages->arbitrages);
 
@@ -54,7 +54,7 @@ final readonly class DecisionsAPrendreHandler
      *
      * @return list<ProjetListe>
      */
-    private function avecSante(array $projets, StatutCalcule $sante): array
+    private function avecSante(array $projets, Statut $sante): array
     {
         return array_values(array_filter($projets, static fn(ProjetListe $l): bool => $sante === $l->sante));
     }
@@ -89,10 +89,10 @@ final readonly class DecisionsAPrendreHandler
     {
         $ligne = array_find($synthese->projets, static fn(ProjetListe $l): bool => $l->projet->id === $vue->arbitrage->projetId);
 
-        return $this->depuisArbitrage($vue, $vue->arbitrage->projetId, $vue->projetNom, $vue->client, $ligne?->sante, $ligne?->indicateurs->derivePourcentage, StatutCalcule::Rouge === $ligne?->sante, $ligne);
+        return $this->depuisArbitrage($vue, $vue->arbitrage->projetId, $vue->projetNom, $vue->client, $ligne?->sante, $ligne?->indicateurs->derivePourcentage, Statut::Rouge === $ligne?->sante, $ligne);
     }
 
-    private function depuisArbitrage(ArbitrageOuvertVue $vue, string $projetId, string $nom, string $client, ?StatutCalcule $sante, ?string $derive, bool $critique, ?ProjetListe $ligne): DecisionAPrendre
+    private function depuisArbitrage(ArbitrageOuvertVue $vue, string $projetId, string $nom, string $client, ?Statut $sante, ?string $derive, bool $critique, ?ProjetListe $ligne): DecisionAPrendre
     {
         $a = $vue->arbitrage;
         $evolution = null === $ligne ? [] : $this->evolution($ligne);

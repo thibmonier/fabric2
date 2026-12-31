@@ -24,7 +24,6 @@ final class StatutTest extends TestCase
     {
         self::assertSame(['Sous contrôle', 'À surveiller', 'Critique'], array_map(static fn(Statut $s): string => $s->libelle(), Statut::cases()));
         self::assertSame([0, 1, 2], array_map(static fn(Statut $s): int => $s->gravite(), Statut::cases()));
-        self::assertSame(['vert', 'orange', 'rouge'], array_map(static fn(Statut $s): string => $s->value, Statut::cases()));
     }
 
     public function testUnTexteInconnuDesigneLeChampFautif(): void

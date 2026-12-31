@@ -16,7 +16,6 @@ use App\Projet\Domain\PointHebdoDejaEnregistre;
 use App\Projet\Domain\PointHebdoInvalide;
 use App\Projet\Domain\PointHebdoRepository;
 use App\Projet\Domain\Statut;
-use App\Projet\Domain\StatutCalcule;
 use App\Projet\Domain\StatutCalculeProjets;
 use App\Projet\Domain\StatutGlobal;
 use App\Projet\Domain\SuiviJalon;
@@ -49,7 +48,7 @@ final readonly class EnregistrerPointHebdoHandler
         null === $existant || throw new PointHebdoDejaEnregistre($existant);
 
         $chiffres = $this->chiffres->duProjet($commande->projetId);
-        $statut = StatutGlobal::evaluer($saisi, $commande->justification, $cotations, StatutCalcule::Rouge === $this->statuts->duProjet($commande->projetId));
+        $statut = StatutGlobal::evaluer($saisi, $commande->justification, $cotations, Statut::Rouge === $this->statuts->duProjet($commande->projetId));
         $jalon = $this->jalons->prochain($commande->projetId, $semaine);
         $dateJalon = $this->dateJalon($commande->dateJalon, $jalon);
         $suivi = $this->suivi($commande->confianceJalon, $jalon, $dateJalon, $this->points->precedent($commande->projetId, $semaine)?->jalon);

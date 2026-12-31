@@ -16,7 +16,7 @@ use App\Projet\Domain\PointHebdoRepository;
 use App\Projet\Domain\RegleEcheanceNonFacturee;
 use App\Projet\Domain\ResteAFaireRepository;
 use App\Projet\Domain\SeuilsRepository;
-use App\Projet\Domain\StatutCalcule;
+use App\Projet\Domain\Statut;
 use App\Projet\Domain\StatutCalculeProjets;
 use App\Shared\Domain\Horloge;
 
@@ -46,7 +46,7 @@ final readonly class EvaluationProjet implements StatutCalculeProjets
         return new Evaluation($resultats, $niveaux);
     }
 
-    public function duProjet(string $projetId): StatutCalcule
+    public function duProjet(string $projetId): Statut
     {
         return $this->evaluer($projetId)->statut();
     }

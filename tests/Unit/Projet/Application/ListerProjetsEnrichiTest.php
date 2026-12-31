@@ -12,7 +12,7 @@ use App\Projet\Application\ProchainJalon\ProchainJalonHandler;
 use App\Projet\Domain\ColonneTri;
 use App\Projet\Domain\Jalon;
 use App\Projet\Domain\ProjetConsomme;
-use App\Projet\Domain\StatutCalcule;
+use App\Projet\Domain\Statut;
 use App\Shared\Application\PerimetreCourant;
 use App\Shared\Domain\PerimetreProjets;
 use App\Statistiques\Application\IndicateursProjetHandler;
@@ -119,19 +119,19 @@ final class ListerProjetsEnrichiTest extends TestCase
     // US-016 CA-1 : la santé calculée accompagne chaque projet ; un projet jamais évalué n'est pas vert par défaut.
     public function testChaqueProjetPorteSaSanteCalculee(): void
     {
-        $this->sante->sante = ['a' => StatutCalcule::Rouge, 'b' => StatutCalcule::Orange];
+        $this->sante->sante = ['a' => Statut::Rouge, 'b' => Statut::Orange];
 
         $liste = $this->handler()(new ListerProjets());
         $parId = array_column(array_map(static fn(ProjetListe $l): array => [$l->projet->id, $l], $liste), 1, 0);
 
-        self::assertSame(StatutCalcule::Rouge, $parId['a']->sante);
-        self::assertSame(StatutCalcule::Orange, $parId['b']->sante);
+        self::assertSame(Statut::Rouge, $parId['a']->sante);
+        self::assertSame(Statut::Orange, $parId['b']->sante);
         self::assertNull($parId['c']->sante);
     }
 
     public function testUnRougeSansPointDeLaSemaineRemonteSansAnalyseDuChefDeProjet(): void
     {
-        $this->sante->sante = ['a' => StatutCalcule::Rouge, 'b' => StatutCalcule::Orange];
+        $this->sante->sante = ['a' => Statut::Rouge, 'b' => Statut::Orange];
 
         $sans = $this->handler()(new ListerProjets())[0];
 
@@ -141,7 +141,7 @@ final class ListerProjetsEnrichiTest extends TestCase
 
     public function testUnRougeAvecSonPointDeLaSemaineEstAnalyse(): void
     {
-        $this->sante->sante = ['a' => StatutCalcule::Rouge];
+        $this->sante->sante = ['a' => Statut::Rouge];
         $this->points->points[] = $this->pointDeLaSemaine('a');
 
         self::assertFalse($this->handler()(new ListerProjets())[0]->sansAnalyse);

@@ -13,7 +13,7 @@ use App\Projet\Domain\PointHebdoRepository;
 use App\Projet\Domain\ProjetConsomme;
 use App\Projet\Domain\ProjetLecture;
 use App\Projet\Domain\SanteProjets;
-use App\Projet\Domain\StatutCalcule;
+use App\Projet\Domain\Statut;
 use App\Shared\Application\PerimetreCourant;
 use App\Shared\Domain\Horloge;
 use App\Statistiques\Application\IndicateursProjetHandler;
@@ -53,7 +53,7 @@ final readonly class ListerProjetsHandler
             $projet,
             ($this->indicateurs)($projet->id),
             $sante[$projet->id] ?? null,
-            StatutCalcule::Rouge === ($sante[$projet->id] ?? null) && !isset($analyses[$projet->id]),
+            Statut::Rouge === ($sante[$projet->id] ?? null) && !isset($analyses[$projet->id]),
             $tendances[$projet->id] ?? [],
             ($this->jalons)($projet->id),
         ), $projets);

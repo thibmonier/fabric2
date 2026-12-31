@@ -10,7 +10,7 @@ use App\Projet\Domain\ChiffresProjet;
 use App\Projet\Domain\JalonRepository;
 use App\Projet\Domain\PointHebdo;
 use App\Projet\Domain\PointHebdoRepository;
-use App\Projet\Domain\StatutCalcule;
+use App\Projet\Domain\Statut;
 use App\Projet\Domain\StatutCalculeProjets;
 use App\Shared\Domain\Horloge;
 
@@ -35,7 +35,7 @@ final readonly class PointHebdoNouveauHandler
             $precedent?->synthese,
             $precedent?->cotations,
             $precedent?->statutGlobal->saisi,
-            StatutCalcule::Rouge === $this->statuts->duProjet($requete->projetId),
+            Statut::Rouge === $this->statuts->duProjet($requete->projetId),
             $jalon,
             null === $jalon ? null : $precedent?->jalon?->confiance,
         );

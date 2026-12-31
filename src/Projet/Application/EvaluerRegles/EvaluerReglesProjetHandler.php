@@ -10,7 +10,7 @@ use App\Projet\Application\Echeancier\RecalculerEcheancesHandler;
 use App\Projet\Domain\Alerte;
 use App\Projet\Domain\AlerteRepository;
 use App\Projet\Domain\SanteProjets;
-use App\Projet\Domain\StatutCalcule;
+use App\Projet\Domain\Statut;
 use App\Projet\Domain\TransactionProjet;
 use App\Shared\Domain\Horloge;
 
@@ -29,15 +29,15 @@ final readonly class EvaluerReglesProjetHandler
         private Horloge $horloge,
     ) {}
 
-    public function __invoke(string $projetId): StatutCalcule
+    public function __invoke(string $projetId): Statut
     {
         $evaluation = $this->evaluation->evaluer($projetId);
         $maintenant = $this->horloge->maintenant();
 
-        return $this->transaction->dans(function () use ($projetId, $evaluation, $maintenant): StatutCalcule {
+        return $this->transaction->dans(function () use ($projetId, $evaluation, $maintenant): Statut {
             $this->synchroniser($projetId, $evaluation, $maintenant);
             ($this->echeances)($projetId);
-            $statut = StatutCalcule::depuis(array_map(static fn(Alerte $a) => $a->niveau, $this->alertes->ouvertesDuProjet($projetId)));
+            $statut = Statut::depuisNiveaux(array_map(static fn(Alerte $a) => $a->niveau, $this->alertes->ouvertesDuProjet($projetId)));
             $this->sante->enregistrer($projetId, new \DateTimeImmutable($maintenant->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d')), $statut);
 
             return $statut;
