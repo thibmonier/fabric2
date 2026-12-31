@@ -96,6 +96,15 @@ puis, dans Docker, `importmap:install`, `asset-map:compile`, migration de la bas
 et validation du YAML de statut (`.bmad/sprint-status.yaml`). Chaque étape échoue le script ; `.env.test` n'est plus déplacé.
 Le script s'exécute sur l'hôte (il lance Docker) ; ses propres tests : `Tools/tests/verifier-avant-push.test.sh`.
 
+#### Comparaison écran / maquette (TASK-310)
+
+```bash
+Tools/verifier-mobile.sh --maquette                                                    # tous les écrans de la liste
+Tools/verifier-mobile.sh --maquette --ecran='Dominique:/staffing=dashboard-staffing'   # un écran précis (répétable)
+```
+
+Pour chaque écran, la maquette versionnée (`design/maquettes/<nom>.html` et `<nom>-sombre.html`, montées en lecture seule, sans réseau) et l'écran de l'application sont capturés à 1 470 px en clair et en sombre, puis posés côte à côte (maquette à gauche) dans `var/mobile/comparaison/`, avec `rapport.md` : titres de sections (h1 à h3), libellés de colonnes (`th` d'en-tête) et nombre de tuiles (grandes valeurs chiffrées) lus dans les deux pages, et leurs différences. Aucune comparaison pixel à pixel. `--ecran=<profil>:<chemin>=<maquette>` (`@projet/…` et `@alerte` sont résolus comme dans l'outil mobile) évite de modifier la liste du script : une lane compare son écran sans toucher aux fichiers partagés. Code 1 seulement si un écran ne peut pas être comparé (HTTP ≥ 400, maquette absente) ; les différences sont informatives : celles qui sont voulues vont dans « Écarts admis avec la maquette » de la fiche. Une maquette qui montre plusieurs états (liste, vide, erreur) répète ses libellés : ce bruit est attendu. Une lane se déclare terminée avec ce rapport joint. Tests : `Tools/tests/verifier-mobile.test.sh`.
+
 ### Lanes parallèles et aperçu HTTP
 
 ```bash
