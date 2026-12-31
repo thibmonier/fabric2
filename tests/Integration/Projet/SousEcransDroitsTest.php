@@ -56,7 +56,9 @@ final class SousEcransDroitsTest extends WebTestCase
         self::assertSame('/projets/' . $projet, $retour->attr('href'));
         // Staffing (maquette staffing-besoin) : le lien de retour est le nom du projet dans le fil d'Ariane.
         self::assertStringContainsString('staffing' === $chemin ? 'Projet 1' : 'Retour à la fiche', $retour->text());
-        self::assertSame('←', $retour->filter('[aria-hidden=true]')->text());
+        if ('staffing' !== $chemin) {
+            self::assertSame('←', $retour->filter('[aria-hidden=true]')->text());
+        }
     }
 
     /** @return iterable<string, array{string}> */
