@@ -27,8 +27,8 @@
                     {% for h in horizons %}<option value="{{ h.value }}"{{ r.horizon == h ? ' selected' }}>{{ h.libelle }}</option>{% endfor %}
                 </select>
             </div>
-            <button class="bouton bouton--principal" type="submit">Filtrer</button>
-            <a class="bouton bouton--lien" href="{{ path('staffing_ressources') }}">Réinitialiser les filtres</a>
+            <button class="bouton bouton--compact" type="submit">Filtrer</button>
+            {% if filtreActif %}<a class="lien-discret" href="{{ path('staffing_ressources') }}" data-reinitialiser>Réinitialiser</a>{% endif %}
         </form>
 
         <div class="page__kpis">
@@ -52,18 +52,20 @@
                 :note="not connu ? 'Dépend des affectations importées' : (besoins.declare ? (besoins.projets == 1 ? '1 projet' : besoins.projets ~ ' projets') ~ ', de ' ~ vue.fenetreResume : 'Les chefs de projet déclarent leurs besoins sur le staffing de leur projet')" />
         </div>
 
-        <twig:Carte :titre="connu ? vue.titreGraphique : 'Charge et capacité sur ' ~ r.horizon.libelle|lower" idTitre="titre-charge" :sousTitre="connu ? 'En nombre de personnes (5 jours par personne) · le chiffre en fin de barre est l’écart entre charge et capacité, congés déduits (− : capacité inutilisée)' : null">
+        <twig:Carte :titre="connu ? vue.titreGraphique : 'Charge et capacité sur ' ~ r.horizon.libelle|lower" idTitre="titre-charge" :sousTitre="connu ? 'En nombre de personnes (5 jours par personne) · le chiffre au-dessus du trait est l’écart entre charge et capacité, congés déduits (− : capacité inutilisée)' : null">
             {% if connu %}
-                <div data-ressources-graphique class="panneau--graphique" {% if graphiques_sombres() %}data-charts="dark"{% endif %}>
-                    <twig:Graphique type="barres" titre="Charge et capacité par semaine" unite="personnes" enteteCategorie="Semaine"
-                        :categories="vue.categories" :libelles="vue.categories" :series="vue.series" :annotations="vue.annotations" :complements="vue.complements" />
+                {# Surface de la carte, fond du graphique transparent : en thème sombre, les jetons --chart-* sont ceux de la surface sombre (data-charts), jamais un fond blanc. #}
+                <div data-ressources-graphique data-charts="dark">
+                    <twig:Graphique type="colonnes" titre="Charge et capacité par semaine" unite="personnes" enteteCategorie="Semaine"
+                        :categories="vue.categories" :libelles="vue.categories" :series="vue.series" :capacite="vue.capacite" :annotations="vue.annotations" :complements="vue.complements" />
                 </div>
             {% else %}
                 <p class="vide" data-ressources-graphique-vide>Non disponible : aucune affectation importée. La charge et la capacité s’affichent dès le premier import Float.</p>
             {% endif %}
         </twig:Carte>
 
-        <div class="page__rangee">
+        <div class="ressources__colonnes" data-ressources-colonnes>
+          <div class="ressources__colonne" data-ressources-colonne="gauche">
             <twig:Carte titre="Personnes à traiter" idTitre="titre-personnes" :sousTitre="'Libres, sous-chargées (sous ' ~ r.seuils.sousCharge.enTexte|number_format(0) ~ ' %) ou au-dessus de ' ~ r.seuils.surcharge.enTexte|number_format(0) ~ ' % · de ' ~ vue.fenetrePersonnes">
                 {% if not connu %}
                     <p class="vide" data-ressources-personnes-vide>Non disponible : aucune affectation importée, aucun taux de charge n’est affiché.</p>
@@ -84,10 +86,10 @@
                                     <th scope="row">{{ p.nom }}</th>
                                     <td>{{ p.profil is null ? 'Sans profil' : p.profil|libelle_profil }}</td>
                                     {% for c in p.cellules %}
-                                        <td class="ressources__cellule ressources__cellule--{{ c.statut.value }}" data-semaine="{{ c.semaine|date('Y-m-d') }}" data-statut="{{ c.statut.value }}">
-                                            {% if c.statut.value == 'libre' %}Libre
-                                            {% elseif c.statut.value == 'conges' %}Congés
-                                            {% else %}{% if c.statut.value == 'surcharge' %}<span aria-hidden="true">▲ </span>{% endif %}{{ c.taux.enTexte|number_format(0, ',', ' ') }} %{% if c.statut.value == 'surcharge' %}<span class="sr-only"> (au-dessus de {{ r.seuils.surcharge.enTexte|number_format(0) }} %)</span>{% elseif c.statut.value == 'sous_charge' %}<span class="sr-only"> (sous {{ r.seuils.sousCharge.enTexte|number_format(0) }} %)</span>{% endif %}
+                                        <td class="ressources__cellule" data-semaine="{{ c.semaine|date('Y-m-d') }}" data-statut="{{ c.statut.value }}">
+                                            {% if c.statut.value == 'libre' %}<span class="pastille pastille--libre">Libre</span>
+                                            {% elseif c.statut.value == 'conges' %}<span class="pastille pastille--conges">Congés</span>
+                                            {% else %}<span class="pastille pastille--{{ c.statut.value|replace({'_': '-'}) }}">{% if c.statut.value == 'surcharge' %}<span aria-hidden="true">▲</span>{% endif %}{{ c.taux.enTexte|number_format(0, ',', ' ') }} %{% if c.statut.value == 'surcharge' %}<span class="sr-only"> (au-dessus de {{ r.seuils.surcharge.enTexte|number_format(0) }} %)</span>{% elseif c.statut.value == 'sous_charge' %}<span class="sr-only"> (sous {{ r.seuils.sousCharge.enTexte|number_format(0) }} %)</span>{% endif %}</span>
                                             {% endif %}
                                         </td>
                                     {% endfor %}
@@ -97,10 +99,9 @@
                     </twig:Tableau>
                 {% endif %}
             </twig:Carte>
-        </div>
-
-        <div class="page__rangee">
-            <twig:Carte titre="Jours libres et besoins par profil" idTitre="titre-profils" :sousTitre="'De ' ~ vue.fenetreResume ~ ' · le besoin est celui qui reste à couvrir'">
+          </div>
+          <div class="ressources__colonne" data-ressources-colonne="droite">
+            <twig:Carte :titre="connu and r.parProfil is not empty ? vue.titreProfils : 'Jours libres et besoins par profil'" idTitre="titre-profils" :sousTitre="'De ' ~ vue.fenetreResume ~ ' · le besoin est celui qui reste à couvrir'">
                 {% if not connu or r.parProfil is empty %}
                     <p class="vide" data-ressources-profils-vide>Non disponible : aucune affectation importée. Les profils s’affichent dès le premier import Float.</p>
                 {% else %}
@@ -122,7 +123,7 @@
                                     <td class="nombre">{{ l.effectif }}</td>
                                     <td class="nombre">{{ l.joursLibres.enTexte|number_format(2, ',', ' ')|replace({',00': ''}) }} j</td>
                                     <td class="nombre">{{ l.besoin.enTexte|number_format(2, ',', ' ')|replace({',00': ''}) }} j</td>
-                                    <td class="nombre" data-ecart>{{ ecart.estNegatif ? '−' ~ ecart.enTexte|trim('-')|number_format(2, ',', ' ')|replace({',00': ''}) ~ ' j manque' : '+' ~ ecart.enTexte|number_format(2, ',', ' ')|replace({',00': ''}) ~ ' j libres' }}</td>
+                                    <td class="nombre" data-ecart>{% if ecart.estNegatif %}<span class="ressources__manque"><span aria-hidden="true">◆</span> −{{ ecart.enTexte|trim('-')|number_format(2, ',', ' ')|replace({',00': ''}) }} j manque</span>{% else %}+{{ ecart.enTexte|number_format(2, ',', ' ')|replace({',00': ''}) }} j libres{% endif %}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -158,6 +159,7 @@
                     {% endif %}
                 </div>
             </twig:Carte>
+          </div>
         </div>
     </div>
 {% endblock %}

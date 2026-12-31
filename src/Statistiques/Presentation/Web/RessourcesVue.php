@@ -41,9 +41,14 @@ final readonly class RessourcesVue
     {
         return [
             ['nom' => 'Ferme', 'jeton' => '--chart-1', 'etiquette' => '--chart-surface', 'valeurs' => $this->enPersonnes(static fn(SemaineRessources $s): Quantite => $s->ferme)],
-            ['nom' => 'Provisoire', 'jeton' => '--chart-3', 'valeurs' => $this->enPersonnes(static fn(SemaineRessources $s): Quantite => $s->provisoire)],
-            ['nom' => 'Capacité libre', 'jeton' => '--chart-neutral', 'contour' => true, 'valeurs' => $this->enPersonnes(static fn(SemaineRessources $s): Quantite => $s->ecart()->estNegatif() ? Quantite::zero() : $s->ecart())],
+            ['nom' => 'Provisoire', 'jeton' => '--chart-3', 'hachure' => true, 'valeurs' => $this->enPersonnes(static fn(SemaineRessources $s): Quantite => $s->provisoire)],
         ];
+    }
+
+    /** @return list<int> le trait de capacité de chaque semaine, en personnes */
+    public function capacite(): array
+    {
+        return $this->enPersonnes(static fn(SemaineRessources $s): Quantite => $s->capacite);
     }
 
     /**
@@ -74,9 +79,21 @@ final readonly class RessourcesVue
     public function complements(): array
     {
         return [
-            ['entete' => 'Capacité (personnes)', 'valeurs' => array_map(static fn(SemaineRessources $s): string => (string) SemaineRessources::enPersonnes($s->capacite), $this->ressources->semaines)],
+            ['entete' => 'Capacité (personnes)', 'valeurs' => array_map(strval(...), $this->capacite())],
             ['entete' => 'Écart (personnes)', 'valeurs' => $this->annotations()],
         ];
+    }
+
+    /** Titre du bloc des profils : dit si les profils libres couvrent les besoins, selon l'écart de chaque profil. */
+    public function titreProfils(): string
+    {
+        foreach ($this->ressources->parProfil as $ligne) {
+            if ($ligne->ecart()->estNegatif()) {
+                return 'Les profils libres ne couvrent pas tous les besoins';
+            }
+        }
+
+        return 'Les profils libres couvrent les besoins';
     }
 
     /** « S4 à S7 » : les quatre premières semaines, base des tuiles et du tableau des profils. */

@@ -39,3 +39,19 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* Bouton discret des filtres : secondaire, compact, mais toujours une cible de 44 px. */
+.bouton--compact {
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+/* Action secondaire en simple lien : même hauteur de cible, aucun cadre. */
+.lien-discret {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-accent-text);
+}

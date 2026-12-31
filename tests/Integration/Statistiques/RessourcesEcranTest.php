@@ -213,16 +213,18 @@ final class RessourcesEcranTest extends WebTestCase
         self::assertStringContainsString('j manque', $this->texte('[data-profil=devops] [data-ecart]'));
     }
 
-    public function testLesFiltresSeSoumettentAuChangementEtGardentLeBoutonSansJavaScript(): void
+    public function testLesFiltresSontDiscretsLeBoutonEstCompactEtLaReinitialisationSeProposeSeulementFiltree(): void
     {
         $this->jeu();
 
         $this->ouvrir('dominique-dp', '/staffing');
-
         $formulaire = $this->client->getCrawler()->filter('form[data-filtres]');
-        self::assertSame('soumission-auto', $formulaire->attr('data-controller'));
-        self::assertCount(2, $formulaire->filter('select[data-action="change->soumission-auto#soumettre"]'));
-        self::assertCount(1, $formulaire->filter('button[type=submit].bouton--compact'), 'Le bouton reste pour qui n\'a pas JavaScript.');
+        self::assertCount(1, $formulaire->filter('button[type=submit].bouton--compact'));
+        self::assertCount(0, $formulaire->filter('button.bouton--principal'), 'Le bouton n\'est plus l\'action principale de l\'écran.');
+        self::assertCount(0, $formulaire->filter('a[data-reinitialiser]'), 'Rien à réinitialiser sans filtre.');
+
+        $this->ouvrir('dominique-dp', '/staffing?profil=qa');
+        self::assertCount(1, $this->client->getCrawler()->filter('form[data-filtres] a[data-reinitialiser]'));
     }
 
     public function testLEcranNeRevelePasDeMotifDAbsence(): void
