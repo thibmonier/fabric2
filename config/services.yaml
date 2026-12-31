@@ -86,7 +86,8 @@ services:
         arguments:
             $client: '@float.client'
 
-    # Handler Messenger déclaré ici pour garder l'Application sans dépendance à Symfony.
+    # Convention Messenger : un handler de la couche Application se déclare ici (tag), pour la garder sans dépendance à Symfony ;
+    # un handler d'Infrastructure (ex. Scheduler) peut porter #[AsMessageHandler].
     App\Integration\Application\ImporterLotHandler:
         tags: [messenger.message_handler]
     App\Projet\Application\EvaluerRegles\RecalculerProjetMessageHandler:

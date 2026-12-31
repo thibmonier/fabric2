@@ -62,7 +62,10 @@ final class Marge extends IndicateurAbstrait
 
     public function operandes(MoisChiffres $mois): array
     {
-        return [new Operande('CA produit', $mois->caProduit(), 'eur'), new Operande('Coût des jours produits', $mois->coutDesJoursValorises(), 'eur')];
+        return [
+            new Operande('CA produit', $mois->caProduit(), 'eur'),
+            new Operande('Coût des jours produits', $mois->coutDesJoursValorises(), 'eur'),
+        ];
     }
 
     public function note(ContexteNote $contexte): string

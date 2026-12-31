@@ -20,10 +20,12 @@ final readonly class RequeteStaffing extends RequeteParMois
         ), affectes AS (
             SELECT m.rang, SUM(a.jours) AS jours, COUNT(DISTINCT a.semaine) AS semaines
             FROM mois m JOIN affectation a ON a.semaine BETWEEN m.debut AND m.fin JOIN collaborateur c ON c.id = a.collaborateur_id AND c.facturable GROUP BY m.rang
+        ), semaines_staffees AS (
+            SELECT DISTINCT semaine FROM affectation
         ), conges_staffes AS (
             SELECT m.rang, SUM(b.jours) AS jours
             FROM mois m JOIN absence b ON b.semaine BETWEEN m.debut AND m.fin JOIN collaborateur c ON c.id = b.collaborateur_id AND c.facturable
-            WHERE EXISTS (SELECT 1 FROM affectation a WHERE a.semaine = b.semaine)
+            JOIN semaines_staffees s ON s.semaine = b.semaine
             GROUP BY m.rang
         ), facturables AS (SELECT COUNT(*) AS n, COALESCE(SUM(capacite_hebdo_jours), 0) AS capacite FROM collaborateur WHERE facturable)
         SELECT m.rang, t.facturables::text AS jours_facturables, COALESCE(t.personnes, 0) AS personnes, COALESCE(c.jours, 0)::text AS conges, a.jours::text AS affectes,
