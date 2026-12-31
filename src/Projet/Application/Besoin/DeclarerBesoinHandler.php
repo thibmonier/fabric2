@@ -20,6 +20,9 @@ final readonly class DeclarerBesoinHandler
     /** @throws ChampsInvalides un message par champ fautif */
     public function __invoke(DeclarerBesoin $commande): Besoin
     {
+        if (\count($this->besoins->duProjet($commande->projetId)) >= Besoin::PLAFOND_PAR_PROJET) {
+            throw new ChampsInvalides(['besoins' => \sprintf('Un projet ne peut pas porter plus de %d besoins : supprimez-en avant d\'en déclarer un autre.', Besoin::PLAFOND_PAR_PROJET)]);
+        }
         $besoin = Besoin::declarer(
             $this->besoins->identifiantSuivant(),
             $commande->projetId,

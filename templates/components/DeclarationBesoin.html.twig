@@ -24,7 +24,7 @@
                         <div class="alerte" role="alert" data-besoin-erreurs>
                             <p><strong>{{ erreurs|length }} {{ erreurs|length > 1 ? 'champs à corriger' : 'champ à corriger' }} avant de déclarer le besoin</strong></p>
                             <ul>
-                                {% for champ, message in erreurs %}<li><a href="#champ-besoin-{{ champ }}">{{ {profil: 'Profil', jours: 'Jours par semaine', du: 'Date de début', au: 'Date de fin', certitude: 'Certitude'}[champ] ?? champ }}</a></li>{% endfor %}
+                                {% for champ, message in erreurs %}<li>{% if champ == 'besoins' %}{{ message }} <a href="#titre-besoins-declares">Voir les besoins déclarés</a>{% else %}<a href="#champ-besoin-{{ champ }}">{{ {profil: 'Profil', jours: 'Jours par semaine', du: 'Date de début', au: 'Date de fin', certitude: 'Certitude'}[champ] ?? champ }}</a>{% endif %}</li>{% endfor %}
                             </ul>
                         </div>
                     {% endif %}
