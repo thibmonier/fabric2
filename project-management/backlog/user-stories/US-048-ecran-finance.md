@@ -29,6 +29,22 @@
 - Hors périmètre, listés dans la fiche : « Exporter en CSV » ; filtre « Site » (donnée absente) ; filtre « Type de projet » limité aux types connus ; impression (FR-060).
 - La marge, le coût et la marge perdue sont masqués selon `MasquageCouts` (US-008) : les colonnes disparaissent, aucun chiffre déduit.
 
+### Écarts constatés à la livraison (sprint 7)
+
+- Retirés du sprint (décision du PO) : pipeline, simulation de scénario, export CSV, filtre « Site ».
+- Sections « Factures à émettre » et « Poids des clients » de la maquette `dashboard-finance-sprint7.html` : non livrées (hors des tâches TASK-368 à 375) ; le retard de facturation reste visible dans sa tuile.
+- Filtres : formulaire GET (bouton « Filtrer », comme l'écran des alertes) et non Live Component ; l'adresse porte `periode`, `client`, `type`, `tri` et `ordre`. Un filtre hors liste répond 404 à l'écran, 422 à l'API.
+- Périodes : « 12 derniers mois », « Année en cours » (janvier au mois courant) et « Trimestre » (trimestre civil au mois courant). L'échéancier suit les mêmes mois : il ne montre pas les mois futurs (la maquette montre « d'ici juin »).
+- Tableau : produit et facturé portent sur la période, les marges et le carnet sont cumulés à date ; seuls les projets actifs sur la période y figurent. « Reste à facturer » = max(0, produit − facturé), l'excédent est une « Avance de X k€ » en toutes lettres.
+- Statuts de la marge : critique à partir de 6 points d'écart, vigilance à partir de 2 (choix du PO), en constantes de `StatutMargeFinance` (à passer en base quand la finance valide, D5).
+- Tuile du CA produit : la cible de 240 à 320 k€ (ADR-009) n'est jugée que sans filtre client ni type ; la maquette affiche 150 à 200 k€ sur un jeu fictif (écart déjà noté à l'ADR-012).
+- Masquage : le nombre de personnes qui fonde la décision est celui des temps des projets filtrés ; le directeur voit toujours les marges, l'administrateur jamais (politique de l'US-008).
+- Graphiques : composant `Graphique` existant (lignes pour le CA avec la cible en pointillé, barres horizontales empilées pour l'échéancier, au lieu de colonnes verticales).
+
+### Complément à l'ADR-012 (à intégrer à la fusion)
+
+Section Finance : le statut de marge d'un projet est « critique » à partir de 6 points d'écart entre marge vendue et marge à terminaison, « vigilance » à partir de 2, « conforme » en dessous ; la marge perdue d'un projet est l'écart positif appliqué au contrat (formule existante). Le filtre « type » est limité à forfait et régie. Les amendements de l'ADR-012 (commit 22bf845) ne portent que sur le Staffing : les formules Finance sont inchangées.
+
 ## Critères d'Acceptation
 
 ### CA-1 (nominal) : Entrée du menu et écran

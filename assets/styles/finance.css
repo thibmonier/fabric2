@@ -1,0 +1,24 @@
+/* Écran Finance du directeur (US-048) : mise en page de la maquette dashboard-finance. Seuls les jetons de theme.css. */
+.finance {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.finance__tuiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.finance__graphiques {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.finance__graphiques > .panneau {
+  flex: 1 1 420px;
+  min-width: 0;
+}

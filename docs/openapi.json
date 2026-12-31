@@ -1270,6 +1270,106 @@
                 ]
             }
         },
+        "/api/v1/bu/finance": {
+            "get": {
+                "operationId": "api_bufinance_get",
+                "tags": [
+                    "Finance"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 au directeur de projets et \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "P\u00e9riode, client ou type hors des valeurs admises : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Finance resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Finance"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Finance.jsonld"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "\u00c9cran Finance : CA produit, marges, carnet, facturation et d\u00e9tail par projet",
+                "description": "\u00c9cran Finance : CA produit, marges, carnet, facturation et d\u00e9tail par projet",
+                "parameters": [
+                    {
+                        "name": "periode",
+                        "in": "query",
+                        "description": "P\u00e9riode : 12_mois (d\u00e9faut), annee ou trimestre.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "12_mois",
+                                "annee",
+                                "trimestre"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "client",
+                        "in": "query",
+                        "description": "Identifiant d'un client.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Type de projet : forfait ou regie.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "forfait",
+                                "regie"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            }
+        },
         "/api/v1/sources/fraicheur": {
             "get": {
                 "operationId": "api_sourcesfraicheur_get_collection",
@@ -4035,6 +4135,219 @@
                     }
                 }
             },
+            "Finance": {
+                "type": "object",
+                "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, et le tableau par projet tri\u00e9 par marge perdue.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "periode": {
+                        "type": "string"
+                    },
+                    "client": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "masque": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cible": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "caProduit": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "niveauCa": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "margeATerminaison": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "margeVendue": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "carnet": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "joursSignes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "resteAFacturer": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "avance": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "retard": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "mois": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "projets": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "margePerdueTotale": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "Finance.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "periode": {
+                                "type": "string"
+                            },
+                            "client": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "type": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "masque": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "cible": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "caProduit": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "niveauCa": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "margeATerminaison": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "margeVendue": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "carnet": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "joursSignes": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "resteAFacturer": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "avance": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "retard": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "mois": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "projets": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "margePerdueTotale": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, et le tableau par projet tri\u00e9 par marge perdue.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales."
+            },
             "FraicheurSource": {
                 "type": "object",
                 "description": "Date du dernier import appliqu\u00e9 de chaque source. Aucune donn\u00e9e sensible : toute session ouverte (pas de droit particulier).",
@@ -5476,6 +5789,10 @@
         {
             "name": "ChiffresBu",
             "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\n`sousLigne` (facturation du mois, intercontrat) donne la phrase affich\u00e9e sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (factur\u00e9 \u00f7 pr\u00e9vu), ou `personnesSansMission` ;\nnulle quand la donn\u00e9e manque (aucune \u00e9ch\u00e9ance pr\u00e9vue : texte \u00ab Aucune \u00e9ch\u00e9ance pr\u00e9vue \u00bb et mesures nulles). Jamais un z\u00e9ro invent\u00e9.\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales."
+        },
+        {
+            "name": "Finance",
+            "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, et le tableau par projet tri\u00e9 par marge perdue.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales."
         },
         {
             "name": "StaffingBu",

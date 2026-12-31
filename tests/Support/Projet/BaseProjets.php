@@ -17,15 +17,15 @@ final class BaseProjets
 
     public function __construct(private readonly Connection $connexion) {}
 
-    public function creerProjet(string $chefProjetCode = 'camille-cp', ?string $montantContrat = null, ?string $budgetJoursRevise = null, ?string $coutPrevu = null, ?string $achats = null): string
+    public function creerProjet(string $chefProjetCode = 'camille-cp', ?string $montantContrat = null, ?string $budgetJoursRevise = null, ?string $coutPrevu = null, ?string $achats = null, ?string $clientId = null, string $type = 'forfait'): string
     {
         $id = Uuid::v7()->toRfc4122();
         $this->connexion->insert('projet', [
             'id' => $id,
-            'client_id' => $this->client(),
+            'client_id' => $clientId ?? $this->client(),
             'code' => 'PRJ-' . ++$this->sequence,
             'nom' => 'Projet ' . $this->sequence,
-            'type' => 'forfait',
+            'type' => $type,
             'chef_projet_code' => $chefProjetCode,
             'montant_contrat' => $montantContrat,
             'budget_jours_revise' => $budgetJoursRevise,
@@ -34,6 +34,15 @@ final class BaseProjets
             'source_id' => $this->source(),
             'cle_source' => 'P' . $this->sequence,
         ]);
+
+        return $id;
+    }
+
+    /** Un client de plus que celui des projets par défaut (filtre « client » de l'écran Finance). */
+    public function creerClient(string $nom): string
+    {
+        $id = Uuid::v7()->toRfc4122();
+        $this->connexion->insert('client', ['id' => $id, 'nom' => $nom, 'source_id' => $this->source(), 'cle_source' => 'K' . ++$this->sequence]);
 
         return $id;
     }
