@@ -28,6 +28,9 @@
 
 - Hors périmètre, listés dans la fiche : bouton « Simuler un scénario » ; filtre « Site » (la donnée n'existe pas) ; série « Affaires en vente, pondérées » (aucune donnée de pipeline) ; boutons d'action « Proposer », « Chercher », « Confirmer » (liste en lecture seule).
 - La valeur « Besoins non couverts » vient des besoins déclarés (US-047) : sans besoin déclaré, la tuile dit « Aucun besoin déclaré », jamais « 0 j ».
+- Décisions du PO appliquées : titre du graphique recalculé sur l'activité ferme et provisoire (sans affaires en vente) ; seuils d'occupation 80 % et 100 % en base (`seuil`, `occupation_sous_charge` et `occupation_surcharge`).
+- Écarts réalisés à la livraison (maquette `dashboard-staffing-sprint7`) : graphique en barres horizontales empilées (composant `Graphique` existant, sans nouveau JavaScript) au lieu de colonnes avec ligne de capacité ; filtres en formulaire GET « Filtrer / Réinitialiser » (adresse partageable) au lieu d'un composant Live ; la tuile TACE porte l'entité entière, non filtrée par profil (`shortcut` dans le gestionnaire) ; intercontrat libellé « À surveiller / Critique » (statuts du projet) au lieu de « Vigilance » ; capacité et écart en personnes-équivalent (5 j par personne, arrondi) ; congés affichés « Congés » sans motif, jamais « Non disponible » sur une personne sans affectation.
+- Limite assumée : deux besoins du même profil qui se chevauchent sur un projet voient chacun toutes les affectations (`shortcut` dans `LigneCouverture`).
 
 ## Critères d'Acceptation
 
