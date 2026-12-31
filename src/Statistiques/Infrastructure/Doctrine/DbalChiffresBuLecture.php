@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Statistiques\Infrastructure\Doctrine;
 
 use App\Statistiques\Domain\ChiffresBuLecture;
+use App\Statistiques\Domain\ComplementsMois;
 use App\Statistiques\Domain\MoisChiffres;
 use App\Statistiques\Domain\Periode;
 use App\Statistiques\Domain\ProjetCarnet;
@@ -15,7 +16,9 @@ use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Infrastructure\Doctrine\Requetes\MoisSql;
 use App\Statistiques\Infrastructure\Doctrine\Requetes\RequeteCarnet;
 use App\Statistiques\Infrastructure\Doctrine\Requetes\RequeteFacturation;
+use App\Statistiques\Infrastructure\Doctrine\Requetes\RequetePrevu;
 use App\Statistiques\Infrastructure\Doctrine\Requetes\RequeteProjets;
+use App\Statistiques\Infrastructure\Doctrine\Requetes\RequeteSansMission;
 use App\Statistiques\Infrastructure\Doctrine\Requetes\RequeteStaffing;
 use App\Statistiques\Infrastructure\Doctrine\Requetes\Valeurs;
 use Doctrine\DBAL\Connection;
@@ -37,6 +40,8 @@ final readonly class DbalChiffresBuLecture implements ChiffresBuLecture
     private RequeteProjets $projets;
     private RequeteCarnet $carnet;
     private RequeteFacturation $facturation;
+    private RequetePrevu $prevu;
+    private RequeteSansMission $sansMission;
 
     public function __construct(private Connection $connexion)
     {
@@ -44,6 +49,8 @@ final readonly class DbalChiffresBuLecture implements ChiffresBuLecture
         $this->projets = new RequeteProjets($connexion);
         $this->carnet = new RequeteCarnet($connexion);
         $this->facturation = new RequeteFacturation($connexion);
+        $this->prevu = new RequetePrevu($connexion);
+        $this->sansMission = new RequeteSansMission(new DbalActiviteLecture($connexion));
     }
 
     public function chiffres(array $periodes): array
@@ -53,10 +60,12 @@ final readonly class DbalChiffresBuLecture implements ChiffresBuLecture
         }
         $mois = MoisSql::depuis($periodes);
         [$projets, $carnet, $facture] = [$this->projets->lire($mois), $this->carnet->lire($mois), $this->facturation->lire($mois)];
+        [$prevu, $sansMission] = [$this->prevu->lire($mois), $this->sansMission->lire($periodes)];
         $resultat = [];
         foreach ($this->staffing->lire($mois) as $ligne) {
             $rang = Valeurs::entier($ligne['rang']);
-            $resultat[$rang] = self::mois($periodes[$rang], $ligne, $projets[$rang] ?? [], $carnet[$rang] ?? [], $facture[$rang] ?? null);
+            $resultat[$rang] = self::mois($periodes[$rang], $ligne, $projets[$rang] ?? [], $carnet[$rang] ?? [], $facture[$rang] ?? null)
+                ->avecComplements(new ComplementsMois(Valeurs::quantite($prevu[$rang] ?? null), $sansMission[$rang] ?? null));
         }
         ksort($resultat);
 

@@ -10,7 +10,7 @@ namespace App\Statistiques\Domain;
  * Données brutes d'un mois et valeurs des huit chiffres qui s'en déduisent (ADR-009). Une donnée nulle n'a pas été importée : le chiffre est absent, jamais nul.
  * `disponible` = personnes facturables × jours ouvrés − congés (nul sans personne facturable) ; `joursFacturables` nul sans aucun temps importé ;
  * `affectes` nul sans aucune affectation, `disponibleStaffe` = le disponible des seules semaines qui ont au moins une affectation (l'intercontrat ne juge pas
- * une semaine dont le staffing n'est pas connu) ; `facture` nul sans échéance facturée.
+ * une semaine dont le staffing n'est pas connu) ; `facture` nul sans échéance facturée ; `complements` nul quand la lecture ne les fournit pas (sous-lignes des tuiles, US-044).
  */
 final readonly class MoisChiffres
 {
@@ -29,11 +29,17 @@ final readonly class MoisChiffres
         public array $projets,
         public array $carnet,
         public ?Quantite $facture,
+        public ?ComplementsMois $complements = null,
     ) {}
 
     public static function vide(Periode $periode): self
     {
         return new self($periode, null, null, Quantite::zero(), null, null, 0, [], [], null);
+    }
+
+    public function avecComplements(ComplementsMois $complements): self
+    {
+        return new self($this->periode, $this->joursFacturables, $this->disponible, $this->conges, $this->affectes, $this->disponibleStaffe, $this->personnes, $this->projets, $this->carnet, $this->facture, $complements);
     }
 
     public function tace(): ?Quantite
