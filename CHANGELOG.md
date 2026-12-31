@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+## [Sprints 1 à 6] - 2026-12-31
+
 ### Added
 
 - Lane G, tests et finitions : Behat de l'import Float (`float.feature`, preuve GET seul, jeton absent des sorties) et de la synthèse IA (`synthese-ia.feature`), parité écran/API des deux stories, écran Imports (message « Import Float lancé », bouton « Import en cours… »), bloc Synthèse (région d'annonce permanente, focus sur la proposition, mention fidèle au pseudonymiseur, champs bornés à 2 000 caractères), cibles tactiles de 44 px et panneau « Relier une clé » sans débordement à 375 px.
