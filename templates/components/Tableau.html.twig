@@ -1,7 +1,7 @@
 {# Story: US-030 — tableau de la maquette. Le contenu fournit thead / tbody ; la légende (caption) reste pour les lecteurs d'écran. #}
 {% props legende %}
 {# Zone qui peut défiler horizontalement : atteignable au clavier, nommée par la légende (WCAG 2.1.1, axe scrollable-region-focusable). #}
-<div class="table-donnees__zone" tabindex="0" role="region" aria-label="{{ legende }}">
+<div class="table-donnees__zone" tabindex="0" role="region" aria-label="{{ legende }} (zone défilante)">
     <table {{ attributes.defaults({class: 'table-donnees'}) }}>
         <caption class="sr-only">{{ legende }}</caption>
         {% block content %}{% endblock %}

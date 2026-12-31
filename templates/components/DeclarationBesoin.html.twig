@@ -11,7 +11,7 @@
 {% set certitude = this.certitude %}
 {% set profils = this.profils %}
 {# Dans le contenu d'un <twig:Carte>, `this` désigne la carte : tout ce dont le contenu a besoin est posé ici. #}
-<div {{ attributes.defaults({class: 'besoins', 'data-controller': 'focus-erreurs', 'data-action': 'live:render->focus-erreurs#placer'}) }}>
+<div {{ attributes.defaults({class: 'besoins', 'data-controller': 'focus-erreurs'}) }}>
     {% if confirmation is not empty %}
         <twig:Bandeau data-besoin-confirmation>{{ confirmation }}</twig:Bandeau>
     {% endif %}

@@ -51,7 +51,7 @@ docker compose run --rm web php bin/console doctrine:migrations:migrate --env=te
 
 ### Vérification mobile (TASK-248)
 
-Playwright (Chromium) dans l'image officielle `mcr.microsoft.com/playwright:v1.49.1-noble`, service Compose `mobile` à la demande (profil `mobile`) : aucune dépendance dans `composer.json`. L'application doit tourner (`docker compose up -d web`, données fictives chargées).
+Playwright (Chromium) dans l'image officielle `mcr.microsoft.com/playwright:v1.66.1-noble`, service Compose `mobile` à la demande (profil `mobile`) : aucune dépendance dans `composer.json`. L'application doit tourner (`docker compose up -d web`, données fictives chargées).
 
 ```bash
 Tools/verifier-mobile.sh                      # captures dans var/mobile/ (ignoré par git)
