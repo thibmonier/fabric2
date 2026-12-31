@@ -23,7 +23,7 @@ const EXCEPTIONS_CIBLES = { lienEnLigne: true, selecteursIgnores: ['.lien-evitem
 // /projets/{id}/historique est un fragment de cadre Turbo (sans gabarit) : il se mesure dans l'écran du reste à faire.
 const PROFILS = [
   { nom: 'Camille', ecrans: ['/accueil', '/projets', '@projet', '@projet/point-hebdomadaire', '@projet/reste-a-faire', '@projet/notes', '@projet/echeancier', '@projet/staffing', '@projet/arbitrage', '/alertes', '@alerte', '/mon-compte'] },
-  { nom: 'Dominique', ecrans: ['/accueil', '/projets', '@projet', '@projet/point-hebdomadaire', '/alertes', '/mon-compte'] },
+  { nom: 'Dominique', ecrans: ['/accueil', '/projets', '@projet', '@projet/point-hebdomadaire', '/staffing', '/alertes', '/mon-compte'] },
   { nom: 'Administrateur démo', ecrans: ['/accueil', '/imports', '@import', '/correspondances', '/alertes', '/mon-compte'] },
 ];
 
@@ -43,6 +43,7 @@ const MAQUETTES = [
   { profil: 'Camille', ecran: '@alerte', maquette: 'alerte-detail' },
   { profil: 'Camille', ecran: '/mon-compte', maquette: 'mon-compte' },
   { profil: 'Dominique', ecran: '/accueil', maquette: 'accueil-directeur' },
+  { profil: 'Dominique', ecran: '/staffing', maquette: 'dashboard-staffing-sprint7' },
   { profil: 'Administrateur démo', ecran: '/accueil', maquette: 'accueil-administrateur' },
   { profil: 'Administrateur démo', ecran: '/imports', maquette: 'imports' },
   { profil: 'Administrateur démo', ecran: '/correspondances', maquette: 'correspondances' },
