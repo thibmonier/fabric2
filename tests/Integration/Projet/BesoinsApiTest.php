@@ -157,12 +157,16 @@ final class BesoinsApiTest extends WebTestCase
         $corps = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($corps);
 
+        /** @var array<string, mixed> $corps */
         return $corps;
     }
 
     private function nombre(): int
     {
-        return (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM besoin');
+        $nombre = $this->connexion->fetchOne('SELECT COUNT(*) FROM besoin');
+        self::assertIsInt($nombre);
+
+        return $nombre;
     }
 
     private function ouvrirSession(string $profil): void

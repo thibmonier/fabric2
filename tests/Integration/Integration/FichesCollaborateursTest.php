@@ -35,8 +35,6 @@ final class FichesCollaborateursTest extends KernelTestCase
     private function port(): FichesCollaborateurs
     {
         $port = self::getContainer()->get(FichesCollaborateurs::class);
-        self::assertInstanceOf(FichesCollaborateurs::class, $port);
-
         return $port;
     }
 }

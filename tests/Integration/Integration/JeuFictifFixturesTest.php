@@ -78,7 +78,6 @@ final class JeuFictifFixturesTest extends KernelTestCase
         $this->charger();
 
         $handler = self::getContainer()->get(ConsulterRessourcesHandler::class);
-        self::assertInstanceOf(ConsulterRessourcesHandler::class, $handler);
         $ressources = $handler();
 
         $statuts = array_merge(...array_map(static fn($p): array => array_map(static fn($c): string => $c->statut->value, $p->cellules), $ressources->personnes));

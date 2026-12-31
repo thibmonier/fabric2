@@ -23,7 +23,6 @@ final class BesoinDepotTest extends KernelTestCase
     protected function setUp(): void
     {
         $depot = self::getContainer()->get(BesoinRepository::class);
-        self::assertInstanceOf(BesoinRepository::class, $depot);
         $this->depot = $depot;
         $this->projet = (new BaseProjets(self::getContainer()->get(Connection::class)))->creerProjet();
     }
