@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+// Story: US-048
+
+namespace App\Statistiques\Application\ConsulterFinance;
+
+use App\Shared\Application\MasquageCouts;
+use App\Shared\Domain\Horloge;
+use App\Statistiques\Domain\CiblesBuRepository;
+use App\Statistiques\Domain\ClientFinance;
+use App\Statistiques\Domain\DonneesFinance;
+use App\Statistiques\Domain\FormulesProjetFinance;
+use App\Statistiques\Domain\FinanceLecture;
+use App\Statistiques\Domain\NiveauCible;
+use App\Statistiques\Domain\ProjetFinance;
+use App\Statistiques\Domain\Quantite;
+use App\Statistiques\Domain\Somme;
+
+/**
+ * Écran et API Finance : même requête, même handler. Le droit (BU_VOIR_FINANCE) est exigé par l'appelant.
+ * Le masquage des coûts (US-008) est appliqué ici, avant tout DTO : masqué, rien d'une marge ne sort, ni valeur, ni total, ni tri sur la marge perdue.
+ */
+final readonly class ConsulterFinanceHandler
+{
+    public function __construct(private FinanceLecture $lecture, private CiblesBuRepository $cibles, private MasquageCouts $masquage, private Horloge $horloge) {}
+
+    public function __invoke(ConsulterFinance $requete): Finance
+    {
+        $jour = new \DateTimeImmutable($this->horloge->maintenant()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
+        $donnees = $this->lecture->lire($requete->filtres, $jour);
+        $masque = $this->masquage->raison($donnees->personnes);
+        $visibles = null === $masque;
+        // Trier par marge perdue dirait l'ordre des marges : sans les coûts, on trie par produit, du plus grand au plus petit.
+        $repli = !$visibles && $requete->tri->revelerCout();
+        $tri = $repli ? ColonneFinance::Produit : $requete->tri;
+        $descendant = $repli || $requete->descendant;
+        $lignes = LignesFinance::depuis($donnees->projets, $visibles, $tri, $descendant);
+        $caProduit = [] === $donnees->mois ? null : $donnees->mois[\count($donnees->mois) - 1]->caProduit();
+        $cibles = $this->cibles->cibles();
+        $jugeable = null === $requete->filtres->client && null === $requete->filtres->type;
+
+        return new Finance(
+            $requete->filtres, $masque, $donnees->mois, $cibles->caProduitMin, $cibles->caProduitMax, $caProduit,
+            null !== $caProduit && $jugeable ? NiveauCible::evaluer($caProduit, $cibles->caProduitMin, $cibles->caProduitMax) : null,
+            ...$this->tuilesMarge($donnees, $visibles),
+            ...$this->tuilesCarnet($donnees->projets),
+            ...$this->tuilesFacturation($lignes),
+            ...[$donnees->retard, $lignes, $visibles ? Somme::des(array_map(static fn(LigneFinance $l): ?Quantite => $l->margePerdue, $lignes)) : null, $tri, $descendant],
+        );
+    }
+
+    /** @return list<ClientFinance> */
+    public function clients(): array
+    {
+        return $this->lecture->clients();
+    }
+
+    /** @return array{?Quantite, ?Quantite} marge à terminaison et marge vendue de l'ensemble, pondérées par les contrats des projets où les deux sont calculables */
+    private function tuilesMarge(DonneesFinance $donnees, bool $visibles): array
+    {
+        $calculables = $visibles ? array_filter($donnees->projets, static fn(ProjetFinance $p): bool => null !== FormulesProjetFinance::margeATerminaisonEuros($p) && null !== FormulesProjetFinance::margeVendueEuros($p)) : [];
+        $montant = Somme::des(array_map(static fn(ProjetFinance $p): Quantite => $p->montant, $calculables));
+        if (null === $montant || $montant->estNul()) {
+            return [null, null];
+        }
+        $part = static fn(callable $euros): Quantite => Quantite::depuis((Somme::des(array_map($euros, $calculables)) ?? Quantite::zero())->enPourcentDe($montant));
+
+        return [$part(FormulesProjetFinance::margeATerminaisonEuros(...)), $part(FormulesProjetFinance::margeVendueEuros(...))];
+    }
+
+    /**
+     * @param list<ProjetFinance> $projets
+     *
+     * @return array{?Quantite, ?Quantite} le carnet et les jours signés des projets au reste à faire connu
+     */
+    private function tuilesCarnet(array $projets): array
+    {
+        $avecCarnet = array_filter($projets, static fn(ProjetFinance $p): bool => null !== FormulesProjetFinance::carnet($p));
+
+        return [Somme::des(array_map(FormulesProjetFinance::carnet(...), $projets)), Somme::des(array_map(static fn(ProjetFinance $p): Quantite => $p->budgetJours, $avecCarnet))];
+    }
+
+    /**
+     * @param list<LigneFinance> $lignes
+     *
+     * @return array{?Quantite, ?Quantite} le reste à facturer et la facturation d'avance des projets du tableau
+     */
+    private function tuilesFacturation(array $lignes): array
+    {
+        return [Somme::des(array_map(static fn(LigneFinance $l): ?Quantite => $l->resteAFacturer, $lignes)), Somme::des(array_map(static fn(LigneFinance $l): ?Quantite => $l->avance, $lignes))];
+    }
+}
