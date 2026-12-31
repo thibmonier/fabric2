@@ -17,11 +17,11 @@
         "nyholm/psr7": "^1.8",
         "symfony/asset": "8.2.*",
         "symfony/asset-mapper": "8.2.*",
-        "symfony/console": "^8.2",
+        "symfony/console": "^8.2.3",
         "symfony/doctrine-messenger": "8.2.*",
-        "symfony/dotenv": "^8.2",
+        "symfony/dotenv": "^8.2.3",
         "symfony/flex": "^2.12",
-        "symfony/framework-bundle": "^8.2",
+        "symfony/framework-bundle": "^8.2.3",
         "symfony/http-client": "8.2.*",
         "symfony/messenger": "8.2.*",
         "symfony/monolog-bundle": "^4.1",
@@ -39,7 +39,7 @@
         "symfony/ux-turbo": "^3.9",
         "symfony/ux-twig-component": "^3.9",
         "symfony/validator": "8.2.*",
-        "symfony/yaml": "^8.2",
+        "symfony/yaml": "^8.2.3",
         "zenstruck/foundry": "^2.18"
     },
     "config": {
