@@ -8,6 +8,7 @@ namespace App\Statistiques\Application\ChiffresBu\Indicateurs;
 
 use App\Statistiques\Application\ChiffresBu\ContexteNote;
 use App\Statistiques\Application\ChiffresBu\Operande;
+use App\Statistiques\Application\ChiffresBu\SousLigne;
 use App\Statistiques\Domain\MoisChiffres;
 use App\Statistiques\Domain\Quantite;
 
@@ -66,7 +67,22 @@ final class Intercontrat extends IndicateurAbstrait
 
     public function note(ContexteNote $contexte): string
     {
-        return 'Part des jours disponibles sans affectation' . $contexte->precedent;
+        return ($contexte->sousLigne ?? 'Part des jours disponibles sans affectation') . $contexte->precedent;
+    }
+
+    public function sousLigne(MoisChiffres $mois): ?SousLigne
+    {
+        $sansMission = $mois->complements?->sansMission;
+        if (null === $sansMission || null === $mois->affectes) {
+            return null;
+        }
+        $texte = match (true) {
+            0 === $sansMission => 'Personne sans mission',
+            1 === $sansMission => '1 personne sans mission',
+            default => $sansMission . ' personnes sans mission',
+        };
+
+        return new SousLigne($texte, ['personnesSansMission' => (string) $sansMission]);
     }
 
     public function precision(): array

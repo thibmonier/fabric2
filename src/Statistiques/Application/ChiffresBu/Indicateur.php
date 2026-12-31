@@ -56,6 +56,9 @@ interface Indicateur
     /** @return ?array{string, string} titre et phrase du terme du calcul qui demande une explication */
     public function precision(): ?array;
 
+    /** Phrase sous la valeur de la tuile quand l'indicateur en a une (US-044), nulle sans les données qu'elle exige. */
+    public function sousLigne(MoisChiffres $mois): ?SousLigne;
+
     /** Vrai quand la tuile se lit en milliers d'euros (« 258 k€ »). */
     public function enKiloEuros(): bool;
 }

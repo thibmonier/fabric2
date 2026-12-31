@@ -77,11 +77,11 @@ final readonly class ChiffreBuVue
         if (null !== $this->chiffre->masque) {
             return $this->chiffre->masque;
         }
-        if ($this->indisponible()) {
+        if ($this->indisponible() && null === $this->chiffre->sousLigne) {
             return 'Aucune donnée importée pour ' . $this->tendance->moisCourant() . '.';
         }
 
-        return $this->indicateur->note(new ContexteNote($this->aDate, $this->precedent(), $this->cible() ?? '', $this->ecart()));
+        return $this->indicateur->note(new ContexteNote($this->aDate, $this->precedent(), ($this->cible() ?? '') . $this->ecart(), $this->chiffre->sousLigne?->texte));
     }
 
     /** Système d'où vient la donnée : les congés viennent de Float, le reste d'Everwin. */

@@ -8,6 +8,7 @@ namespace App\Statistiques\Application\ChiffresBu\Indicateurs;
 
 use App\Statistiques\Application\ChiffresBu\ContexteNote;
 use App\Statistiques\Application\ChiffresBu\Operande;
+use App\Statistiques\Application\ChiffresBu\SousLigne;
 use App\Statistiques\Domain\MoisChiffres;
 use App\Statistiques\Domain\Quantite;
 
@@ -61,6 +62,23 @@ final class FacturationDuMois extends IndicateurAbstrait
 
     public function note(ContexteNote $contexte): string
     {
-        return 'Échéances facturées dans le mois';
+        return $contexte->sousLigne ?? 'Échéances facturées dans le mois';
+    }
+
+    public function sousLigne(MoisChiffres $mois): ?SousLigne
+    {
+        if (null === $mois->complements) {
+            return null;
+        }
+        $prevu = $mois->complements->prevu;
+        if (null === $prevu || $prevu->estNul()) {
+            return new SousLigne('Aucune échéance prévue', ['prevuDuMois' => null, 'pourcentageADate' => null]);
+        }
+        $pourcentage = ($mois->facturation() ?? Quantite::zero())->enPourcentDe($prevu);
+
+        return new SousLigne(
+            number_format((float) $prevu->enTexte(), 0, ',', ' ') . ' € prévus au mois · ' . number_format((float) $pourcentage, 0, ',', ' ') . ' % à date',
+            ['prevuDuMois' => $prevu->enTexte(), 'pourcentageADate' => $pourcentage],
+        );
     }
 }

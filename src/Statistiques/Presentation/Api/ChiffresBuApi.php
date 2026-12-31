@@ -21,6 +21,8 @@ use App\Statistiques\Application\ChiffresBu\PointChiffre;
  * Chiffres de pilotage de la BU d'un mois (mois en cours « à date » par défaut) : TACE, intercontrat, congés, CA produit, marge, TJM réalisé, carnet et facturation,
  * chacun avec sa formule, sa cible (quand elle existe), son niveau face à la cible, la fraîcheur de sa source et sa tendance sur six mois.
  * Mêmes handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqués selon le masquage des coûts (valeur nulle et motif).
+ * `sousLigne` (facturation du mois, intercontrat) donne la phrase affichée sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (facturé ÷ prévu), ou `personnesSansMission` ;
+ * nulle quand la donnée manque (aucune échéance prévue : texte « Aucune échéance prévue » et mesures nulles). Jamais un zéro inventé.
  * Un chiffre sans donnée importée a une valeur nulle et `disponible` faux : jamais un zéro inventé. Montants en euros, taux en pourcentage, deux décimales.
  */
 #[ApiResource(
@@ -74,6 +76,7 @@ final readonly class ChiffresBuApi
             'masque' => $chiffre->masque,
             'fraicheur' => $chiffre->fraicheur?->format('c'),
             'operandes' => array_map(static fn(Operande $o): array => ['libelle' => $o->libelle, 'valeur' => $o->valeur?->enTexte(), 'unite' => $o->unite], $chiffre->operandes),
+            'sousLigne' => null === $chiffre->sousLigne ? null : ['texte' => $chiffre->sousLigne->texte, 'mesures' => $chiffre->sousLigne->mesures],
             'tendance' => array_map(static fn(PointChiffre $p): array => ['mois' => $p->mois, 'valeur' => $p->valeur?->enTexte()], $chiffre->tendance),
         ];
     }

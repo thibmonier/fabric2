@@ -29,6 +29,7 @@ final readonly class ChiffreBu
         public ?\DateTimeImmutable $fraicheur,
         public array $tendance,
         public array $operandes = [],
+        public ?SousLigne $sousLigne = null,
     ) {}
 
     /** Faux quand le chiffre est « non disponible » : source non importée sur le mois, ou masqué. */

@@ -74,6 +74,7 @@ final readonly class ChiffresBuHandler
             $fraicheur,
             $tendance,
             null === $masque ? $indicateur->operandes($donnees[self::MOIS_DE_TENDANCE - 1]) : [],
+            null === $masque ? $indicateur->sousLigne($donnees[self::MOIS_DE_TENDANCE - 1]) : null,
         );
     }
 

@@ -68,7 +68,7 @@ final class Tace extends IndicateurAbstrait
 
     public function note(ContexteNote $contexte): string
     {
-        return 'Cible ' . $contexte->cible . $contexte->ecart . $contexte->precedent;
+        return 'Cible ' . $contexte->cible . $contexte->precedent;
     }
 
     public function precision(): array
