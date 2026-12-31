@@ -50,6 +50,29 @@ final class ChiffresBuContext implements Context
         ]);
     }
 
+    #[Given('sur les chiffres de la BU, des échéances prévues pour :prevu € dont :facture € facturés ce mois-ci')]
+    public function desEcheancesPrevues(string $prevu, string $facture): void
+    {
+        $projet = $this->base->creerProjet(montantContrat: '500000');
+        $aujourdhui = (new \DateTimeImmutable('today'))->format('Y-m-d');
+        $finDuMois = (new \DateTimeImmutable('last day of this month'))->format('Y-m-d');
+        $this->base->ajouterEcheance($projet, 'Jalon facturé', $aujourdhui, $facture, 'facturee', $aujourdhui);
+        $this->base->ajouterEcheance($projet, 'Solde', $finDuMois, (string) ((int) $prevu - (int) $facture), 'a_facturer');
+    }
+
+    #[Given('sur les chiffres de la BU, :total personnes facturables dont :affectees affectée(s) la dernière semaine du mois dernier')]
+    public function desPersonnesAffectees(int $total, int $affectees): void
+    {
+        $projet = $this->base->creerProjet(montantContrat: '100000');
+        $lundi = (new \DateTimeImmutable('last day of last month'))->modify('monday this week')->format('Y-m-d');
+        foreach (range(1, $total) as $rang) {
+            $personne = $this->base->creerCollaborateur('dev');
+            if ($rang <= $affectees) {
+                $this->base->ajouterAffectation($projet, $personne, $lundi, '5');
+            }
+        }
+    }
+
     #[When('sur les chiffres de la BU, je consulte le mois dernier')]
     public function jeConsulteLeMoisDernier(): void
     {
@@ -187,6 +210,29 @@ final class ChiffresBuContext implements Context
     {
         $contenu = $this->texte('[data-chiffre-bu-tuile=' . $code . ']');
         Verifier::vrai(str_contains($contenu, $texte), \sprintf('La tuile %s dit « %s » (obtenu « %s »).', $code, $texte, $contenu));
+    }
+
+    #[Then('sur les chiffres de la BU, la tuile :code ne dit pas :texte')]
+    public function laTuileNeDitPas(string $code, string $texte): void
+    {
+        $contenu = $this->texte('[data-chiffre-bu-tuile=' . $code . ']');
+        Verifier::vrai(!str_contains($contenu, $texte), \sprintf('La tuile %s ne dit pas « %s » (obtenu « %s »).', $code, $texte, $contenu));
+    }
+
+    #[Then('sur les chiffres de la BU, la sous-ligne de :code est :texte')]
+    public function laSousLigneEst(string $code, string $texte): void
+    {
+        $sousLigne = $this->chiffre($code)['sousLigne'] ?? null;
+        \assert(\is_array($sousLigne));
+        Verifier::egal($texte, $sousLigne['texte'] ?? null, 'Sous-ligne de ' . $code . '.');
+    }
+
+    #[Then('sur les chiffres de la BU, la mesure :mesure de :code vaut :valeur')]
+    public function laMesureVaut(string $mesure, string $code, string $valeur): void
+    {
+        $sousLigne = $this->chiffre($code)['sousLigne'] ?? null;
+        \assert(\is_array($sousLigne) && \is_array($sousLigne['mesures'] ?? null));
+        Verifier::egal($valeur, $sousLigne['mesures'][$mesure] ?? null, 'Mesure ' . $mesure . ' de ' . $code . '.');
     }
 
     #[Then('sur les chiffres de la BU, la tuile :code renvoie vers son détail')]
