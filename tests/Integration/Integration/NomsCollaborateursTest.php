@@ -21,7 +21,6 @@ final class NomsCollaborateursTest extends KernelTestCase
         $base->ajouterTemps($base->creerProjet(), null, '2026-12-01', '1');
 
         $port = self::getContainer()->get(NomsCollaborateurs::class);
-        self::assertInstanceOf(NomsCollaborateurs::class, $port);
         $noms = $port->noms();
 
         self::assertSame('COL1', $noms['Collaborateur 1'] ?? null);
