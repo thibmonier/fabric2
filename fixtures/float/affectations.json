@@ -1,8 +1,8 @@
 [
   {
     "allocation_id": "F1001",
-    "people_id": "C001",
-    "project_id": "P001",
+    "people_id": 40001,
+    "project_id": 70001,
     "start_date": "{S0}",
     "end_date": "{S0+4}",
     "hours": 6,
@@ -10,8 +10,8 @@
   },
   {
     "allocation_id": "F1002",
-    "people_id": "C001",
-    "project_id": "P004",
+    "people_id": 40001,
+    "project_id": 70004,
     "start_date": "{S+1}",
     "end_date": "{S+1+4}",
     "hours": 8,
@@ -19,8 +19,8 @@
   },
   {
     "allocation_id": "F1003",
-    "people_id": "C002",
-    "project_id": "P002",
+    "people_id": 40002,
+    "project_id": 70002,
     "start_date": "{S0}",
     "end_date": "{S+1+4}",
     "hours": 8,
@@ -28,8 +28,8 @@
   },
   {
     "allocation_id": "F1004",
-    "people_id": "C003",
-    "project_id": "P003",
+    "people_id": 40003,
+    "project_id": 70003,
     "start_date": "{S+1}",
     "end_date": "{S+2+4}",
     "hours": 4,
@@ -37,8 +37,8 @@
   },
   {
     "allocation_id": "F1005",
-    "people_id": "C004",
-    "project_id": "P002",
+    "people_id": 40004,
+    "project_id": 70002,
     "start_date": "{S0+2}",
     "end_date": "{S0+4}",
     "hours": 8,
@@ -46,8 +46,8 @@
   },
   {
     "allocation_id": "F1006",
-    "people_id": "F999",
-    "project_id": "P001",
+    "people_id": 99999,
+    "project_id": 70001,
     "start_date": "{S0}",
     "end_date": "{S0+4}",
     "hours": 8,
