@@ -14,8 +14,9 @@ parameters:
     env(IA_MODELE): 'claude-opus-5-6'
     env(ANTHROPIC_API_KEY): ''
 
-    # US-024 : import Float. Sans FLOAT_API_TOKEN, l'adaptateur simulé est utilisé ; FLOAT_API_CONTACT (e-mail) identifie l'application auprès de Float.
+    # US-024 : import Float. Le client réel exige FLOAT_API_TOKEN et FLOAT_ACTIF=1 (US-043) ; sinon l'adaptateur simulé est utilisé ; FLOAT_API_CONTACT (e-mail) identifie l'application auprès de Float.
     env(FLOAT_API_TOKEN): ''
+    env(FLOAT_ACTIF): ''
     env(FLOAT_API_CONTACT): ''
 
 services:

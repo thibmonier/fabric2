@@ -8,11 +8,12 @@ namespace App\Integration\Infrastructure\Float;
 
 use App\Integration\Domain\AffectationsFloat;
 use App\Integration\Domain\JetonFloatRefuse;
+use App\Integration\Domain\ModeConnecteurFloat;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Client réel dès que le jeton existe (FLOAT_API_TOKEN). Sans jeton, l'adaptateur simulé n'est permis qu'en dev, test et démonstration
+ * Client réel seulement avec le jeton (FLOAT_API_TOKEN) ET FLOAT_ACTIF=1. Sinon, l'adaptateur simulé n'est permis qu'en dev, test et démonstration
  * (ils n'appellent jamais Float) ; ailleurs l'import est refusé, pour ne jamais écrire le jeu fictif dans une base réelle.
  */
 #[AsAlias(AffectationsFloat::class)]
@@ -25,15 +26,14 @@ final readonly class SelecteurAffectationsFloat implements AffectationsFloat
         private AffectationsFloat $reel,
         #[Autowire(service: AffectationsFloatSimulees::class)]
         private AffectationsFloat $simule,
-        #[Autowire('%env(string:default::FLOAT_API_TOKEN)%')]
-        private string $jeton,
+        private ModeConnecteurFloat $mode,
         #[Autowire('%kernel.environment%')]
         private string $environnement,
     ) {}
 
     public function allocations(): iterable
     {
-        if ('' !== trim($this->jeton)) {
+        if ($this->mode->estReel()) {
             return $this->reel->allocations();
         }
 
