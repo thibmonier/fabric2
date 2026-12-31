@@ -64,19 +64,20 @@ final class ConsulterRessourcesHandlerTest extends TestCase
 
     public function testCA2LesPersonnesATraiterSontLibresSousChargeesOuAuDessusDeCentPourCent(): void
     {
-        $this->personne('Libre', 'dev_back', '2027-01-04');
-        $this->personne('Libre', 'dev_back', '2027-01-11', ferme: '5');
-        $this->personne('Sous', 'qa', '2027-01-04', ferme: '3');
-        $this->personne('Sur', 'devops', '2027-01-04', ferme: '6.25');
-        $this->personne('Normale', 'qa', '2027-01-04', ferme: '5');
-        $this->personne('Conges', 'qa', '2027-01-04', conges: '5');
+        foreach (['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15'] as $rang => $lundi) {
+            $this->personne('Libre', 'dev_back', $lundi, ferme: 1 === $rang ? '5' : '0');
+            $this->personne('Sous', 'qa', $lundi, ferme: '3');
+            $this->personne('Sur', 'devops', $lundi, ferme: '6.25');
+            $this->personne('Normale', 'qa', $lundi, ferme: '5');
+            $this->personne('Conges', 'qa', $lundi, conges: '5');
+        }
 
         $personnes = $this->consulter()->personnes;
 
-        self::assertSame(['Libre', 'Sous', 'Sur'], array_map(static fn($p): string => $p->nom, $personnes), 'Libres d\'abord, puis les autres par taux croissant.');
+        self::assertSame(['Libre', 'Sous', 'Sur'], array_map(static fn($p): string => $p->nom, $personnes), 'Libres d\'abord, puis sous-chargées, puis au-dessus de 100 %.');
         self::assertSame([StatutOccupation::Libre, StatutOccupation::Normal], array_map(static fn($c): StatutOccupation => $c->statut, \array_slice($personnes[0]->cellules, 0, 2)));
         self::assertSame('125.00', $personnes[2]->cellules[0]->taux?->enTexte());
-        self::assertCount(6, $personnes[0]->cellules, 'Six semaines affichées.');
+        self::assertCount(6, $personnes[0]->cellules, 'Six semaines affichées sur sept lues.');
     }
 
     public function testCA3LeFiltreDeProfilRestreintTout(): void
