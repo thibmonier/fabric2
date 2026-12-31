@@ -11,7 +11,7 @@ use App\Statistiques\Application\ChiffresBu\RegistreIndicateurs;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Statistiques\ChiffresBuEnMemoire;
 use App\Tests\Support\Statistiques\CiblesBuEnMemoire;
-use App\Tests\Support\Statistiques\IndicateurDeTest;
+use App\Tests\Support\Statistiques\IndicateurFactice;
 use App\Tests\Support\Statistiques\MasquageEnMemoire;
 use PHPUnit\Framework\TestCase;
 
@@ -20,7 +20,7 @@ final class AjoutIndicateurTest extends TestCase
 {
     public function testUnIndicateurEnregistreApparaitDansLeBlocALaPlaceQuIlDemande(): void
     {
-        $registre = new RegistreIndicateurs([new IndicateurDeTest(), new Tace()]);
+        $registre = new RegistreIndicateurs([new IndicateurFactice(), new Tace()]);
         $handler = new ChiffresBuHandler(new ChiffresBuEnMemoire(), CiblesBuEnMemoire::parDefaut(), new MasquageEnMemoire(Role::Directeur), new HorlogeFixe(), $registre);
 
         $chiffres = $handler()->chiffres;
@@ -32,7 +32,7 @@ final class AjoutIndicateurTest extends TestCase
 
     public function testLOrdreDAffichageEstCeluiDeLaStrategieEtNonCeluiDEnregistrement(): void
     {
-        $registre = new RegistreIndicateurs([new IndicateurDeTest(), new Tace()]);
+        $registre = new RegistreIndicateurs([new IndicateurFactice(), new Tace()]);
 
         self::assertSame(['tace', 'test'], array_map(static fn($i): string => $i->code(), $registre->tous()));
         self::assertSame('test', $registre->parCode('test')?->code());
