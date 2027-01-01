@@ -137,6 +137,50 @@ final class FinanceEcranTest extends WebTestCase
         self::assertSelectorExists('[data-finance-vide]');
     }
 
+    public function testLesFacturesAEmettreMontrentLeProjetLaDateLeMontantEtLeRetardEnToutesLettres(): void
+    {
+        $this->peupler();
+        $this->ouvrir('dominique-dp');
+
+        $crawler = $this->client->request('GET', '/finance');
+
+        $lignes = $crawler->filter('[data-finance-a-emettre] [data-finance-a-emettre-ligne]');
+        self::assertCount(2, $lignes);
+        $retard = $lignes->eq(0)->text();
+        self::assertStringContainsString('◆', $retard);
+        self::assertStringContainsString('8 jours de retard', $retard);
+        self::assertStringContainsString('14 400 €', $retard);
+        self::assertStringContainsString(HorlogeFigee::relatif('-8 days')->format('d/m'), $retard);
+        self::assertStringNotContainsString('retard', $lignes->eq(1)->text());
+        self::assertStringContainsString('28 350 €', $lignes->eq(1)->text());
+    }
+
+    public function testLePoidsDesClientsDitLeNombreLaPartCumuleeEtChaquePourcentageEnTexte(): void
+    {
+        $this->peupler();
+        $autre = $this->base->creerClient('Banque du Littoral');
+        $this->base->creerProjet(montantContrat: '100000', clientId: $autre);
+        $this->ouvrir('dominique-dp');
+
+        $crawler = $this->client->request('GET', '/finance');
+
+        self::assertSelectorTextContains('[data-finance-poids]', '2 clients font 100 % de l’activité');
+        $lignes = $crawler->filter('[data-finance-poids-ligne]');
+        self::assertCount(2, $lignes);
+        self::assertStringContainsString('50 %', $lignes->eq(0)->text());
+        self::assertSelectorExists('[data-finance-poids-ligne] progress.barre[value="50"]');
+    }
+
+    public function testSansEcheanceNiContratActifLesDeuxBlocsDisentLeurEtatVide(): void
+    {
+        $this->ouvrir('dominique-dp');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertSelectorTextContains('[data-finance-a-emettre]', 'Aucune échéance importée.');
+        self::assertSelectorTextContains('[data-finance-poids]', 'Aucun contrat actif importé.');
+    }
+
     public function testAucuneBaliseNePorteDeStyleEnLigne(): void
     {
         $this->peupler();
@@ -156,6 +200,8 @@ final class FinanceEcranTest extends WebTestCase
         $lundi = (HorlogeFigee::relatif('first day of last month'))->modify('first monday of this month')->format('Y-m-d');
         $this->base->ajouterTempsDe($this->base->creerCollaborateur('dev'), $this->projet, $lot, $lundi, '20');
         $this->base->ajouterEcheance($this->projet, 'Jalon 1', $lundi, '12000', 'facturee', $lundi);
+        $this->base->ajouterEcheance($this->projet, 'Jalon en retard', HorlogeFigee::jour('-8 days'), '14400');
+        $this->base->ajouterEcheance($this->projet, 'Jalon à venir', HorlogeFigee::jour('+20 days'), '28350', 'prevue');
         self::getContainer()->get(Connection::class)->insert('fait_quotidien_projet', ['projet_id' => $this->projet, 'jour' => $lundi, 'consomme_jours' => '20', 'raf_jours' => '180', 'statut_calcule' => 'complet']);
     }
 

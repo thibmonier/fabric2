@@ -11,6 +11,9 @@ use App\Statistiques\Application\ConsulterFinance\ConsulterFinanceHandler;
 use App\Statistiques\Application\ConsulterFinance\Finance;
 use App\Statistiques\Application\ConsulterFinance\LigneFinance;
 use App\Statistiques\Domain\DonneesFinance;
+use App\Statistiques\Domain\EcheanceAEmettre;
+use App\Statistiques\Domain\FacturesAEmettre;
+use App\Statistiques\Domain\MontantClient;
 use App\Statistiques\Domain\FiltresFinance;
 use App\Statistiques\Domain\MoisFinance;
 use App\Statistiques\Domain\NiveauCible;
@@ -179,6 +182,23 @@ final class ConsulterFinanceHandlerTest extends TestCase
         self::assertSame(ColonneFinance::Facture, ColonneFinance::depuis('facture'));
     }
 
+    public function testLesFacturesAEmettreEtLePoidsDesClientsViennentDeLaLecture(): void
+    {
+        $finance = $this->consulter();
+
+        self::assertSame(['Jalon en retard', 5, 2, '8000.00'], [$finance->aEmettre->echeances[0]->projet, $finance->aEmettre->echeances[0]->joursRetard, $finance->aEmettre->nombre, $finance->aEmettre->total?->enTexte()]);
+        self::assertSame(['Énergies du Ponant', 60, 100], [$finance->poids->lignes[0]->nom, $finance->poids->lignes[0]->pourcent, $finance->poids->partCumulee]);
+    }
+
+    public function testSansEcheanceNiContratActifLesDeuxBlocsSontVidesSansChiffreInvente(): void
+    {
+        $vide = new DonneesFinance([], [], new RetardFacturation(0, null, null, null, 0), 0);
+        $finance = $this->handler(new FinanceEnMemoire($vide))(new ConsulterFinance($this->filtres()));
+
+        self::assertSame([[], 0, null], [$finance->aEmettre->echeances, $finance->aEmettre->nombre, $finance->aEmettre->total]);
+        self::assertTrue($finance->poids->estVide());
+    }
+
     private function consulter(?ConsulterFinance $requete = null, ?MasquageEnMemoire $masquage = null, int $personnes = 4): Finance
     {
         return $this->handler($this->lecture($this->donnees(personnes: $personnes)), $masquage)($requete ?? new ConsulterFinance($this->filtres()));
@@ -214,7 +234,7 @@ final class ConsulterFinanceHandlerTest extends TestCase
             );
         }
 
-        return new DonneesFinance($mois, $projets ?? [$this->projetA(), $this->projetB(), $this->projetC()], new RetardFacturation(1, Quantite::depuis('3000'), 'Application terrain', 'Jalon 0', 27), $personnes);
+        return new DonneesFinance($mois, $projets ?? [$this->projetA(), $this->projetB(), $this->projetC()], new RetardFacturation(1, Quantite::depuis('3000'), 'Application terrain', 'Jalon 0', 27), $personnes, new FacturesAEmettre([new EcheanceAEmettre('Jalon en retard', new \DateTimeImmutable('2026-12-23'), Quantite::depuis('3000'), 5), new EcheanceAEmettre('Jalon suivant', new \DateTimeImmutable('2026-12-30'), Quantite::depuis('5000'), 0)], 2, Quantite::depuis('8000')), [new MontantClient('Énergies du Ponant', Quantite::depuis('60000')), new MontantClient('Coopérative du Marais', Quantite::depuis('40000'))]);
     }
 
     private function projetA(): ProjetFinance
