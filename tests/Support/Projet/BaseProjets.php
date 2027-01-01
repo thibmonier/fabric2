@@ -247,6 +247,27 @@ final class BaseProjets
         return $id;
     }
 
+    /** Un risque majeur (US-060) ; `$echeance` est un jour « aaaa-mm-jj ». */
+    public function ajouterRisque(string $projetId, string $libelle, string $echeance, string $statut = 'ouvert', string $gravite = 'moyenne'): string
+    {
+        $id = Uuid::v7()->toRfc4122();
+        $this->connexion->insert('risque', [
+            'id' => $id,
+            'projet_id' => $projetId,
+            'libelle' => $libelle,
+            'gravite' => $gravite,
+            'action' => 'Agir sur ' . $libelle,
+            'responsable' => 'Camille',
+            'echeance' => $echeance,
+            'statut' => $statut,
+            'cree_par' => 'camille-cp',
+            'cree_le' => '2026-12-01T09:00:00+01:00',
+            'clos_le' => 'clos' === $statut ? '2026-12-10T09:00:00+01:00' : null,
+        ]);
+
+        return $id;
+    }
+
     public function nombreNotes(): int
     {
         $nombre = $this->connexion->fetchOne('SELECT COUNT(*) FROM note');
