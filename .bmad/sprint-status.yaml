@@ -1,20 +1,19 @@
 # .bmad/sprint-status.yaml
 version: "1.0"
 metadata:
-  sprint_id: "sprint-7-staffing_finance"
-  name: "Staffing et finance"
+  sprint_id: "sprint-8-alertes_dashboards"
+  name: "Alertes et dashboards"
   start_date: "2027-01-04"
   end_date: "2027-01-15"
-  goal: "Le directeur dispose des écrans « Staffing et ressources » (avec le besoin non couvert) et « Finance » dans le menu, les écarts de la démonstration du sprint 6 sont corrigés, les connecteurs Float et IA sont confrontés à la réalité de demo, les tuiles de la BU et la marge de la fiche projet sont complètes, et la dette d'architecture relevée au sprint 6 est résorbée"
+  goal: "Le chef de projet accuse réception d'une alerte ou la reporte, l'accueil reste utile quand rien n'est en alerte et l'administrateur est prévenu si le contrôle des alertes s'arrête ; le directeur dispose du dashboard Projets, de filtres sur les trois dashboards et d'un accueil dont chaque chiffre est celui de son dashboard ; la fiche projet suit trois risques majeurs, confronte staffing et reste à faire et détaille les temps ; les écarts de la démonstration du sprint 7 et les constats mineurs des audits sont corrigés"
   capacity_points: 40
-  closed_date: "2027-01-01"
 stories:
   US-043:
     title: "Confronter Float et l'IA à la réalité de demo"
     status: "in-progress"
     previous_status: "ready-for-dev"
     tdd_phase: "red"
-    sprint_id: null
+    sprint_id: "sprint-8-alertes_dashboards"
     story_points: 3
     epic_id: "EPIC-006"
     priority: "must"
@@ -23,9 +22,9 @@ stories:
       total: 5
       validated: 0
     tasks:
-      total: 6
+      total: 7
       completed: 5
-      list: ["TASK-339", "TASK-340", "TASK-341", "TASK-342", "TASK-343", "TASK-344"]
+      list: ["TASK-339", "TASK-340", "TASK-341", "TASK-342", "TASK-343", "TASK-344", "TASK-387"]
       status:
         TASK-339: "done"
         TASK-340: "done"
@@ -33,6 +32,7 @@ stories:
         TASK-342: "done"
         TASK-343: "done"
         TASK-344: "to-do"
+        TASK-387: "to-do"
     history:
       - timestamp: "2026-12-31T19:39:07Z"
         from: "none"
@@ -54,6 +54,441 @@ stories:
         to: "in-progress"
         by: "sm"
         reason: "Clôture du sprint 7 : reportée au sprint 8 (TASK-344, jetons Float et Anthropic absents sur demo)"
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "in-progress"
+        to: "in-progress"
+        by: "sm"
+        reason: "Reprise au sprint planning de sprint-8-alertes_dashboards (/bear-workflow:start 8) ; TASK-344 reste bloquée côté Float"
+  US-051:
+    title: "Corriger les écarts de la démonstration du sprint 7"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-8-alertes_dashboards"
+    story_points: 3
+    epic_id: "EPIC-005"
+    priority: "must"
+    dependencies: ["US-044", "US-046", "US-048"]
+    acceptance_criteria:
+      total: 6
+      validated: 0
+    tasks:
+      total: 8
+      completed: 0
+      list: ["TASK-397", "TASK-398", "TASK-399", "TASK-400", "TASK-401", "TASK-402", "TASK-403", "TASK-404"]
+      status:
+        TASK-397: "to-do"
+        TASK-398: "to-do"
+        TASK-399: "to-do"
+        TASK-400: "to-do"
+        TASK-401: "to-do"
+        TASK-402: "to-do"
+        TASK-403: "to-do"
+        TASK-404: "to-do"
+    history:
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 8"
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-8-alertes_dashboards (/bear-workflow:start 8)"
+  US-052:
+    title: "Sonde : distinguer un refus de facturation"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-8-alertes_dashboards"
+    story_points: 1
+    epic_id: "EPIC-006"
+    priority: "must"
+    dependencies: ["US-043"]
+    acceptance_criteria:
+      total: 3
+      validated: 0
+    tasks:
+      total: 3
+      completed: 0
+      list: ["TASK-384", "TASK-385", "TASK-386"]
+      status:
+        TASK-384: "to-do"
+        TASK-385: "to-do"
+        TASK-386: "to-do"
+    history:
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 8"
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-8-alertes_dashboards (/bear-workflow:start 8)"
+  US-053:
+    title: "Constats mineurs des audits du sprint 7"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-8-alertes_dashboards"
+    story_points: 2
+    epic_id: "EPIC-004"
+    priority: "must"
+    dependencies: ["US-046", "US-047", "US-048"]
+    acceptance_criteria:
+      total: 6
+      validated: 0
+    tasks:
+      total: 9
+      completed: 0
+      list: ["TASK-388", "TASK-389", "TASK-390", "TASK-391", "TASK-392", "TASK-393", "TASK-394", "TASK-395", "TASK-396"]
+      status:
+        TASK-388: "to-do"
+        TASK-389: "to-do"
+        TASK-390: "to-do"
+        TASK-391: "to-do"
+        TASK-392: "to-do"
+        TASK-393: "to-do"
+        TASK-394: "to-do"
+        TASK-395: "to-do"
+        TASK-396: "to-do"
+    history:
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 8"
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-8-alertes_dashboards (/bear-workflow:start 8)"
+  US-054:
+    title: "Accuser réception d'une alerte ou la reporter"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-8-alertes_dashboards"
+    story_points: 3
+    epic_id: "EPIC-004"
+    priority: "must"
+    dependencies: ["US-016", "US-017"]
+    acceptance_criteria:
+      total: 6
+      validated: 0
+    tasks:
+      total: 10
+      completed: 0
+      list: ["TASK-413", "TASK-414", "TASK-415", "TASK-416", "TASK-417", "TASK-418", "TASK-419", "TASK-420", "TASK-421", "TASK-422"]
+      status:
+        TASK-413: "to-do"
+        TASK-414: "to-do"
+        TASK-415: "to-do"
+        TASK-416: "to-do"
+        TASK-417: "to-do"
+        TASK-418: "to-do"
+        TASK-419: "to-do"
+        TASK-420: "to-do"
+        TASK-421: "to-do"
+        TASK-422: "to-do"
+    history:
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 8"
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-8-alertes_dashboards (/bear-workflow:start 8)"
+  US-055:
+    title: "Accueil utile quand rien n'est en alerte"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-8-alertes_dashboards"
+    story_points: 2
+    epic_id: "EPIC-004"
+    priority: "must"
+    dependencies: ["US-054", "US-056"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 6
+      completed: 0
+      list: ["TASK-423", "TASK-424", "TASK-425", "TASK-426", "TASK-427", "TASK-428"]
+      status:
+        TASK-423: "to-do"
+        TASK-424: "to-do"
+        TASK-425: "to-do"
+        TASK-426: "to-do"
+        TASK-427: "to-do"
+        TASK-428: "to-do"
+    history:
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 8"
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-8-alertes_dashboards (/bear-workflow:start 8)"
+  US-056:
+    title: "Surveiller le mécanisme d'alerte"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-8-alertes_dashboards"
+    story_points: 2
+    epic_id: "EPIC-004"
+    priority: "must"
+    dependencies: ["US-016"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 8
+      completed: 0
+      list: ["TASK-405", "TASK-406", "TASK-407", "TASK-408", "TASK-409", "TASK-410", "TASK-411", "TASK-412"]
+      status:
+        TASK-405: "to-do"
+        TASK-406: "to-do"
+        TASK-407: "to-do"
+        TASK-408: "to-do"
+        TASK-409: "to-do"
+        TASK-410: "to-do"
+        TASK-411: "to-do"
+        TASK-412: "to-do"
+    history:
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 8"
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-8-alertes_dashboards (/bear-workflow:start 8)"
+  US-057:
+    title: "Dashboard Projets du directeur"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-8-alertes_dashboards"
+    story_points: 5
+    epic_id: "EPIC-004"
+    priority: "must"
+    dependencies: ["US-003", "US-006", "US-008", "US-046"]
+    acceptance_criteria:
+      total: 7
+      validated: 0
+    tasks:
+      total: 12
+      completed: 0
+      list: ["TASK-429", "TASK-430", "TASK-431", "TASK-432", "TASK-433", "TASK-434", "TASK-435", "TASK-436", "TASK-437", "TASK-438", "TASK-439", "TASK-440"]
+      status:
+        TASK-429: "to-do"
+        TASK-430: "to-do"
+        TASK-431: "to-do"
+        TASK-432: "to-do"
+        TASK-433: "to-do"
+        TASK-434: "to-do"
+        TASK-435: "to-do"
+        TASK-436: "to-do"
+        TASK-437: "to-do"
+        TASK-438: "to-do"
+        TASK-439: "to-do"
+        TASK-440: "to-do"
+    history:
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 8"
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-8-alertes_dashboards (/bear-workflow:start 8)"
+  US-058:
+    title: "Filtres sur chaque dashboard"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-8-alertes_dashboards"
+    story_points: 3
+    epic_id: "EPIC-004"
+    priority: "must"
+    dependencies: ["US-046", "US-048", "US-057"]
+    acceptance_criteria:
+      total: 6
+      validated: 0
+    tasks:
+      total: 7
+      completed: 0
+      list: ["TASK-441", "TASK-442", "TASK-443", "TASK-444", "TASK-445", "TASK-446", "TASK-447"]
+      status:
+        TASK-441: "to-do"
+        TASK-442: "to-do"
+        TASK-443: "to-do"
+        TASK-444: "to-do"
+        TASK-445: "to-do"
+        TASK-446: "to-do"
+        TASK-447: "to-do"
+    history:
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 8"
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-8-alertes_dashboards (/bear-workflow:start 8)"
+  US-059:
+    title: "Accueil du directeur construit à partir des dashboards"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-8-alertes_dashboards"
+    story_points: 2
+    epic_id: "EPIC-004"
+    priority: "must"
+    dependencies: ["US-057", "US-058", "US-055"]
+    acceptance_criteria:
+      total: 4
+      validated: 0
+    tasks:
+      total: 5
+      completed: 0
+      list: ["TASK-448", "TASK-449", "TASK-450", "TASK-451", "TASK-452"]
+      status:
+        TASK-448: "to-do"
+        TASK-449: "to-do"
+        TASK-450: "to-do"
+        TASK-451: "to-do"
+        TASK-452: "to-do"
+    history:
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 8"
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-8-alertes_dashboards (/bear-workflow:start 8)"
+  US-060:
+    title: "Suivre au plus trois risques majeurs"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-8-alertes_dashboards"
+    story_points: 5
+    epic_id: "EPIC-002"
+    priority: "must"
+    dependencies: ["US-040", "US-014", "US-013"]
+    acceptance_criteria:
+      total: 6
+      validated: 0
+    tasks:
+      total: 11
+      completed: 0
+      list: ["TASK-453", "TASK-454", "TASK-455", "TASK-456", "TASK-457", "TASK-458", "TASK-459", "TASK-460", "TASK-461", "TASK-462", "TASK-463"]
+      status:
+        TASK-453: "to-do"
+        TASK-454: "to-do"
+        TASK-455: "to-do"
+        TASK-456: "to-do"
+        TASK-457: "to-do"
+        TASK-458: "to-do"
+        TASK-459: "to-do"
+        TASK-460: "to-do"
+        TASK-461: "to-do"
+        TASK-462: "to-do"
+        TASK-463: "to-do"
+    history:
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 8"
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-8-alertes_dashboards (/bear-workflow:start 8)"
+  US-061:
+    title: "Confronter le staffing prévu et le reste à faire"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-8-alertes_dashboards"
+    story_points: 3
+    epic_id: "EPIC-002"
+    priority: "must"
+    dependencies: ["US-010", "US-006", "US-047"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 7
+      completed: 0
+      list: ["TASK-464", "TASK-465", "TASK-466", "TASK-467", "TASK-468", "TASK-469", "TASK-470"]
+      status:
+        TASK-464: "to-do"
+        TASK-465: "to-do"
+        TASK-466: "to-do"
+        TASK-467: "to-do"
+        TASK-468: "to-do"
+        TASK-469: "to-do"
+        TASK-470: "to-do"
+    history:
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 8"
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-8-alertes_dashboards (/bear-workflow:start 8)"
+  US-062:
+    title: "Détail des temps par personne, profil, lot et semaine"
+    status: "ready-for-dev"
+    previous_status: "backlog"
+    sprint_id: "sprint-8-alertes_dashboards"
+    story_points: 3
+    epic_id: "EPIC-002"
+    priority: "must"
+    dependencies: ["US-002", "US-006", "US-010"]
+    acceptance_criteria:
+      total: 5
+      validated: 0
+    tasks:
+      total: 8
+      completed: 0
+      list: ["TASK-471", "TASK-472", "TASK-473", "TASK-474", "TASK-475", "TASK-476", "TASK-477", "TASK-478"]
+      status:
+        TASK-471: "to-do"
+        TASK-472: "to-do"
+        TASK-473: "to-do"
+        TASK-474: "to-do"
+        TASK-475: "to-do"
+        TASK-476: "to-do"
+        TASK-477: "to-do"
+        TASK-478: "to-do"
+    history:
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "none"
+        to: "backlog"
+        by: "po"
+        reason: "Story créée à la planification du sprint 8"
+      - timestamp: "2027-01-01T19:15:28Z"
+        from: "backlog"
+        to: "ready-for-dev"
+        by: "sm"
+        reason: "Sélectionnée au sprint planning de sprint-8-alertes_dashboards (/bear-workflow:start 8)"
 archived_sprints:
   sprint-1-walking_skeleton:
     name: "Walking skeleton"
@@ -162,6 +597,30 @@ archived_sprints:
       US-049: { status: "done", points: 3, merged_at: "2027-01-01T10:53:39Z", merge_sha: "c8451b8e3d48f2fa568673c70efccfd840f42667", pr: 25 }
       US-050: { status: "done", points: 2, merged_at: "2027-01-01T10:53:39Z", merge_sha: "c8451b8e3d48f2fa568673c70efccfd840f42667", pr: 25 }
 cross_cutting_tasks:
+  TASK-377:
+    title: "Worktrees depuis la tête de la branche du sprint, fusion refusée sur base ancienne"
+    status: "to-do"
+  TASK-378:
+    title: "Comparaison à la maquette : porte de fin de lane"
+    status: "to-do"
+  TASK-379:
+    title: "Rapport d'audit en deux temps : constats au premier tiers du budget de tours"
+    status: "to-do"
+  TASK-380:
+    title: "Pré-clôture à mi-sprint : audits, mises à jour, optimisations, écarts aux maquettes"
+    status: "to-do"
+  TASK-381:
+    title: "Vérification mobile des écrans livrés (375 px, clair et sombre)"
+    status: "to-do"
+  TASK-382:
+    title: "Pré-clôture finale avant la PR : audits, mises à jour, optimisations, écarts aux maquettes"
+    status: "to-do"
+  TASK-383:
+    title: "Revue des actions de la rétro du sprint 7"
+    status: "to-do"
+  TASK-479:
+    title: "Démonstration du sprint sur demo après merge"
+    status: "to-do"
   TASK-308:
     title: "CHANGELOG en fragments assemblés en fin de sprint"
     status: "done"

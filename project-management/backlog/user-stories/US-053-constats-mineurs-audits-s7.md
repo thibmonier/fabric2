@@ -1,0 +1,92 @@
+# US-053: Constats mineurs des audits du sprint 7
+
+## Métadonnées
+- **ID**: US-053
+- **EPIC**: EPIC-004
+- **Sprint**: sprint-8-alertes_dashboards
+- **Statut**: suivi dans .bmad/sprint-status.yaml
+- **Points**: 2
+- **Priorité (MoSCoW)**: Must
+- **Persona**: P-004
+- **Créé le**: 2027-01-01
+- **Mis à jour**: 2027-01-01
+
+## Traçabilité
+- **Implements**: FR-018, FR-040
+- **Dépend de**: US-046, US-047, US-048
+- **Bloque**: -
+- **Maquette de référence**: `design/maquettes/` : l'en-tête à 375 px est à produire (TASK UX) ; les autres écrans gardent leur maquette.
+- **Spec Technique**: ADR-007 (front Symfony UX) ; design/theme.css
+
+## User Story
+
+**En tant que** développeur de La Fabrique,
+**je veux** que les lectures SQL des seuils utilisent l'horloge injectée et que les constats bas des audits du sprint 7 soient traités,
+**afin** de des tests indépendants de la date du serveur et des écrans sans défaut mineur restant (règles 05 et 11).
+
+## Écarts admis avec la maquette
+
+- Ne sont repris que les constats encore présents dans le code au 01/01/2027 : les constats de sécurité 3 et 4 et les constats UX 1, 3, 4, 5, 7, 9 et 11 du sprint 7 sont déjà corrigés.
+- L'en-tête mobile (constat UX 13) n'a pas de maquette à 375 px : produite en TASK UX, à valider par le PO.
+
+## Critères d'Acceptation
+
+### CA-1 (nominal) : Seuils lus à l'horloge injectée
+```gherkin
+GIVEN un seuil dont `valide_depuis` est demain selon l'horloge injectée mais hier selon le serveur
+WHEN un écran lit les seuils
+THEN le seuil n'est pas appliqué, dans les quatre lectures (fraîcheur, cibles de la BU, occupation, règles d'alerte)
+```
+
+### CA-2 (nominal) : Plafond de besoins par projet
+```gherkin
+GIVEN un projet qui porte déjà 20 besoins
+WHEN un chef de projet en déclare un de plus
+THEN la déclaration est refusée avec un message par l'écran comme par l'API (422)
+```
+
+### CA-3 (nominal) : Confirmation de l'import Float
+```gherkin
+GIVEN l'écran Imports
+WHEN j'appuie sur « Lancer l'import Float »
+THEN le bouton passe à « En cours », un message confirme le lancement avec un lien vers le suivi, et l'état se met à jour sans recharger la page
+```
+
+### CA-4 (nominal) : Libellés d'intercontrat alignés
+```gherkin
+GIVEN l'accueil du directeur et `/staffing`
+WHEN je lis les trois tuiles d'intercontrat
+THEN chacune nomme sa fenêtre (« semaine en cours », « semaine la plus exposée », « moyenne 4 semaines »)
+```
+
+### CA-5 (nominal) : En-tête à 375 px
+```gherkin
+GIVEN un écran à 375 px
+WHEN la page s'affiche
+THEN le titre de la page est visible sans défiler, thème et profil sont repliés dans un menu, la recherche sous une icône
+```
+
+### CA-6 (alternatif) : Finance sans donnée pour l'administrateur
+```gherkin
+GIVEN aucune donnée de finance sur la période
+WHEN l'administrateur ouvre `/finance`
+THEN l'état « Aucune donnée à afficher » de la maquette s'affiche, comme pour le directeur
+```
+
+## Critères par couche
+
+| Couche | Critère |
+|--------|---------|
+| Infrastructure (DBAL) | Paramètre `:maintenant` fourni par `Horloge` dans quatre lectures, plus aucun `now()` dans `src/` |
+| UI (Twig / Live Components) | Écran Imports, libellés des tuiles, en-tête de la coque, état vide de Finance |
+| API (API Platform) | 422 RFC 9457 au-delà du plafond de besoins |
+
+## Contraintes communes
+
+- CSP `style-src 'self'` : aucun `style=`, classes CSS sur les seuls tokens de `assets/styles/theme.css`.
+- Données absentes : état vide explicite, jamais de chiffre inventé.
+- Les attributs `data-*` utilisés par les tests sont conservés.
+
+## Notes techniques
+
+Audits du sprint 7 : `audit-securite-s7.md` (2), `audit-technique-s7.md` (6), `audit-ux-s7.md` (6, 12, 13) et la dette de `sprint-retro.md`. Le constat technique 5 (deux `match` de présentation) est consigné sans correction.
