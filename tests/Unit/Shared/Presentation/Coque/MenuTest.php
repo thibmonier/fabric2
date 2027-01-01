@@ -34,19 +34,37 @@ final class MenuTest extends TestCase
         self::assertSame(['Accueil', 'Projets'], $this->libelles($menu->entrees()));
     }
 
-    // US-048 : « Finance » est réservée au droit BU_VOIR_FINANCE (directeur, administrateur) ; le chef de projet ne la voit pas.
-    public function testFinanceEstVisibleAvecLeDroitDeLEcranEtActiveSurLEcran(): void
+    // US-057 (décision du PO du 01/01/2027) : les dashboards sont isolés des listes, dans une section « Dashboards » à part.
+    public function testLeDirecteurVoitLesTroisDashboardsDansUneSectionDistincteDeLaListeDesProjets(): void
+    {
+        $menu = $this->menu(['PROJETS_LISTER', 'DECISIONS_VOIR', 'BU_VOIR_PROJETS', 'BU_VOIR_STAFFING', 'BU_VOIR_FINANCE'], 'accueil');
+
+        self::assertSame(['Accueil', 'Projets'], $this->libelles($menu->entrees()));
+        self::assertSame(['Dashboard projets', 'Staffing et ressources', 'Finance'], $this->libelles($menu->entreesDashboards()));
+        self::assertSame(['dashboard_projets', 'staffing_ressources', 'finance'], array_map(static fn(EntreeMenu $e): string => $e->route, $menu->entreesDashboards()));
+    }
+
+    public function testLAdministrateurVoitLaSectionDashboardsMaisPasLaListeDesProjets(): void
+    {
+        $menu = $this->menu(['IMPORTER', 'BU_VOIR_PROJETS', 'BU_VOIR_STAFFING', 'BU_VOIR_FINANCE'], 'accueil');
+
+        self::assertSame(['Accueil'], $this->libelles($menu->entrees()));
+        self::assertSame(['Dashboard projets', 'Staffing et ressources', 'Finance'], $this->libelles($menu->entreesDashboards()));
+    }
+
+    public function testLeChefDeProjetNeVoitAucuneSectionDashboards(): void
+    {
+        self::assertSame([], $this->menu(['PROJETS_LISTER'], 'accueil')->entreesDashboards());
+    }
+
+    public function testChaqueDashboardNeVoitQueCeQueSonDroitPermetEtSeuleLEntreeDeLEcranEstActive(): void
     {
         $menu = $this->menu(['PROJETS_LISTER', 'DECISIONS_VOIR', 'BU_VOIR_FINANCE'], 'finance');
 
-        self::assertSame(['Accueil', 'Projets', 'Finance'], $this->libelles($menu->entrees()));
-        self::assertSame(['Finance'], $this->libelles(array_filter($menu->entrees(), static fn(EntreeMenu $e): bool => $e->active)));
-        self::assertSame('finance', array_values(array_filter($menu->entrees(), static fn(EntreeMenu $e): bool => 'Finance' === $e->libelle))[0]->route);
-    }
-
-    public function testLeChefDeProjetNeVoitPasFinance(): void
-    {
-        self::assertNotContains('Finance', $this->libelles($this->menu(['PROJETS_LISTER'], 'accueil')->entrees()));
+        self::assertSame(['Finance'], $this->libelles($menu->entreesDashboards()));
+        self::assertSame(['Finance'], $this->libelles(array_filter($menu->entreesDashboards(), static fn(EntreeMenu $e): bool => $e->active)));
+        self::assertSame([], array_filter($menu->entrees(), static fn(EntreeMenu $e): bool => $e->active));
+        self::assertSame(['Dashboard projets'], $this->libelles(array_filter($this->menu(['BU_VOIR_PROJETS'], 'dashboard_projets')->entreesDashboards(), static fn(EntreeMenu $e): bool => $e->active)));
     }
 
     public function testLaFicheOuvreLeDernierProjetConsulteSinonLaListe(): void
