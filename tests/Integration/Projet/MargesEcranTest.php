@@ -90,6 +90,7 @@ final class MargesEcranTest extends WebTestCase
 
         self::assertSame('rouge', $ecart->attr('data-statut'));
         self::assertStringContainsString('22,0 points', $ecart->text());
+        self::assertStringNotContainsString('points :', $ecart->text(), 'Pas de deux-points orphelin devant le statut.');
         self::assertStringContainsString('Rouge : la marge à terminaison est trop sous la marge vendue', $ecart->text());
     }
 

@@ -97,6 +97,12 @@ final class ConfrontationStaffingContext implements Context
         Verifier::vrai(str_contains(self::texte($kpi), $texte), 'La carte « ' . $libelle . ' » dit « ' . $texte . ' » : ' . self::texte($kpi));
     }
 
+    #[Then('sur la confrontation, la carte :libelle ne dit pas :texte')]
+    public function laCarteNeDitPas(string $libelle, string $texte): void
+    {
+        Verifier::vrai(!str_contains(self::texte($this->kpi($libelle)), $texte), 'La carte « ' . $libelle . ' » ne dit pas « ' . $texte . ' ».');
+    }
+
     #[Then('sur la confrontation, la carte dit :texte')]
     public function laCarteDitSeul(string $texte): void
     {

@@ -68,7 +68,8 @@ final class EcheancierEcranTest extends WebTestCase
 
         $alerte = $page->filter('[data-alerte-echeance]');
         self::assertCount(1, $alerte);
-        self::assertSame('alert', $alerte->attr('role'));
+        // Carte statique : annoncée poliment (status), pas à chaque chargement (alert).
+        self::assertSame('status', $alerte->attr('role'));
         self::assertSame('orange', $alerte->attr('data-niveau'));
         self::assertStringContainsString('À surveiller', $alerte->text());
         self::assertStringContainsString('Échéance non facturée : 8 jours pour un seuil à surveiller de 5 jours.', $this->texte($alerte));

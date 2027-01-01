@@ -162,6 +162,7 @@ final class AccueilsAlertesEcheancesEcranTest extends WebTestCase
 
         self::assertSelectorTextContains('[data-controle-en-retard]', 'Aucun contrôle des alertes enregistré');
         self::assertSelectorTextNotContains('[data-controle-en-retard]', 'depuis');
+        self::assertSame(1, substr_count((string) $this->client->getCrawler()->filter('[data-controle-en-retard]')->text(), 'Aucun contrôle des alertes enregistré'), 'Le titre et le corps ne se répètent pas.');
     }
 
     public function testLeChefDeProjetNeVoitJamaisLeBandeau(): void
