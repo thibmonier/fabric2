@@ -127,7 +127,11 @@ final readonly class DashboardProjetsVue
         return null === $this->dashboard->margeVendue ? null : (float) $this->dashboard->margeVendue->enTexte();
     }
 
-    /** Paramètres d'adresse qui conservent les filtres ; le tri d'une colonne s'y ajoute. @return array<string, ?string> */
+    /**
+     * Paramètres d'adresse qui conservent les filtres ; le tri d'une colonne s'y ajoute.
+     *
+     * @return array<string, ?string>
+     */
     public function parametres(?ColonneProjets $colonne = null, ?bool $descendant = null): array
     {
         $f = $this->dashboard->filtres;
@@ -139,7 +143,11 @@ final readonly class DashboardProjetsVue
         return $parametres;
     }
 
-    /** Lien de tri d'une colonne : le sens s'inverse si elle est déjà triée, sinon la dérive et les quantités partent du plus grand, le nom de A à Z. @return array<string, ?string> */
+    /**
+     * Lien de tri d'une colonne : le sens s'inverse si elle est déjà triée, sinon la dérive et les quantités partent du plus grand, le nom de A à Z.
+     *
+     * @return array<string, ?string>
+     */
     public function lienTri(ColonneProjets $colonne): array
     {
         $courante = $this->dashboard->tri === $colonne;

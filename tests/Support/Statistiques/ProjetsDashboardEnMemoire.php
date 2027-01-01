@@ -14,7 +14,10 @@ final class ProjetsDashboardEnMemoire implements ProjetsDashboardLecture
 {
     public ?FiltresProjets $derniersFiltres = null;
 
-    /** @param list<ClientFinance> $clients */
+    /**
+     * @param list<ClientFinance> $clients
+     * @param list<string>        $chefs
+     */
     public function __construct(private readonly DonneesProjets $donnees, private readonly array $clients = [], private readonly array $chefs = []) {}
 
     public function lire(FiltresProjets $filtres, \DateTimeImmutable $aujourdhui): DonneesProjets
