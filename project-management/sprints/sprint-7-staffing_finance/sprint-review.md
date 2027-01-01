@@ -4,7 +4,7 @@
 
 | Attribut | Valeur |
 |----------|--------|
-| Date | 2027-01-01 (préparation ; la démonstration sur demo suit le merge) |
+| Date | 2027-01-01 (démonstration sur demo après le merge) |
 | Période du sprint | 2027-01-04 → 2027-01-15 (prévue) ; travail des lanes réalisé les 31/12/2026 et 01/01/2027 |
 | Animateur | orchestrateur (Claude) |
 | PR | #25 (brouillon), branche `feature/sprint-7-staffing_finance` (122 commits depuis 8ba1cec) |
@@ -69,7 +69,21 @@ Vérification complète de la branche après la dernière fusion (793ce7d) : 2 0
 
 ## Démonstration
 
-À faire après le merge (TASK-376).
+Faite le 01/01/2027 sur demo (Railway, commit `c8451b8`, données fictives rechargées), connecteurs en mode simulé, derrière la barrière d'accès. Aucune erreur dans la console.
+
+- **Dominique (directeur)** : accueil (décisions, marge perdue 30,4 k€, intercontrat de la semaine la plus exposée 10,0 %, facturation en retard 48 450 €) ; `/staffing` en colonnes verticales avec trait de capacité, « Personnes à traiter » en pastilles et « Les profils libres couvrent les besoins » sur deux colonnes ; `/finance` : tuiles, CA produit mensuel avec bande de cible 240 à 320 k€, échéancier facturé / à facturer, tableau par projet avec statuts ◆ ▲ ●, « Factures à émettre » (retards « ◆ 08/12 · 24 jours de retard ») et « 4 clients font 100 % de l'activité ».
+- **Administrateur** : `/finance` avec CA produit, marge, reste à facturer et graphique de production « Masqué » ; tableau réduit à Contrat et Facturé, trié par contrat. `/imports` : « Float simulé · jeu fictif, aucun appel à Float ».
+- **Camille (chef de projet)** : accueil avec les jours en entiers (« 100 j pour 90 j »), entrée « Staffing » du menu active sur le projet ; `/projets/{id}/staffing` : fil d'Ariane, bouton « Déclarer un besoin », besoin déclaré (développeur, 2 j par semaine du 11 au 29/01, probable, « Couvert ») puis supprimé après confirmation.
+- **Connecteurs** : `app:verifier-connecteurs` répond « non configuré » pour Float et Anthropic : `FLOAT_API_TOKEN` et `ANTHROPIC_API_KEY` sont vides sur demo (décision du PO : simulation tant que le jeton Float n'existe pas ; clé Anthropic posée plus tard). TASK-344 reste ouverte.
+
+Écarts relevés pendant la démonstration :
+
+1. Les chiffres de la BU de janvier sont « Non disponible » : le jeu fictif n'a aucun temps au 1er du mois (démonstration un 1er janvier).
+2. `/staffing` : « À traiter » dit « Aucun profil Développeur libre » pour la Refonte du portail alors que le tableau des profils annonce « +15,50 j libres » sur S1 à S4 (fenêtres différentes, à clarifier).
+3. Liste des projets : le reste, l'atterrissage et la dérive gardent deux décimales (« 37,99 j », « 99,99 j ») ; l'accueil est en jours entiers.
+4. « Poids des clients » : la barre du premier client occupe toute la largeur (échelle relative au premier, pas à 100 %).
+5. Texte du masquage Finance : « les coûts sont réservés au directeur » s'affiche aussi sous le CA produit, qui n'est pas un coût.
+6. Sans projet consulté, l'entrée « Staffing » du chef de projet ouvre la liste des projets.
 
 ## Écarts admis (consignés dans les fiches)
 
@@ -87,7 +101,7 @@ Vérification complète de la branche après la dernière fusion (793ce7d) : 2 0
 
 ## Feedback des parties prenantes
 
-À recueillir à la démonstration.
+À recueillir auprès du PO (démonstration faite le 01/01/2027).
 
 ### Positif
 - {à remplir}
