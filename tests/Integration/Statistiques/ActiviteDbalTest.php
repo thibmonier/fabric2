@@ -7,13 +7,13 @@ namespace App\Tests\Integration\Statistiques;
 use App\Statistiques\Domain\ActiviteLecture;
 use App\Statistiques\Domain\CategorieActivite;
 use App\Statistiques\Domain\SeuilsIntercontratRepository;
+use App\Tests\Support\BudgetDuree;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\ParameterType;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\ResetDatabase;
-use App\Tests\Support\BudgetDuree;
 
 // US-019 sur PostgreSQL réel : activité par personne facturable et par semaine (CA-1, CA-4, CA-5) et seuils d'intercontrat en base.
 final class ActiviteDbalTest extends KernelTestCase

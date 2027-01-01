@@ -9,12 +9,12 @@ use App\Statistiques\Domain\RessourcesLecture;
 use App\Statistiques\Domain\SeuilsOccupation;
 use App\Statistiques\Domain\StatutOccupation;
 use App\Statistiques\Infrastructure\Doctrine\DbalRessourcesLecture;
+use App\Tests\Support\BudgetDuree;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\ResetDatabase;
-use App\Tests\Support\BudgetDuree;
 
 // US-046 sur PostgreSQL réel : chaque personne facturable, chaque semaine, avec son profil, sa charge et ses congés ; mesure de la requête sur 52 semaines.
 final class RessourcesDbalTest extends KernelTestCase

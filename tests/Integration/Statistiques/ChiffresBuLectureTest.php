@@ -8,12 +8,12 @@ use App\Statistiques\Domain\ChiffresBuLecture;
 use App\Statistiques\Domain\MoisChiffres;
 use App\Statistiques\Domain\Periode;
 use App\Statistiques\Infrastructure\Doctrine\DbalChiffresBuLecture;
+use App\Tests\Support\BudgetDuree;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Uuid;
 use Zenstruck\Foundry\Test\ResetDatabase;
-use App\Tests\Support\BudgetDuree;
 
 // US-020 : agrégats mensuels de la BU en PostgreSQL (CA-3 tendance, CA-5 données incomplètes). « Aujourd'hui » = lundi 28/12/2026.
 final class ChiffresBuLectureTest extends KernelTestCase

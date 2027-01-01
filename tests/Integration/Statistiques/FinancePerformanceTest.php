@@ -7,12 +7,12 @@ namespace App\Tests\Integration\Statistiques;
 use App\Statistiques\Domain\FiltresFinance;
 use App\Statistiques\Domain\PeriodeFinance;
 use App\Statistiques\Infrastructure\Doctrine\DbalFinanceLecture;
+use App\Tests\Support\BudgetDuree;
 use App\Tests\Support\CompteurRequetes;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\ResetDatabase;
-use App\Tests\Support\BudgetDuree;
 
 // US-048 : la lecture de la finance sur 12 mois tient 200 ms et sept requêtes sur 100 000 lignes de temps (pas de table de faits, shortcut de DbalFinanceLecture).
 final class FinancePerformanceTest extends KernelTestCase
