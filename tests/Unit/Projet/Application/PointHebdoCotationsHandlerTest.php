@@ -96,7 +96,7 @@ final class PointHebdoCotationsHandlerTest extends TestCase
     {
         $this->enregistrer('orange', 'Reprise', ['perimetre_qualite' => ['orange', 'baisse'], 'delais' => ['rouge', 'stable']], new \DateTimeImmutable('2026-12-21 10:00'));
 
-        $nouveau = (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge, new JalonsEnMemoire(), new \App\Tests\Support\Projet\StatutCalculeDepuisChiffres($this->chiffres)))(new PointHebdoNouveau(self::PROJET));
+        $nouveau = (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge, new JalonsEnMemoire(), new \App\Tests\Support\Projet\StatutCalculeDepuisChiffres($this->chiffres), new \App\Tests\Support\Projet\RisquesEnMemoire()))(new PointHebdoNouveau(self::PROJET));
 
         self::assertNotNull($nouveau->cotations);
         self::assertSame(Statut::Orange, $nouveau->statutGlobal);
@@ -108,7 +108,7 @@ final class PointHebdoCotationsHandlerTest extends TestCase
     {
         $this->chiffres->chiffres = new ChiffresImportes('140.00', '5.00', '145.00', '135.00');
 
-        $nouveau = (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge, new JalonsEnMemoire(), new \App\Tests\Support\Projet\StatutCalculeDepuisChiffres($this->chiffres)))(new PointHebdoNouveau(self::PROJET));
+        $nouveau = (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge, new JalonsEnMemoire(), new \App\Tests\Support\Projet\StatutCalculeDepuisChiffres($this->chiffres), new \App\Tests\Support\Projet\RisquesEnMemoire()))(new PointHebdoNouveau(self::PROJET));
 
         self::assertNull($nouveau->cotations);
         self::assertNull($nouveau->statutGlobal);
