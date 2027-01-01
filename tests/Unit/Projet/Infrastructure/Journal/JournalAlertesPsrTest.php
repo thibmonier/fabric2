@@ -34,6 +34,13 @@ final class JournalAlertesPsrTest extends TestCase
         self::assertSame([['critical', 'Aucun contrôle des alertes réussi enregistré.', []]], $this->recepteur->lignes);
     }
 
+    public function testUneSanteNonEnregistreeNeJournaliseQueLeProjet(): void
+    {
+        $this->journal->santeNonEnregistree('0194f1c2-0001-7000-8000-00000000000b');
+
+        self::assertSame([['warning', 'Santé calculée non enregistrée : aucun fait du jour.', ['projet' => '0194f1c2-0001-7000-8000-00000000000b']]], $this->recepteur->lignes);
+    }
+
     public function testUnEchecNeJournaliseQueLeProjetEtLaClasseDeLException(): void
     {
         $this->journal->evaluationEnEchec('0194f1c2-0001-7000-8000-00000000000b', \RuntimeException::class);
