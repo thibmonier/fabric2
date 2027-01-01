@@ -48,3 +48,6 @@ appel réel en test ni en démo, et sans clé dans le dépôt.
   avant sa publication.
 - **Fournisseur sans accord de traitement** : données fictives seulement (D8).
 
+## Essai réel Anthropic (TASK-387)
+
+Le 01/01/2027 sur demo, après l'ajout de crédit, la sonde répond « joignable » (1 356 ms). Un compte sans crédit répondait « injoignable (400) » ; la sonde le distingue désormais par « refusé : facturation » (US-052, code de sortie 2), classé par le type d'erreur du SDK et jamais par le message.
