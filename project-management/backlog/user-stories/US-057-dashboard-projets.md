@@ -29,6 +29,10 @@
 - Hors périmètre, listés dans la fiche : bouton « Exporter en CSV » (FR-060) ; filtre « Site » (donnée absente).
 - Entrée de menu (décision du PO, 01/01/2027) : les dashboards sont isolés des listes. Le menu du directeur et de l'administrateur regroupe « Dashboard projets », « Staffing et ressources » et « Finance » dans une section « Dashboards », distincte de la liste « Projets », qui reste intacte. Écart admis avec la maquette, qui montre « Projets » actif sur le dashboard.
 - La marge selon la dérive et la marge finale sont masquées avec les coûts (`MasquageCouts`) : aucune valeur déduite (leçon de l'audit du sprint 7).
+- Fixtures : le jeu fictif ne contient que des projets « forfait » et « régie » (seuls types connus de l'import) ; les types « Centre de services » et « Run / TMA » de la maquette n'apparaissent pas dans le filtre. Répartition de la démonstration : 3 critiques, 4 à surveiller, 5 sous contrôle (la maquette en montre 3 / 3 / 6), vérifiée par `DashboardProjetsDemoTest`.
+- Le titre d'analyse de la maquette (« Les projets critiques passent sous 30 % de marge ») n'est pas repris : la règle n'existe pas dans le domaine, un titre neutre est affiché (aucun chiffre inventé).
+- L'entrée « Alertes » du menu de la maquette relève d'une autre lane.
+- Performance : 3 requêtes DBAL par lecture (≤ 5 exigé, `ProjetsDashboardLectureTest`), écran et API passent par `ConsulterDashboardProjetsHandler` (aucune formule dupliquée, ADR-012).
 - Le nuage « marge selon la dérive » est un nouveau type du composant `Graphique` (aujourd'hui lignes, barres et colonnes).
 
 ## Critères d'Acceptation

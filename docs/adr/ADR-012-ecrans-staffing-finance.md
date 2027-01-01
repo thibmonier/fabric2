@@ -65,7 +65,7 @@ Un projet est **actif** quand sa fin prévue n'est pas passée (`fin_prevue` nul
 | Santé d'un projet (`Statut`) | santé calculée du dernier fait quotidien : rouge « Critique », orange « À surveiller », vert « Sous contrôle » ; jamais évaluée = « Non évaluée » (comptée à part, jamais verte par défaut) | `fait_quotidien_projet.sante_calculee` | — |
 | Répartition par santé (`RepartitionSante`) | nombre de projets actifs par santé | idem | — |
 | Atterrissage d'un projet | consommé + reste à faire (`Atterrissage`) ; `null` sans reste à faire saisi | `fait_quotidien_projet` | — |
-| Vendu d'un projet | Σ `lot.budget_jours` | `lot` | — |
+| Vendu d'un projet | budget révisé (`projet.budget_jours_revise`) s'il existe, sinon Σ `lot.budget_jours` | `projet`, `lot` | — |
 | Atterrissage total (`AtterrissageTotal`) | Σ atterrissages des projets dont l'atterrissage est calculable ; le vendu total ne somme que ces mêmes projets ; les autres sont comptés « sans reste à faire » | idem | — |
 | Dérive d'un projet | atterrissage − vendu, en % du vendu (`Derive`) ; `null` sans budget ou sans reste à faire | idem | orange 5 %, rouge 10 % (`derive_budget`) |
 | Dérive totale (`DeriveTotale`) | (Σ atterrissages − Σ vendus) ÷ Σ vendus des projets calculables, soit Σ atterrissages ÷ Σ vendus − 100 % ; `null` sans projet calculable | idem | idem |
