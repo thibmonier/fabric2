@@ -28,6 +28,7 @@
 
 - Le bandeau n'existe pas sur la maquette de l'accueil de l'administrateur : produit avec l'état « aucune alerte » (TASK UX de l'US-055).
 - Aujourd'hui les alertes ne sont recalculées qu'à l'import ou à une saisie : un contrôle périodique (toutes les heures) est ajouté ; sans lui, la surveillance à 24 h n'aurait pas de sens.
+- Écran livré (lane E) : bandeau seul ; pas de tuile « Contrôle des alertes » ni de lien « Voir l'état du contrôle » (l'état est exposé par `GET /api/v1/alertes/controle`).
 
 ## Décisions appliquées (partie sans écran, ADR-013)
 

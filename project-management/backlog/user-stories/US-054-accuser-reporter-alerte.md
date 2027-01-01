@@ -28,6 +28,8 @@
 
 - Les maquettes n'ont ni bouton « Accuser réception » ni « Reporter » : produits en TASK UX, à valider par le PO.
 - Réponse par défaut : un report dure au plus 30 jours ; l'alerte revient à la date dite, ou dès que son niveau dépasse celui du jour du report. Une alerte accusée reste visible, marquée « Accusée par … le … », et ne change pas le compte de l'en-tête (à confirmer).
+- Écrans livrés (lane E) : pas d'« Historique du traitement », de colonne « Reportée par », de motif, de « Modifier la date » ni d'« Annuler l'accusé » : le modèle ne conserve ni événements, ni auteur du report, ni motif (ADR-013). Le mode « aggravée » se lit à « Aggravée depuis le report ».
+- L'onglet « Closes » ramène à la carte des alertes closes de la même page (pas de page dédiée) ; l'état « reporter-erreur » du formulaire n'est pas comparable par GET. La confirmation est une notification de page (message éclair), sans le détail « 1 reportée » de l'accueil.
 
 ## Décisions du PO appliquées (partie sans écran, ADR-013)
 

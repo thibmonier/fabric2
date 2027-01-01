@@ -31,7 +31,7 @@
         </twig:Carte>
 
         {% if a.closeLe is null %}
-            <twig:Carte titre="Traitement de l'alerte" idTitre="titre-traitement" id="traitement" data-traitement>
+            <twig:Carte titre="Traitement de l’alerte" idTitre="titre-traitement" id="traitement" data-traitement>
                 {% import 'alertes/_alerte.html.twig' as m %}
                 {% set traitable = peut_traiter_alerte(a) %}
                 {{ m.etat(alerte, traitable) }}

@@ -13,7 +13,7 @@
         {% if onglets %}
             <nav class="onglets" aria-label="États des alertes">
                 <a href="{{ path('alertes') }}" data-onglet="ouvertes"{{ onglet == 'ouvertes' ? ' aria-current="page"' }}>Ouvertes<span class="onglets__compte">({{ n }})</span></a>
-                <a href="{{ path('alertes', {onglet: 'reportees'}) }}" data-onglet="reportees"{{ onglet == 'reportees' ? ' aria-current="page"' }}>Reportées<span class="onglets__compte">({{ alertes.reportees|length }})</span></a>
+                <a href="{{ path('alertes_reportees') }}" data-onglet="reportees"{{ onglet == 'reportees' ? ' aria-current="page"' }}>Reportées<span class="onglets__compte">({{ alertes.reportees|length }})</span></a>
                 <a href="{{ path('alertes') }}#titre-alertes-closes" data-onglet="closes">Closes<span class="onglets__compte">({{ alertes.closes|length }})</span></a>
             </nav>
         {% endif %}

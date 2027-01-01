@@ -105,7 +105,7 @@ final class AlertesTraitementEcranTest extends WebTestCase
         $this->client->request('GET', '/alertes');
         self::assertCount(0, $this->client->getCrawler()->filter('[data-alertes-ouvertes] [data-alerte]'));
         self::assertSelectorTextContains('[data-onglet="reportees"]', '(1)');
-        $this->client->request('GET', '/alertes?onglet=reportees');
+        $this->client->request('GET', '/alertes/reportees');
         $ligne = $this->client->getCrawler()->filter('[data-alertes-reportees] [data-alerte="' . $this->alerte . '"]');
         self::assertCount(1, $ligne);
         self::assertStringContainsString('20/12', $ligne->text());
@@ -143,7 +143,7 @@ final class AlertesTraitementEcranTest extends WebTestCase
     public function testAnnulerLeReportRemetLAlerteDansLaListe(): void
     {
         $this->connexion->update('alerte', ['reportee_jusqu_au' => '2026-12-20', 'niveau_au_report' => 'orange'], ['id' => $this->alerte]);
-        $this->ouvrir('camille-cp', '/alertes?onglet=reportees');
+        $this->ouvrir('camille-cp', '/alertes/reportees');
 
         $this->client->submit($this->client->getCrawler()->filter('[data-alertes-reportees] form[data-lever-report] button')->form());
         $this->client->followRedirect();
@@ -185,7 +185,7 @@ final class AlertesTraitementEcranTest extends WebTestCase
 
     public function testLOngletReporteesSansAlerteDitQuAucuneNEstReportee(): void
     {
-        $this->ouvrir('camille-cp', '/alertes?onglet=reportees');
+        $this->ouvrir('camille-cp', '/alertes/reportees');
 
         self::assertSelectorTextContains('[data-reportees-vide]', 'Aucune alerte reportée');
     }

@@ -13,7 +13,6 @@ use App\Projet\Domain\AlerteInconnue;
 use App\Projet\Domain\FiltreAlertes;
 use App\Projet\Domain\NiveauAlerte;
 use App\Projet\Presentation\DroitProjets;
-use App\Shared\Application\PerimetreCourant;
 use App\Shared\Domain\Horloge;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -36,22 +35,22 @@ final readonly class AlertesController
         private DetailAlerteHandler $detail,
         private ListerProjetsHandler $projets,
         private Horloge $horloge,
-        private PerimetreCourant $perimetre,
     ) {}
 
     #[Route('/alertes', name: 'alertes', methods: ['GET'])]
-    public function liste(Request $requete): Response
+    public function liste(Request $requete, string $onglet = 'ouvertes'): Response
     {
         $this->droit->exigerListe();
         $filtre = $this->filtre($requete);
         $alertes = ($this->lister)($filtre);
 
         // Le directeur voit tout, reportées comprises : l'onglet « Reportées » est celui du chef de projet (ADR-013).
-        $onglets = !$this->perimetre->obtenir()->estTous();
+        // shortcut: le directeur est reconnu à son droit de décision (seul profil au périmètre « tous »), à remplacer par un droit dédié s'il en existe un autre.
+        $onglets = !$this->droit->peutVoirDecisions();
 
         return new Response($this->twig->render('alertes/index.html.twig', [
             'onglets' => $onglets,
-            'onglet' => $onglets && 'reportees' === $requete->query->getString('onglet') ? 'reportees' : 'ouvertes',
+            'onglet' => $onglets ? $onglet : 'ouvertes',
             'alertes' => $alertes,
             'filtre' => $filtre,
             'anciennetes' => self::ANCIENNETES,
@@ -60,7 +59,14 @@ final readonly class AlertesController
         ]));
     }
 
-    #[Route('/alertes/{id}', name: 'alerte_voir', methods: ['GET'])]
+    /** Onglet « Reportées » du chef de projet ; le directeur, qui voit tout dans la liste, retombe sur les ouvertes. */
+    #[Route('/alertes/reportees', name: 'alertes_reportees', methods: ['GET'])]
+    public function reportees(Request $requete): Response
+    {
+        return $this->liste($requete, 'reportees');
+    }
+
+    #[Route('/alertes/{id}', name: 'alerte_voir', requirements: ['id' => '(?!reportees$)[^/]+'], methods: ['GET'])]
     public function voir(string $id, Request $requete): Response
     {
         try {

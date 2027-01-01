@@ -53,7 +53,7 @@ final class ReportAlertesContext implements Context
     #[When('sur le report des alertes, j\'ouvre l\'onglet des alertes reportées')]
     public function jOuvreLOnglet(): void
     {
-        $this->navigateur->appeler('GET', '/alertes?onglet=reportees');
+        $this->navigateur->appeler('GET', '/alertes/reportees');
     }
 
     #[When('sur le report des alertes, j\'accuse réception depuis la liste')]
@@ -107,8 +107,9 @@ final class ReportAlertesContext implements Context
     {
         $this->navigateur->appeler('GET', '/api/v1/alertes?reportees=1');
         $liste = json_decode((string) $this->navigateur->reponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
-        Verifier::vrai(\is_array($liste) && [] !== $liste && \is_array($liste[0]), 'L\'API liste l\'alerte reportée.');
-        Verifier::egal([$this->alerte, $jour], [$liste[0]['id'] ?? null, $liste[0]['reporteeJusquAu'] ?? null], 'Même alerte, même date de retour que l\'écran.');
+        $premiere = \is_array($liste) && \is_array($liste[0] ?? null) ? $liste[0] : null;
+        Verifier::vrai(null !== $premiere, 'L\'API liste l\'alerte reportée.');
+        Verifier::egal([$this->alerte, $jour], [$premiere['id'] ?? null, $premiere['reporteeJusquAu'] ?? null], 'Même alerte, même date de retour que l\'écran.');
     }
 
     #[Then('sur le report des alertes, le report est refusé avec le message :message')]
