@@ -27,7 +27,7 @@ final class AlerteReportSchemaTest extends KernelTestCase
         $this->alerte = (new BaseAlertes($this->connexion))->ouvrir($projet, 'derive_budget', 'orange', '2027-01-03');
     }
 
-    /** @return iterable<string, array<string, string>> */
+    /** @return iterable<string, array{array<string, string>}> */
     public static function valides(): iterable
     {
         yield 'accusée' => [['accusee_par' => 'camille-cp', 'accusee_le' => '2027-01-05 09:00:00+01']];

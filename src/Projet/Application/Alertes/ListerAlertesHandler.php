@@ -27,15 +27,23 @@ final readonly class ListerAlertesHandler
         $maintenant = $this->horloge->maintenant();
         // Le directeur voit tout, reportées comprises ; pour le chef de projet elles ont leur onglet (ADR-013).
         $tout = $perimetre->estTous();
-        /** @param list<AlerteVue> $vues @return list<AlerteExpliquee> */
-        $expliquer = static fn(array $vues): array => array_map(static fn(AlerteVue $a): AlerteExpliquee => AlerteExpliquee::depuis($a, $maintenant), $vues);
         $filtre = new FiltreAlertes($filtre->niveau, $filtre->ancienneteMinJours, $filtre->projetId, $tout);
 
         return new ListeAlertes(
-            $expliquer($this->alertes->ouvertes($perimetre, $filtre, $maintenant, self::MAXIMUM, 0)),
+            $this->expliquer($maintenant, $this->alertes->ouvertes($perimetre, $filtre, $maintenant, self::MAXIMUM, 0)),
             $this->alertes->compterOuvertes($perimetre, new FiltreAlertes(avecReportees: $tout), $maintenant),
-            $expliquer($this->alertes->closes($perimetre, self::CLOSES)),
-            $tout ? [] : $expliquer($this->alertes->reportees($perimetre, $maintenant)),
+            $this->expliquer($maintenant, $this->alertes->closes($perimetre, self::CLOSES)),
+            $tout ? [] : $this->expliquer($maintenant, $this->alertes->reportees($perimetre, $maintenant)),
         );
+    }
+
+    /**
+     * @param list<AlerteVue> $vues
+     *
+     * @return list<AlerteExpliquee>
+     */
+    private function expliquer(\DateTimeImmutable $maintenant, array $vues): array
+    {
+        return array_map(static fn(AlerteVue $a): AlerteExpliquee => AlerteExpliquee::depuis($a, $maintenant), $vues);
     }
 }

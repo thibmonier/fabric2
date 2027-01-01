@@ -83,7 +83,7 @@ final class AlerteAccuseReportApiTest extends WebTestCase
         self::assertSame($this->alerte, $reportees[0]['id']);
     }
 
-    /** @return iterable<string, array<string, mixed>> */
+    /** @return iterable<string, array{array<string, mixed>}> */
     public static function refus(): iterable
     {
         yield 'date passée' => [['jusquAu' => '2026-12-15']];
@@ -215,6 +215,7 @@ final class AlerteAccuseReportApiTest extends WebTestCase
         $this->client->request($methode, '/api/v1/alertes/' . ($id ?? $this->alerte) . $suite, server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'], content: json_encode($corps, JSON_THROW_ON_ERROR));
         $donnees = json_decode((string) $this->client->getResponse()->getContent() ?: '{}', true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($donnees);
+        /** @var array<string, mixed> $donnees */
 
         return $donnees;
     }

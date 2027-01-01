@@ -108,6 +108,7 @@ final class ControleAlertesPariteTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $corps = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($corps);
+        /** @var array<string, mixed> $corps */
 
         return $corps;
     }
