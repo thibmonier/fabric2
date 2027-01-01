@@ -18,6 +18,6 @@ final readonly class ResultatSonde
 
     public function estSain(): bool
     {
-        return EtatSonde::Refuse !== $this->etat && EtatSonde::Injoignable !== $this->etat;
+        return !\in_array($this->etat, [EtatSonde::Refuse, EtatSonde::RefuseFacturation, EtatSonde::Injoignable], true);
     }
 }
