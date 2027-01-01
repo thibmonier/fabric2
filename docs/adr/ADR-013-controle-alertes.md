@@ -28,10 +28,11 @@ Le chef de projet doit aussi pouvoir accuser réception d'une alerte ou la repor
 Le Scheduler exige un worker qui consomme le transport `scheduler_default`, déjà requis pour l'import de 06:00 (ADR-011). Commande exacte, à lancer en service (supervisor, systemd ou conteneur dédié) :
 
 ```bash
-php bin/console messenger:consume scheduler_default async --time-limit=3600 --memory-limit=256M
+php bin/console messenger:consume async scheduler_default --time-limit=3600 --memory-limit=256M
 ```
 
 `--time-limit` fait redémarrer le worker chaque heure (le superviseur le relance). **À vérifier sur demo** avant la clôture du sprint : sans ce worker, ni l'import ni le contrôle ne tournent, et le bandeau de l'administrateur s'affichera au bout de 24 h, ce qui est le comportement voulu.
+Symfony n'admet qu'un fournisseur par planning : `PlanningDefaut` (`#[AsSchedule('default')]`) regroupe les fournisseurs tagués `app.planning` (`PlanningImports`, `PlanningAlertes`), ce qui garde le worker et le transport `scheduler_default` existants.
 Pas de `cron` : `dragonmantank/cron-expression` est absent des dépendances (pas de nouvelle dépendance pour ce besoin).
 
 ### Accusé de réception et report (US-054)

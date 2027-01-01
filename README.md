@@ -164,6 +164,18 @@ Le domaine est du PHP pur : Deptrac l'impose (`deptrac.yaml`).
 Import quotidien des affectations depuis Float, **en lecture seule** ([ADR-010](docs/adr/ADR-010-connecteur-float.md)) : chaque jour à 06:00
 (Europe/Paris) par le Scheduler, ou à la demande par `php bin/console app:importer-float`, `POST /api/v1/imports/float` ou le bouton de
 l'écran Imports. Le worker doit consommer `scheduler_default` en plus de `async` (`messenger:consume scheduler_default async`).
+
+### Contrôle périodique des alertes (US-056)
+
+Toutes les heures, le même planning (`default`) déclenche le contrôle de tous les projets ([ADR-013](docs/adr/ADR-013-controle-alertes.md)) ; il s'enregistre dans `controle_alertes`
+et `GET /api/v1/alertes/controle` (directeur et administrateur) dit s'il est en retard (aucun contrôle réussi depuis 24 h). Sans worker, ni l'import ni le contrôle ne tournent.
+Commande exacte à superviser sur demo et en exploitation (le service `worker` de `compose.yaml` la lance déjà en développement) :
+
+```bash
+php bin/console messenger:consume async scheduler_default --time-limit=3600 --memory-limit=256M
+```
+
+Vérifier sur demo : `php bin/console debug:scheduler` liste deux déclencheurs (`every 1 day`, `every 1 hour`) et `SELECT termine_le, resultat FROM controle_alertes ORDER BY termine_le DESC LIMIT 3` montre une ligne par heure.
 Le client réel n’est utilisé que si `FLOAT_API_TOKEN` est posé **et** `FLOAT_ACTIF=1` (comme `IA_ACTIVE`). Sinon, un adaptateur simulé (`fixtures/float/affectations.json`) répond en dev, test et demo : aucun appel réel, même si un jeton est posé ; l’écran Imports indique « Float simulé » ou « Float réel ». Dans tout autre environnement (prod), l’import est rejeté et journalisé.
 
 ### Vérifier les connecteurs réels (US-043)
