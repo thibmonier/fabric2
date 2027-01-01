@@ -14,6 +14,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\ResetDatabase;
+use App\Tests\Support\BudgetDuree;
 
 // US-046 sur PostgreSQL réel : chaque personne facturable, chaque semaine, avec son profil, sa charge et ses congés ; mesure de la requête sur 52 semaines.
 final class RessourcesDbalTest extends KernelTestCase
@@ -105,7 +106,7 @@ final class RessourcesDbalTest extends KernelTestCase
         }
 
         self::assertCount(5200, $lignes);
-        self::assertLessThan(200, $duree, 'Budget du shortcut : pas de table de faits tant que la requête reste sous 200 ms.');
+        self::assertLessThan(BudgetDuree::millisecondes(200), $duree, 'Budget du shortcut : pas de table de faits tant que la requête reste sous 200 ms.');
     }
 
     private function lecture(): RessourcesLecture

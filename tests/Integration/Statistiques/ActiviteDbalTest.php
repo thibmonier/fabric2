@@ -13,6 +13,7 @@ use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\ParameterType;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\ResetDatabase;
+use App\Tests\Support\BudgetDuree;
 
 // US-019 sur PostgreSQL réel : activité par personne facturable et par semaine (CA-1, CA-4, CA-5) et seuils d'intercontrat en base.
 final class ActiviteDbalTest extends KernelTestCase
@@ -131,7 +132,7 @@ final class ActiviteDbalTest extends KernelTestCase
         }
 
         self::assertCount(128, $lignes);
-        self::assertLessThan(200, $duree, 'Budget du shortcut : pas de table de faits tant que la requête reste sous 200 ms.');
+        self::assertLessThan(BudgetDuree::millisecondes(200), $duree, 'Budget du shortcut : pas de table de faits tant que la requête reste sous 200 ms.');
     }
 
     private function lecture(): ActiviteLecture

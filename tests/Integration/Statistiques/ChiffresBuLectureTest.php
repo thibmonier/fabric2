@@ -13,6 +13,7 @@ use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Uuid;
 use Zenstruck\Foundry\Test\ResetDatabase;
+use App\Tests\Support\BudgetDuree;
 
 // US-020 : agrégats mensuels de la BU en PostgreSQL (CA-3 tendance, CA-5 données incomplètes). « Aujourd'hui » = lundi 28/12/2026.
 final class ChiffresBuLectureTest extends KernelTestCase
@@ -218,7 +219,7 @@ final class ChiffresBuLectureTest extends KernelTestCase
             $duree = min($duree, (microtime(true) - $debut) * 1000);
         }
 
-        self::assertLessThan(200, $duree, 'Budget du shortcut : pas de table de faits mensuels tant que la lecture reste sous 200 ms.');
+        self::assertLessThan(BudgetDuree::millisecondes(200), $duree, 'Budget du shortcut : pas de table de faits mensuels tant que la lecture reste sous 200 ms.');
     }
 
     /** Deux personnes facturables : 10 jours chacune en décembre sur le projet (lot de 200 jours), 5 jours de congés, 5 jours affectés, 12 000 € facturés. */

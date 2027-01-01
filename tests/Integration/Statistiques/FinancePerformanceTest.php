@@ -12,6 +12,7 @@ use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\ResetDatabase;
+use App\Tests\Support\BudgetDuree;
 
 // US-048 : la lecture de la finance sur 12 mois tient 200 ms et sept requêtes sur 100 000 lignes de temps (pas de table de faits, shortcut de DbalFinanceLecture).
 final class FinancePerformanceTest extends KernelTestCase
@@ -61,7 +62,7 @@ final class FinancePerformanceTest extends KernelTestCase
         self::assertGreaterThan(90000, $this->connexion()->fetchOne('SELECT COUNT(*) FROM temps'));
         self::assertCount(20, $donnees->projets);
         self::assertSame(7 * 5, $requetes, 'Sept requêtes par lecture (dont les factures à émettre et le poids des clients).');
-        self::assertLessThan(200, $duree, 'Budget de 200 ms sur 100 000 lignes de temps.');
+        self::assertLessThan(BudgetDuree::millisecondes(200), $duree, 'Budget de 200 ms sur 100 000 lignes de temps.');
     }
 
     private function connexion(): Connection
