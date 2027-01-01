@@ -18,7 +18,7 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 /**
  * @phpstan-type Mois array{mois: string, caProduit: ?string, facture: ?string, aFacturer: ?string}
  * @phpstan-type Projet array{id: string, nom: string, client: string, contrat: string, produit: ?string, facture: ?string, resteAFacturer: ?string, avance: ?string, margeVendue: ?string, margeATerminaison: ?string, ecartPoints: ?string, margePerdue: ?string, statut: ?string}
- * @phpstan-type Finance array{id: string, periode: string, client: ?string, type: ?string, masque: ?string, cible: ?array{min: ?string, max: ?string}, caProduit: ?string, niveauCa: ?string, margeATerminaison: ?string, margeVendue: ?string, carnet: ?string, joursSignes: ?string, resteAFacturer: ?string, avance: ?string, retard: array{echeances: int, montant: ?string, projet: ?string, libelle: ?string, jours: int}, mois: list<Mois>, projets: list<Projet>, margePerdueTotale: ?string}
+ * @phpstan-type Finance array{id: string, periode: string, client: ?string, type: ?string, masque: ?string, cible: ?array{min: ?string, max: ?string}, caProduit: ?string, niveauCa: ?string, margeATerminaison: ?string, margeVendue: ?string, carnet: ?string, joursSignes: ?string, resteAFacturer: ?string, avance: ?string, retard: array{echeances: int, montant: ?string, projet: ?string, libelle: ?string, jours: int}, aEmettre: array{nombre: int, total: ?string, echeances: list<array{projet: string, date: string, montant: string, joursRetard: int}>}, poidsClients: array{nombre: int, partCumulee: int, clients: list<array{nom: string, montant: string, pourcent: int}>}, mois: list<Mois>, projets: list<Projet>, margePerdueTotale: ?string}
  */
 final class FinanceApiTest extends WebTestCase
 {
@@ -55,6 +55,31 @@ final class FinanceApiTest extends WebTestCase
         self::assertCount(1, $finance['projets']);
         self::assertSame(['100000.00', '10000.00', '12000.00', '0.00', '2000.00'], [$finance['projets'][0]['contrat'], $finance['projets'][0]['produit'], $finance['projets'][0]['facture'], $finance['projets'][0]['resteAFacturer'], $finance['projets'][0]['avance']]);
         self::assertSame(['0', null], [(string) $finance['retard']['echeances'], $finance['retard']['montant']]);
+    }
+
+    public function testLesFacturesAEmettreEtLePoidsDesClientsSontDansLaMemeReponseQueLEcran(): void
+    {
+        $this->base->ajouterEcheance($this->projet, 'Jalon en retard', HorlogeFigee::jour('-8 days'), '14400');
+        $this->base->ajouterEcheance($this->projet, 'Jalon à venir', HorlogeFigee::jour('+20 days'), '28350', 'prevue');
+        $this->ouvrirSession('dominique-dp');
+
+        $finance = $this->finance();
+
+        self::assertSame([2, '42750.00'], [$finance['aEmettre']['nombre'], $finance['aEmettre']['total']]);
+        self::assertSame([HorlogeFigee::jour('-8 days'), '14400.00', 8], [$finance['aEmettre']['echeances'][0]['date'], $finance['aEmettre']['echeances'][0]['montant'], $finance['aEmettre']['echeances'][0]['joursRetard']]);
+        self::assertSame(0, $finance['aEmettre']['echeances'][1]['joursRetard']);
+        self::assertSame([1, 100, 'Client de test', '100000.00', 100], [$finance['poidsClients']['nombre'], $finance['poidsClients']['partCumulee'], $finance['poidsClients']['clients'][0]['nom'], $finance['poidsClients']['clients'][0]['montant'], $finance['poidsClients']['clients'][0]['pourcent']]);
+    }
+
+    public function testLesDeuxBlocsSontVidesSansEcheanceNiContratActif(): void
+    {
+        self::getContainer()->get(Connection::class)->executeStatement('UPDATE projet SET montant_contrat = NULL');
+        $this->ouvrirSession('dominique-dp');
+
+        $finance = $this->finance();
+
+        self::assertSame([0, null, []], [$finance['aEmettre']['nombre'], $finance['aEmettre']['total'], $finance['aEmettre']['echeances']]);
+        self::assertSame([0, 0, []], [$finance['poidsClients']['nombre'], $finance['poidsClients']['partCumulee'], $finance['poidsClients']['clients']]);
     }
 
     public function testCA3LesMargesDuProjetEtLeTotalDeLaMargePerdueSontDonnes(): void

@@ -11,9 +11,11 @@ use App\Shared\Domain\Horloge;
 use App\Statistiques\Domain\CiblesBuRepository;
 use App\Statistiques\Domain\ClientFinance;
 use App\Statistiques\Domain\DonneesFinance;
+use App\Statistiques\Domain\FacturesAEmettre;
 use App\Statistiques\Domain\FinanceLecture;
 use App\Statistiques\Domain\FormulesProjetFinance;
 use App\Statistiques\Domain\NiveauCible;
+use App\Statistiques\Domain\PoidsClients;
 use App\Statistiques\Domain\ProjetFinance;
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\Somme;
@@ -53,7 +55,19 @@ final readonly class ConsulterFinanceHandler
             ...$this->tuilesCarnet($donnees->projets),
             ...$this->tuilesFacturation($lignes),
             ...[$donnees->retard, $lignes, $visibles ? Somme::des(array_map(static fn(LigneFinance $l): ?Quantite => $l->margePerdue, $lignes)) : null, $tri, $descendant],
+            ...$this->blocsVentes($donnees),
         );
+    }
+
+    /**
+     * Factures à émettre et poids des clients : des montants de vente, pas des coûts, donc visibles des deux profils (décision du PO).
+     * Point de décision du masquage du CA produit pour l'administrateur, en attente : c'est ici seulement qu'il se branchera.
+     *
+     * @return array{FacturesAEmettre, PoidsClients}
+     */
+    private function blocsVentes(DonneesFinance $donnees): array
+    {
+        return [$donnees->aEmettre, PoidsClients::depuis($donnees->poids)];
     }
 
     /** @return list<ClientFinance> */

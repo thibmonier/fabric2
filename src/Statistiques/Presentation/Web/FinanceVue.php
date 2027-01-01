@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Statistiques\Presentation\Web;
 
 use App\Statistiques\Application\ConsulterFinance\Finance;
+use App\Statistiques\Domain\EcheanceAEmettre;
 use App\Statistiques\Domain\MoisFinance;
 use App\Statistiques\Domain\NiveauCible;
 use App\Statistiques\Domain\PeriodeFinance;
@@ -124,6 +125,22 @@ final readonly class FinanceVue
         }
 
         return array_map(static fn(MoisFinance $m): string => null !== $m->caProduit() && NiveauCible::SousLaCible === NiveauCible::evaluer($m->caProduit(), $f->cibleMin, $f->cibleMax) ? '▲' : '', $f->mois);
+    }
+
+    /** « ◆ 10/01 · 8 jours de retard » pour une date passée (le losange dit le retard sans la couleur), « 29/01 » sinon. */
+    public function echeance(EcheanceAEmettre $e): string
+    {
+        $jour = $e->date->format('d/m');
+
+        return 0 === $e->joursRetard ? $jour : '◆ ' . $jour . ' · ' . $e->joursRetard . ($e->joursRetard > 1 ? ' jours' : ' jour') . ' de retard';
+    }
+
+    /** « 5 clients font 61 % de l’activité », « 1 client fait 100 % de l’activité » ; sans contrat actif, le titre du bloc. */
+    public function titrePoids(): string
+    {
+        $poids = $this->finance->poids;
+
+        return $poids->estVide() ? 'Poids des clients' : $poids->nombre . (1 === $poids->nombre ? ' client fait ' : ' clients font ') . $poids->partCumulee . ' % de l’activité';
     }
 
     public function filtreActif(): bool

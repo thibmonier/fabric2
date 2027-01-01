@@ -18,6 +18,7 @@ final class FinanceContext implements Context
 {
     private readonly BaseProjets $base;
     private ?int $statut = null;
+    private ?string $projet = null;
     /** @var array<string, mixed> */
     private array $api = [];
 
@@ -30,12 +31,24 @@ final class FinanceContext implements Context
     public function unProjet(string $montant, string $jours, string $facture): void
     {
         $this->base->definirCoutProfil('dev', '300');
-        $projet = $this->base->creerProjet(montantContrat: $montant, coutPrevu: '60000', achats: '1000');
+        $projet = $this->projet = $this->base->creerProjet(montantContrat: $montant, coutPrevu: '60000', achats: '1000');
         $lot = $this->base->creerLot($projet, '200');
         $lundi = (HorlogeFigee::relatif('first day of last month'))->modify('first monday of this month')->format('Y-m-d');
         $this->base->ajouterTempsDe($this->base->creerCollaborateur('dev'), $projet, $lot, $lundi, $jours);
         $this->base->ajouterEcheance($projet, 'Jalon 1', $lundi, $facture, 'facturee', $lundi);
         $this->connexion->insert('fait_quotidien_projet', ['projet_id' => $projet, 'jour' => $lundi, 'consomme_jours' => $jours, 'raf_jours' => '180', 'statut_calcule' => 'complet']);
+    }
+
+    #[Given('sur la finance, une échéance de :montant € non facturée est prévue dans :jours jours')]
+    public function uneEcheanceAVenir(string $montant, string $jours): void
+    {
+        $this->base->ajouterEcheance($this->projet ?? throw new \LogicException('Un projet d\'abord.'), 'Solde', HorlogeFigee::jour('+' . $jours . ' days'), $montant, 'prevue');
+    }
+
+    #[Given('sur la finance, une échéance de :montant € non facturée était prévue il y a :jours jours')]
+    public function uneEcheanceEnRetard(string $montant, string $jours): void
+    {
+        $this->base->ajouterEcheance($this->projet ?? throw new \LogicException('Un projet d\'abord.'), 'Recette', HorlogeFigee::jour('-' . $jours . ' days'), $montant);
     }
 
     #[When('sur la finance, j\'ouvre l\'écran')]
@@ -148,6 +161,21 @@ final class FinanceContext implements Context
     public function laPeriodeChoisie(string $periode): void
     {
         Verifier::egal($periode, $this->page()->filter('select[name=periode] option[selected]')->attr('value'), 'Période choisie.');
+    }
+
+    #[Then('sur la finance, le bloc :nom dit :texte')]
+    public function leBlocDit(string $nom, string $texte): void
+    {
+        $contenu = $this->texte('[data-finance-' . $nom . ']');
+        Verifier::vrai(str_contains($contenu, $texte), \sprintf('Le bloc %s dit « %s » (obtenu « %s »).', $nom, $texte, $contenu));
+    }
+
+    #[Then('sur la finance, l\'API donne :nombre échéances à émettre pour :total €')]
+    public function lApiDonneLesEcheances(int $nombre, string $total): void
+    {
+        $bloc = $this->api['aEmettre'] ?? [];
+        \assert(\is_array($bloc));
+        Verifier::egal([$nombre, $total . '.00'], [$bloc['nombre'] ?? null, $bloc['total'] ?? null], 'Factures à émettre de l\'API.');
     }
 
     #[Then('sur la finance, aucune marge n\'est affichée')]

@@ -64,6 +64,65 @@ final class FinanceLectureTest extends KernelTestCase
         self::assertNull($mois[10]->aFacturer);
     }
 
+    public function testLesFacturesAEmettreListentLesEcheancesNonFactureesParDateAvecLeRetardEtLeTotal(): void
+    {
+        $this->base->ajouterEcheance($this->autreProjet, 'Solde', '2027-01-15', '7000', 'prevue');
+
+        $a = $this->lire()->aEmettre;
+
+        // Jalon 0 (1/12, 27 jours de retard), Jalon 2 (30/12), Solde (15/1) ; la facturée (10/12) n'en fait pas partie.
+        self::assertSame([3, '15000.00'], [$a->nombre, $a->total?->enTexte()]);
+        self::assertSame(['2026-12-01', '2026-12-30', '2027-01-15'], array_map(static fn($e): string => $e->date->format('Y-m-d'), $a->echeances));
+        self::assertSame([27, 0, 0], array_map(static fn($e): int => $e->joursRetard, $a->echeances));
+        self::assertSame(['3000.00', $this->nomDe($this->autreProjet)], [$a->echeances[0]->montant->enTexte(), $a->echeances[2]->projet]);
+    }
+
+    public function testLesFacturesAEmettreSontLimiteesACinqLignesMaisLeTotalPorteSurToutes(): void
+    {
+        foreach (range(1, 6) as $n) {
+            $this->base->ajouterEcheance($this->projet, 'Extra ' . $n, '2027-02-0' . $n, '1000');
+        }
+
+        $a = $this->lire()->aEmettre;
+
+        self::assertCount(5, $a->echeances);
+        self::assertSame([8, '14000.00'], [$a->nombre, $a->total?->enTexte()]);
+    }
+
+    public function testLesFacturesAEmettreSuiventLesFiltresClientEtTypeMaisPasLaPeriode(): void
+    {
+        $this->base->ajouterEcheance($this->autreProjet, 'Solde', '2027-01-15', '7000', 'prevue');
+
+        $parClient = $this->lire(new FiltresFinance(PeriodeFinance::Trimestre, $this->autreClient, null))->aEmettre;
+        $parType = $this->lire(new FiltresFinance(PeriodeFinance::DouzeMois, null, 'forfait'))->aEmettre;
+
+        self::assertSame([1, '7000.00'], [$parClient->nombre, $parClient->total?->enTexte()]);
+        self::assertSame([2, '8000.00'], [$parType->nombre, $parType->total?->enTexte()]);
+    }
+
+    public function testLePoidsDesClientsCumuleLesContratsDesProjetsActifsSansLeFiltreClient(): void
+    {
+        $termine = $this->base->creerProjet(montantContrat: '30000', clientId: $this->autreClient);
+        $this->connexion()->update('projet', ['fin_prevue' => '2026-11-30'], ['id' => $termine]);
+        $this->base->creerProjet(montantContrat: null);
+
+        $poids = $this->lire(new FiltresFinance(PeriodeFinance::DouzeMois, $this->autreClient, null))->poids;
+        $regie = $this->lire(new FiltresFinance(PeriodeFinance::DouzeMois, null, 'regie'))->poids;
+
+        self::assertSame([['Client de test', '100000.00'], ['Banque du Littoral', '50000.00']], array_map(static fn($m): array => [$m->nom, $m->montant->enTexte()], $poids));
+        self::assertSame([['Banque du Littoral', '50000.00']], array_map(static fn($m): array => [$m->nom, $m->montant->enTexte()], $regie));
+    }
+
+    public function testSansEcheanceNiContratLesDeuxBlocsSontVides(): void
+    {
+        $this->connexion()->executeStatement('DELETE FROM echeance');
+        $this->connexion()->executeStatement('UPDATE projet SET montant_contrat = NULL');
+
+        $donnees = $this->lire();
+
+        self::assertSame([[], 0, null, []], [$donnees->aEmettre->echeances, $donnees->aEmettre->nombre, $donnees->aEmettre->total, $donnees->poids]);
+    }
+
     public function testCA3LeTableauDonneParProjetLeContratLeProduitLeFactureEtLesCoutsDesMarges(): void
     {
         $projets = $this->lire()->projets;
