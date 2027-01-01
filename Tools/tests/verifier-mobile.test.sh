@@ -31,6 +31,13 @@ lancer --maquette '--ecran=Dominique:/staffing=dashboard-staffing' && c=0 || c=$
 verdict "--ecran accepté avec --maquette" ok "$c"
 grep -q -- '--ecran=Dominique:/staffing=dashboard-staffing' "$TMP/appels"; verifier "--ecran transmis tel quel" $?
 
+lancer --maquette --lane=lane-a && c=0 || c=$?
+verdict "--lane accepté avec --maquette" ok "$c"
+grep -q -- '--lane=lane-a' "$TMP/appels" && grep -qE -- '--tete=[0-9a-f]{40}( |$)' "$TMP/appels"; verifier "--lane : transmis avec la tête (sha) de la lane" $?
+
+lancer --lane=lane-a && c=0 || c=$?
+verdict "--lane sans --maquette est refusé" ko "$c"
+
 lancer --ecran=Dominique:/x=y && c=0 || c=$?
 verdict "--ecran sans --maquette est refusé" ko "$c"
 
