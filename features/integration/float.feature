@@ -114,3 +114,13 @@ Fonctionnalité: Import Float en lecture seule
     Quand sur la sonde des connecteurs, je lance la vérification sans aucune clé
     Alors sur la sonde des connecteurs, la sortie indique "non configuré"
     Et sur la sonde des connecteurs, aucun appel réseau n'a été fait
+
+  Scénario: US-052 CA-1 Un refus de facturation est distingué d'un service injoignable
+    Quand sur la sonde des connecteurs, je lance la vérification avec Float qui répond 200 et Anthropic qui refuse la facturation en citant la clé
+    Alors sur la sonde des connecteurs, la sortie indique "refusé : facturation"
+    Et sur la sonde des connecteurs, la sortie n'indique pas "injoignable"
+    Et sur la sonde des connecteurs, aucun jeton ni aucune clé n'apparaît en sortie
+
+  Scénario: US-052 CA-2 Une autre erreur 400 reste injoignable
+    Quand sur la sonde des connecteurs, je lance la vérification avec Float qui répond 200 et Anthropic qui répond une erreur 400 sans rapport
+    Alors sur la sonde des connecteurs, la sortie indique "injoignable (400)"
