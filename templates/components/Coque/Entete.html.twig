@@ -4,10 +4,22 @@
     chevron: '<path d="m6 8 4 4 4-4"/>',
     compte: '<circle cx="10" cy="7" r="3.2"/><path d="M4 16.5c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5"/>',
     sortie: '<path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M12 7l3 3-3 3M15 10H8"/>',
+    menu: '<path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13"/>',
 } %}
 {% macro icone(trace, taille = 18) %}<svg class="coque__icone" aria-hidden="true" width="{{ taille }}" height="{{ taille }}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{{ trace|raw }}</svg>{% endmacro %}
 <header class="coque__entete">
+    {# Sous 600 px (US-053, maquette coque-mobile) : une barre de marque avec deux icônes ; la recherche, le thème, le profil et la fraîcheur se replient dans des zones qu'elles commandent. #}
+    <div class="coque__barre-mobile">
+        <div class="coque__marque-mobile"><strong>Pilotage</strong><span>Projets et activité</span></div>
+        <div class="coque__boutons-mobile">
+            {% if this.avecRecherche %}
+            <button class="coque__bouton-icone" type="button" data-entete-mobile-bouton="recherche" data-action="entete-mobile#basculerRecherche" aria-label="Rechercher un projet ou un client" aria-expanded="false" aria-controls="recherche-mobile">{{ _self.icone(icones.recherche, 20) }}</button>
+            {% endif %}
+            <button class="coque__bouton-icone" type="button" data-entete-mobile-bouton="menu" data-action="entete-mobile#basculerMenu" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-mobile">{{ _self.icone(icones.menu, 20) }}</button>
+        </div>
+    </div>
     {% if this.avecRecherche %}
+    <div class="coque__zone-recherche" id="recherche-mobile">
     <form class="coque__recherche" role="search" method="get" action="{{ path('projets') }}">
         <label class="coque__champ-recherche">
             {{ _self.icone(icones.recherche) }}
@@ -15,8 +27,9 @@
             <input type="search" name="q" value="{{ this.recherche }}" placeholder="Projet ou client" autocomplete="off">
         </label>
     </form>
+    </div>
     {% endif %}
-    <div class="coque__droite">
+    <div class="coque__droite" id="menu-mobile">
         <span class="coque__donnees-fictives">Données fictives{% if this.dernierImport %} · import du {{ this.dernierImport|date('d/m', 'Europe/Paris') }} à {{ this.dernierImport|date('H:i', 'Europe/Paris') }}{% endif %}</span>
         <twig:Coque:SelecteurTheme :theme="this.theme" :retour="this.retour" />
         <details class="coque__menu-utilisateur" data-controller="menu-utilisateur" data-action="keydown->menu-utilisateur#toucheEnfoncee click@window->menu-utilisateur#cliqueAilleurs turbo:before-cache@document->menu-utilisateur#replier">
