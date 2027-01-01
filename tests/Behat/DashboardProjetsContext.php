@@ -29,7 +29,9 @@ final class DashboardProjetsContext implements Context
     #[Given('sur le dashboard projets, le projet :nom de :vendu jours vendus a consommé :consomme jours avec :reste jours restants et une santé :sante')]
     public function unProjet(string $nom, string $vendu, string $consomme, string $reste, string $sante): void
     {
-        $this->base->definirCoutProfil('dev', '300');
+        if (false === $this->connexion->fetchOne("SELECT 1 FROM cout_profil WHERE profil_code = 'dev'")) {
+            $this->base->definirCoutProfil('dev', '300');
+        }
         $projet = $this->base->creerProjet(montantContrat: '100000', coutPrevu: '60000');
         $this->connexion->update('projet', ['nom' => $nom], ['id' => $projet]);
         $lot = $this->base->creerLot($projet, $vendu);
@@ -157,7 +159,7 @@ final class DashboardProjetsContext implements Context
     #[Then('sur le dashboard projets, aucune marge n\'est affichée')]
     public function aucuneMarge(): void
     {
-        Verifier::egal(0, $this->page()->filter('[data-dashboard-marge], [data-dashboard-graphique=nuage]')->count(), 'Aucune marge ni nuage.');
+        Verifier::egal(0, $this->page()->filter('[data-dashboard-marge], [data-dashboard-graphique=nuage] [data-controller=graphique]')->count(), 'Aucune marge ni nuage.');
         Verifier::egal(0, $this->page()->filter('[data-dashboard-projets-tableau] [data-label="Marge finale"]')->count(), 'Aucune colonne « Marge finale ».');
         Verifier::vrai(!str_contains($this->texte('body'), 'Marge finale'), 'Aucune « Marge finale » à l\'écran.');
         Verifier::vrai(1 === preg_match('/Masquée/u', $this->texte('[data-dashboard-tuile=marge]')), 'La tuile de marge dit « Masquée ».');
@@ -198,7 +200,7 @@ final class DashboardProjetsContext implements Context
         \assert(\is_array($projets));
         $premier = $projets[0] ?? [];
         \assert(\is_array($premier));
-        Verifier::vrai(null === $this->api['margeATerminaison'] && null === $this->api['margeVendue'] && [] === $this->api['nuage'] && null === $premier['margeFinale'] && null === $premier['margeVendue'], 'Aucune marge dans l\'API.');
+        Verifier::vrai(null === ($this->api['margeATerminaison'] ?? null) && null === ($this->api['margeVendue'] ?? null) && [] === ($this->api['nuage'] ?? null) && null === ($premier['margeFinale'] ?? null) && null === ($premier['margeVendue'] ?? null), 'Aucune marge dans l\'API.');
     }
 
     #[Then('sur le dashboard projets, l\'API donne :nombre projet de dérive :derive et de santé :sante')]

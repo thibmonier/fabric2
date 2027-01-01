@@ -1,0 +1,47 @@
+{# Story: US-057 — tableau « Les N projets actifs » ; variable : vue. Colonne « Marge finale » absente quand les coûts sont masqués. #}
+{% set d = vue.dashboard %}
+{% set n = d.lignes|length %}
+<twig:Carte :titre="n == 1 ? 'Le projet actif' : 'Les ' ~ n ~ ' projets actifs'" :sousTitre="'Triés par ' ~ d.tri.libelle ~ (d.descendant ? ' décroissante' : ' croissante') ~ ' · le pointillé marque le budget vendu' ~ (d.masque ? ' · les marges sont masquées pour votre profil' : '')" idTitre="titre-dashboard-projets">
+    <twig:Tableau :legende="'Projets actifs, ' ~ n ~ ' au total, triés par ' ~ d.tri.libelle" class="table-donnees--cartes" data-dashboard-projets-tableau>
+        <thead>
+            <tr>
+                <twig:ColonneTri libelle="Projet" :href="path('dashboard_projets', vue.lienTri(enum('App\\Statistiques\\Application\\ConsulterDashboardProjets\\ColonneProjets').Nom))" :sens="vue.sens(enum('App\\Statistiques\\Application\\ConsulterDashboardProjets\\ColonneProjets').Nom)" />
+                <th scope="col">Chef de projet</th>
+                <th scope="col">Santé</th>
+                <twig:ColonneTri libelle="Vendu" :href="path('dashboard_projets', vue.lienTri(enum('App\\Statistiques\\Application\\ConsulterDashboardProjets\\ColonneProjets').Vendu))" :sens="vue.sens(enum('App\\Statistiques\\Application\\ConsulterDashboardProjets\\ColonneProjets').Vendu)" alignement="droite" />
+                <twig:ColonneTri libelle="Consommé" :href="path('dashboard_projets', vue.lienTri(enum('App\\Statistiques\\Application\\ConsulterDashboardProjets\\ColonneProjets').Consomme))" :sens="vue.sens(enum('App\\Statistiques\\Application\\ConsulterDashboardProjets\\ColonneProjets').Consomme)" alignement="droite" />
+                <th scope="col" class="table-donnees__entete--droite">Reste</th>
+                <th scope="col" class="table-donnees__entete--droite">Atterrissage</th>
+                <twig:ColonneTri libelle="Dérive" :href="path('dashboard_projets', vue.lienTri(enum('App\\Statistiques\\Application\\ConsulterDashboardProjets\\ColonneProjets').Derive))" :sens="vue.sens(enum('App\\Statistiques\\Application\\ConsulterDashboardProjets\\ColonneProjets').Derive)" alignement="droite" />
+                <th scope="col">8 semaines</th>
+                {% if not d.masque %}
+                    <twig:ColonneTri libelle="Marge finale" :href="path('dashboard_projets', vue.lienTri(enum('App\\Statistiques\\Application\\ConsulterDashboardProjets\\ColonneProjets').MargeFinale))" :sens="vue.sens(enum('App\\Statistiques\\Application\\ConsulterDashboardProjets\\ColonneProjets').MargeFinale)" alignement="droite" />
+                {% endif %}
+                <th scope="col">Prochain jalon</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% import 'projets/_indicateurs_liste.html.twig' as f %}
+            {% for l in d.lignes %}
+                <tr data-dashboard-projet="{{ l.id }}">
+                    <th scope="row"><a href="{{ path('projet_voir', {id: l.id}) }}" data-nom>{{ l.nom }}</a><br><span class="sous-ligne">{{ l.client }}</span></th>
+                    <td data-label="Chef de projet">{{ l.chefProjet|nom_affichage }}<br><span class="sous-ligne">{{ l.type|capitalize }}</span></td>
+                    <td data-label="Santé">{{ f.sante(l.sante) }}</td>
+                    <td class="nombre" data-label="Vendu">{{ vue.nombre(l.vendu) }}</td>
+                    <td class="nombre" data-label="Consommé">{{ vue.nombre(l.consomme) }}</td>
+                    <td class="nombre" data-label="Reste">{{ l.resteAFaire is null ? 'non saisi' : vue.nombre(l.resteAFaire) }}</td>
+                    <td class="nombre" data-label="Atterrissage">{{ l.atterrissage is null ? 'non calculé' : vue.nombre(l.atterrissage) }}</td>
+                    <td class="nombre" data-label="Dérive">{% if l.derive is null %}<span class="derive derive--absente" data-derive>non calculable</span>{% else %}<strong data-derive>{{ vue.derive(l.derive) }}</strong>{% endif %}</td>
+                    <td data-label="8 semaines">{{ f.courbe(l.tendance, l.vendu.enTexte) }}</td>
+                    {% if not d.masque %}
+                        <td class="nombre" data-label="Marge finale">
+                            {% if l.margeFinale is null %}non calculée
+                            {% else %}<span data-dashboard-marge>{{ vue.pourcentage(l.margeFinale) }}</span>{% if l.margeVendue %}<br><span class="sous-ligne">vendue {{ vue.pourcentage(l.margeVendue) }}</span>{% endif %}{% endif %}
+                        </td>
+                    {% endif %}
+                    <td data-label="Prochain jalon">{{ l.prochainJalon ? l.prochainJalon|date('d/m') : 'non renseigné' }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </twig:Tableau>
+</twig:Carte>

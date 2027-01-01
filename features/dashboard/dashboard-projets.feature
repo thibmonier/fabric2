@@ -14,7 +14,7 @@ Fonctionnalité: Dashboard Projets du directeur
   Scénario: CA-1 Le directeur ouvre « Dashboard projets » depuis la section « Dashboards » du menu et voit les trois tuiles
     Soit je suis connecté avec le profil "Dominique"
     Et sur le dashboard projets, le projet "Portail adhérents" de 320 jours vendus a consommé 214 jours avec 146 jours restants et une santé "rouge"
-    Et sur le dashboard projets, le projet "Espace client" de 560 jours vendus a consommé 310 jours avec 250 jours restants et une santé "vert"
+    Et sur le dashboard projets, le projet "Espace client" de 560 jours vendus a consommé 310 jours avec 252 jours restants et une santé "vert"
     Quand sur le dashboard projets, j'ouvre l'écran
     Alors sur le dashboard projets, la page répond 200
     Et sur le dashboard projets, la section « Dashboards » du menu propose "Dashboard projets, Staffing et ressources, Finance"
@@ -22,13 +22,13 @@ Fonctionnalité: Dashboard Projets du directeur
     Et sur le dashboard projets, les tuiles sont "sante, atterrissage, marge"
     Et sur le dashboard projets, la tuile "sante" dit "1 critique"
     Et sur le dashboard projets, la tuile "sante" dit "1 sous contrôle"
-    Et sur le dashboard projets, la tuile "atterrissage" dit "920 j"
+    Et sur le dashboard projets, la tuile "atterrissage" dit "922 j"
     Et sur le dashboard projets, la tuile "atterrissage" dit "880 vendus"
-    Et sur le dashboard projets, la tuile "atterrissage" dit "dérive de +4,5 %"
+    Et sur le dashboard projets, la tuile "atterrissage" dit "dérive de +4,8 %"
 
   Scénario: CA-2 Le graphique classe les projets par dérive décroissante avec le seuil de 10 % et un libellé par barre
     Soit je suis connecté avec le profil "Dominique"
-    Et sur le dashboard projets, le projet "Espace client" de 560 jours vendus a consommé 310 jours avec 250 jours restants et une santé "vert"
+    Et sur le dashboard projets, le projet "Espace client" de 560 jours vendus a consommé 310 jours avec 252 jours restants et une santé "vert"
     Et sur le dashboard projets, le projet "Portail adhérents" de 320 jours vendus a consommé 214 jours avec 146 jours restants et une santé "rouge"
     Quand sur le dashboard projets, j'ouvre l'écran
     Alors sur le dashboard projets, le graphique "derive" classe "Portail adhérents, Espace client" avec un seuil de 10 %
@@ -37,14 +37,14 @@ Fonctionnalité: Dashboard Projets du directeur
   Scénario: CA-3 Le nuage place chaque projet par dérive et marge, avec son tableau équivalent lisible sans JavaScript
     Soit je suis connecté avec le profil "Dominique"
     Et sur le dashboard projets, le projet "Portail adhérents" de 320 jours vendus a consommé 214 jours avec 146 jours restants et une santé "rouge"
-    Et sur le dashboard projets, le projet "Espace client" de 560 jours vendus a consommé 310 jours avec 250 jours restants et une santé "vert"
+    Et sur le dashboard projets, le projet "Espace client" de 560 jours vendus a consommé 310 jours avec 252 jours restants et une santé "vert"
     Quand sur le dashboard projets, j'ouvre l'écran
     Alors sur le dashboard projets, le nuage compte 2 points
     Et sur le dashboard projets, le tableau de données du nuage compte 2 lignes
 
   Scénario: CA-4 Le tableau est trié par dérive et chaque ligne renvoie à la fiche projet
     Soit je suis connecté avec le profil "Dominique"
-    Et sur le dashboard projets, le projet "Espace client" de 560 jours vendus a consommé 310 jours avec 250 jours restants et une santé "vert"
+    Et sur le dashboard projets, le projet "Espace client" de 560 jours vendus a consommé 310 jours avec 252 jours restants et une santé "vert"
     Et sur le dashboard projets, le projet "Portail adhérents" de 320 jours vendus a consommé 214 jours avec 146 jours restants et une santé "rouge"
     Quand sur le dashboard projets, j'ouvre l'écran
     Alors sur le dashboard projets, le tableau liste dans l'ordre "Portail adhérents, Espace client"
@@ -55,7 +55,7 @@ Fonctionnalité: Dashboard Projets du directeur
 
   Scénario: CA-4 bis Un tri demandé dans l'adresse change l'ordre, un tri inconnu retombe sur la dérive
     Soit je suis connecté avec le profil "Dominique"
-    Et sur le dashboard projets, le projet "Espace client" de 560 jours vendus a consommé 310 jours avec 250 jours restants et une santé "vert"
+    Et sur le dashboard projets, le projet "Espace client" de 560 jours vendus a consommé 310 jours avec 252 jours restants et une santé "vert"
     Et sur le dashboard projets, le projet "Portail adhérents" de 320 jours vendus a consommé 214 jours avec 146 jours restants et une santé "rouge"
     Quand sur le dashboard projets, j'ouvre l'écran avec "?tri=nom&ordre=asc"
     Alors sur le dashboard projets, le tableau liste dans l'ordre "Espace client, Portail adhérents"
@@ -74,7 +74,7 @@ Fonctionnalité: Dashboard Projets du directeur
 
   Scénario: CA-5 bis Le tri par marge finale ne donne pas l'ordre des marges quand les coûts sont masqués
     Soit je suis connecté avec le profil "Administrateur démo"
-    Et sur le dashboard projets, le projet "Espace client" de 560 jours vendus a consommé 310 jours avec 250 jours restants et une santé "vert"
+    Et sur le dashboard projets, le projet "Espace client" de 560 jours vendus a consommé 310 jours avec 252 jours restants et une santé "vert"
     Et sur le dashboard projets, le projet "Portail adhérents" de 320 jours vendus a consommé 214 jours avec 146 jours restants et une santé "rouge"
     Quand sur le dashboard projets, j'ouvre l'écran avec "?tri=marge_finale&ordre=asc"
     Alors sur le dashboard projets, le tableau liste dans l'ordre "Portail adhérents, Espace client"

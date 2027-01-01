@@ -1,0 +1,50 @@
+/* Dashboard Projets du directeur (US-057) : mise en page de la maquette dashboard-projets-sprint8. Seuls les jetons de theme.css. */
+.dashboard-projets {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dashboard-projets__tuiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.dashboard-projets__tuiles > .kpi {
+  flex: 1 1 260px;
+}
+
+/* Tuile « Projets par santé » : trois effectifs, chacun avec son badge (forme et libellé, jamais la couleur seule). */
+.dashboard-projets__sante {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-projets__sante li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dashboard-projets__graphiques {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.dashboard-projets__graphiques > .panneau {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+/* En cartes (mobile), le pourcentage de marge ne se coupe jamais entre le chiffre et « % ». */
+.dashboard-projets [data-dashboard-marge],
+.dashboard-projets [data-derive] {
+  white-space: nowrap;
+}
