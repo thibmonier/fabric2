@@ -107,8 +107,8 @@ Rapport : `var/mobile/comparaison/s8-a/rapport.md` (ignoré par git, produit par
 
 Écarts constatés, tous liés aux données du jeu fictif ou à la maquette du sprint 7, aucun introduit par ces changements :
 - /accueil du directeur : la maquette porte « Projets » et « Finance » et pas « Chiffres de la BU » ni « Décisions à prendre » (blocs livrés aux sprints 6 et 7, maquette `accueil-directeur` non mise à jour) ; la mention de repli n'apparaît que le 1er du mois sans temps et n'a pas de maquette.
-- /staffing : titres et chiffres issus des données de la maquette (14 personnes, besoins non couverts) contre le jeu fictif (12 personnes, besoins couverts) ; la maquette `dashboard-staffing-sprint7` n'a pas de variante sombre, le sombre n'est donc pas comparé (axe-core couvre les contrastes).
-- /finance : idem pour les chiffres (jeu fictif : 5 clients = 90 %, après TASK-394) ; la maquette montre 5 tuiles, l'application 4 (« Reste à facturer » regroupé) ; pas de variante sombre de `dashboard-finance-sprint7`.
+- /staffing : titres et chiffres issus des données de la maquette (14 personnes, besoins non couverts) contre le jeu fictif (12 personnes, besoins couverts) ; mêmes écarts en sombre (maquette `dashboard-staffing-sprint7-sombre`, aucun écart propre au thème).
+- /finance : idem pour les chiffres (jeu fictif : 5 clients = 90 %, après TASK-394) ; la maquette montre 5 tuiles, l'application 4 (« Reste à facturer » regroupé) ; mêmes écarts en sombre (maquette `dashboard-finance-sprint7-sombre`).
 - /projets et /accueil du chef de projet : 3 projets dans le jeu fictif contre 4 dans la maquette, colonne « Prochain jalon » absente de l'application (écart du sprint 7).
 - /imports : la maquette `imports-float` montre le tableau « Fichiers CSV » ; l'application ajoute le dépôt et les recalculs en échec.
 - Non vérifié : la carte Float « En cours » n'a pas été capturée (aucun import en cours sur le jeu fictif) ; elle est couverte par `ImportsFloatEcranTest` et Behat.
