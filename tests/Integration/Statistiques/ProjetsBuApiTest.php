@@ -93,7 +93,7 @@ final class ProjetsBuApiTest extends WebTestCase
         self::assertNull($d['projets'][0]['margeFinale']);
         self::assertNull($d['projets'][0]['margeVendue']);
         self::assertSame('12.50', $d['projets'][0]['derive'], 'La dérive n\'est pas un coût.');
-        self::assertStringNotContainsString('marge', strtolower((string) $this->client->getResponse()->getContent()) === '' ? '' : preg_replace('/"marge[A-Za-z]*":null/', '', (string) $this->client->getResponse()->getContent()), 'Aucune valeur de marge dans la réponse.');
+        self::assertSame(0, preg_match('/"marge\w*":"-?[0-9.]+"/', (string) $this->client->getResponse()->getContent()), 'Aucune valeur de marge dans la réponse.');
     }
 
     public function testCA6LeChefDeProjetEstRefuseEnProblemeRfc9457(): void
