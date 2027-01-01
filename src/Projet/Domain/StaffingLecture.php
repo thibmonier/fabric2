@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-010
+// Story: US-010, US-061
 
 namespace App\Projet\Domain;
 
@@ -18,4 +18,7 @@ interface StaffingLecture
      * @return list<AbsenceSemaine>
      */
     public function absences(array $collaborateurIds, \DateTimeImmutable $debut, \DateTimeImmutable $fin): array;
+
+    /** Fin prévue (contractuelle) du projet ; null quand elle n'est pas renseignée. */
+    public function finPrevue(string $projetId): ?\DateTimeImmutable;
 }

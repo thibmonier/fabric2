@@ -35,7 +35,7 @@ final class StaffingConfrontationApiTest extends WebTestCase
         $this->base = new BaseProjets($this->connexion);
     }
 
-    public function testL_EcartDonneLeFermeSeulPuisAvecLeProvisoire(): void
+    public function testLEcartDonneLeFermeSeulPuisAvecLeProvisoire(): void
     {
         $projet = $this->projetAvecResteAFaire('26');
         $julie = $this->base->creerCollaborateur('dev_back');
@@ -52,7 +52,7 @@ final class StaffingConfrontationApiTest extends WebTestCase
         self::assertSame('15.50', $ecart['manque']);
     }
 
-    public function testParitéAvecLeHandlerDeLEcran(): void
+    public function testPariteAvecLeHandlerDeLEcran(): void
     {
         $projet = $this->projetAvecResteAFaire('26');
         $this->base->ajouterAffectation($projet, $this->base->creerCollaborateur('qa'), self::lundi(2), '4');

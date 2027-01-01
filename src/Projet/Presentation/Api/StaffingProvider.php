@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-// Story: US-010
+// Story: US-010, US-061
 
 namespace App\Projet\Presentation\Api;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
+use App\Projet\Application\Staffing\ConfronterStaffingHandler;
 use App\Projet\Application\Staffing\ConsulterStaffingHandler;
 use App\Projet\Application\VoirProjet\VoirProjetHandler;
 use App\Projet\Domain\ProjetInconnu;
@@ -19,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 /** @implements ProviderInterface<StaffingApi> */
 final readonly class StaffingProvider implements ProviderInterface
 {
-    public function __construct(private DroitProjets $droit, private VoirProjetHandler $voir, private ConsulterStaffingHandler $staffing) {}
+    public function __construct(private DroitProjets $droit, private VoirProjetHandler $voir, private ConsulterStaffingHandler $staffing, private ConfronterStaffingHandler $confrontation) {}
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): StaffingApi
     {
@@ -32,7 +33,7 @@ final readonly class StaffingProvider implements ProviderInterface
         $this->droit->exigerVoir($projet);
 
         try {
-            return StaffingApi::depuis($projet->id, ($this->staffing)($projet->id, $this->semaines($context['request'] ?? null)));
+            return StaffingApi::depuis($projet->id, ($this->staffing)($projet->id, $this->semaines($context['request'] ?? null)), ($this->confrontation)($projet->id));
         } catch (\InvalidArgumentException $erreur) {
             throw new UnprocessableEntityHttpException($erreur->getMessage(), $erreur);
         }

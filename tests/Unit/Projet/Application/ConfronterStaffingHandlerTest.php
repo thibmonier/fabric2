@@ -27,7 +27,7 @@ final class ConfronterStaffingHandlerTest extends TestCase
         $this->chiffres = new ChiffresFixes(new ChiffresImportes('98.00', '146.00', '110.50', '135.00'));
     }
 
-    public function testL_EcartEstLeResteAFaireMoinsLesJoursAffectesEtNommeLeFermeEtLeProvisoire(): void
+    public function testLEcartEstLeResteAFaireMoinsLesJoursAffectesEtNommeLeFermeEtLeProvisoire(): void
     {
         $this->affecter('2026-12-28', '60', NatureAffectation::Ferme);
         $this->affecter('2027-01-04', '40', NatureAffectation::Ferme);
@@ -77,7 +77,7 @@ final class ConfronterStaffingHandlerTest extends TestCase
         self::assertNull($confrontation->ecartSemaines);
     }
 
-    public function testL_HorizonVa26SemainesDepuisLeLundiCourantEtIgnoreLePasse(): void
+    public function testLHorizonVa26SemainesDepuisLeLundiCourantEtIgnoreLePasse(): void
     {
         $this->chiffres->chiffres = new ChiffresImportes('0.00', '100.00', null, null);
         $this->affecter('2026-12-21', '10', NatureAffectation::Ferme);
@@ -87,11 +87,11 @@ final class ConfronterStaffingHandlerTest extends TestCase
 
         $confrontation = $this->confronter();
 
-        self::assertSame(['2026-12-28', '2027-06-21'], [$confrontation->debut->format('Y-m-d'), $confrontation->fin->format('Y-m-d')]);
+        self::assertSame(['2026-12-28', '2027-06-21'], [$confrontation->debut->format('Y-m-d'), $confrontation->finHorizon->format('Y-m-d')]);
         self::assertSame('97.00', $confrontation->ecart?->ecartFermeTexte());
     }
 
-    public function testL_EcartAvecLaFinContractuelleSeMesureEnSemaines(): void
+    public function testLEcartAvecLaFinContractuelleSeMesureEnSemaines(): void
     {
         $this->chiffres->chiffres = new ChiffresImportes('0.00', '10.00', null, null);
         $this->affecter('2026-12-28', '5', NatureAffectation::Ferme);
