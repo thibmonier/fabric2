@@ -193,7 +193,8 @@ final class RisquesApiTest extends WebTestCase
         $liste = $this->liste();
         self::assertSame(['Échu', 'À venir'], array_column($liste, 'libelle'));
         self::assertSame([true, false], array_column($liste, 'actionEchue'));
-        self::assertSame([3, null], array_column($liste, 'joursDeRetard'));
+        // La sérialisation omet une valeur nulle : absent = action pas échue, jamais zéro.
+        self::assertSame([3, null], array_map(static fn(array $r): mixed => $r['joursDeRetard'] ?? null, $liste));
     }
 
     // CA-4 et CA-5 : le point à ouvrir expose les actions échues, les plus anciennes d'abord ; un risque clos n'y figure plus.
