@@ -70,7 +70,7 @@ final class ProchainesEcheancesHandlerTest extends TestCase
         self::assertSame(['Jalon 1', 'Jalon 2', 'Jalon 3', 'Jalon 4', 'Jalon 5'], array_map(static fn(EcheanceAVenir $e): string => $e->libelle, $echeances));
     }
 
-    public function testLaFenetreVa_D_AujourdHuiAuTrentiemeJourInclus(): void
+    public function testLaFenetreVaDAujourdHuiAuTrentiemeJourInclus(): void
     {
         $this->repos->avec(
             new EcheanceAVenir(TypeEcheance::Jalon, new \DateTimeImmutable('2026-12-27'), 'a', 'Alpha', 'Hier'),
