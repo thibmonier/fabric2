@@ -15,7 +15,7 @@ use Doctrine\DBAL\Connection;
  */
 final readonly class RequeteProjetsDashboard
 {
-    private const string SQL = <<<'SQL'
+    public const string SQL = <<<'SQL'
         SELECT p.id::text AS id, p.nom, cl.nom AS client, p.chef_projet_code AS chef, p.type, p.montant_contrat::text AS montant, p.cout_prevu::text AS cout_prevu, COALESCE(p.achats, 0)::text AS achats,
                COALESCE(p.budget_jours_revise, b.budget, 0)::text AS budget, COALESCE(f.consomme_jours, 0)::text AS consomme, f.raf_jours::text AS reste, s.sante_calculee AS sante,
                CASE WHEN COALESCE(c.sans_tarif, 0) = 0 THEN COALESCE(c.cout, 0)::text END AS cout_consomme
