@@ -58,10 +58,13 @@ final readonly class SondeAnthropic implements SondeConnecteur
         return new ResultatSonde(EtatSonde::Joignable, null, self::duree($debut));
     }
 
-    /** Classement par le type d'erreur structuré du SDK, jamais par le texte du message (il peut changer et citer la requête). */
+    /**
+     * Le type structuré `billing_error` suffit ; l'API renvoie pourtant aussi le solde trop bas en 400 `invalid_request_error` (constaté sur demo
+     * le 01/01/2027), seulement reconnaissable à son message. Le message est lu en mémoire pour classer, jamais repris dans le résultat.
+     */
     private static function classer(APIStatusException $erreur): EtatSonde
     {
-        if (ErrorType::BILLING_ERROR->value === $erreur->getType()) {
+        if (ErrorType::BILLING_ERROR->value === $erreur->getType() || (400 === $erreur->status && str_contains(strtolower($erreur->getMessage()), 'credit balance'))) {
             return EtatSonde::RefuseFacturation;
         }
 

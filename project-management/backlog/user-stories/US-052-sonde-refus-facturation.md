@@ -70,5 +70,5 @@ Essai du 01/01/2027 sur demo : « injoignable (400) » pour « credit balance is
 
 ## Réalisation
 
-- `EtatSonde::RefuseFacturation` (« refusé : facturation », code de sortie 2) ; classement par `ErrorType::BILLING_ERROR` (type d'erreur structuré du SDK), jamais par le texte du message. Limite : si l'API renvoie un 400 `invalid_request_error` pour « credit balance is too low », il reste « injoignable (400) » ; à vérifier sur demo avec un compte sans crédit.
+- `EtatSonde::RefuseFacturation` (« refusé : facturation », code de sortie 2) ; classement par `ErrorType::BILLING_ERROR` (type structuré du SDK) ou, pour le 400 `invalid_request_error` réellement renvoyé par l'API sur demo le 01/01/2027 (« Your credit balance is too low… »), par la présence de « credit balance » dans le message, lu en mémoire et jamais repris dans le résultat, les journaux ni la sortie. Tout autre 400 reste « injoignable (400) ».
 - Essai réel Anthropic réussi le 01/01/2027 après l'ajout de crédit (voir US-043).
