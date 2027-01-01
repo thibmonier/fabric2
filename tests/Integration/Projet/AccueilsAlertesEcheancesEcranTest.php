@@ -150,7 +150,7 @@ final class AccueilsAlertesEcheancesEcranTest extends WebTestCase
         $this->ouvrir('admin');
 
         self::assertSelectorTextContains('[data-controle-en-retard]', 'Aucun contrôle des alertes enregistré');
-        self::assertSelectorTextNotContains('[data-controle-en-retard]', ' h');
+        self::assertSelectorTextNotContains('[data-controle-en-retard]', 'depuis');
     }
 
     public function testLeChefDeProjetNeVoitJamaisLeBandeau(): void

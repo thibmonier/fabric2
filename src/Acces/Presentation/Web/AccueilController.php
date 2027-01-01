@@ -2,13 +2,15 @@
 
 declare(strict_types=1);
 
-// Story: US-001, US-015, US-018, US-019, US-035, US-039, US-017
+// Story: US-001, US-015, US-018, US-019, US-035, US-039, US-017, US-055, US-056
 
 namespace App\Acces\Presentation\Web;
 
 use App\Acces\Application\UtilisateurCourant;
 use App\Acces\Domain\Role;
+use App\Projet\Application\ControlerAlertes\EtatControleAlertesHandler;
 use App\Projet\Presentation\Accueil\ComposerAccueil;
+use App\Projet\Presentation\DroitProjets;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -19,7 +21,7 @@ use Twig\Environment;
 #[AsController]
 final readonly class AccueilController
 {
-    public function __construct(private Environment $twig, private UtilisateurCourant $utilisateurCourant, private ComposerAccueil $accueil) {}
+    public function __construct(private Environment $twig, private UtilisateurCourant $utilisateurCourant, private ComposerAccueil $accueil, private EtatControleAlertesHandler $etatControle, private DroitProjets $droit) {}
 
     #[Route('/', name: 'racine', methods: ['GET'])]
     public function racine(): RedirectResponse
@@ -34,7 +36,8 @@ final readonly class AccueilController
 
         // L'administrateur n'a pas accès aux projets : son accueil ne compose rien. Les autres profils lisent le même accueil composé que l'API.
         if (Role::Administrateur === $utilisateur->role) {
-            return new Response($this->twig->render('accueil/administrateur.html.twig'));
+            // La surveillance du contrôle des alertes (US-056) : même lecture et même droit que GET /api/v1/alertes/controle.
+            return new Response($this->twig->render('accueil/administrateur.html.twig', ['etatControle' => $this->droit->peutVoirControleAlertes() ? ($this->etatControle)() : null]));
         }
         $accueil = ($this->accueil)();
 
@@ -50,6 +53,8 @@ final readonly class AccueilController
             'facture' => $accueil->facture,
             'tempsSaisis' => $accueil->tempsSaisis,
             'margePerdue' => $accueil->margePerdue,
+            'prochainesEcheances' => $accueil->prochainesEcheances,
+            'dernierControle' => $accueil->dernierControle,
         ]));
     }
 }

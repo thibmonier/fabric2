@@ -45,6 +45,20 @@
             {% endif %}
         </div>
 
+        {# Échéances à venir et alertes (US-055) : l'état « Aucune alerte » dit aussi quand le contrôle a tourné pour la dernière fois. #}
+        <div class="accueil__colonnes">
+            {% include 'accueil/_echeances.html.twig' with {echeances: prochainesEcheances, portee: n == 1 ? 'le projet actif' : 'les ' ~ n ~ ' projets actifs'} only %}
+            <twig:Carte titre="Alertes" idTitre="titre-alertes" data-alertes>
+                {% if alertes.total == 0 %}
+                    <p class="etat-vide">Aucune alerte ouverte : {{ n == 1 ? 'le projet actif est sous ses seuils' : 'les ' ~ n ~ ' projets actifs sont sous leurs seuils' }}.</p>
+                    <p class="alertes-controle" data-dernier-controle>{{ libelle_dernier_controle(dernierControle) }}</p>
+                {% else %}
+                    <p>{{ alertes.total == 1 ? '1 alerte ouverte' : alertes.total ~ ' alertes ouvertes' }}, reportées comprises.</p>
+                {% endif %}
+                <p class="alertes-pied"><a href="{{ path('alertes') }}" data-toutes-les-alertes>{{ alertes.total == 0 ? 'Voir les alertes closes' : 'Voir les ' ~ alertes.total ~ ' alertes' }}</a></p>
+            </twig:Carte>
+        </div>
+
         {# Chiffres de pilotage de la BU : huit tuiles avec leur cible (maquette chiffres-bu), même handler et même droit que l'API. #}
         <twig:ChiffresBu />
 
