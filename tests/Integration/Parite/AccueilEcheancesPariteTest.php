@@ -100,7 +100,7 @@ final class AccueilEcheancesPariteTest extends WebTestCase
         self::assertSame(['jalon', 'facturation'], array_map(static fn(mixed $e): mixed => \is_array($e) ? $e['type'] : null, $echeances));
     }
 
-    public function testLeDernierControleEstLeMemePourLeChefDeProjetEtLeDirecteur(): void
+    public function testLeChefDeProjetNeRecoitQueLHorodatageDuDernierControleLeDirecteurLeDetail(): void
     {
         $depot = self::getContainer()->get(ControlesAlertesRepository::class);
         $fin = new \DateTimeImmutable('2026-12-16T06:00:00+01:00');
@@ -109,9 +109,9 @@ final class AccueilEcheancesPariteTest extends WebTestCase
         $cp = $this->api('camille-cp')['dernierControle'];
         $dp = $this->api('dominique-dp')['dernierControle'];
 
-        self::assertIsArray($cp);
-        self::assertSame('2026-12-16T06:00:00+01:00', $cp['termineLe']);
-        self::assertSame($cp, $dp);
+        self::assertSame(['termineLe' => '2026-12-16T06:00:00+01:00'], $cp);
+        self::assertIsArray($dp);
+        self::assertSame(['2026-12-16T06:00:00+01:00', 12, 0], [$dp['termineLe'], $dp['projetsEvalues'], $dp['echecs']]);
     }
 
     public function testSansControleEnregistreLeDernierControleEstNulJamaisUneDateInventee(): void
