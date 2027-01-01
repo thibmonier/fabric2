@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-007, US-011, US-014, US-015, US-018
+// Story: US-003, US-007, US-011, US-014, US-015, US-018, US-060
 
 namespace App\Projet\Presentation;
 
@@ -135,5 +135,19 @@ final readonly class DroitProjets
     public function peutDeclarerBesoin(ProjetAvecResponsable $projet): bool
     {
         return $this->autorisations->isGranted('PROJET_DECLARER_BESOIN', $projet);
+    }
+
+    /** @throws AccessDeniedException */
+    public function exigerGererRisques(ProjetAvecResponsable $projet): void
+    {
+        if (!$this->peutGererRisques($projet)) {
+            throw new AccessDeniedException();
+        }
+    }
+
+    /** Aussi le droit de modifier et de clore un risque ; le directeur les lit seulement. */
+    public function peutGererRisques(ProjetAvecResponsable $projet): bool
+    {
+        return $this->autorisations->isGranted('PROJET_GERER_RISQUES', $projet);
     }
 }
