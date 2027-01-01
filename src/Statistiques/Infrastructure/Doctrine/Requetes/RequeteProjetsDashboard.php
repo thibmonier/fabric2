@@ -17,14 +17,18 @@ final readonly class RequeteProjetsDashboard
 {
     private const string SQL = <<<'SQL'
         SELECT p.id::text AS id, p.nom, cl.nom AS client, p.chef_projet_code AS chef, p.type, p.montant_contrat::text AS montant, p.cout_prevu::text AS cout_prevu, COALESCE(p.achats, 0)::text AS achats,
-               COALESCE(p.budget_jours_revise, b.budget, 0)::text AS budget, COALESCE(f.consomme_jours, 0)::text AS consomme, f.raf_jours::text AS reste, f.sante_calculee AS sante,
+               COALESCE(p.budget_jours_revise, b.budget, 0)::text AS budget, COALESCE(f.consomme_jours, 0)::text AS consomme, f.raf_jours::text AS reste, s.sante_calculee AS sante,
                CASE WHEN COALESCE(c.sans_tarif, 0) = 0 THEN COALESCE(c.cout, 0)::text END AS cout_consomme
         FROM projet p
         JOIN client cl ON cl.id = p.client_id
         LEFT JOIN (SELECT projet_id, SUM(budget_jours) AS budget FROM lot GROUP BY projet_id) b ON b.projet_id = p.id
         LEFT JOIN LATERAL (
-            SELECT consomme_jours, raf_jours, sante_calculee FROM fait_quotidien_projet WHERE projet_id = p.id AND jour <= :jour ORDER BY jour DESC LIMIT 1
+            SELECT consomme_jours, raf_jours FROM fait_quotidien_projet WHERE projet_id = p.id AND jour <= :jour ORDER BY jour DESC LIMIT 1
         ) f ON TRUE
+        -- La santé est le dernier calcul de santé, comme l'accueil et la liste (DbalSanteProjets) : un fait plus récent sans santé ne l'efface pas.
+        LEFT JOIN LATERAL (
+            SELECT sante_calculee FROM fait_quotidien_projet WHERE projet_id = p.id AND jour <= :jour AND sante_calculee IS NOT NULL ORDER BY jour DESC LIMIT 1
+        ) s ON TRUE
         LEFT JOIN (
             SELECT g.projet_id, COUNT(*) FILTER (WHERE tarif.cout_journalier IS NULL) AS sans_tarif, ROUND(SUM(g.jours * tarif.cout_journalier), 2) AS cout
             FROM (

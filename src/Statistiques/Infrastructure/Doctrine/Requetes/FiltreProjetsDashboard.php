@@ -17,7 +17,7 @@ final class FiltreProjetsDashboard
     public const string ACTIF = '(p.fin_prevue IS NULL OR p.fin_prevue >= CAST(:jour AS date))';
 
     public const string SQL = self::ACTIF . ' AND (CAST(:client AS uuid) IS NULL OR p.client_id = CAST(:client AS uuid)) AND (CAST(:type AS varchar) IS NULL OR p.type = CAST(:type AS varchar))'
-        . ' AND (CAST(:chef AS varchar) IS NULL OR p.chef_projet_code = CAST(:chef AS varchar)) AND (CAST(:sante AS varchar) IS NULL OR f.sante_calculee = CAST(:sante AS varchar))';
+        . ' AND (CAST(:chef AS varchar) IS NULL OR p.chef_projet_code = CAST(:chef AS varchar)) AND (CAST(:sante AS varchar) IS NULL OR s.sante_calculee = CAST(:sante AS varchar))';
 
     /** @return array{jour: string, client: ?string, type: ?string, chef: ?string, sante: ?string} */
     public static function parametres(FiltresProjets $filtres, \DateTimeImmutable $jour): array

@@ -19,8 +19,8 @@ final readonly class RequetePersonnesDashboard
             SELECT 1 FROM temps t
             JOIN projet p ON p.id = t.projet_id
             LEFT JOIN LATERAL (
-                SELECT sante_calculee FROM fait_quotidien_projet WHERE projet_id = p.id AND jour <= :jour ORDER BY jour DESC LIMIT 1
-            ) f ON TRUE
+                SELECT sante_calculee FROM fait_quotidien_projet WHERE projet_id = p.id AND jour <= :jour AND sante_calculee IS NOT NULL ORDER BY jour DESC LIMIT 1
+            ) s ON TRUE
             WHERE t.collaborateur_id = c.id AND t.jour <= :jour AND
         SQL . ' ' . FiltreProjetsDashboard::SQL . <<<'SQL'
 
