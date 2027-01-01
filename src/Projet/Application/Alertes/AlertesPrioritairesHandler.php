@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-017
+// Story: US-017, US-054
 
 namespace App\Projet\Application\Alertes;
 
@@ -22,7 +22,8 @@ final readonly class AlertesPrioritairesHandler
     {
         $perimetre = $this->perimetre->obtenir();
         $maintenant = $this->horloge->maintenant();
-        $filtre = new FiltreAlertes();
+        // Le directeur voit tout, reportées comprises ; le chef de projet ne voit pas ses alertes reportées (ADR-013).
+        $filtre = new FiltreAlertes(avecReportees: $perimetre->estTous());
 
         return new AlertesPrioritaires(
             $this->alertes->compterOuvertes($perimetre, $filtre, $maintenant),

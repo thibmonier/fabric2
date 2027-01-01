@@ -126,6 +126,11 @@ final class EcheancesEnMemoire implements EcheanceRepository, AlerteRepository, 
         return [];
     }
 
+    public function reportees(PerimetreProjets $perimetre, \DateTimeImmutable $maintenant): array
+    {
+        return [];
+    }
+
     public function compterOuvertes(PerimetreProjets $perimetre, FiltreAlertes $filtre, \DateTimeImmutable $maintenant): int
     {
         return 0;

@@ -25,6 +25,8 @@ use Symfony\Component\Uid\Uuid;
 final readonly class DbalAlerteRepository implements AlerteRepository
 {
     private const string FORMAT_DATE = 'Y-m-d H:i:sP';
+    /** Report en cours (ADR-013) : ni levé, ni arrivé à sa date, ni dépassé par une aggravation (orange reportée passée au rouge). */
+    private const string REPORT_ACTIF = "a.reportee_jusqu_au IS NOT NULL AND a.report_leve_le IS NULL AND a.reportee_jusqu_au > :jour AND (a.niveau = 'orange' OR a.niveau_au_report = 'rouge')";
 
     public function __construct(private Connection $connexion, private PerimetreExtension $perimetre) {}
 
@@ -109,8 +111,18 @@ final readonly class DbalAlerteRepository implements AlerteRepository
     {
         $requete = $this->vues($perimetre, $filtre, $maintenant)->andWhere('a.close_le IS NULL')
             // Rouge d'abord, puis la plus ancienne ; l'identifiant départage les ex æquo pour un ordre stable.
-            ->orderBy("CASE a.niveau WHEN 'rouge' THEN 0 ELSE 1 END", 'ASC')->addOrderBy('a.ouverte_le', 'ASC')->addOrderBy('a.id', 'ASC')
+            ->orderBy("CASE a.niveau WHEN 'rouge' THEN 0 ELSE 1 END", 'ASC')->addOrderBy('CASE WHEN a.accusee_le IS NULL THEN 0 ELSE 1 END', 'ASC')->addOrderBy('a.ouverte_le', 'ASC')->addOrderBy('a.id', 'ASC')
             ->setMaxResults($limite)->setFirstResult($decalage);
+
+        return array_map($this->vue(...), $requete->executeQuery()->fetchAllAssociative());
+    }
+
+    public function reportees(PerimetreProjets $perimetre, \DateTimeImmutable $maintenant): array
+    {
+        $requete = $this->base();
+        $this->perimetre->appliquer($requete, $perimetre, 'p');
+        $requete->andWhere('a.close_le IS NULL')->andWhere(self::REPORT_ACTIF)->setParameter('jour', self::jour($maintenant))
+            ->orderBy('a.reportee_jusqu_au', 'ASC')->addOrderBy('a.id', 'ASC');
 
         return array_map($this->vue(...), $requete->executeQuery()->fetchAllAssociative());
     }
@@ -125,7 +137,7 @@ final readonly class DbalAlerteRepository implements AlerteRepository
 
     public function closes(PerimetreProjets $perimetre, int $limite): array
     {
-        $requete = $this->vues($perimetre, new FiltreAlertes(), new \DateTimeImmutable())->andWhere('a.close_le IS NOT NULL')
+        $requete = $this->vues($perimetre, new FiltreAlertes(avecReportees: true), new \DateTimeImmutable())->andWhere('a.close_le IS NOT NULL')
             ->orderBy('a.close_le', 'DESC')->addOrderBy('a.id', 'ASC')->setMaxResults($limite);
 
         return array_map($this->vue(...), $requete->executeQuery()->fetchAllAssociative());
@@ -155,6 +167,9 @@ final readonly class DbalAlerteRepository implements AlerteRepository
     {
         $requete = $this->base();
         $this->perimetre->appliquer($requete, $perimetre, 'p');
+        if (!$filtre->avecReportees) {
+            $requete->andWhere('NOT COALESCE((' . self::REPORT_ACTIF . '), FALSE)')->setParameter('jour', self::jour($maintenant));
+        }
         if (null !== $filtre->niveau) {
             $requete->andWhere('a.niveau = :niveau')->setParameter('niveau', $filtre->niveau->value);
         }
@@ -208,6 +223,12 @@ final readonly class DbalAlerteRepository implements AlerteRepository
             NiveauAlerte::from(self::texte($l['niveau_au_report'])),
             null === $l['report_leve_le'] ? null : new \DateTimeImmutable(self::texte($l['report_leve_le'])),
         );
+    }
+
+    /** Jour civil de Paris de l'instant, comparé à la date de retour d'un report. */
+    private static function jour(\DateTimeImmutable $maintenant): string
+    {
+        return $maintenant->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d');
     }
 
     private static function texteOuNul(mixed $valeur): ?string

@@ -35,11 +35,19 @@ interface AlerteRepository
     public function leverReportParAggravation(string $id, \DateTimeImmutable $le): void;
 
     /**
-     * Alertes ouvertes des projets du périmètre (appliqué dans la requête), les plus graves d'abord puis les plus anciennes.
+     * Alertes ouvertes des projets du périmètre (appliqué dans la requête), les plus graves d'abord, les non accusées avant les accusées, puis les plus anciennes.
+     * Les alertes à report actif sont exclues sauf si le filtre les inclut.
      *
      * @return list<AlerteVue>
      */
     public function ouvertes(PerimetreProjets $perimetre, FiltreAlertes $filtre, \DateTimeImmutable $maintenant, int $limite, int $decalage): array;
+
+    /**
+     * Alertes ouvertes dont le report court encore (onglet « Reportées »), celles qui reviennent le plus tôt d'abord.
+     *
+     * @return list<AlerteVue>
+     */
+    public function reportees(PerimetreProjets $perimetre, \DateTimeImmutable $maintenant): array;
 
     public function compterOuvertes(PerimetreProjets $perimetre, FiltreAlertes $filtre, \DateTimeImmutable $maintenant): int;
 

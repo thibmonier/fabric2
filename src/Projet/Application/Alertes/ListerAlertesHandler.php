@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-017
+// Story: US-017, US-054
 
 namespace App\Projet\Application\Alertes;
 
@@ -24,11 +24,15 @@ final readonly class ListerAlertesHandler
     {
         $perimetre = $this->perimetre->obtenir();
         $maintenant = $this->horloge->maintenant();
+        // Le directeur voit tout, reportées comprises ; pour le chef de projet elles ont leur onglet (ADR-013).
+        $tout = $perimetre->estTous();
+        $filtre = new FiltreAlertes($filtre->niveau, $filtre->ancienneteMinJours, $filtre->projetId, $tout);
 
         return new ListeAlertes(
             array_map(AlerteExpliquee::depuis(...), $this->alertes->ouvertes($perimetre, $filtre, $maintenant, self::MAXIMUM, 0)),
-            $this->alertes->compterOuvertes($perimetre, new FiltreAlertes(), $maintenant),
+            $this->alertes->compterOuvertes($perimetre, new FiltreAlertes(avecReportees: $tout), $maintenant),
             array_map(AlerteExpliquee::depuis(...), $this->alertes->closes($perimetre, self::CLOSES)),
+            $tout ? [] : array_map(AlerteExpliquee::depuis(...), $this->alertes->reportees($perimetre, $maintenant)),
         );
     }
 }
