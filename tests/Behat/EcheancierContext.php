@@ -171,7 +171,7 @@ final class EcheancierContext implements Context
         $alerte = $this->page()->filter('[data-alerte-echeance]');
         Verifier::egal(1, \count($alerte), 'Alerte affichée.');
         Verifier::egal($niveau, $alerte->attr('data-niveau'), 'Niveau de l\'alerte.');
-        Verifier::egal('alert', $alerte->attr('role'), 'Rôle de l\'alerte.');
+        Verifier::egal('status', $alerte->attr('role'), 'Rôle de l\'alerte (carte statique).');
     }
 
     #[Then('sur l\'échéancier, l\'alerte dit :texte')]
