@@ -69,6 +69,7 @@ final class ActiviteEcranTest extends WebTestCase
         self::assertMatchesRegularExpression('/Intercontrat, semaine la plus exposée \(S\d+\)/', $kpi);
         self::assertStringContainsString('100,0 %', $kpi);
         self::assertStringContainsString('8 personnes sans mission', $kpi);
+        self::assertStringContainsString('ADR-009', $kpi);
         self::assertStringContainsString('Critique', $kpi);
     }
 
