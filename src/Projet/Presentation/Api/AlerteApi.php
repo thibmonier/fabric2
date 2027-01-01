@@ -32,6 +32,8 @@ use App\Projet\Application\Alertes\AlerteExpliquee;
         ),
         new Get(
             uriTemplate: '/alertes/{id}',
+            // « controle » est la route littérale de l'état du contrôle (ControleAlertesApi), pas un identifiant d'alerte.
+            requirements: ['id' => '(?!controle$)[^/]+'],
             provider: AlerteProvider::class,
             openapi: new Operation(
                 summary: 'Une alerte, ouverte ou close, expliquée',

@@ -30,6 +30,20 @@ final readonly class DroitProjets
         return $this->autorisations->isGranted('DECISIONS_VOIR');
     }
 
+    /** État du contrôle périodique des alertes (US-056) : directeur et administrateur. @throws AccessDeniedException */
+    public function exigerVoirControleAlertes(): void
+    {
+        if (!$this->peutVoirControleAlertes()) {
+            throw new AccessDeniedException();
+        }
+    }
+
+    /** Sans lever d'exception : le bandeau de l'accueil n'est pour qui peut lire l'état du contrôle. */
+    public function peutVoirControleAlertes(): bool
+    {
+        return $this->autorisations->isGranted('CONTROLE_ALERTES_VOIR');
+    }
+
     /** @throws AccessDeniedException */
     public function exigerVoir(ProjetAvecResponsable $projet): void
     {

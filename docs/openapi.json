@@ -1045,6 +1045,56 @@
                 ]
             }
         },
+        "/api/v1/alertes/controle": {
+            "get": {
+                "operationId": "api_alertescontrole_get",
+                "tags": [
+                    "ControleAlertes"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Chef de projet : seuls le directeur et l'administrateur lisent cet \u00e9tat (probl\u00e8me RFC 9457)."
+                    },
+                    "200": {
+                        "description": "ControleAlertes resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ControleAlertes"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ControleAlertes.jsonld"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Dernier contr\u00f4le des alertes et retard : `enRetard` quand aucun contr\u00f4le r\u00e9ussi n'a eu lieu depuis 24 h (ou jamais) ; `heuresDeRetard` est nul sans contr\u00f4le r\u00e9ussi",
+                "description": "Dernier contr\u00f4le des alertes et retard : `enRetard` quand aucun contr\u00f4le r\u00e9ussi n'a eu lieu depuis 24 h (ou jamais) ; `heuresDeRetard` est nul sans contr\u00f4le r\u00e9ussi",
+                "parameters": []
+            }
+        },
         "/api/v1/correspondances": {
             "get": {
                 "operationId": "api_correspondances_get_collection",
@@ -3913,6 +3963,57 @@
                     }
                 }
             },
+            "ControleAlertes": {
+                "type": "object",
+                "description": "\u00c9tat du contr\u00f4le p\u00e9riodique des alertes : le dernier contr\u00f4le (tout r\u00e9sultat) et la surveillance de 24 h. M\u00eame handler que le bandeau de l'administrateur.",
+                "properties": {
+                    "dernier": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "enRetard": {
+                        "type": "boolean"
+                    },
+                    "heuresDeRetard": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "ControleAlertes.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "dernier": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "enRetard": {
+                                "type": "boolean"
+                            },
+                            "heuresDeRetard": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "\u00c9tat du contr\u00f4le p\u00e9riodique des alertes : le dernier contr\u00f4le (tout r\u00e9sultat) et la surveillance de 24 h. M\u00eame handler que le bandeau de l'administrateur."
+            },
             "Correspondance": {
                 "type": "object",
                 "description": "Correspondances saisies \u00e0 la main entre la cl\u00e9 d'un outil source et l'identifiant interne. Droit IMPORTER (administrateur).",
@@ -5764,6 +5865,10 @@
         {
             "name": "Besoin",
             "description": "Besoin de staffing d\u00e9clar\u00e9 par le chef de projet (profil, jours par semaine, p\u00e9riode, certitude) et sa couverture.\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que le composant DeclarationBesoin de l'\u00e9cran Staffing du projet."
+        },
+        {
+            "name": "ControleAlertes",
+            "description": "\u00c9tat du contr\u00f4le p\u00e9riodique des alertes : le dernier contr\u00f4le (tout r\u00e9sultat) et la surveillance de 24 h. M\u00eame handler que le bandeau de l'administrateur."
         },
         {
             "name": "Echeancier",
