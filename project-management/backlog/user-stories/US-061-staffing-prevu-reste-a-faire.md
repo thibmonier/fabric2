@@ -83,3 +83,18 @@ THEN l'écart est donné avec le ferme seul et avec le provisoire en plus, chacu
 ## Notes techniques
 
 Réutilise `ConsulterStaffingHandler` (8 semaines) et `ResteAFaire`. Les affectations au-delà de 8 semaines sont lues jusqu'à 26 semaines pour la date de fin.
+
+## Réalisation sans écran (sprint 8, lane D)
+
+Livré : `EcartStaffing` et `FinResultante` (formules pures en centièmes de jour), `ConfronterStaffingHandler` (horizon de 26 semaines à partir du lundi courant, en une requête sur `affectation`, plus la fin prévue du projet), champs `ecartResteAFaire` et `dateFinResultante` de `GET /api/v1/projets/{id}/staffing`. La carte (TASK UX, FE-WEB, REV) attend la validation des maquettes par le PO.
+
+Formules (à reprendre dans l'ADR-012 par la lane C, TASK-430), avec R le reste à faire courant du projet (fiche projet), F(s) et P(s) les jours fermes et provisoires affectés au projet la semaine s, de la semaine courante à la semaine courante + 25 :
+- écart ferme = R − Σ F(s) ; écart avec le provisoire = R − Σ (F(s) + P(s)). Positif : jours non couverts ; négatif : staffing supérieur au reste à faire. Les deux sont toujours donnés (CA-5).
+- date de fin résultante = la première semaine s* (désignée par son lundi) telle que Σ(s ≤ s*) (F + P) ≥ R. Sinon « non couvert » avec le manquant R − Σ (F + P) sur l'horizon, sans extrapolation au-delà.
+- R = 0 : déjà atteint, la fin est la première semaine de l'horizon. R non saisi : ni écart ni date (« Reste à faire non saisi », jamais zéro).
+- écart avec la fin contractuelle (`projet.fin_prevue`) = nombre de semaines entre le lundi de la fin contractuelle et la fin résultante (positif : après le contrat) ; absent sans fin prévue ou sans couverture.
+- Bornes testées : cumul exact, juste insuffisant (0,01 j), reste à faire nul, aucune affectation, semaines vides, ordre des semaines indifférent.
+
+Écart avec le jeu fictif (TASK-468) : le jeu donne un projet couvert et un projet insuffisamment couvert ; le troisième état (reste à faire non saisi) n'y figure pas, car `JeuDemoRealisteTest` exige un reste à faire sur les douze projets et en retirer un changerait l'atterrissage et les montants d'accueil. À décider avec le PO (un treizième projet sans reste à faire, ou adapter `JeuDemoRealisteTest`).
+
+Non vérifié : l'affichage, le texte pour lecteur d'écran.
