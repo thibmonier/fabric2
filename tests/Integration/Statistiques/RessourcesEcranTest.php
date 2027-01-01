@@ -83,13 +83,14 @@ final class RessourcesEcranTest extends WebTestCase
         self::assertCount(0, $this->client->getCrawler()->filter('[data-ressources-personnes] tbody tr:contains("Léa Libre")'), 'Léa n\'est pas QA.');
     }
 
-    public function testCA3UnProfilOuUnHorizonInconnusDonnentUne404(): void
+    public function testCA3UnProfilOuUnHorizonInconnusAfficheLaPageAvecUnMessage(): void
     {
         $this->jeu();
 
         foreach (['/staffing?profil=inconnu', '/staffing?horizon=7s'] as $adresse) {
             $this->ouvrir('dominique-dp', $adresse);
-            self::assertResponseStatusCodeSame(404, $adresse);
+            self::assertResponseIsSuccessful($adresse);
+            self::assertSelectorExists('[data-filtre-inconnu][role=alert] a[data-reinitialiser][href="/staffing"]');
         }
     }
 

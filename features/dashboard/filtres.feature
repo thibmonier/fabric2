@@ -56,10 +56,14 @@ Fonctionnalité: Filtres des trois dashboards
     Quand sur les filtres, j'ouvre "/staffing?client={client:Groupe Valmer}"
     Alors sur les filtres, le bloc « Aucun résultat pour ce filtre » propose de réinitialiser les filtres
 
-  Scénario: CA-5 Une valeur hors liste est refusée sur l'écran
+  Scénario: CA-5 Une valeur hors liste s'affiche avec un message de filtre, jamais une 404
     Soit je suis connecté avec le profil "Dominique"
     Quand sur les filtres, j'ouvre "/dashboard/projets?type=tma"
-    Alors sur les filtres, la page répond 404
+    Alors sur les filtres, la page dit que le filtre est inconnu et propose de réinitialiser
+    Quand sur les filtres, j'ouvre "/finance?periode=siecle"
+    Alors sur les filtres, la page dit que le filtre est inconnu et propose de réinitialiser
+    Quand sur les filtres, j'ouvre "/staffing?horizon=999"
+    Alors sur les filtres, la page dit que le filtre est inconnu et propose de réinitialiser
 
   @api
   Scénario: CA-5 bis Une valeur hors liste est refusée par l'API en 422 sur les trois dashboards

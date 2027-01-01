@@ -88,13 +88,15 @@ final class FinanceEcranTest extends WebTestCase
         self::assertStringContainsString('periode=trimestre', (string) $crawler->filter('th a.table-donnees__tri')->first()->attr('href'));
     }
 
-    public function testUnFiltreHorsDesListesRepond404(): void
+    public function testUnFiltreHorsDesListesAfficheLaPageAvecUnMessageEtLesFiltresReinitialisables(): void
     {
         $this->ouvrir('dominique-dp');
 
         $this->client->request('GET', '/finance?periode=siecle');
 
-        self::assertResponseStatusCodeSame(404);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('[data-filtre-inconnu][role=alert]', 'Période inconnue');
+        self::assertSelectorExists('[data-filtre-inconnu] a[data-reinitialiser][href="/finance"]');
     }
 
     public function testCA5LesCoutsMasquesALAdministrateurNeLaissentAucuneMarge(): void

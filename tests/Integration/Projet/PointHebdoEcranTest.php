@@ -54,6 +54,23 @@ final class PointHebdoEcranTest extends WebTestCase
         self::assertStringNotContainsString('style=', (string) $this->client->getResponse()->getContent());
     }
 
+    public function testLesActionsEchuesSontComptees(): void
+    {
+        $projet = $this->projet();
+        $this->base->ajouterRisque($projet, 'Échu', HorlogeFigee::relatif('today -3 days')->format('Y-m-d'));
+        $this->base->ajouterRisque($projet, 'À venir', HorlogeFigee::relatif('today +9 days')->format('Y-m-d'));
+        $this->ouvrir('camille-cp', $projet);
+
+        self::assertSame('1 action échue', trim($this->client->getCrawler()->filter('[data-importe=actions-echues]')->text()));
+    }
+
+    public function testSansRisqueLesActionsEchuesDisentZeroJamaisNonAlimente(): void
+    {
+        $this->ouvrir('camille-cp', $this->projet());
+
+        self::assertSame('Aucune action échue', trim($this->client->getCrawler()->filter('[data-importe=actions-echues]')->text()));
+    }
+
     public function testLePremierPointProposeTousLesAxesSousControle(): void
     {
         $this->ouvrir('camille-cp', $this->projet());
