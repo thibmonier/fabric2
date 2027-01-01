@@ -2,7 +2,7 @@
 
 - **Statut** : Accepté
 - **Date** : 2026-12-31
-- **Références** : CDC §10, FR-017, FR-018, FR-043, FR-057, US-046, US-047, US-048, ADR-003 (formules uniques et isolées), ADR-008 (table `seuil` historisée), ADR-009 (chiffres de la BU)
+- **Références** : CDC §10, FR-017, FR-018, FR-043, FR-057, FR-058, FR-042, US-046, US-047, US-048, US-057, US-059, US-061, ADR-003 (formules uniques et isolées), ADR-008 (table `seuil` historisée), ADR-009 (chiffres de la BU)
 
 ## Contexte
 
@@ -55,6 +55,56 @@ date de début ≤ date de fin, certitude `ferme` ou `probable`. Une semaine com
 | Marge perdue d'un projet | marge vendue − marge à terminaison, en euros (existante) ; total = somme des écarts positifs | idem | — |
 
 Marge à terminaison, marge vendue, marge perdue et coûts passent par `MasquageCouts` (US-008) : masqués, ils sortent sans chiffre et le motif prend leur place.
+
+### Dashboard Projets (US-057, sprint 8)
+
+Un projet est **actif** quand sa fin prévue n'est pas passée (`fin_prevue` nulle ou ≥ jour de lecture) ; le jour est celui de l'horloge en Europe/Paris. Le dashboard, son API (`GET /api/v1/bu/projets`) et l'accueil du directeur (US-059) lisent les mêmes projets actifs.
+
+| Chiffre | Formule | Source | Seuil |
+|---|---|---|---|
+| Santé d'un projet (`Statut`) | santé calculée du dernier fait quotidien : rouge « Critique », orange « À surveiller », vert « Sous contrôle » ; jamais évaluée = « Non évaluée » (comptée à part, jamais verte par défaut) | `fait_quotidien_projet.sante_calculee` | — |
+| Répartition par santé (`RepartitionSante`) | nombre de projets actifs par santé | idem | — |
+| Atterrissage d'un projet | consommé + reste à faire (`Atterrissage`) ; `null` sans reste à faire saisi | `fait_quotidien_projet` | — |
+| Vendu d'un projet | Σ `lot.budget_jours` | `lot` | — |
+| Atterrissage total (`AtterrissageTotal`) | Σ atterrissages des projets dont l'atterrissage est calculable ; le vendu total ne somme que ces mêmes projets ; les autres sont comptés « sans reste à faire » | idem | — |
+| Dérive d'un projet | atterrissage − vendu, en % du vendu (`Derive`) ; `null` sans budget ou sans reste à faire | idem | orange 5 %, rouge 10 % (`derive_budget`) |
+| Dérive totale (`DeriveTotale`) | (Σ atterrissages − Σ vendus) ÷ Σ vendus des projets calculables, soit Σ atterrissages ÷ Σ vendus − 100 % ; `null` sans projet calculable | idem | idem |
+| Seuil du graphique | trait vertical à la valeur rouge de `derive_budget` (10 %) lue dans `seuil` (historisée, `valide_depuis`) | `seuil` | modifiable sans redéploiement |
+| Marge à terminaison agrégée | Σ des marges à terminaison en euros ÷ Σ des contrats, des projets où marge à terminaison et marge vendue sont calculables (`MargeATerminaison`) | `projet`, `temps`, `cout_profil` | — |
+| Marge vendue agrégée | Σ des marges vendues en euros ÷ Σ des contrats des mêmes projets (`MargeVendue`) | idem | — |
+| Point du nuage (`PointMargeDerive`) | abscisse = dérive du projet, ordonnée = sa marge à terminaison, un point par projet où les deux sont calculables | idem | zone de seuil : dérive rouge, marge sous la marge vendue agrégée |
+| Tendance « 8 semaines » | atterrissage à la fin de chacune des sept dernières semaines puis aujourd'hui (`TendancesAtterrissageHandler`) | `fait_quotidien_projet` | — |
+| Prochain jalon | premier jalon dont la date prévue est ≥ lundi de la semaine courante | `jalon` | — |
+
+Marge à terminaison, marge vendue, marge finale par projet et point du nuage passent par `MasquageCouts` (US-008) : masqués, aucune marge ni euro ne sort (tuile, colonne, nuage, total et tri). Un tri par marge devient un tri par dérive. Écran et API appliquent le même masquage.
+Le CA produit reste masqué pour l'administrateur (décision du PO, ci-dessus) ; ce dashboard n'en affiche pas.
+
+**Filtres des dashboards (US-058)** : Projets = santé, type, client, chef de projet ; Staffing = horizon, profil + client, type ; Finance = période, client, type + chef de projet ; sans mémorisation, dans l'adresse ; « Site » hors périmètre (donnée absente). Un filtre inconnu est refusé (422 côté API, 404 côté écran). Le type se limite à `forfait` et `regie`, seuls connus de l'import.
+
+### Staffing prévu et reste à faire (US-061)
+
+Formules de la fiche projet, codées pures dans `Projet/Domain` (`EcartStaffing`, `FinResultante`), en centièmes de jour sur l'horizon lu à partir de la semaine courante :
+
+| Chiffre | Formule |
+|---|---|
+| Écart avec le ferme | reste à faire − Σ jours fermes affectés ; positif = jours non couverts |
+| Écart avec le provisoire | reste à faire − Σ jours fermes − Σ jours provisoires |
+| Fin résultante | lundi de la semaine où le cumul (ferme + provisoire) atteint le reste à faire ; sinon « non couverte » et le manquant, jamais d'extrapolation |
+| Écart à la fin contractuelle | en semaines, fin résultante − fin prévue ; `null` si non couverte |
+
+### Règle « une seule source par chiffre » et cohérence accueil / dashboards (US-059)
+
+Un chiffre de l'accueil du directeur n'a jamais son propre calcul : l'accueil appelle le handler du dashboard, avec son filtre par défaut (aucun filtre), et la tuile renvoie vers ce dashboard. Un test d'intégration compare chaque ligne du tableau ci-dessous.
+
+| Chiffre de l'accueil | Dashboard | Handler | Filtre par défaut |
+|---|---|---|---|
+| Projets critiques, à surveiller, sous contrôle | Projets | `ConsulterDashboardProjetsHandler` | aucun |
+| Marge perdue à terminaison | Finance | `ConsulterFinanceHandler` (`margePerdueTotale`) | période 12 mois, aucun filtre |
+| Facturation en retard | Finance | `ConsulterFinanceHandler` (`retard`) | idem |
+| Intercontrat (semaine la plus exposée) | Staffing et ressources | `ConsulterRessourcesHandler` | horizon par défaut |
+| Chiffres de la BU (huit tuiles) | chiffres de la BU (ADR-009) | `ChiffresBuHandler` | — (déjà une source) |
+
+Les coûts masqués le sont sur les deux : ce qui est absent d'un dashboard l'est de l'accueil.
 
 ### Seuils et droits
 
