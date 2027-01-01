@@ -80,7 +80,7 @@ Fonctionnalité: Suivre au plus trois risques majeurs d'un projet
     Alors sur les risques, l'accès est refusé avec 403
     Quand sur les risques, j'appelle l'API pour déclarer un risque sur le projet "Beta"
     Alors sur les risques, l'accès est refusé avec 403
-    Quand sur les risques, j'appelle l'API pour clore le risque du projet "Alpha"
+    Quand sur les risques, j'appelle l'API pour clore le risque du projet "Beta"
     Alors sur les risques, l'accès est refusé avec 403
 
   @ecran @api

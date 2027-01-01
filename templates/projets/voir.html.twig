@@ -1,4 +1,4 @@
-{# Story: US-003, US-006, US-007, US-008, US-009, US-010, US-013, US-014, US-015, US-022, US-032, US-040 #}
+{# Story: US-003, US-006, US-007, US-008, US-009, US-010, US-013, US-014, US-015, US-022, US-032, US-040, US-060 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}{{ projet.nom }} · Pilotage de La Fabrique{% endblock %}
@@ -29,6 +29,9 @@
         {# Bloc 1 : les quatre indicateurs (US-040, ordre de la maquette fiche-projet). #}
         {{ component('FicheIndicateurs', {projetId: projet.id}) }}
         <p class="fiche__liens"><a class="bouton bouton--lien" href="{{ path('projet_reste_a_faire', {id: projet.id}) }}" data-sous-ecran="reste-a-faire">Saisir le reste à faire</a></p>
+
+        {# Risques majeurs (US-060) : au plus trois risques ouverts, leur action, leur responsable et leur échéance. #}
+        {{ component('DeclarationRisque', {projetId: projet.id}) }}
 
         {# Bloc 2 : atterrissage et staffing. #}
         <div class="fiche__rangee">

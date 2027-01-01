@@ -124,8 +124,9 @@ final class RisquesContext implements Context
     #[When('sur les risques, j\'appelle l\'API pour clore le risque du projet :nom')]
     public function jAppelleLApiPourClore(string $nom): void
     {
-        $id = $this->connexion->fetchOne('SELECT id FROM risque WHERE projet_id = :p LIMIT 1', ['p' => $this->projets[$nom] ?? '']);
-        Verifier::vrai(\is_string($id), 'Le projet porte un risque.');
+        $projet = $this->projets[$nom] ?? '';
+        $id = $this->connexion->fetchOne('SELECT id FROM risque WHERE projet_id = :p LIMIT 1', ['p' => $projet]);
+        $id = \is_string($id) ? $id : $this->base->ajouterRisque($projet, 'Risque de ' . $nom, '2027-02-26');
         $this->navigateur->appeler('POST', '/api/v1/projets/' . ($this->projets[$nom] ?? '') . '/risques/' . (\is_string($id) ? $id : '') . '/cloture', [], '{}');
     }
 
@@ -188,7 +189,7 @@ final class RisquesContext implements Context
     {
         $erreurs = $this->page()->filter('[data-risque-erreurs][tabindex="-1"][data-focus-erreurs-target=resume]');
         Verifier::egal(1, \count($erreurs), 'Résumé d\'erreurs focalisable.');
-        Verifier::vrai(str_contains($erreurs->text(), $message), 'Le résumé dit « ' . $message . ' » : ' . $erreurs->text());
+        Verifier::vrai(str_contains($erreurs->text(), $message), 'Le résumé dit « ' . $message . ' » : ' . $erreurs->html());
     }
 
     #[Then('sur les risques, le projet porte toujours :nombre risques ouverts')]
@@ -203,8 +204,10 @@ final class RisquesContext implements Context
         $resume = $this->page()->filter('[data-risque-erreurs][tabindex="-1"][data-focus-erreurs-target=resume]');
         Verifier::egal(1, \count($resume), 'Résumé d\'erreurs focalisable.');
         foreach ([$a, $b, $c, $d, $e] as $champ) {
-            $noeud = $this->page()->filter('#champ-risque-' . $champ);
-            Verifier::egal('true', $noeud->attr('aria-invalid'), 'Champ ' . $champ . ' invalide.');
+            // La gravité est un groupe de boutons radio : le message la désigne, aria-invalid ne s'applique pas à un groupe.
+            if ('gravite' !== $champ) {
+                Verifier::egal('true', $this->page()->filter('#champ-risque-' . $champ)->attr('aria-invalid'), 'Champ ' . $champ . ' invalide.');
+            }
             Verifier::vrai(\count($this->page()->filter('[data-risque-erreur-champ="' . $champ . '"]')) > 0, 'Message sur le champ ' . $champ . '.');
         }
     }
