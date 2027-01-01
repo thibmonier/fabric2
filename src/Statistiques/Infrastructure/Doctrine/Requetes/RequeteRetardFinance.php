@@ -13,7 +13,7 @@ use Doctrine\DBAL\Connection;
 final readonly class RequeteRetardFinance
 {
     private const string SQL = <<<'SQL'
-        SELECT p.nom AS projet, e.libelle, (:jour::date - e.date_prevue) AS jours, COUNT(*) OVER () AS echeances, SUM(e.montant) OVER ()::text AS montant
+        SELECT p.id::text AS projet_id, p.nom AS projet, e.libelle, (:jour::date - e.date_prevue) AS jours, COUNT(*) OVER () AS echeances, SUM(e.montant) OVER ()::text AS montant
         FROM echeance e
         JOIN projet p ON p.id = e.projet_id AND
         SQL . ' ' . FiltreProjets::SQL . <<<'SQL'

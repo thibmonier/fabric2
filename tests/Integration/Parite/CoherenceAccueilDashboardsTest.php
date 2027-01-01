@@ -14,6 +14,11 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
+/**
+ * @phpstan-type Accueil array{decisions: array{projetsCritiques: int}, margePerdue: array{euros: ?string}}
+ * @phpstan-type Finance array{margePerdueTotale: ?string, retard: array{echeances: int, montant: ?string, jours: int}}
+ * @phpstan-type Projets array{repartition: array{critiques: int}}
+ */
 // US-059 (TASK-448, ADR-012 « une seule source par chiffre ») : chaque chiffre de l'accueil du directeur est celui de son dashboard, même jeu de données, même filtre par défaut.
 final class CoherenceAccueilDashboardsTest extends WebTestCase
 {
@@ -42,8 +47,11 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
     public function testLesChiffresDeLAccueilSontCeuxDeLeurDashboard(): void
     {
         $this->session('dominique-dp');
+        /** @var Accueil $accueil */
         $accueil = $this->json('/api/v1/accueil');
+        /** @var Finance $finance */
         $finance = $this->json('/api/v1/bu/finance');
+        /** @var Projets $projets */
         $projets = $this->json('/api/v1/bu/projets');
 
         self::assertSame($projets['repartition']['critiques'], $accueil['decisions']['projetsCritiques'], 'Projets critiques.');
@@ -59,10 +67,12 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
     public function testUneEcheanceFactureeEnPlusChangeLAccueilEtLeDashboardFinanceDesMemesMontants(): void
     {
         $this->session('dominique-dp');
+        /** @var Finance $avant */
         $avant = $this->json('/api/v1/bu/finance');
         $connexion = self::getContainer()->get(Connection::class);
         $connexion->executeStatement("UPDATE echeance SET statut = 'facturee', date_facturation = :jour WHERE libelle = 'Jalon 1'", ['jour' => HorlogeFigee::jour()]);
 
+        /** @var Finance $apres */
         $apres = $this->json('/api/v1/bu/finance');
         $this->client->request('GET', '/accueil');
         $tuile = $this->client->getCrawler()->filter('[data-kpi=facturation-retard]')->text();
@@ -76,6 +86,7 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
     public function testLesCoutsMasquesLeSontSurLAccueilEtLeDashboardFinance(): void
     {
         $this->session('admin');
+        /** @var Finance $finance */
         $finance = $this->json('/api/v1/bu/finance');
 
         self::assertNull($finance['margePerdueTotale'], 'Masquée sur le dashboard.');
@@ -99,7 +110,7 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => $profil]);
     }
 
-    /** @return array<string, mixed> */
+    /** @return array<mixed> */
     private function json(string $chemin): array
     {
         $this->client->request('GET', $chemin, server: ['HTTP_ACCEPT' => 'application/json']);

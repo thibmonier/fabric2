@@ -70,11 +70,16 @@ final readonly class DbalFinanceLecture implements FinanceLecture
         return new DonneesFinance(
             array_map(static fn(Periode $p, int $rang): MoisFinance => self::mois($p, $produit[$rang] ?? [], $echeancier[$rang] ?? null), $periodes, array_keys($periodes)),
             array_map(self::projet(...), $this->projets->lire($filtres, $filtres->periode->debut($jour), $jour)),
-            self::retard($this->retard->lire($filtres, $jour)),
+            self::versRetard($this->retard->lire($filtres, $jour)),
             $this->personnes->lire($filtres, $jour),
             self::aEmettre($this->aEmettre->lire($filtres, $jour)),
             array_map(static fn(array $l): MontantClient => new MontantClient(self::texte($l['nom']), Valeurs::exiger($l['montant'])), $this->poids->lire($filtres->type, $filtres->chefProjet, $jour)),
         );
+    }
+
+    public function retard(FiltresFinance $filtres, \DateTimeImmutable $aujourdhui): RetardFacturation
+    {
+        return self::versRetard($this->retard->lire($filtres, $aujourdhui));
     }
 
     public function chefsDeProjet(): array
@@ -141,13 +146,13 @@ final readonly class DbalFinanceLecture implements FinanceLecture
     }
 
     /** @param array<string, mixed>|false $ligne */
-    private static function retard(array|false $ligne): RetardFacturation
+    private static function versRetard(array|false $ligne): RetardFacturation
     {
         if (false === $ligne) {
             return new RetardFacturation(0, null, null, null, 0);
         }
 
-        return new RetardFacturation(Valeurs::entier($ligne['echeances']), Valeurs::exiger($ligne['montant']), self::texte($ligne['projet']), self::texte($ligne['libelle']), Valeurs::entier($ligne['jours']));
+        return new RetardFacturation(Valeurs::entier($ligne['echeances']), Valeurs::exiger($ligne['montant']), self::texte($ligne['projet']), self::texte($ligne['libelle']), Valeurs::entier($ligne['jours']), self::texte($ligne['projet_id']));
     }
 
     private static function texte(mixed $valeur): string

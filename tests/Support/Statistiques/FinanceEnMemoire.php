@@ -8,6 +8,7 @@ use App\Statistiques\Domain\ClientFinance;
 use App\Statistiques\Domain\DonneesFinance;
 use App\Statistiques\Domain\FiltresFinance;
 use App\Statistiques\Domain\FinanceLecture;
+use App\Statistiques\Domain\RetardFacturation;
 
 /** Lecture de la finance déclarée par le test : les mêmes données quels que soient les filtres, qui sont retenus pour être vérifiés. */
 final class FinanceEnMemoire implements FinanceLecture
@@ -24,6 +25,14 @@ final class FinanceEnMemoire implements FinanceLecture
         $this->dernierJour = $aujourdhui;
 
         return $this->donnees;
+    }
+
+    public function retard(FiltresFinance $filtres, \DateTimeImmutable $aujourdhui): RetardFacturation
+    {
+        $this->derniersFiltres = $filtres;
+        $this->dernierJour = $aujourdhui;
+
+        return $this->donnees->retard;
     }
 
     public function chefsDeProjet(): array

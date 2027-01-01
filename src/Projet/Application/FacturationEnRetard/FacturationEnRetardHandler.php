@@ -2,40 +2,33 @@
 
 declare(strict_types=1);
 
-// Story: US-039
+// Story: US-039, US-059
 
 namespace App\Projet\Application\FacturationEnRetard;
 
-use App\Projet\Application\Echeancier\Cents;
-use App\Projet\Domain\EcheanceEnRetard;
-use App\Projet\Domain\EcheanceRepository;
+use App\Projet\Domain\NiveauAlerte;
+use App\Projet\Domain\SeuilsRepository;
 use App\Shared\Domain\Horloge;
+use App\Statistiques\Domain\FiltresFinance;
+use App\Statistiques\Domain\FinanceLecture;
 
 /**
- * Ce qui reste à facturer au-delà de la date prévue, pour l'accueil du directeur : seul son accueil l'appelle.
- * Le retard se calcule comme à l'échéancier (Echeance::retardJours), l'heure vient de l'Horloge ; le niveau est celui de l'alerte ouverte.
+ * Ce qui reste à facturer au-delà de la date prévue, pour l'accueil du directeur : le chiffre est celui du dashboard Finance (même lecture, filtre par défaut),
+ * ADR-012 « une seule source par chiffre ». Le niveau vient des seuils d'échéance (orange puis rouge), comme l'alerte qu'il annonce.
  */
 final readonly class FacturationEnRetardHandler
 {
-    public function __construct(private EcheanceRepository $echeances, private Horloge $horloge) {}
+    public function __construct(private FinanceLecture $finance, private SeuilsRepository $seuils, private Horloge $horloge) {}
 
     public function __invoke(): FacturationEnRetard
     {
-        $maintenant = $this->horloge->maintenant();
-        $retards = $this->echeances->enRetardAvecAlerte();
-        if ([] === $retards) {
+        $jour = new \DateTimeImmutable($this->horloge->maintenant()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
+        $retard = $this->finance->retard(FiltresFinance::depuis(null, null, null), $jour);
+        if (0 === $retard->echeances || null === $retard->projetId) {
             return new FacturationEnRetard(0, null, null);
         }
+        $niveau = $retard->jours >= $this->seuils->echeanceNonFacturee()->rougeJours ? NiveauAlerte::Rouge : NiveauAlerte::Orange;
 
-        $plusAncienne = array_reduce(
-            $retards,
-            static fn(?EcheanceEnRetard $retenue, EcheanceEnRetard $e): EcheanceEnRetard => null === $retenue || $e->echeance->retardJours($maintenant) > $retenue->echeance->retardJours($maintenant) ? $e : $retenue,
-        );
-
-        return new FacturationEnRetard(
-            \count($retards),
-            Cents::somme(array_map(static fn(EcheanceEnRetard $e): string => $e->echeance->montant, $retards)),
-            new PlusAncienneEcheance($plusAncienne->echeance->projetId, $plusAncienne->projetNom, $plusAncienne->echeance->libelle, $plusAncienne->echeance->retardJours($maintenant), $plusAncienne->niveau),
-        );
+        return new FacturationEnRetard($retard->echeances, $retard->montant?->enTexte(), new PlusAncienneEcheance($retard->projetId, (string) $retard->projet, (string) $retard->libelle, $retard->jours, $niveau));
     }
 }
