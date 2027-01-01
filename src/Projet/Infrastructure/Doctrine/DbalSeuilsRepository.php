@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Projet\Infrastructure\Doctrine;
 
+use App\Projet\Domain\Besoin;
 use App\Projet\Domain\Centiemes;
 use App\Projet\Domain\NiveauAlerte;
 use App\Projet\Domain\RegleEcheanceNonFacturee;
@@ -23,6 +24,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag('app.table_dbal', ['table' => 'seuil'])]
 final readonly class DbalSeuilsRepository implements SeuilsRepository
 {
+    private const string REGLE_PLAFOND_BESOINS = 'besoins_par_projet';
+
     public function __construct(private Connection $connexion, private Horloge $horloge) {}
 
     public function echeanceNonFacturee(): SeuilsEcheance
@@ -41,6 +44,11 @@ final readonly class DbalSeuilsRepository implements SeuilsRepository
         }
 
         return new SeuilsAlertes($reglages);
+    }
+
+    public function plafondBesoins(): int
+    {
+        return intdiv($this->enVigueur()[self::REGLE_PLAFOND_BESOINS]['cible'] ?? Besoin::PLAFOND_PAR_DEFAUT * 100, 100);
     }
 
     /** @return array<string, array<string, int>> centièmes par règle puis niveau */
