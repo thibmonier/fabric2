@@ -7,7 +7,7 @@ namespace App\Tests\Unit\Projet\Application;
 use App\Projet\Application\ListerProjets\ProjetListe;
 use App\Projet\Application\MargePerdue\MargePerdueHandler;
 use App\Projet\Domain\ProjetConsomme;
-use App\Projet\Domain\StatutCalcule;
+use App\Projet\Domain\Statut;
 use App\Statistiques\Application\EcartMargeIndicateur;
 use App\Statistiques\Application\IndicateurCalcule;
 use App\Statistiques\Application\IndicateursProjet;
@@ -19,10 +19,10 @@ final class MargePerdueHandlerTest extends TestCase
     public function testLaMargePerdueCumuleLEcartEnEurosDesProjetsCritiques(): void
     {
         $perdue = (new MargePerdueHandler())([
-            $this->ligne('a', StatutCalcule::Rouge, '100000.00', '35.00', '25.00'),
-            $this->ligne('b', StatutCalcule::Rouge, '200000.00', '30.00', '28.50'),
-            $this->ligne('c', StatutCalcule::Orange, '100000.00', '30.00', '10.00'),
-            $this->ligne('d', StatutCalcule::Vert, '100000.00', '30.00', '10.00'),
+            $this->ligne('a', Statut::Rouge, '100000.00', '35.00', '25.00'),
+            $this->ligne('b', Statut::Rouge, '200000.00', '30.00', '28.50'),
+            $this->ligne('c', Statut::Orange, '100000.00', '30.00', '10.00'),
+            $this->ligne('d', Statut::Vert, '100000.00', '30.00', '10.00'),
         ]);
 
         self::assertSame('13000.00', $perdue->euros);
@@ -33,9 +33,9 @@ final class MargePerdueHandlerTest extends TestCase
     public function testUnProjetCritiqueSansMargeCalculableOuMasqueeEstExcluEtCompte(): void
     {
         $perdue = (new MargePerdueHandler())([
-            $this->ligne('a', StatutCalcule::Rouge, '100000.00', '35.00', '25.00'),
-            $this->ligne('b', StatutCalcule::Rouge, '100000.00', '35.00', null),
-            $this->ligne('c', StatutCalcule::Rouge, null, '35.00', '25.00'),
+            $this->ligne('a', Statut::Rouge, '100000.00', '35.00', '25.00'),
+            $this->ligne('b', Statut::Rouge, '100000.00', '35.00', null),
+            $this->ligne('c', Statut::Rouge, null, '35.00', '25.00'),
         ]);
 
         self::assertSame('10000.00', $perdue->euros);
@@ -44,17 +44,17 @@ final class MargePerdueHandlerTest extends TestCase
 
     public function testSansProjetCritiqueCalculableRienNEstChiffre(): void
     {
-        self::assertNull((new MargePerdueHandler())([$this->ligne('a', StatutCalcule::Vert, '100000.00', '35.00', '25.00')])->euros);
-        self::assertNull((new MargePerdueHandler())([$this->ligne('a', StatutCalcule::Rouge, '100000.00', '35.00', null)])->euros);
+        self::assertNull((new MargePerdueHandler())([$this->ligne('a', Statut::Vert, '100000.00', '35.00', '25.00')])->euros);
+        self::assertNull((new MargePerdueHandler())([$this->ligne('a', Statut::Rouge, '100000.00', '35.00', null)])->euros);
         self::assertNull((new MargePerdueHandler())([])->euros);
     }
 
     public function testUneMargeATerminaisonSuperieureALaMargeVendueNEstPasUnePerte(): void
     {
-        self::assertSame('0.00', (new MargePerdueHandler())([$this->ligne('a', StatutCalcule::Rouge, '100000.00', '30.00', '40.00')])->euros);
+        self::assertSame('0.00', (new MargePerdueHandler())([$this->ligne('a', Statut::Rouge, '100000.00', '30.00', '40.00')])->euros);
     }
 
-    private function ligne(string $id, StatutCalcule $sante, ?string $montant, ?string $vendue, ?string $terminaison): ProjetListe
+    private function ligne(string $id, Statut $sante, ?string $montant, ?string $vendue, ?string $terminaison): ProjetListe
     {
         $indicateurs = new IndicateursProjet(
             $id,

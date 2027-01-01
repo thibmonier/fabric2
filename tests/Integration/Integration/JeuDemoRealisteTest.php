@@ -11,7 +11,9 @@ use App\Statistiques\Domain\NiveauCible;
 use App\Statistiques\Domain\NiveauIntercontrat;
 use App\Statistiques\Infrastructure\Doctrine\DbalChiffresBuLecture;
 use App\Statistiques\Infrastructure\Doctrine\DbalCiblesBuRepository;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Integration\HorlogeFixe;
+use App\Tests\Support\Statistiques\IndicateursStandard;
 use App\Tests\Support\Statistiques\MasquageEnMemoire;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -30,8 +32,16 @@ final class JeuDemoRealisteTest extends KernelTestCase
 
     private Connection $connexion;
 
+    protected function tearDown(): void
+    {
+        HorlogeFigee::degeler();
+        parent::tearDown();
+    }
+
     protected function setUp(): void
     {
+        // Mi-mois et en semaine : le 1er du mois le TACE du mois courant n'a pas encore de temps (« non disponible », voulu).
+        HorlogeFigee::figer('2026-12-16T10:00:00+01:00');
         self::bootKernel();
         $application = new Application(self::$kernel ?? throw new \LogicException('Noyau absent.'));
         $application->setAutoExit(false);
@@ -42,7 +52,7 @@ final class JeuDemoRealisteTest extends KernelTestCase
 
     public function testLesChiffresDeLaBuMontrentUnChiffreSousLaCibleEtUnChiffreNonDisponible(): void
     {
-        $chiffres = (new ChiffresBuHandler(new DbalChiffresBuLecture($this->connexion), new DbalCiblesBuRepository($this->connexion), new MasquageEnMemoire(Role::Directeur), new HorlogeFixe(new \DateTimeImmutable())))();
+        $chiffres = (new ChiffresBuHandler(new DbalChiffresBuLecture($this->connexion), new DbalCiblesBuRepository($this->connexion), new MasquageEnMemoire(Role::Directeur), new HorlogeFixe(HorlogeFigee::instant()), IndicateursStandard::registre()))();
         $parCode = array_column(array_map(static fn($c): array => ['code' => $c->code, 'chiffre' => $c], $chiffres->chiffres), 'chiffre', 'code');
 
         self::assertSame(NiveauCible::SousLaCible, $parCode['tace']->niveau, 'Le TACE du mois est sous la cible de 85 %.');
@@ -81,18 +91,22 @@ final class JeuDemoRealisteTest extends KernelTestCase
         self::assertSame(1, $compte($camille, 'rouge'), 'Camille : un projet critique.');
         self::assertGreaterThanOrEqual(1, $compte($camille, 'orange'), 'Camille : au moins un projet à surveiller.');
         self::assertLessThanOrEqual(2, $compte($camille, 'orange'), 'Camille : deux projets à surveiller au plus.');
-        self::assertGreaterThanOrEqual(1, $compte($camille, 'vert'), 'Camille : un projet sous contrôle.');
+        // US-042 : Camille n'a plus de point cette semaine (démonstration du formulaire vide) ; à partir du jeudi l'alerte « point manquant » passe son projet
+        // sans autre alerte à surveiller. Un projet sous contrôle n'est donc attendu que du lundi au mercredi.
+        $jeudiOuApres = (int) (HorlogeFigee::relatif('now'))->format('N') >= 4;
+        self::assertGreaterThanOrEqual($jeudiOuApres ? 0 : 1, $compte($camille, 'vert'), 'Camille : un projet sous contrôle.');
         self::assertGreaterThanOrEqual(2, $compte($tous, 'rouge'), 'Directeur : deux à trois projets critiques.');
         self::assertLessThanOrEqual(3, $compte($tous, 'rouge'), 'Directeur : deux à trois projets critiques.');
         self::assertGreaterThanOrEqual(2, $compte($tous, 'orange'), 'Directeur : quelques projets à surveiller.');
-        self::assertGreaterThanOrEqual($compte($tous, 'rouge') + $compte($tous, 'orange'), $compte($tous, 'vert'), 'Directeur : au moins la moitié des projets est verte.');
+        // Même raison que pour Camille : jusqu'à deux projets sans point (alerte du jeudi) glissent du vert à l'orange, soit presque la moitié verte.
+        self::assertGreaterThanOrEqual($compte($tous, 'rouge') + $compte($tous, 'orange') - ($jeudiOuApres ? 2 : 0), $compte($tous, 'vert'), 'Directeur : au moins la moitié des projets est verte.');
     }
 
     public function testLesCourbesOntHuitSemainesDHistoriqueDeTempsDeResteAFaireEtDeFaits(): void
     {
         $semaines = $this->connexion->fetchOne("SELECT MIN(n) FROM (SELECT COUNT(DISTINCT date_trunc('week', jour)) AS n FROM temps GROUP BY projet_id) t");
         self::assertGreaterThanOrEqual(10, $semaines, 'Chaque projet a du temps sur au moins dix semaines.');
-        self::assertSame(0, $this->connexion->fetchOne('SELECT COUNT(*) FROM temps WHERE jour > CURRENT_DATE'), 'Aucun temps dans le futur.');
+        self::assertSame(0, $this->connexion->fetchOne('SELECT COUNT(*) FROM temps WHERE jour > :jour', ['jour' => HorlogeFigee::jour()]), 'Aucun temps dans le futur.');
         $saisies = $this->connexion->fetchOne("SELECT MIN(n) FROM (SELECT COUNT(DISTINCT date_trunc('week', r.saisi_le)) AS n FROM reste_a_faire r JOIN lot l ON l.id = r.lot_id GROUP BY l.projet_id) t");
         self::assertGreaterThanOrEqual(8, $saisies, 'Le reste à faire est saisi chaque semaine.');
         $jours = $this->connexion->fetchOne('SELECT MIN(n) FROM (SELECT COUNT(DISTINCT jour) AS n FROM fait_quotidien_projet GROUP BY projet_id) t');
@@ -102,9 +116,9 @@ final class JeuDemoRealisteTest extends KernelTestCase
 
     public function testLesJalonsEtLesEcheancesRacontentUnCalendrierVivant(): void
     {
-        self::assertSame(12, $this->connexion->fetchOne('SELECT COUNT(DISTINCT projet_id) FROM jalon WHERE date_prevue > CURRENT_DATE'), 'Chaque projet a un prochain jalon.');
+        self::assertSame(12, $this->connexion->fetchOne('SELECT COUNT(DISTINCT projet_id) FROM jalon WHERE date_prevue > :jour', ['jour' => HorlogeFigee::jour()]), 'Chaque projet a un prochain jalon.');
         self::assertGreaterThanOrEqual(3, $this->connexion->fetchOne("SELECT COUNT(*) FROM echeance WHERE statut IN ('facturee', 'encaissee')"));
-        $enRetard = $this->connexion->fetchOne("SELECT COUNT(*) FROM echeance WHERE statut = 'a_facturer' AND date_prevue < CURRENT_DATE");
+        $enRetard = $this->connexion->fetchOne("SELECT COUNT(*) FROM echeance WHERE statut = 'a_facturer' AND date_prevue < :jour", ['jour' => HorlogeFigee::jour()]);
         self::assertGreaterThanOrEqual(1, $enRetard);
         self::assertLessThanOrEqual(2, $enRetard);
     }

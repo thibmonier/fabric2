@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Projet;
 use App\Projet\Domain\Note;
 use App\Projet\Domain\NoteRepository;
 use App\Projet\Domain\TypeNote;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\DriverException;
@@ -83,7 +84,7 @@ final class DbalNoteRepositoryTest extends KernelTestCase
         $this->ajouter(TypeNote::Note, 'Constat', '2026-12-28T09:00:00+01:00');
         $this->ajouter(TypeNote::Action, 'Livrer', '2026-12-28T10:00:00+01:00');
         $this->ajouter(TypeNote::Action, 'Relire', '2026-12-28T11:00:00+01:00');
-        $this->notes()->ajouter(new Note($this->notes()->identifiantSuivant(), $autre, TypeNote::Decision, 'Ailleurs', 'alex-cp', new \DateTimeImmutable()));
+        $this->notes()->ajouter(new Note($this->notes()->identifiantSuivant(), $autre, TypeNote::Decision, 'Ailleurs', 'alex-cp', HorlogeFigee::instant()));
 
         $actions = $this->notes()->fil($this->projet, null, TypeNote::Action);
 

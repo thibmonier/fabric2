@@ -4,22 +4,27 @@ declare(strict_types=1);
 
 namespace App\Shared\Presentation\Web\Coque;
 
+use App\Shared\Application\PointHebdoAOuvrir;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
 // Barre latérale (maquettes accueil-chef-de-projet, accueil-directeur) : les entrées suivent les droits, pas le rôle.
-// Staffing et ressources, Finance (maquette du directeur) : écrans non livrés, donc aucune entrée (pas de lien mort).
+// Staffing et ressources (US-046) et Finance (US-048) : directeur et administrateur, chacun selon son droit.
 #[AsTwigComponent('Coque:Menu', template: 'components/Coque/Menu.html.twig')]
 final class Menu
 {
     /**
      * [libellé, route, icône, droit requis (null : tous), routes qui activent l'entrée, réservée au profil sans DECISIONS_VOIR (le chef de projet), route d'un projet].
-     * Une entrée « de projet » ouvre le dernier projet consulté, la liste des projets à défaut.
+     * Une entrée « de projet » ouvre le dernier projet consulté, la liste des projets à défaut ; « Point hebdomadaire » ouvre le projet à faire
+     * (US-042) ; sans aucun projet dans le périmètre, la liste des projets reste la seule page utile (état vide).
      */
     private const array PRINCIPALES = [
         ['Accueil', 'accueil', 'accueil', null, ['accueil'], false, false],
         ['Projets', 'projets', 'projets', 'PROJETS_LISTER', ['projets'], false, false],
+        ['Staffing et ressources', 'staffing_ressources', 'staffing', 'BU_VOIR_STAFFING', ['staffing_ressources'], false, false],
+        ['Finance', 'finance', 'finance', 'BU_VOIR_FINANCE', ['finance'], false, false],
         ['Fiche projet', 'projet_voir', 'fiche', 'PROJETS_LISTER', ['projet_voir', 'projet_historique'], true, true],
+        ['Staffing', 'projet_staffing', 'staffing', 'PROJETS_LISTER', ['projet_staffing'], true, true],
         ['Point hebdomadaire', 'projet_point_hebdo', 'point', 'PROJETS_LISTER', ['projet_point_hebdo'], true, true],
     ];
 
@@ -30,7 +35,7 @@ final class Menu
 
     public string $routeCourante = '';
 
-    public function __construct(private readonly AuthorizationCheckerInterface $droits, private readonly DernierProjetConsulte $dernierProjet) {}
+    public function __construct(private readonly AuthorizationCheckerInterface $droits, private readonly DernierProjetConsulte $dernierProjet, private readonly PointHebdoAOuvrir $pointAOuvrir) {}
 
     /** @return list<EntreeMenu> */
     public function entrees(): array
@@ -56,10 +61,21 @@ final class Menu
             if ((null !== $droit && !$this->droits->isGranted($droit)) || ($chefDeProjetSeul && $this->droits->isGranted('DECISIONS_VOIR'))) {
                 continue;
             }
-            $projet = $deProjet ? $this->dernierProjet->identifiant() : null;
+            $projet = $deProjet ? $this->projetDe($route) : null;
             $entrees[] = new EntreeMenu($libelle, null === $projet && $deProjet ? 'projets' : $route, $icone, \in_array($this->routeCourante, $routesActives, true), null === $projet ? [] : ['id' => $projet]);
         }
 
         return $entrees;
+    }
+
+    /** Sur l'écran d'un point, l'entrée reste sur ce projet ; ailleurs le point à faire est cherché (aucune requête de plus quand il n'est pas affiché). */
+    private function projetDe(string $route): ?string
+    {
+        $dernier = $this->dernierProjet->identifiant();
+        if ('projet_point_hebdo' !== $route || ('projet_point_hebdo' === $this->routeCourante && null !== $dernier)) {
+            return $dernier;
+        }
+
+        return $this->pointAOuvrir->projetId() ?? $dernier;
     }
 }

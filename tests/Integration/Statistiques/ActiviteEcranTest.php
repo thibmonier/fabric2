@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Statistiques;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -64,7 +65,8 @@ final class ActiviteEcranTest extends WebTestCase
         $this->ouvrir('dominique-dp');
 
         $kpi = $this->texte('[data-kpi=intercontrat]');
-        self::assertStringContainsString('Intercontrat en S', $kpi);
+        // Audit UX S7 n° 6 : le libellé dit la grandeur (la semaine la plus exposée), pas seulement le nom.
+        self::assertMatchesRegularExpression('/Intercontrat, semaine la plus exposée \(S\d+\)/', $kpi);
         self::assertStringContainsString('100,0 %', $kpi);
         self::assertStringContainsString('8 personnes sans mission', $kpi);
         self::assertStringContainsString('Critique', $kpi);
@@ -164,6 +166,6 @@ final class ActiviteEcranTest extends WebTestCase
 
     private static function lundi(int $decalage): string
     {
-        return (new \DateTimeImmutable('monday this week'))->modify(\sprintf('+%d weeks', $decalage))->format('Y-m-d');
+        return (HorlogeFigee::relatif('monday this week'))->modify(\sprintf('+%d weeks', $decalage))->format('Y-m-d');
     }
 }

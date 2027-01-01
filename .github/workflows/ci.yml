@@ -74,7 +74,7 @@ jobs:
         run: |
           docker compose run --rm --no-deps web composer validate --strict
           docker compose run --rm --no-deps web php bin/console lint:container
-          docker compose run --rm --no-deps web php bin/console lint:yaml config
+          docker compose run --rm --no-deps web php bin/console lint:yaml config --parse-tags
           docker compose run --rm --no-deps web php bin/console lint:twig templates
 
       - name: PHP-CS-Fixer (PER-CS 3.0)
@@ -95,6 +95,10 @@ jobs:
       # 4 processus : une base de test par processus (app_test1 à app_test4, créées et migrées par test:prepare).
       - name: PHPUnit parallèle avec couverture (seuil 80 %)
         run: docker compose run --rm web composer test:cov
+
+      # Budgets de durée des lectures (groupe performance), mesurés sans couverture : pcov fausse les durées.
+      - name: PHPUnit performance sans couverture
+        run: docker compose run --rm web composer test:perf
 
       # Les bases test:prepare sont déjà prêtes : Behat se répartit sur les mêmes quatre processus.
       - name: Behat parallèle

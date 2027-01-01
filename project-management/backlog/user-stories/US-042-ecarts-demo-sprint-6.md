@@ -27,6 +27,7 @@
 ## Écarts admis avec la maquette
 
 - Aucune maquette à produire : l'écart est entre l'application et des maquettes déjà validées.
+- CA-4 : le formulaire n'a pas de point publié cette semaine, mais sa synthèse reste préremplie de celle de la semaine précédente (comportement de US-011, voulu) ; « vide » s'entend « aucun point de la semaine ».
 - Le lien du menu n'a pas de maquette propre : la maquette `point-hebdomadaire.html` montre l'entrée « Point hebdomadaire » active, sans dire vers quel projet elle mène (réponse par défaut : le premier projet dont le point de la semaine est à faire).
 
 ## Critères d'Acceptation
@@ -75,3 +76,8 @@ THEN le formulaire est vide et le bouton « Proposer une synthèse » s'affiche
 ## Notes techniques
 
 Écarts constatés sur demo (31/12/2026), consignés dans `sprint-6-bu_et_p1/sprint-review.md`. Aucun changement de schéma.
+
+## Réalisation (sprint 7)
+
+- Décision du PO (sprint-goal) : lien du menu = premier projet du chef de projet sans point cette semaine (ordre du nom), sinon le premier projet, dont l'écran montre l'historique avec la semaine en cours en tête ; sans projet, l'entrée disparaît (pas de lien mort). Sur l'écran d'un point, l'entrée garde le projet ouvert.
+- Effet sur le jeu fictif : PRJ-003 (critique, analysé avec ses options) n'a plus de point cette semaine ; il reste critique, mais sans analyse du chef de projet pour la décision du directeur.

@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Projet;
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
 use App\Projet\Application\Echeancier\RecalculerEcheancesHandler;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use App\Tests\Support\Projet\CasMarges;
 use Doctrine\DBAL\Connection;
@@ -207,7 +208,7 @@ final class EcheancierApiTest extends WebTestCase
 
     private static function jour(string $decalage): string
     {
-        return (new \DateTimeImmutable('today ' . $decalage))->format('Y-m-d');
+        return (HorlogeFigee::relatif('today ' . $decalage))->format('Y-m-d');
     }
 
     private function ouvrirSession(string $profil): void

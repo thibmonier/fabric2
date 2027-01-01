@@ -8,6 +8,7 @@ use App\Integration\Infrastructure\Fixtures\JeuFictifFixtures;
 use App\Integration\Infrastructure\Fixtures\PointsHebdoFixtures;
 use App\Integration\Infrastructure\Fixtures\SourcesFixtures;
 use App\Projet\Infrastructure\Fixtures\AlertesFixtures;
+use App\Tests\Support\HorlogeFigee;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -46,7 +47,7 @@ final class AlertesFixturesTest extends KernelTestCase
         $conteneur->get(PointsHebdoFixtures::class)->load($manager);
         $conteneur->get(AlertesFixtures::class)->load($manager);
         $connexion = $conteneur->get(Connection::class);
-        $lundi = (new \DateTimeImmutable('monday this week', new \DateTimeZone('Europe/Paris')))->format('Y-m-d');
+        $lundi = (HorlogeFigee::relatif('monday this week'))->format('Y-m-d');
         $derniere = '(SELECT sante_calculee FROM fait_quotidien_projet q WHERE q.projet_id = p.id ORDER BY q.jour DESC LIMIT 1)';
 
         self::assertGreaterThanOrEqual(1, $connexion->fetchOne("SELECT COUNT(*) FROM projet p WHERE $derniere = 'rouge'"), 'Au moins un projet critique.');

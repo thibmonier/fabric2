@@ -50,7 +50,7 @@ final readonly class MargesProjet
 
         return new self(
             $vendueCalculee,
-            new IndicateurCalcule(MargeATerminaison::FORMULE, $termes, $terminaison?->enTexte()),
+            new IndicateurCalcule(MargeATerminaison::FORMULE, $termes, $terminaison?->enTexte(), null, MargeATerminaison::montant($montant, $cout->euros, $coutRaf, $achats)?->enTexte()),
             self::ecart(EcartMarge::entre($vendue, $terminaison, $seuilEcart)),
         );
     }

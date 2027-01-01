@@ -14,8 +14,9 @@ parameters:
     env(IA_MODELE): 'claude-opus-5-6'
     env(ANTHROPIC_API_KEY): ''
 
-    # US-024 : import Float. Sans FLOAT_API_TOKEN, l'adaptateur simulé est utilisé ; FLOAT_API_CONTACT (e-mail) identifie l'application auprès de Float.
+    # US-024 : import Float. Le client réel exige FLOAT_API_TOKEN et FLOAT_ACTIF=1 (US-043) ; sinon l'adaptateur simulé est utilisé ; FLOAT_API_CONTACT (e-mail) identifie l'application auprès de Float.
     env(FLOAT_API_TOKEN): ''
+    env(FLOAT_ACTIF): ''
     env(FLOAT_API_CONTACT): ''
 
 services:
@@ -30,6 +31,17 @@ services:
     # Seul reste ici le port dont l'implémentation est dans l'Application, qui ne dépend pas de Symfony.
     App\Projet\Domain\ChiffresProjet: '@App\Projet\Application\PointHebdoNouveau\ChiffresViaIndicateurs'
     App\Projet\Domain\StatutCalculeProjets: '@App\Projet\Application\EvaluerRegles\EvaluationProjet'
+    # US-042 : le menu (Shared) demande le projet du point hebdomadaire à faire à l'Application de Projet.
+    App\Shared\Application\PointHebdoAOuvrir: '@App\Projet\Application\PointHebdoAOuvrir\PointHebdoAOuvrirHandler'
+
+    # Balises automatiques par interface (une seule clé `_instanceof` par fichier) :
+    # US-043 : les sondes de connecteurs (lecture seule) sont toutes passées à app:verifier-connecteurs ;
+    # US-049 : toute classe qui implémente Indicateur est un indicateur de la BU ; le registre les reçoit par la balise, sans qu'on les liste.
+    _instanceof:
+        App\Shared\Domain\SondeConnecteur:
+            tags: ['app.sonde_connecteur']
+        App\Statistiques\Application\ChiffresBu\Indicateur:
+            tags: ['app.indicateur_bu']
 
     # Un seul adaptateur de synthèse : réel si la clé existe, simulé sinon (IAG-08).
     App\Projet\Domain\Ia\AssistantRedaction:
@@ -46,6 +58,11 @@ services:
         exclude:
             - '../src/Kernel.php'
             - '../src/*/Domain/'
+
+
+    App\Statistiques\Application\ChiffresBu\RegistreIndicateurs:
+        arguments:
+            $indicateurs: !tagged_iterator app.indicateur_bu
 
     # Le Domain n'est pas autowiré : ses services sans dépendance se déclarent à la main.
     App\Integration\Domain\ValidateurLigne: ~
@@ -69,7 +86,8 @@ services:
         arguments:
             $client: '@float.client'
 
-    # Handler Messenger déclaré ici pour garder l'Application sans dépendance à Symfony.
+    # Convention Messenger : un handler de la couche Application se déclare ici (tag), pour la garder sans dépendance à Symfony ;
+    # un handler d'Infrastructure (ex. Scheduler) peut porter #[AsMessageHandler].
     App\Integration\Application\ImporterLotHandler:
         tags: [messenger.message_handler]
     App\Projet\Application\EvaluerRegles\RecalculerProjetMessageHandler:

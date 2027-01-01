@@ -51,6 +51,7 @@ final class JeuFictifFixtures extends Fixture implements DependentFixtureInterfa
         private readonly Connection $connexion,
         private readonly HistoriqueResteAFaire $restesAFaire,
         private readonly JalonsDemo $jalons,
+        private readonly BesoinsDemo $besoins,
         private readonly string $dossier,
     ) {}
 
@@ -77,6 +78,7 @@ final class JeuFictifFixtures extends Fixture implements DependentFixtureInterfa
         }
         0 === $this->connexion->fetchOne('SELECT COUNT(*) FROM reste_a_faire') && $this->restesAFaire->saisir($this->horloge->maintenant());
         0 === $this->connexion->fetchOne('SELECT COUNT(*) FROM jalon') && $this->jalons->poser($this->horloge->maintenant());
+        0 === $this->connexion->fetchOne('SELECT COUNT(*) FROM besoin') && $this->besoins->poser($this->horloge->maintenant());
     }
 
     private function copier(string $nom): string

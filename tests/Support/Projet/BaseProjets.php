@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Projet;
 
+use App\Tests\Support\HorlogeFigee;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Uid\Uuid;
 
@@ -17,15 +18,15 @@ final class BaseProjets
 
     public function __construct(private readonly Connection $connexion) {}
 
-    public function creerProjet(string $chefProjetCode = 'camille-cp', ?string $montantContrat = null, ?string $budgetJoursRevise = null, ?string $coutPrevu = null, ?string $achats = null): string
+    public function creerProjet(string $chefProjetCode = 'camille-cp', ?string $montantContrat = null, ?string $budgetJoursRevise = null, ?string $coutPrevu = null, ?string $achats = null, ?string $clientId = null, string $type = 'forfait'): string
     {
         $id = Uuid::v7()->toRfc4122();
         $this->connexion->insert('projet', [
             'id' => $id,
-            'client_id' => $this->client(),
+            'client_id' => $clientId ?? $this->client(),
             'code' => 'PRJ-' . ++$this->sequence,
             'nom' => 'Projet ' . $this->sequence,
-            'type' => 'forfait',
+            'type' => $type,
             'chef_projet_code' => $chefProjetCode,
             'montant_contrat' => $montantContrat,
             'budget_jours_revise' => $budgetJoursRevise,
@@ -34,6 +35,15 @@ final class BaseProjets
             'source_id' => $this->source(),
             'cle_source' => 'P' . $this->sequence,
         ]);
+
+        return $id;
+    }
+
+    /** Un client de plus que celui des projets par défaut (filtre « client » de l'écran Finance). */
+    public function creerClient(string $nom): string
+    {
+        $id = Uuid::v7()->toRfc4122();
+        $this->connexion->insert('client', ['id' => $id, 'nom' => $nom, 'source_id' => $this->source(), 'cle_source' => 'K' . ++$this->sequence]);
 
         return $id;
     }
@@ -181,14 +191,14 @@ final class BaseProjets
             'echeance_id' => $echeanceId,
             'regle' => 'echeance_non_facturee',
             'niveau' => $niveau,
-            'ouverte_le' => (new \DateTimeImmutable())->format('Y-m-d H:i:sP'),
+            'ouverte_le' => (HorlogeFigee::instant())->format('Y-m-d H:i:sP'),
         ]);
     }
 
     /** L'échéance vient d'être facturée, son alerte n'a pas encore été recalculée. */
     public function marquerFacturee(string $echeanceId): void
     {
-        $this->connexion->update('echeance', ['statut' => 'facturee', 'date_facturation' => (new \DateTimeImmutable())->format('Y-m-d')], ['id' => $echeanceId]);
+        $this->connexion->update('echeance', ['statut' => 'facturee', 'date_facturation' => (HorlogeFigee::instant())->format('Y-m-d')], ['id' => $echeanceId]);
     }
 
     /** Une affectation (US-010) : `$semaine` est le lundi de la semaine. */
@@ -216,6 +226,25 @@ final class BaseProjets
             'source_id' => $this->source(),
             'cle_source' => 'AB' . ++$this->sequence,
         ]);
+    }
+
+    /** Un besoin déclaré (US-047) : `$du` et `$au` sont des dates quelconques, la semaine se déduit du lundi. */
+    public function ajouterBesoin(string $projetId, string $profil, string $joursParSemaine, string $du, string $au, string $certitude = 'ferme'): string
+    {
+        $id = Uuid::v7()->toRfc4122();
+        $this->connexion->insert('besoin', [
+            'id' => $id,
+            'projet_id' => $projetId,
+            'profil_code' => $profil,
+            'jours_par_semaine' => $joursParSemaine,
+            'du' => $du,
+            'au' => $au,
+            'certitude' => $certitude,
+            'declare_par' => 'camille-cp',
+            'declare_le' => '2027-01-04T09:00:00+01:00',
+        ]);
+
+        return $id;
     }
 
     public function nombreNotes(): int

@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -46,7 +47,7 @@ final class NotesApiTest extends WebTestCase
         self::assertSame('Recette maintenue au 05/02', $note['contenu']);
         self::assertSame('camille-cp', $note['auteur']);
         self::assertSame($projet, $note['projetId']);
-        self::assertEqualsWithDelta(time(), (new \DateTimeImmutable(self::texte($note['creeLe'])))->getTimestamp(), 30);
+        self::assertEqualsWithDelta(HorlogeFigee::instant()->getTimestamp(), (new \DateTimeImmutable(self::texte($note['creeLe'])))->getTimestamp(), 30);
         self::assertSame(1, $this->nombreDeNotes());
     }
 

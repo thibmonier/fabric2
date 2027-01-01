@@ -122,4 +122,18 @@ final readonly class DroitProjets
     {
         return $this->autorisations->isGranted('PROJET_REPONDRE_ARBITRAGE', $projet);
     }
+
+    /** @throws AccessDeniedException */
+    public function exigerDeclarerBesoin(ProjetAvecResponsable $projet): void
+    {
+        if (!$this->peutDeclarerBesoin($projet)) {
+            throw new AccessDeniedException();
+        }
+    }
+
+    /** Aussi le droit de supprimer un besoin déclaré. */
+    public function peutDeclarerBesoin(ProjetAvecResponsable $projet): bool
+    {
+        return $this->autorisations->isGranted('PROJET_DECLARER_BESOIN', $projet);
+    }
 }

@@ -1,0 +1,1243 @@
+{
+    "directeur": {
+        "id": "chiffres-bu",
+        "mois": "2026-11",
+        "fin": "2026-11-30",
+        "joursOuvresEcoules": 21,
+        "joursOuvresDuMois": 21,
+        "effectif": 2,
+        "chiffres": [
+            {
+                "code": "tace",
+                "libelle": "TACE",
+                "unite": "pct",
+                "formule": "jours facturables saisis ÷ (personnes facturables × jours ouvrés − jours de congés)",
+                "valeur": "47.62",
+                "cible": {
+                    "min": "85.00",
+                    "max": null
+                },
+                "niveau": "sous",
+                "niveauLibelle": "Sous la cible",
+                "disponible": true,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Jours facturés",
+                        "valeur": "20.00",
+                        "unite": "j"
+                    },
+                    {
+                        "libelle": "Jours disponibles",
+                        "valeur": "42.00",
+                        "unite": "j"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": "47.62"
+                    }
+                ]
+            },
+            {
+                "code": "intercontrat",
+                "libelle": "Intercontrat",
+                "unite": "pct",
+                "formule": "max(0, jours disponibles − jours affectés en ferme ou en provisoire) ÷ jours disponibles",
+                "valeur": null,
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": false,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Jours sans affectation",
+                        "valeur": null,
+                        "unite": "j"
+                    },
+                    {
+                        "libelle": "Jours disponibles des semaines staffées",
+                        "valeur": null,
+                        "unite": "j"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": null
+                    }
+                ]
+            },
+            {
+                "code": "conges",
+                "libelle": "Congés",
+                "unite": "pct",
+                "formule": "jours de congés ÷ (personnes facturables × jours ouvrés)",
+                "valeur": "0.00",
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": true,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Jours de congés",
+                        "valeur": "0.00",
+                        "unite": "j"
+                    },
+                    {
+                        "libelle": "Jours ouvrés de l'effectif",
+                        "valeur": "42.00",
+                        "unite": "j"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": "0.00"
+                    }
+                ]
+            },
+            {
+                "code": "ca_produit",
+                "libelle": "CA produit",
+                "unite": "eur",
+                "formule": "Σ des projets : montant du contrat ÷ budget en jours des lots × jours facturables du mois",
+                "valeur": "10000.00",
+                "cible": {
+                    "min": "240000.00",
+                    "max": "320000.00"
+                },
+                "niveau": "sous",
+                "niveauLibelle": "Sous la cible",
+                "disponible": true,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Projets valorisés",
+                        "valeur": "1.00",
+                        "unite": "n"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": "10000.00"
+                    }
+                ]
+            },
+            {
+                "code": "marge",
+                "libelle": "Marge",
+                "unite": "pct",
+                "formule": "(CA produit − coût des jours produits au tarif du profil) ÷ CA produit",
+                "valeur": "40.00",
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": true,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "CA produit",
+                        "valeur": "10000.00",
+                        "unite": "eur"
+                    },
+                    {
+                        "libelle": "Coût des jours produits",
+                        "valeur": "6000.00",
+                        "unite": "eur"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": "40.00"
+                    }
+                ]
+            },
+            {
+                "code": "tjm_realise",
+                "libelle": "TJM réalisé",
+                "unite": "eur",
+                "formule": "CA produit ÷ jours facturables des projets valorisés",
+                "valeur": "500.00",
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": true,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "CA produit",
+                        "valeur": "10000.00",
+                        "unite": "eur"
+                    },
+                    {
+                        "libelle": "Jours valorisés",
+                        "valeur": "20.00",
+                        "unite": "j"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": "500.00"
+                    }
+                ]
+            },
+            {
+                "code": "carnet",
+                "libelle": "Carnet de commandes",
+                "unite": "eur",
+                "formule": "Σ des projets : montant du contrat × (1 − avancement), avancement = consommé ÷ (consommé + reste à faire)",
+                "valeur": null,
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": false,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Projets au carnet",
+                        "valeur": "0.00",
+                        "unite": "n"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": null
+                    }
+                ]
+            },
+            {
+                "code": "facturation",
+                "libelle": "Facturation du mois",
+                "unite": "eur",
+                "formule": "Σ des échéances facturées ou encaissées dont la date de facturation est dans le mois",
+                "valeur": "12000.00",
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": true,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Échéances facturées",
+                        "valeur": "12000.00",
+                        "unite": "eur"
+                    }
+                ],
+                "sousLigne": {
+                    "texte": "12 000 € prévus au mois · 100 % à date",
+                    "mesures": {
+                        "prevuDuMois": "12000.00",
+                        "pourcentageADate": "100.00"
+                    }
+                },
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": "12000.00"
+                    }
+                ]
+            }
+        ]
+    },
+    "administrateur": {
+        "id": "chiffres-bu",
+        "mois": "2026-11",
+        "fin": "2026-11-30",
+        "joursOuvresEcoules": 21,
+        "joursOuvresDuMois": 21,
+        "effectif": 2,
+        "chiffres": [
+            {
+                "code": "tace",
+                "libelle": "TACE",
+                "unite": "pct",
+                "formule": "jours facturables saisis ÷ (personnes facturables × jours ouvrés − jours de congés)",
+                "valeur": "47.62",
+                "cible": {
+                    "min": "85.00",
+                    "max": null
+                },
+                "niveau": "sous",
+                "niveauLibelle": "Sous la cible",
+                "disponible": true,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Jours facturés",
+                        "valeur": "20.00",
+                        "unite": "j"
+                    },
+                    {
+                        "libelle": "Jours disponibles",
+                        "valeur": "42.00",
+                        "unite": "j"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": "47.62"
+                    }
+                ]
+            },
+            {
+                "code": "intercontrat",
+                "libelle": "Intercontrat",
+                "unite": "pct",
+                "formule": "max(0, jours disponibles − jours affectés en ferme ou en provisoire) ÷ jours disponibles",
+                "valeur": null,
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": false,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Jours sans affectation",
+                        "valeur": null,
+                        "unite": "j"
+                    },
+                    {
+                        "libelle": "Jours disponibles des semaines staffées",
+                        "valeur": null,
+                        "unite": "j"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": null
+                    }
+                ]
+            },
+            {
+                "code": "conges",
+                "libelle": "Congés",
+                "unite": "pct",
+                "formule": "jours de congés ÷ (personnes facturables × jours ouvrés)",
+                "valeur": "0.00",
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": true,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Jours de congés",
+                        "valeur": "0.00",
+                        "unite": "j"
+                    },
+                    {
+                        "libelle": "Jours ouvrés de l'effectif",
+                        "valeur": "42.00",
+                        "unite": "j"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": "0.00"
+                    }
+                ]
+            },
+            {
+                "code": "ca_produit",
+                "libelle": "CA produit",
+                "unite": "eur",
+                "formule": "Σ des projets : montant du contrat ÷ budget en jours des lots × jours facturables du mois",
+                "valeur": null,
+                "cible": {
+                    "min": "240000.00",
+                    "max": "320000.00"
+                },
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": false,
+                "masque": "Masqué : les coûts sont réservés au directeur de projets.",
+                "fraicheur": null,
+                "operandes": [],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": null
+                    }
+                ]
+            },
+            {
+                "code": "marge",
+                "libelle": "Marge",
+                "unite": "pct",
+                "formule": "(CA produit − coût des jours produits au tarif du profil) ÷ CA produit",
+                "valeur": null,
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": false,
+                "masque": "Masqué : les coûts sont réservés au directeur de projets.",
+                "fraicheur": null,
+                "operandes": [],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": null
+                    }
+                ]
+            },
+            {
+                "code": "tjm_realise",
+                "libelle": "TJM réalisé",
+                "unite": "eur",
+                "formule": "CA produit ÷ jours facturables des projets valorisés",
+                "valeur": null,
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": false,
+                "masque": "Masqué : les coûts sont réservés au directeur de projets.",
+                "fraicheur": null,
+                "operandes": [],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": null
+                    }
+                ]
+            },
+            {
+                "code": "carnet",
+                "libelle": "Carnet de commandes",
+                "unite": "eur",
+                "formule": "Σ des projets : montant du contrat × (1 − avancement), avancement = consommé ÷ (consommé + reste à faire)",
+                "valeur": null,
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": false,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Projets au carnet",
+                        "valeur": "0.00",
+                        "unite": "n"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": null
+                    }
+                ]
+            },
+            {
+                "code": "facturation",
+                "libelle": "Facturation du mois",
+                "unite": "eur",
+                "formule": "Σ des échéances facturées ou encaissées dont la date de facturation est dans le mois",
+                "valeur": "12000.00",
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": true,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Échéances facturées",
+                        "valeur": "12000.00",
+                        "unite": "eur"
+                    }
+                ],
+                "sousLigne": {
+                    "texte": "12 000 € prévus au mois · 100 % à date",
+                    "mesures": {
+                        "prevuDuMois": "12000.00",
+                        "pourcentageADate": "100.00"
+                    }
+                },
+                "tendance": [
+                    {
+                        "mois": "2026-06",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-07",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2026-11",
+                        "valeur": "12000.00"
+                    }
+                ]
+            }
+        ]
+    },
+    "sans_donnee": {
+        "id": "chiffres-bu",
+        "mois": "2020-01",
+        "fin": "2020-01-31",
+        "joursOuvresEcoules": 23,
+        "joursOuvresDuMois": 23,
+        "effectif": 2,
+        "chiffres": [
+            {
+                "code": "tace",
+                "libelle": "TACE",
+                "unite": "pct",
+                "formule": "jours facturables saisis ÷ (personnes facturables × jours ouvrés − jours de congés)",
+                "valeur": null,
+                "cible": {
+                    "min": "85.00",
+                    "max": null
+                },
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": false,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Jours facturés",
+                        "valeur": null,
+                        "unite": "j"
+                    },
+                    {
+                        "libelle": "Jours disponibles",
+                        "valeur": "46.00",
+                        "unite": "j"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2019-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-11",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-12",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2020-01",
+                        "valeur": null
+                    }
+                ]
+            },
+            {
+                "code": "intercontrat",
+                "libelle": "Intercontrat",
+                "unite": "pct",
+                "formule": "max(0, jours disponibles − jours affectés en ferme ou en provisoire) ÷ jours disponibles",
+                "valeur": null,
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": false,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Jours sans affectation",
+                        "valeur": null,
+                        "unite": "j"
+                    },
+                    {
+                        "libelle": "Jours disponibles des semaines staffées",
+                        "valeur": null,
+                        "unite": "j"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2019-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-11",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-12",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2020-01",
+                        "valeur": null
+                    }
+                ]
+            },
+            {
+                "code": "conges",
+                "libelle": "Congés",
+                "unite": "pct",
+                "formule": "jours de congés ÷ (personnes facturables × jours ouvrés)",
+                "valeur": "0.00",
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": true,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Jours de congés",
+                        "valeur": "0.00",
+                        "unite": "j"
+                    },
+                    {
+                        "libelle": "Jours ouvrés de l'effectif",
+                        "valeur": "46.00",
+                        "unite": "j"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2019-08",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2019-09",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2019-10",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2019-11",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2019-12",
+                        "valeur": "0.00"
+                    },
+                    {
+                        "mois": "2020-01",
+                        "valeur": "0.00"
+                    }
+                ]
+            },
+            {
+                "code": "ca_produit",
+                "libelle": "CA produit",
+                "unite": "eur",
+                "formule": "Σ des projets : montant du contrat ÷ budget en jours des lots × jours facturables du mois",
+                "valeur": null,
+                "cible": {
+                    "min": "240000.00",
+                    "max": "320000.00"
+                },
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": false,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Projets valorisés",
+                        "valeur": "0.00",
+                        "unite": "n"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2019-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-11",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-12",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2020-01",
+                        "valeur": null
+                    }
+                ]
+            },
+            {
+                "code": "marge",
+                "libelle": "Marge",
+                "unite": "pct",
+                "formule": "(CA produit − coût des jours produits au tarif du profil) ÷ CA produit",
+                "valeur": null,
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": false,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "CA produit",
+                        "valeur": null,
+                        "unite": "eur"
+                    },
+                    {
+                        "libelle": "Coût des jours produits",
+                        "valeur": null,
+                        "unite": "eur"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2019-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-11",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-12",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2020-01",
+                        "valeur": null
+                    }
+                ]
+            },
+            {
+                "code": "tjm_realise",
+                "libelle": "TJM réalisé",
+                "unite": "eur",
+                "formule": "CA produit ÷ jours facturables des projets valorisés",
+                "valeur": null,
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": false,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "CA produit",
+                        "valeur": null,
+                        "unite": "eur"
+                    },
+                    {
+                        "libelle": "Jours valorisés",
+                        "valeur": "0.00",
+                        "unite": "j"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2019-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-11",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-12",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2020-01",
+                        "valeur": null
+                    }
+                ]
+            },
+            {
+                "code": "carnet",
+                "libelle": "Carnet de commandes",
+                "unite": "eur",
+                "formule": "Σ des projets : montant du contrat × (1 − avancement), avancement = consommé ÷ (consommé + reste à faire)",
+                "valeur": null,
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": false,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Projets au carnet",
+                        "valeur": "0.00",
+                        "unite": "n"
+                    }
+                ],
+                "sousLigne": null,
+                "tendance": [
+                    {
+                        "mois": "2019-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-11",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-12",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2020-01",
+                        "valeur": null
+                    }
+                ]
+            },
+            {
+                "code": "facturation",
+                "libelle": "Facturation du mois",
+                "unite": "eur",
+                "formule": "Σ des échéances facturées ou encaissées dont la date de facturation est dans le mois",
+                "valeur": null,
+                "cible": null,
+                "niveau": null,
+                "niveauLibelle": null,
+                "disponible": false,
+                "masque": null,
+                "fraicheur": null,
+                "operandes": [
+                    {
+                        "libelle": "Échéances facturées",
+                        "valeur": null,
+                        "unite": "eur"
+                    }
+                ],
+                "sousLigne": {
+                    "texte": "Aucune échéance prévue",
+                    "mesures": {
+                        "prevuDuMois": null,
+                        "pourcentageADate": null
+                    }
+                },
+                "tendance": [
+                    {
+                        "mois": "2019-08",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-09",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-10",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-11",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2019-12",
+                        "valeur": null
+                    },
+                    {
+                        "mois": "2020-01",
+                        "valeur": null
+                    }
+                ]
+            }
+        ]
+    }
+}

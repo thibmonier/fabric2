@@ -22,9 +22,25 @@ final class BuVoterTest extends TestCase
         self::assertSame(VoterInterface::ACCESS_GRANTED, $this->voter(Role::Administrateur, 'BU_VOIR_CHIFFRES'));
     }
 
+    public function testLeDirecteurEtLAdministrateurVoientLeStaffingEtLeChefDeProjetEstRefuse(): void
+    {
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $this->voter(Role::Directeur, 'BU_VOIR_STAFFING'));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $this->voter(Role::Administrateur, 'BU_VOIR_STAFFING'));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->voter(Role::ChefDeProjet, 'BU_VOIR_STAFFING'));
+        self::assertSame(VoterInterface::ACCESS_DENIED, (new BuVoter())->vote(new NullToken(), null, ['BU_VOIR_STAFFING']));
+    }
+
     public function testLeChefDeProjetEstRefuse(): void
     {
         self::assertSame(VoterInterface::ACCESS_DENIED, $this->voter(Role::ChefDeProjet, 'BU_VOIR_CHIFFRES'));
+    }
+
+    public function testLeDirecteurEtLAdministrateurVoientLEcranFinanceEtLeChefDeProjetEstRefuse(): void
+    {
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $this->voter(Role::Directeur, 'BU_VOIR_FINANCE'));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $this->voter(Role::Administrateur, 'BU_VOIR_FINANCE'));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->voter(Role::ChefDeProjet, 'BU_VOIR_FINANCE'));
+        self::assertSame(VoterInterface::ACCESS_DENIED, (new BuVoter())->vote(new NullToken(), null, ['BU_VOIR_FINANCE']));
     }
 
     public function testSansSessionLAccesEstRefuse(): void

@@ -1,0 +1,116 @@
+{# Story: US-047 — déclarer un besoin de staffing (chef de projet du projet) et besoins déclarés avec leur couverture (maquette staffing-besoin). #}
+{% set besoins = this.besoins %}
+{% set peutDeclarer = this.peutDeclarer %}
+{% set erreurs = this.erreurs %}
+{% set confirmation = this.confirmation %}
+{% set aSupprimer = this.aSupprimer %}
+{% set profil = this.profil %}
+{% set jours = this.jours %}
+{% set du = this.du %}
+{% set au = this.au %}
+{% set certitude = this.certitude %}
+{% set profils = this.profils %}
+{# Dans le contenu d'un <twig:Carte>, `this` désigne la carte : tout ce dont le contenu a besoin est posé ici. #}
+<div {{ attributes.defaults({class: 'besoins', 'data-controller': 'focus-erreurs'}) }}>
+    {% if confirmation is not empty %}
+        <twig:Bandeau data-besoin-confirmation>{{ confirmation }}</twig:Bandeau>
+    {% endif %}
+
+    <div class="besoins__colonnes">
+        {% if peutDeclarer %}
+            <twig:Carte titre="Déclarer un besoin" sousTitre="Le besoin alerte le staffing : il apparaît ensuite dans le besoin non couvert du projet et de l’écran du directeur" idTitre="titre-declaration-besoin" class="besoins__declaration">
+                <form class="besoins__formulaire" data-declaration-besoin data-action="live#action:prevent" data-live-action-param="declarer" novalidate>
+                    {% if erreurs is not empty %}
+                        <div class="alerte" role="alert" tabindex="-1" data-besoin-erreurs data-focus-erreurs-target="resume">
+                            <p><strong>{{ erreurs|length }} {{ erreurs|length > 1 ? 'champs à corriger' : 'champ à corriger' }} avant de déclarer le besoin</strong></p>
+                            <ul>
+                                {% for champ, message in erreurs %}<li>{% if champ == 'besoins' %}{{ message }} <a href="#titre-besoins-declares">Voir les besoins déclarés</a>{% else %}<a href="#champ-besoin-{{ champ }}">{{ {profil: 'Profil', jours: 'Jours par semaine', du: 'Date de début', au: 'Date de fin', certitude: 'Certitude'}[champ] ?? champ }}</a>{% endif %}</li>{% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                    <div class="champ">
+                        <label for="champ-besoin-profil">Profil <span class="aide">(obligatoire)</span></label>
+                        <select id="champ-besoin-profil" data-model="norender|profil" data-champ-profil{% if erreurs.profil is defined %} aria-invalid="true" aria-describedby="erreur-besoin-profil"{% endif %}>
+                            <option value=""{{ profil == '' ? ' selected' : '' }}>Choisir un profil</option>
+                            {% for code in profils %}<option value="{{ code }}"{{ profil == code ? ' selected' : '' }}>{{ code|libelle_profil }}</option>{% endfor %}
+                        </select>
+                        {% if erreurs.profil is defined %}<p class="alerte" id="erreur-besoin-profil" data-besoin-erreur-champ>{{ erreurs.profil }}</p>{% endif %}
+                    </div>
+                    <div class="champ">
+                        <label for="champ-besoin-jours">Jours par semaine <span class="aide">(obligatoire)</span></label>
+                        <input type="text" id="champ-besoin-jours" inputmode="decimal" autocomplete="off" value="{{ jours }}" data-model="norender|jours" data-champ-jours
+                               aria-describedby="{{ erreurs.jours is defined ? 'erreur-besoin-jours' : 'aide-besoin-jours' }}"{% if erreurs.jours is defined %} aria-invalid="true"{% endif %}>
+                        <span class="aide" id="aide-besoin-jours">De 0,5 à 5 jours, par pas de 0,5</span>
+                        {% if erreurs.jours is defined %}<p class="alerte" id="erreur-besoin-jours" data-besoin-erreur-champ>{{ erreurs.jours }}</p>{% endif %}
+                    </div>
+                    <div class="besoins__periode">
+                        <div class="champ champ--souple">
+                            <label for="champ-besoin-du">Du <span class="aide">(obligatoire)</span></label>
+                            <input type="text" id="champ-besoin-du" inputmode="numeric" autocomplete="off" placeholder="jj/mm/aaaa" value="{{ du }}" data-model="norender|du" data-champ-du
+                                   aria-describedby="{{ erreurs.du is defined ? 'erreur-besoin-du' : 'aide-besoin-du' }}"{% if erreurs.du is defined %} aria-invalid="true"{% endif %}>
+                            <span class="aide" id="aide-besoin-du">Format jj/mm/aaaa</span>
+                            {% if erreurs.du is defined %}<p class="alerte" id="erreur-besoin-du" data-besoin-erreur-champ>{{ erreurs.du }}</p>{% endif %}
+                        </div>
+                        <div class="champ champ--souple">
+                            <label for="champ-besoin-au">Au <span class="aide">(obligatoire)</span></label>
+                            <input type="text" id="champ-besoin-au" inputmode="numeric" autocomplete="off" placeholder="jj/mm/aaaa" value="{{ au }}" data-model="norender|au" data-champ-au
+                                   aria-describedby="{{ erreurs.au is defined ? 'erreur-besoin-au' : 'aide-besoin-au' }}"{% if erreurs.au is defined %} aria-invalid="true"{% endif %}>
+                            <span class="aide" id="aide-besoin-au">Format jj/mm/aaaa</span>
+                            {% if erreurs.au is defined %}<p class="alerte" id="erreur-besoin-au" data-besoin-erreur-champ>{{ erreurs.au }}</p>{% endif %}
+                        </div>
+                    </div>
+                    <fieldset class="demande__options" id="champ-besoin-certitude">
+                        <legend>Certitude <span class="aide">(obligatoire)</span></legend>
+                        <div class="demande__puces">
+                            <label class="puce puce--large{{ certitude == 'ferme' ? ' puce--actif' : '' }}">
+                                <input type="radio" name="certitude-besoin" value="ferme" data-model="certitude"{{ certitude == 'ferme' ? ' checked' : '' }}>
+                                <span><strong>Ferme</strong><br><span class="aide">Le besoin est confirmé par le client</span></span>
+                            </label>
+                            <label class="puce puce--large{{ certitude == 'probable' ? ' puce--actif' : '' }}">
+                                <input type="radio" name="certitude-besoin" value="probable" data-model="certitude"{{ certitude == 'probable' ? ' checked' : '' }}>
+                                <span><strong>Probable</strong><br><span class="aide">Le besoin dépend d’une décision à venir</span></span>
+                            </label>
+                        </div>
+                        {% if erreurs.certitude is defined %}<p class="alerte" data-besoin-erreur-champ>{{ erreurs.certitude }}</p>{% endif %}
+                    </fieldset>
+                    <div class="besoins__validation">
+                        <button class="bouton bouton--principal" type="submit">Déclarer le besoin</button>
+                    </div>
+                </form>
+            </twig:Carte>
+        {% endif %}
+
+        <twig:Carte titre="Besoins déclarés" :sousTitre="besoins.besoins is empty ? '' : besoins.besoins|length ~ (besoins.besoins|length > 1 ? ' besoins' : ' besoin') ~ ' · ' ~ besoins.nonCouvertTotal.enTexte|jours ~ ' j non couverts'" idTitre="titre-besoins-declares" class="besoins__liste">
+            {% if besoins.besoins is empty %}
+                <p class="etat-vide" data-besoin-vide>Aucun besoin déclaré sur ce projet.</p>
+            {% else %}
+                <ul class="besoins__lignes" data-besoins>
+                    {% for vue in besoins.besoins %}
+                        {% set b = vue.besoin %}
+                        <li class="besoins__ligne" data-besoin data-etat="{{ vue.etat.value }}" data-profil="{{ b.profil }}">
+                            <div>
+                                <strong>{{ b.profil|libelle_profil }}</strong> · {{ b.joursParSemaine|jours }} j par semaine
+                                <p class="aide">Du {{ b.du|date('d/m/Y', false) }} au {{ b.au|date('d/m/Y', false) }}</p>
+                            </div>
+                            <div class="besoins__etat">
+                                <span class="badge badge--neutre badge--certitude{{ b.certitude.value == 'ferme' ? '' : ' badge--probable' }}" data-certitude="{{ b.certitude.value }}"><span aria-hidden="true">{{ b.certitude.value == 'ferme' ? '■' : '▨' }}</span> {{ b.certitude.libelle }}</span>
+                                <twig:Badge :etat="vue.etat.value == 'non_couvert' ? 'critique' : (vue.etat.value == 'couvert' ? 'sous_controle' : 'a_surveiller')" :libelle="vue.etat.value == 'non_couvert' ? 'Non couvert : ' ~ vue.nonCouvert.enTexte|jours ~ ' j' : vue.etat.libelle" />
+                            </div>
+                            {% if peutDeclarer %}
+                                {% if aSupprimer == b.id %}
+                                    <div class="besoins__confirmation" role="alert" data-besoin-confirmer>
+                                        <p>Supprimer ce besoin ? Il quitte le staffing du projet.</p>
+                                        <button type="button" class="bouton bouton--principal" data-action="live#action" data-live-action-param="supprimer">Supprimer<span class="sr-only"> le besoin {{ b.profil|libelle_profil }} du {{ b.du|date('d/m/Y', false) }}</span></button>
+                                        <button type="button" class="bouton" data-action="live#action" data-live-action-param="garder" data-focus-erreurs-target="garder">Garder<span class="sr-only"> le besoin {{ b.profil|libelle_profil }} du {{ b.du|date('d/m/Y', false) }}</span></button>
+                                    </div>
+                                {% else %}
+                                    <button type="button" class="bouton" data-action="live#action" data-live-action-param="demanderSuppression" data-live-besoin-param="{{ b.id }}" data-besoin-supprimer>Supprimer<span class="sr-only"> le besoin {{ b.profil|libelle_profil }} du {{ b.du|date('d/m/Y', false) }}</span></button>
+                                {% endif %}
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </twig:Carte>
+    </div>
+</div>

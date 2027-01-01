@@ -62,7 +62,7 @@
                     {% endif %}
                     <div class="calcul-marge__ligne calcul-marge__ligne--total" data-ligne="marge">
                         <dt>Marge à terminaison</dt>
-                        <dd data-montant>{{ marge.valeur is null ? 'non calculable' : marge.valeur|pourcentage }}</dd>
+                        <dd data-montant>{{ marge.valeur is null ? 'non calculable' : (marge.montant is null ? '' : marge.montant|euros ~ ' · ') ~ marge.valeur|pourcentage }}</dd>
                     </div>
                 </dl>
             {% endif %}

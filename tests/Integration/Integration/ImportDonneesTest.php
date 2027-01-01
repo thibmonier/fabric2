@@ -19,6 +19,7 @@ use App\Integration\Domain\TypeObjet;
 use App\Integration\Domain\ValidateurLigne;
 use App\Integration\Infrastructure\Fixtures\GabaritDates;
 use App\Integration\Infrastructure\Storage\StockageFichiersLocal;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Integration\AdaptateurFictif;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Integration\JeuDeDonnees;
@@ -294,7 +295,7 @@ final class ImportDonneesTest extends KernelTestCase
         foreach ($fichiers as $nom => $type) {
             $contenu = file_get_contents(\dirname(__DIR__, 3) . '/fixtures/csv/' . $nom . '.csv');
             self::assertIsString($contenu);
-            $contenu = GabaritDates::resoudre($contenu, new \DateTimeImmutable());
+            $contenu = GabaritDates::resoudre($contenu, HorlogeFigee::instant());
             $import = $this->importerFichier($source, $type, $contenu);
             self::assertSame(StatutImport::Applique, $import->statut, $nom);
         }

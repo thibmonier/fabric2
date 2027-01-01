@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Projet;
 use App\Projet\Domain\Arbitrage;
 use App\Projet\Domain\ArbitrageRepository;
 use App\Projet\Domain\StatutArbitrage;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\DriverException;
@@ -62,7 +63,7 @@ final class DbalArbitrageRepositoryTest extends KernelTestCase
         $tard = $this->ajouter('Tard', ['A', 'B'], '2027-03-01');
         $tot = $this->ajouter('Tôt', ['A', 'B'], '2027-01-10', $autre);
         $tranchee = $this->ajouter('Tranchée', ['A', 'B'], '2027-01-01');
-        $this->arbitrages()->enregistrer($tranchee->trancher(1, null, 'dominique-dp', new \DateTimeImmutable()));
+        $this->arbitrages()->enregistrer($tranchee->trancher(1, null, 'dominique-dp', HorlogeFigee::instant()));
         $retiree = $this->ajouter('Retirée', ['A', 'B'], '2027-01-02');
         $this->arbitrages()->enregistrer($retiree->retirer());
 
@@ -76,7 +77,7 @@ final class DbalArbitrageRepositoryTest extends KernelTestCase
     public function testLesDemandesDuProjetOuvertesAvantLesTranchesEtSansLesRetirees(): void
     {
         $tranchee = $this->ajouter('Tranchée', ['A', 'B'], '2027-01-01');
-        $this->arbitrages()->enregistrer($tranchee->trancher(1, null, 'dominique-dp', new \DateTimeImmutable()));
+        $this->arbitrages()->enregistrer($tranchee->trancher(1, null, 'dominique-dp', HorlogeFigee::instant()));
         $retiree = $this->ajouter('Retirée', ['A', 'B'], '2027-01-02');
         $this->arbitrages()->enregistrer($retiree->retirer());
         $ouverte = $this->ajouter('Ouverte', ['A', 'B'], '2027-03-01');

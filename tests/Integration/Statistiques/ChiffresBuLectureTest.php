@@ -10,6 +10,7 @@ use App\Statistiques\Domain\Periode;
 use App\Statistiques\Infrastructure\Doctrine\DbalChiffresBuLecture;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Uuid;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -116,6 +117,60 @@ final class ChiffresBuLectureTest extends KernelTestCase
         self::assertSame('12000.00', $this->decembreLu()->facture?->enTexte());
     }
 
+    public function testLePrevuDuMoisAdditionneToutesLesEcheancesPrevuesDuMoisQuelqueSoitLeStatut(): void
+    {
+        $this->decembre();
+        $this->base->ajouterEcheance($this->projet, 'Solde', '2026-12-31', '9999', 'a_facturer');
+        $this->base->ajouterEcheance($this->projet, 'Novembre', '2026-11-30', '8888', 'facturee', '2026-11-30');
+        $this->base->ajouterEcheance($this->projet, 'Janvier', '2027-01-04', '7777', 'prevue');
+
+        // US-044 CA-1 : 12 000 € déjà facturés + 9 999 € à facturer, prévus en décembre ; novembre et janvier n'en font pas partie.
+        self::assertSame('21999.00', $this->decembreLu()->complements?->prevu?->enTexte());
+    }
+
+    public function testSansEcheancePrevueLePrevuEstAbsentEtJamaisZero(): void
+    {
+        $this->decembre();
+
+        // US-044 CA-3 : octobre n'a aucune échéance prévue ; la lecture le dit (compléments connus, prévu nul), jamais « 0 ».
+        $octobre = $this->lire(['2026-10'])[0];
+
+        self::assertNotNull($octobre->complements);
+        self::assertNull($octobre->complements->prevu);
+    }
+
+    public function testLesPersonnesSansMissionSontCellesSansAffectationNiCongesSurLaSemaineDeLaFinDePeriode(): void
+    {
+        $this->decembre();
+
+        // US-044 CA-2 : la semaine du lundi 28/12 (fin de période) n'a aucune affectation : les deux personnes facturables sont sans mission.
+        self::assertSame(2, $this->decembreLu()->complements?->sansMission);
+    }
+
+    public function testUnePersonneAffecteeOuEnCongesNEstPasSansMission(): void
+    {
+        $this->decembre();
+        $this->base->ajouterAffectation($this->projet, $this->premierCollaborateur(), '2026-12-28', '3');
+        $this->base->ajouterAbsence($this->deuxiemeCollaborateur(), '2026-12-28', '5');
+
+        self::assertSame(0, $this->decembreLu()->complements?->sansMission);
+    }
+
+    public function testUneSemaineProvisoireNEstPasSansMission(): void
+    {
+        $this->decembre();
+        $this->base->ajouterAffectation($this->projet, $this->premierCollaborateur(), '2026-12-28', '2', 'provisoire');
+
+        // US-044 CA-4 (cas limite) : le provisoire est une mission ; seule la seconde personne reste sans mission.
+        self::assertSame(1, $this->decembreLu()->complements?->sansMission);
+    }
+
+    public function testSansPersonneFacturableLeNombreDeSansMissionEstAbsent(): void
+    {
+        self::assertNull($this->decembreLu()->complements?->sansMission);
+        self::assertNotNull($this->decembreLu()->complements);
+    }
+
     public function testCA5UnMoisSansImportDeTempsNAPasDeJoursFacturablesNiDeCa(): void
     {
         $this->decembre();
@@ -153,6 +208,7 @@ final class ChiffresBuLectureTest extends KernelTestCase
         self::assertNull($fraicheurs['absences']);
     }
 
+    #[Group('performance')]
     public function testLaLectureDesSixMoisResteSous200Millisecondes(): void
     {
         $this->decembre();
@@ -179,6 +235,25 @@ final class ChiffresBuLectureTest extends KernelTestCase
         $this->base->ajouterAffectation($this->projet, $premiere, '2026-12-14', '3');
         $this->base->ajouterAffectation($this->projet, $seconde, '2026-12-14', '2', 'provisoire');
         $this->base->ajouterEcheance($this->projet, 'Jalon 1', '2026-12-10', '12000', 'facturee', '2026-12-10');
+    }
+
+    private function premierCollaborateur(): string
+    {
+        return $this->collaborateurs()[0];
+    }
+
+    private function deuxiemeCollaborateur(): string
+    {
+        return $this->collaborateurs()[1];
+    }
+
+    /** @return list<string> les deux personnes facturables du mois, dans l'ordre de création */
+    private function collaborateurs(): array
+    {
+        /** @var list<string> $ids */
+        $ids = $this->connexion()->fetchFirstColumn('SELECT id FROM collaborateur WHERE facturable ORDER BY id');
+
+        return $ids;
     }
 
     private function decembreLu(): MoisChiffres

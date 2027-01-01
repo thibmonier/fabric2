@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use App\Tests\Support\Projet\ComposantLive;
 use Doctrine\DBAL\Connection;
@@ -152,7 +153,7 @@ final class PointHebdoEcranTest extends WebTestCase
     public function testLeJalonAfficheSaDateSaDeriveEtLaConfianceReprise(): void
     {
         $projet = $this->projet();
-        $jalon = $this->base->creerJalon($projet, (new \DateTimeImmutable('monday this week', new \DateTimeZone('Europe/Paris')))->modify('+21 days')->format('Y-m-d'));
+        $jalon = $this->base->creerJalon($projet, (HorlogeFigee::relatif('monday this week'))->modify('+21 days')->format('Y-m-d'));
         $this->insererPointPrecedent($projet, $jalon);
         $this->ouvrir('camille-cp', $projet);
 
@@ -211,7 +212,7 @@ final class PointHebdoEcranTest extends WebTestCase
         $this->connexion->insert('point_hebdo', [
             'id' => $id,
             'projet_id' => $projet,
-            'semaine' => (new \DateTimeImmutable('monday last week', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'),
+            'semaine' => (HorlogeFigee::relatif('monday last week'))->format('Y-m-d'),
             'synthese' => 'Recette en cours',
             'statut_global' => 'orange',
             'statut_affiche' => 'orange',

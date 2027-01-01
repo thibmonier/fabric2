@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Statistiques;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -28,7 +29,7 @@ final class ChiffreBuEcranTest extends WebTestCase
         UtilisateurFactory::createOne(['code' => 'camille-cp', 'nom' => 'Camille', 'role' => Role::ChefDeProjet]);
         UtilisateurFactory::createOne(['code' => 'dominique-dp', 'nom' => 'Dominique', 'role' => Role::Directeur]);
         UtilisateurFactory::createOne(['code' => 'admin', 'nom' => 'Admin', 'role' => Role::Administrateur]);
-        $this->mois = (new \DateTimeImmutable('first day of last month'))->format('Y-m');
+        $this->mois = (HorlogeFigee::relatif('first day of last month'))->format('Y-m');
         $base = new BaseProjets(self::getContainer()->get(Connection::class));
         $base->definirCoutProfil('dev', '300');
         $projet = $base->creerProjet(montantContrat: '100000');

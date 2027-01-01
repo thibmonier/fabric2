@@ -17,6 +17,7 @@ use App\Statistiques\Domain\Quantite;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Statistiques\ChiffresBuEnMemoire;
 use App\Tests\Support\Statistiques\CiblesBuEnMemoire;
+use App\Tests\Support\Statistiques\IndicateursStandard;
 use App\Tests\Support\Statistiques\MasquageEnMemoire;
 use PHPUnit\Framework\TestCase;
 
@@ -200,7 +201,7 @@ final class ChiffresBuHandlerTest extends TestCase
 
     private function handler(Role $role = Role::Directeur): ChiffresBuHandler
     {
-        return new ChiffresBuHandler($this->lecture, CiblesBuEnMemoire::parDefaut(), new MasquageEnMemoire($role), new HorlogeFixe());
+        return new ChiffresBuHandler($this->lecture, CiblesBuEnMemoire::parDefaut(), new MasquageEnMemoire($role), new HorlogeFixe(), IndicateursStandard::registre());
     }
 
     private function decembre(string $joursFacturables = '164', string $disponible = '200', string $mois = '2026-12'): MoisChiffres

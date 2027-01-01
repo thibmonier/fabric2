@@ -12,6 +12,8 @@ use App\Integration\Domain\SourceRepository;
 use App\Integration\Domain\StockageFichiers;
 use App\Integration\Domain\TypeObjet;
 use App\Shared\Domain\Horloge;
+use App\Shared\Domain\LibelleProfil;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
@@ -147,8 +149,8 @@ final class StaffingContext implements Context
     #[Then('sur le staffing, le profil :profil totalise :texte')]
     public function leProfilTotalise(string $profil, string $texte): void
     {
-        $ligne = $this->page()->filter('[data-staffing-profils] tr[data-profil]')->reduce(static fn(Crawler $n): bool => $profil === trim($n->filter('th')->text()));
-        Verifier::egal(1, \count($ligne), 'Le profil « ' . $profil . ' » existe.');
+        $ligne = $this->page()->filter('[data-staffing-profils] tr[data-profil]')->reduce(static fn(Crawler $n): bool => LibelleProfil::de($profil) === trim($n->filter('th')->text()));
+        Verifier::egal(1, \count($ligne), 'Le profil « ' . $profil . ' » existe, affiché par son libellé.');
         Verifier::egal($texte, trim($ligne->filter('[data-total-profil]')->text()), 'Total du profil ' . $profil . '.');
     }
 
@@ -238,6 +240,6 @@ final class StaffingContext implements Context
 
     private static function lundi(int $decalage): string
     {
-        return (new \DateTimeImmutable('monday this week'))->modify(\sprintf('+%d weeks', $decalage))->format('Y-m-d');
+        return (HorlogeFigee::relatif('monday this week'))->modify(\sprintf('+%d weeks', $decalage))->format('Y-m-d');
     }
 }

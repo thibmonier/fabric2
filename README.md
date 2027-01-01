@@ -51,7 +51,7 @@ docker compose run --rm web php bin/console doctrine:migrations:migrate --env=te
 
 ### Vérification mobile (TASK-248)
 
-Playwright (Chromium) dans l'image officielle `mcr.microsoft.com/playwright:v1.49.1-noble`, service Compose `mobile` à la demande (profil `mobile`) : aucune dépendance dans `composer.json`. L'application doit tourner (`docker compose up -d web`, données fictives chargées).
+Playwright (Chromium) dans l'image officielle `mcr.microsoft.com/playwright:v1.66.1-noble`, service Compose `mobile` à la demande (profil `mobile`) : aucune dépendance dans `composer.json`. L'application doit tourner (`docker compose up -d web`, données fictives chargées).
 
 ```bash
 Tools/verifier-mobile.sh                      # captures dans var/mobile/ (ignoré par git)
@@ -96,6 +96,15 @@ puis, dans Docker, `importmap:install`, `asset-map:compile`, migration de la bas
 et validation du YAML de statut (`.bmad/sprint-status.yaml`). Chaque étape échoue le script ; `.env.test` n'est plus déplacé.
 Le script s'exécute sur l'hôte (il lance Docker) ; ses propres tests : `Tools/tests/verifier-avant-push.test.sh`.
 
+#### Comparaison écran / maquette (TASK-310)
+
+```bash
+Tools/verifier-mobile.sh --maquette                                                    # tous les écrans de la liste
+Tools/verifier-mobile.sh --maquette --ecran='Dominique:/staffing=dashboard-staffing'   # un écran précis (répétable)
+```
+
+Pour chaque écran, la maquette versionnée (`design/maquettes/<nom>.html` et `<nom>-sombre.html`, montées en lecture seule, sans réseau) et l'écran de l'application sont capturés à 1 470 px en clair et en sombre, puis posés côte à côte (maquette à gauche) dans `var/mobile/comparaison/`, avec `rapport.md` : titres de sections (h1 à h3), libellés de colonnes (`th` d'en-tête) et nombre de tuiles (grandes valeurs chiffrées) lus dans les deux pages, et leurs différences. Aucune comparaison pixel à pixel. `--ecran=<profil>:<chemin>=<maquette>` (`@projet/…` et `@alerte` sont résolus comme dans l'outil mobile) évite de modifier la liste du script : une lane compare son écran sans toucher aux fichiers partagés. Code 1 seulement si un écran ne peut pas être comparé (HTTP ≥ 400, maquette absente) ; les différences sont informatives : celles qui sont voulues vont dans « Écarts admis avec la maquette » de la fiche. Une maquette qui montre plusieurs états (liste, vide, erreur) répète ses libellés : ce bruit est attendu. Une lane se déclare terminée avec ce rapport joint. Tests : `Tools/tests/verifier-mobile.test.sh`.
+
 ### Lanes parallèles et aperçu HTTP
 
 ```bash
@@ -105,7 +114,21 @@ docker compose -p s4a run --rm web php bin/console doctrine:fixtures:load --no-i
 Tools/lancer-apercu.sh --arreter s4a
 ```
 
-Tests des scripts : `Tools/tests/creer-worktree-lane.test.sh`, `Tools/tests/lancer-apercu.test.sh`. Le contrôle
+Fusion d'une lane dans la branche du sprint, suivie de la vérification complète (TASK-309) :
+
+```bash
+Tools/fusionner-lane.sh lane/staffing                       # fusion --no-ff, puis Tools/verifier-avant-push.sh
+Tools/fusionner-lane.sh --defaire-si-echec lane/staffing    # défait la fusion (reset --hard ORIG_HEAD) si la vérification échoue
+```
+
+À lancer depuis la branche du sprint, arbre propre. Conflit : arrêt, fusion laissée en cours. Vérification en échec :
+arrêt avec le code de `verifier-avant-push.sh`, fusion conservée (jamais défaite automatiquement). Chaque fusion est
+journalisée (date, branches, résultat) dans `var/fusions.log`. Ne fusionner la lane suivante qu'après un « OK ».
+
+Fragments de changelog : `changelog.d/README.md`, assemblage `Tools/assembler-changelog.sh <version>`.
+
+Tests des scripts : `Tools/tests/creer-worktree-lane.test.sh`, `Tools/tests/lancer-apercu.test.sh`,
+`Tools/tests/fusionner-lane.test.sh`, `Tools/tests/assembler-changelog.test.sh`. Le contrôle
 `composer etapes-behat` (`Tools/verifier-etapes-behat.php`) échoue si deux étapes Behat ont la même phrase.
 
 ## Contrat OpenAPI
@@ -141,7 +164,14 @@ Le domaine est du PHP pur : Deptrac l'impose (`deptrac.yaml`).
 Import quotidien des affectations depuis Float, **en lecture seule** ([ADR-010](docs/adr/ADR-010-connecteur-float.md)) : chaque jour à 06:00
 (Europe/Paris) par le Scheduler, ou à la demande par `php bin/console app:importer-float`, `POST /api/v1/imports/float` ou le bouton de
 l'écran Imports. Le worker doit consommer `scheduler_default` en plus de `async` (`messenger:consume scheduler_default async`).
-Sans `FLOAT_API_TOKEN`, un adaptateur simulé (`fixtures/float/affectations.json`) répond en dev, test et demo : aucun appel réel. Dans tout autre environnement (prod), l’import est rejeté et journalisé.
+Le client réel n’est utilisé que si `FLOAT_API_TOKEN` est posé **et** `FLOAT_ACTIF=1` (comme `IA_ACTIVE`). Sinon, un adaptateur simulé (`fixtures/float/affectations.json`) répond en dev, test et demo : aucun appel réel, même si un jeton est posé ; l’écran Imports indique « Float simulé » ou « Float réel ». Dans tout autre environnement (prod), l’import est rejeté et journalisé.
+
+### Vérifier les connecteurs réels (US-043)
+
+`php bin/console app:verifier-connecteurs` (exploitation : sur demo, `railway run php bin/console app:verifier-connecteurs`) fait **un seul** appel en
+lecture seule par connecteur : un GET d'une allocation chez Float (teste le jeton sans activer l'import, `FLOAT_ACTIF` n'est pas lu) et un appel
+Anthropic de 8 jetons sur un texte fictif (quelques centimes). Sortie : « joignable », « refusé (401) », « injoignable (503) » ou « non configuré »
+(aucun appel dans ce cas), avec la durée ; jamais le jeton, la clé ni le corps des réponses. Code retour non nul si un connecteur est refusé ou injoignable.
 
 ## Import de données (US-002)
 
@@ -207,7 +237,7 @@ production) viennent des variables d'environnement ; `.env.local` est ignoré pa
 | `APP_SECRET` | secret Symfony, obligatoire |
 | `DATABASE_URL` | PostgreSQL (base, sessions, file Messenger) |
 | `TRUSTED_PROXIES` | proxy TLS de l'hébergeur ; obligatoire derrière un proxy (voir « Demo sur Railway ») |
-| `FLOAT_API_TOKEN`, `FLOAT_API_CONTACT` | jeton de l'API Float (absent : adaptateur simulé en dev, test et demo seulement ; rejet de l’import ailleurs) et e-mail de contact envoyé dans le `User-Agent` ; jamais dans le dépôt |
+| `FLOAT_API_TOKEN`, `FLOAT_ACTIF`, `FLOAT_API_CONTACT` | jeton de l'API Float, `FLOAT_ACTIF=1` pour l’utiliser (jeton absent ou `FLOAT_ACTIF` différent de `1` : adaptateur simulé en dev, test et demo seulement ; rejet de l’import ailleurs) et e-mail de contact envoyé dans le `User-Agent` ; jamais dans le dépôt |
 | `DEMO_ACCES_UTILISATEUR`, `DEMO_ACCES_MOT_DE_PASSE_HASH` | barrière d'accès de la demo (voir « Demo sur Railway ») ; sans elles, aucune barrière |
 | `IA_ACTIVE` | `1` active la synthèse IA du point hebdomadaire (US-025) ; absente ou autre, elle est coupée (503, bouton absent) |
 | `IA_MODELE` | modèle de la synthèse, `claude-opus-5-6` par défaut |

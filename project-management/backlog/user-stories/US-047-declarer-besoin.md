@@ -26,7 +26,10 @@
 
 ## Écarts admis avec la maquette
 
-- La maquette n'a pas de formulaire de déclaration : produit en TASK UX, à valider par le PO.
+- Maquettes `staffing-besoin*.html` validées par le PO (TASK-358). Écarts réalisés : la liste des profils vient des profils connus des collaborateurs (pas d'« UX / UI » tant qu'aucun collaborateur ne l'a) ; message de jours « de 0,5 à 5 » avec l'aide « par pas de 0,5 » ; la suppression passe par une confirmation « Supprimer / Garder » dans la ligne, sans fenêtre modale.
+- Alignement sur la maquette après revue (lane F) : menu « Staffing » actif sous « Fiche projet » ; en-tête avec fil d'Ariane, « Staffing du <projet> », sous-titre et bouton « Déclarer un besoin » ; profils en libellés ; formulaire sur deux colonnes puis liste des besoins ; certitude en pastille neutre (■ ferme, ▨ probable en pointillé). Écarts restants : pas de bouton « Annuler » (le formulaire se vide à la déclaration), graphique du projet resté en barres horizontales (la maquette `staffing-besoin` n'en a pas).
+- Le besoin non couvert d'un projet cumule les jours manquants sur toute la période du besoin, avec la même règle que l'écran du directeur (ADR-012) ; un besoin sans aucun lundi dans sa période se lit « Couvert » (`shortcut` dans le gestionnaire).
+- Le module Projet ne lit plus la table `collaborateur` : le staffing passe par le port partagé `FichesCollaborateurs` (exception US-050 retirée du test d'architecture).
 - Le besoin est déclaré, jamais déduit du reste à faire : aucune règle d'étalement du reste à faire sur les semaines n'est validée (réponse par défaut, à confirmer).
 
 ## Critères d'Acceptation

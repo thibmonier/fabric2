@@ -13,6 +13,7 @@ use App\Integration\Domain\StockageFichiers;
 use App\Integration\Domain\TypeObjet;
 use App\Projet\Application\Echeancier\RecalculerEcheancesHandler;
 use App\Shared\Domain\Horloge;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use App\Tests\Support\Projet\CasMarges;
 use Behat\Behat\Context\Context;
@@ -262,6 +263,6 @@ final class EcheancierContext implements Context
 
     private static function jour(string $decalage): string
     {
-        return (new \DateTimeImmutable('today ' . $decalage))->format('Y-m-d');
+        return (HorlogeFigee::relatif('today ' . $decalage))->format('Y-m-d');
     }
 }

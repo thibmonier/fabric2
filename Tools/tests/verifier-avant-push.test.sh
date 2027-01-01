@@ -25,7 +25,7 @@ nouveau_depot() {
 lancer() { # $1 dépôt, $2 étape en échec
     : > "$TMP/journal"
     local e
-    for e in importmap assets migrations ctrlmigrations syntaxe tests statut; do
+    for e in importmap assets migrations ctrlmigrations syntaxe validation tests statut; do
         eval "export VERIFIER_COMMANDE_$(echo $e | tr a-z A-Z)=\"\$(printf 'echo %s >> %s; ' $e $TMP/journal)\$([ \"\${2:-}\" = $e ] && echo false || echo true)\""
     done
     VERIFIER_RACINE="$1" VERIFIER_FICHIERS_REQUIS="phpunit.dist.xml tests/bootstrap.php .env.dist" \
@@ -45,7 +45,7 @@ attendre() { # $1 nom, $2 ok|ko, $3 code réel
 d="$(nouveau_depot nominal)"
 lancer "$d" && c=0 || c=$?
 attendre "passe quand tout est en place" ok "$c"
-[ "$(paste -sd' ' "$TMP/journal")" = "importmap assets migrations ctrlmigrations syntaxe tests statut" ] || { echo "ECHEC ordre des étapes : $(paste -sd' ' "$TMP/journal")"; echec=1; }
+[ "$(paste -sd' ' "$TMP/journal")" = "importmap assets migrations ctrlmigrations syntaxe validation tests statut" ] || { echo "ECHEC ordre des étapes : $(paste -sd' ' "$TMP/journal")"; echec=1; }
 [ -f "$d/.env.test" ] || { echo "ECHEC .env.test déplacé ou supprimé"; echec=1; }
 
 d="$(nouveau_depot sans-importmap)"
@@ -58,6 +58,10 @@ lancer "$d" assets && c=0 || c=$?
 attendre "échoue quand asset-map:compile échoue" ko "$c"
 
 d="$(nouveau_depot tests-en-echec)"
+lancer "$d" validation && c=0 || c=$?
+attendre "échoue si composer.json, le conteneur ou le YAML de config sont invalides (comme la CI)" ko "$c"
+
+d="$(nouveau_depot validation-ok)"
 lancer "$d" tests && c=0 || c=$?
 attendre "échoue quand la suite échoue" ko "$c"
 

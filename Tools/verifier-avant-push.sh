@@ -5,9 +5,10 @@
 #  3. les assets sont prêts (importmap:install puis asset-map:compile), comme dans la CI et le Dockerfile ;
 #  4. la base de test est migrée, puis la suite complète passe (composer quality) ;
 #  5. migrations sans doublon ni version hors plage de la lane, et `php -l` sur les fichiers PHP de la branche (TASK-196) ;
-#  6. le YAML de statut du sprint, s'il existe, reste valide après une écriture scriptée.
+#  6. composer.json, le conteneur et le YAML de config/ sont valides, avec les mêmes commandes que la CI ;
+#  7. le YAML de statut du sprint, s'il existe, reste valide après une écriture scriptée.
 # Le script s'exécute sur l'hôte (il lance Docker). Commandes remplaçables pour les tests :
-# VERIFIER_RACINE, VERIFIER_FICHIERS_REQUIS, VERIFIER_COMMANDE_{IMPORTMAP,ASSETS,MIGRATIONS,CTRLMIGRATIONS,SYNTAXE,TESTS,STATUT}.
+# VERIFIER_RACINE, VERIFIER_FICHIERS_REQUIS, VERIFIER_COMMANDE_{IMPORTMAP,ASSETS,MIGRATIONS,CTRLMIGRATIONS,SYNTAXE,VALIDATION,TESTS,STATUT}.
 # VERIFIER_BASE (origin/main par défaut) : référence de la fusion ; VERIFIER_PLAGE_MIGRATIONS : préfixe de version de la lane (ex. 2026123001), facultatif.
 set -euo pipefail
 
@@ -24,6 +25,7 @@ option_plage="${plage:+--plage=$plage}"
 # Les listes de fichiers sont établies sur l'hôte : dans un worktree, le .git n'est pas monté dans le conteneur.
 commande_ctrlmigrations="${VERIFIER_COMMANDE_CTRLMIGRATIONS:-$sans_db php Tools/verifier-migrations.php migrations $option_plage \$(git diff --name-only --diff-filter=A $base...HEAD -- migrations)}"
 commande_syntaxe="${VERIFIER_COMMANDE_SYNTAXE:-fichiers=\$(git diff --name-only --diff-filter=ACMR $base...HEAD -- '*.php'); if [ -n \"\$fichiers\" ]; then $sans_db bash Tools/verifier-syntaxe-php.sh \$fichiers; fi}"
+commande_validation="${VERIFIER_COMMANDE_VALIDATION:-$sans_db composer validate --strict && $sans_db php bin/console lint:container && $sans_db php bin/console lint:yaml config --parse-tags}"
 commande_tests="${VERIFIER_COMMANDE_TESTS:-$web composer quality}"
 commande_statut="${VERIFIER_COMMANDE_STATUT:-if [ -f .bmad/sprint-status.yaml ]; then $sans_db php bin/console lint:yaml .bmad/sprint-status.yaml; fi}"
 cd "$racine"
@@ -55,6 +57,7 @@ etape "asset-map:compile" "$commande_assets"
 etape "base de test" "$commande_migrations"
 etape "migrations (doublons, plage de la lane)" "$commande_ctrlmigrations"
 etape "php -l sur les fichiers PHP de la branche" "$commande_syntaxe"
+etape "composer.json, conteneur et YAML de config (comme la CI)" "$commande_validation"
 etape "suite de tests (comme la CI)" "$commande_tests"
 etape "YAML de statut" "$commande_statut"
 echo "OK : prêt à pousser."

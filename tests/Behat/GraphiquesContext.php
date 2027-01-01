@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Behat;
 
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Presentation\ContrasteWcag;
 use App\Tests\Support\Projet\BaseProjets;
 use Behat\Behat\Context\Context;
@@ -33,9 +34,9 @@ final class GraphiquesContext implements Context
         $projet = $this->base->creerProjet($chef, budgetJoursRevise: '135');
         $lot = $this->base->creerLot($projet, '135');
         foreach (['today -16 days', 'today -9 days', 'today'] as $jour) {
-            $this->base->ajouterTemps($projet, $lot, (new \DateTimeImmutable($jour))->format('Y-m-d'), '1');
+            $this->base->ajouterTemps($projet, $lot, (HorlogeFigee::relatif($jour))->format('Y-m-d'), '1');
         }
-        $this->base->ajouterResteAFaire($lot, $reste, (new \DateTimeImmutable('today -12 days'))->format('Y-m-d') . 'T09:00:00+01:00');
+        $this->base->ajouterResteAFaire($lot, $reste, (HorlogeFigee::relatif('today -12 days'))->format('Y-m-d') . 'T09:00:00+01:00');
         $this->projets[$nom] = $projet;
     }
 

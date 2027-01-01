@@ -10,6 +10,8 @@ use App\Projet\Domain\AbsenceSemaine;
 use App\Projet\Domain\AffectationSemaine;
 use App\Projet\Domain\NatureAffectation;
 use App\Projet\Domain\StaffingLecture;
+use App\Shared\Application\FicheCollaborateur;
+use App\Shared\Application\FichesCollaborateurs;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
@@ -21,7 +23,7 @@ use Symfony\Component\Uid\Uuid;
 #[AutoconfigureTag('app.table_dbal', ['table' => 'absence'])]
 final readonly class DbalStaffingLecture implements StaffingLecture
 {
-    public function __construct(private Connection $connexion) {}
+    public function __construct(private Connection $connexion, private FichesCollaborateurs $fiches) {}
 
     public function affectations(string $projetId, \DateTimeImmutable $debut, \DateTimeImmutable $fin): array
     {
@@ -29,22 +31,31 @@ final readonly class DbalStaffingLecture implements StaffingLecture
             return [];
         }
         $lignes = $this->connexion->fetchAllAssociative(
-            'SELECT a.projet_id, a.collaborateur_id, c.nom_affiche, c.profil_code, a.semaine, a.jours::text AS jours, a.nature
-             FROM affectation a JOIN collaborateur c ON c.id = a.collaborateur_id
+            'SELECT a.projet_id, a.collaborateur_id, a.semaine, a.jours::text AS jours, a.nature
+             FROM affectation a
              WHERE a.projet_id = :projet AND a.semaine BETWEEN :debut AND :fin
-             ORDER BY a.semaine, c.nom_affiche, a.id',
+             ORDER BY a.semaine, a.id',
             ['projet' => $projetId, 'debut' => $debut->format('Y-m-d'), 'fin' => $fin->format('Y-m-d')],
         );
 
-        return array_map(static fn(array $l): AffectationSemaine => new AffectationSemaine(
-            self::texte($l['projet_id']),
-            self::texte($l['collaborateur_id']),
-            self::texte($l['nom_affiche']),
-            \is_string($l['profil_code']) ? $l['profil_code'] : null,
-            new \DateTimeImmutable(self::texte($l['semaine'])),
-            self::texte($l['jours']),
-            NatureAffectation::from(self::texte($l['nature'])),
-        ), $lignes);
+        // Nom et profil viennent du port du module Integration (propriétaire de la table collaborateur) ; le tri par nom se fait donc ici.
+        $fiches = $this->fiches->parIdentifiants(array_values(array_unique(array_map(static fn(array $l): string => self::texte($l['collaborateur_id']), $lignes))));
+        $affectations = array_map(static function (array $l) use ($fiches): AffectationSemaine {
+            $fiche = $fiches[self::texte($l['collaborateur_id'])] ?? new FicheCollaborateur('', null);
+
+            return new AffectationSemaine(
+                self::texte($l['projet_id']),
+                self::texte($l['collaborateur_id']),
+                $fiche->nom,
+                $fiche->profil,
+                new \DateTimeImmutable(self::texte($l['semaine'])),
+                self::texte($l['jours']),
+                NatureAffectation::from(self::texte($l['nature'])),
+            );
+        }, $lignes);
+        usort($affectations, static fn(AffectationSemaine $a, AffectationSemaine $b): int => [$a->semaine, $a->nom] <=> [$b->semaine, $b->nom]);
+
+        return $affectations;
     }
 
     public function absences(array $collaborateurIds, \DateTimeImmutable $debut, \DateTimeImmutable $fin): array

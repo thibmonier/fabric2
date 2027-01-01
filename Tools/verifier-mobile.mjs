@@ -2,10 +2,15 @@
 // clair et sombre, capture chaque variante et échoue sur défilement horizontal, débordement de badge ou de carte,
 // cible tactile < 44 px (mobile seulement). Lancé par Tools/verifier-mobile.sh dans l'image mcr.microsoft.com/playwright.
 // Usage : node verifier-mobile.mjs <urlApplication> <dossierCaptures> [--forcer-defilement]
+//         node verifier-mobile.mjs <urlApplication> <dossierCaptures> --maquette [--ecran=<profil>:<chemin>=<maquette>]...
+// --maquette (TASK-310) : au lieu des mesures mobiles, compare chaque écran à sa maquette (design/maquettes, montée sur /maquettes)
+// à 1 470 px, en clair et en sombre : captures côte à côte et rapport rapport.md dans <dossierCaptures>/comparaison/.
 import { chromium } from 'playwright';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { analyserEcran, comparerStructure, nomMaquette, rapportMarkdown } from './comparaison-maquette.mjs';
 
 const [, , urlApp, dossier, ...options] = process.argv;
+const modeMaquette = options.includes('--maquette');
 const forcerDefilement = options.includes('--forcer-defilement'); // essai de non-régression : l'outil doit alors échouer
 const TAILLES = [{ nom: '375', largeur: 375, hauteur: 812, mobile: true }, { nom: '1470', largeur: 1470, hauteur: 900, mobile: false }];
 const THEMES = ['clair', 'sombre'];
@@ -18,9 +23,32 @@ const EXCEPTIONS_CIBLES = { lienEnLigne: true, selecteursIgnores: ['.lien-evitem
 // /projets/{id}/historique est un fragment de cadre Turbo (sans gabarit) : il se mesure dans l'écran du reste à faire.
 const PROFILS = [
   { nom: 'Camille', ecrans: ['/accueil', '/projets', '@projet', '@projet/point-hebdomadaire', '@projet/reste-a-faire', '@projet/notes', '@projet/echeancier', '@projet/staffing', '@projet/arbitrage', '/alertes', '@alerte', '/mon-compte'] },
-  { nom: 'Dominique', ecrans: ['/accueil', '/projets', '@projet', '@projet/point-hebdomadaire', '/alertes', '/mon-compte'] },
-  { nom: 'Administrateur démo', ecrans: ['/accueil', '/imports', '@import', '/correspondances', '/alertes', '/mon-compte'] },
+  { nom: 'Dominique', ecrans: ['/accueil', '/projets', '@projet', '@projet/point-hebdomadaire', '/staffing', '/finance', '/alertes', '/mon-compte'] },
+  { nom: 'Administrateur démo', ecrans: ['/accueil', '/finance', '/imports', '@import', '/correspondances', '/alertes', '/mon-compte'] },
 ];
+
+// Écrans comparés par défaut : profil, écran (même notation que PROFILS) et maquette (sans extension ; variante « -sombre »).
+// Un écran nouveau se compare sans modifier cette liste : --ecran=<profil>:<chemin>=<maquette>.
+const MAQUETTES = [
+  { profil: 'Camille', ecran: '/accueil', maquette: 'accueil-chef-de-projet' },
+  { profil: 'Camille', ecran: '/projets', maquette: 'liste-projets' },
+  { profil: 'Camille', ecran: '@projet', maquette: 'fiche-projet' },
+  { profil: 'Camille', ecran: '@projet/point-hebdomadaire', maquette: 'point-hebdomadaire' },
+  { profil: 'Camille', ecran: '@projet/reste-a-faire', maquette: 'saisie-reste-a-faire' },
+  { profil: 'Camille', ecran: '@projet/notes', maquette: 'fil-notes' },
+  { profil: 'Camille', ecran: '@projet/echeancier', maquette: 'echeancier-projet' },
+  { profil: 'Camille', ecran: '@projet/staffing', maquette: 'staffing-projet' },
+  { profil: 'Camille', ecran: '@projet/arbitrage', maquette: 'arbitrage' },
+  { profil: 'Camille', ecran: '/alertes', maquette: 'alertes' },
+  { profil: 'Camille', ecran: '@alerte', maquette: 'alerte-detail' },
+  { profil: 'Camille', ecran: '/mon-compte', maquette: 'mon-compte' },
+  { profil: 'Dominique', ecran: '/accueil', maquette: 'accueil-directeur' },
+  { profil: 'Dominique', ecran: '/staffing', maquette: 'dashboard-staffing-sprint7' },
+  { profil: 'Administrateur démo', ecran: '/accueil', maquette: 'accueil-administrateur' },
+  { profil: 'Administrateur démo', ecran: '/imports', maquette: 'imports' },
+  { profil: 'Administrateur démo', ecran: '/correspondances', maquette: 'correspondances' },
+];
+const DOSSIER_MAQUETTES = '/maquettes';
 
 const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const defauts = [];
@@ -108,7 +136,78 @@ async function verifierEcran(page, profil, chemin) {
   }
 }
 
+// Exécuté dans la page (application ou maquette) : titres, en-têtes de colonnes et tuiles, sans dépendre des classes.
+// Tuile = plus petit élément à grand corps (≥ 22 px, hors titres et navigation) dont le texte court contient un chiffre.
+function extraire() {
+  const racine = document.querySelector('main') ?? document.body;
+  const dehors = (el) => el.closest('nav, [aria-hidden="true"]');
+  const texte = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim();
+  const titres = [...racine.querySelectorAll('h1, h2, h3')].filter((el) => !dehors(el)).map(texte).filter(Boolean);
+  const colonnes = [...racine.querySelectorAll('th, [role="columnheader"]')].filter((el) => !dehors(el) && (el.closest('thead') || el.getAttribute('scope') === 'col' || el.getAttribute('role') === 'columnheader')).map(texte).filter(Boolean);
+  const grand = (el) => parseFloat(getComputedStyle(el).fontSize) >= 22;
+  const tuiles = [...racine.querySelectorAll('body *')].filter((el) => {
+    if (dehors(el) || el.closest('h1, h2, h3, h4, h5, h6, svg') || !grand(el)) return false;
+    const t = texte(el);
+    return t.length > 0 && t.length <= 30 && /\d/.test(t) && ![...el.children].some((c) => grand(c) && /\d/.test(texte(c)));
+  }).length;
+  return { titres, colonnes, tuiles };
+}
+
+// Maquette à gauche, application à droite, dans une page jetable (la maquette n'est pas versionnée avec ce style).
+async function coteACote(navigateur, fichier, gauche, droite) {
+  const page = await navigateur.newPage({ viewport: { width: 2 * TAILLE_COMPARAISON.largeur + 8, height: 900 } });
+  const img = (b) => `<img src="data:image/png;base64,${b.toString('base64')}" style="display:block;width:${TAILLE_COMPARAISON.largeur}px">`;
+  await page.setContent(`<body style="margin:0;display:flex;align-items:flex-start;gap:8px;background:#888">${img(gauche)}${img(droite)}</body>`);
+  await page.screenshot({ path: fichier, fullPage: true });
+  await page.close();
+}
+const TAILLE_COMPARAISON = { largeur: 1470, hauteur: 900 };
+
+async function comparerEcrans(navigateur) {
+  const dossierComparaison = `${dossier}/comparaison`;
+  mkdirSync(dossierComparaison, { recursive: true });
+  const personnalises = options.filter((o) => o.startsWith('--ecran=')).map((o) => analyserEcran(o.slice('--ecran='.length)));
+  const liste = personnalises.length ? personnalises : MAQUETTES;
+  const entrees = [];
+  const sessions = new Map();
+  const pageMaquette = await navigateur.newPage({ viewport: { width: TAILLE_COMPARAISON.largeur, height: TAILLE_COMPARAISON.hauteur } });
+  // Pas de réseau pour la maquette (polices distantes) : rendu déterminé par ce qui est versionné.
+  await pageMaquette.route((u) => u.protocol !== 'file:', (r) => r.abort());
+  for (const { profil, ecran, maquette } of liste) {
+    if (!sessions.has(profil)) sessions.set(profil, { ...(await connecter(navigateur, profil)), ctx: {} });
+    const { page, ctx } = sessions.get(profil);
+    await page.setViewportSize({ width: TAILLE_COMPARAISON.largeur, height: TAILLE_COMPARAISON.hauteur });
+    const chemin = await resoudre(page, ecran, ctx);
+    for (const theme of THEMES) {
+      const base = { profil, ecran: chemin ?? ecran, maquette, theme };
+      const source = `${DOSSIER_MAQUETTES}/${nomMaquette(maquette, theme)}`;
+      if (!chemin) { entrees.push({ ...base, erreur: 'aucun lien trouvé pour cet écran (données fictives chargées ?)' }); continue; }
+      if (!existsSync(source)) { entrees.push({ ...base, erreur: `maquette ${nomMaquette(maquette, theme)} absente` }); continue; }
+      const reponse = await page.goto(`${urlApp}${chemin}`, { waitUntil: 'networkidle' });
+      if (!reponse || reponse.status() >= 400) { entrees.push({ ...base, erreur: `HTTP ${reponse ? reponse.status() : 0}` }); continue; }
+      await page.evaluate((v) => document.documentElement.setAttribute('data-theme', v), theme === 'sombre' ? 'dark' : 'light');
+      await pageMaquette.goto(`file://${source}`, { waitUntil: 'load' });
+      const [vueMaquette, vueApp] = [await pageMaquette.evaluate(extraire), await page.evaluate(extraire)];
+      const nom = `${slug(profil)}__${slug(chemin)}__${theme}`;
+      const [imgMaquette, imgApp] = [await pageMaquette.screenshot({ fullPage: true }), await page.screenshot({ fullPage: true })];
+      await coteACote(navigateur, `${dossierComparaison}/${nom}.png`, imgMaquette, imgApp);
+      captures++;
+      entrees.push({ ...base, diff: comparerStructure(vueMaquette, vueApp), image: `${nom}.png` });
+    }
+  }
+  writeFileSync(`${dossierComparaison}/rapport.md`, rapportMarkdown(entrees));
+  const ecarts = entrees.filter((e) => e.diff).length;
+  for (const e of entrees.filter((x) => !x.diff)) console.log(`DEFAUT [non-compare] ${e.profil} ${e.ecran} (${e.theme}) : ${e.erreur}`);
+  console.log(`${captures} comparaison(s) côte à côte et rapport dans ${dossierComparaison}/ (${ecarts} comparée(s), ${entrees.length - ecarts} non comparée(s))`);
+  return entrees.length - ecarts;
+}
+
 const navigateur = await chromium.launch();
+if (modeMaquette) {
+  const nonComparees = await comparerEcrans(navigateur);
+  await navigateur.close();
+  process.exit(nonComparees > 0 ? 1 : 0);
+}
 // Page de connexion sans session, puis les profils simulés.
 {
   const contexte = await navigateur.newContext({ ignoreHTTPSErrors: true });

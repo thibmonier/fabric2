@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Projet;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -65,7 +66,7 @@ final class PointHebdoApiTest extends WebTestCase
         self::assertIsArray($nouveau['valeurs']);
         self::assertSame('Recette en cours', $nouveau['valeurs']['synthese']);
         self::assertIsArray($nouveau['precedent']);
-        self::assertSame((new \DateTimeImmutable('monday last week', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'), $nouveau['precedent']['semaine']);
+        self::assertSame((HorlogeFigee::relatif('monday last week'))->format('Y-m-d'), $nouveau['precedent']['semaine']);
     }
 
     public function testLEnregistrementCreeLePointAvecLesChiffresImportesEtLAuteur(): void
@@ -212,12 +213,12 @@ final class PointHebdoApiTest extends WebTestCase
 
     private function lundiCourant(): string
     {
-        return (new \DateTimeImmutable('monday this week', new \DateTimeZone('Europe/Paris')))->format('Y-m-d');
+        return (HorlogeFigee::relatif('monday this week'))->format('Y-m-d');
     }
 
     private function insererPointDeLaSemaineDerniere(string $projet, string $synthese): void
     {
-        $this->insererPoint($projet, (new \DateTimeImmutable('monday last week', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'), $synthese);
+        $this->insererPoint($projet, (HorlogeFigee::relatif('monday last week'))->format('Y-m-d'), $synthese);
     }
 
     private function insererPoint(string $projet, string $semaine, ?string $synthese = null): void

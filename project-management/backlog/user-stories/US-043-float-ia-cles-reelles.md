@@ -83,3 +83,20 @@ THEN l'adaptateur simulé répond, aucun appel n'est fait à Float, et l'écran 
 ## Notes techniques
 
 Les trois variables sont posées sur demo depuis le 31/12. Aucune donnée réelle n'est envoyée : texte fictif seulement (ADR-011). Un appel Anthropic coûte quelques centimes. Décision du PO (31/12) : le jeton Float posé sur demo n'est pas encore valide ; on garde la simulation tant que le bon jeton n'est pas obtenu, d'où le commutateur `FLOAT_ACTIF`. La sonde peut tester le jeton sans activer l'import réel.
+
+## Décisions du PO (sprint-goal, 31/12/2026)
+
+- Le jeton Float posé sur demo n'est pas encore le bon : la simulation reste active tant que `FLOAT_ACTIF=1` n'est pas posé **en plus** du jeton (TASK-341, livrée). L'écran Imports affiche « Float simulé » ou « Float réel ».
+- Ne pas activer l'import réel sans décision du PO.
+
+## Documentation Float (TASK-339)
+
+Relue le 31/12 sans navigateur : jeton `Bearer` et `User-Agent` avec contact confirmés, ressource « Allocations » confirmée par le menu de la référence ; URL de base, champs, `status` et pagination restent illisibles. Le mappage de l'ADR-010 demeure une hypothèse, aucun champ inventé ; la sonde tranchera.
+
+## Essai réel sur demo (TASK-344, à faire après déploiement par l'orchestrateur)
+
+1. Sonde : `railway run php bin/console app:verifier-connecteurs` (un GET Float, un appel Anthropic de 8 jetons ; aucun secret en sortie).
+2. Recharger le jeu fictif : `railway run php bin/console doctrine:fixtures:load --group=jeu-fictif --append --no-interaction`, puis relancer l'import Float par le bouton (simulé tant que `FLOAT_ACTIF` n'est pas posé) : une seule anomalie attendue, `identifiant_inconnu` (clé `99999`).
+3. Consigner ici et dans l'ADR-010 : résultat de la sonde (« joignable », « refusé (401) », « injoignable (code) »), sans secret.
+
+Résultat de la sonde : _à renseigner_.

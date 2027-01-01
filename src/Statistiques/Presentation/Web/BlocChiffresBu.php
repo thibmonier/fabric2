@@ -8,7 +8,7 @@ namespace App\Statistiques\Presentation\Web;
 
 use App\Statistiques\Application\ChiffresBu\ChiffresBu;
 use App\Statistiques\Application\ChiffresBu\ChiffresBuHandler;
-use App\Statistiques\Application\ChiffresBu\IndicateurBu;
+use App\Statistiques\Application\ChiffresBu\RegistreIndicateurs;
 use App\Statistiques\Presentation\DroitChiffresBu;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
@@ -21,7 +21,7 @@ final class BlocChiffresBu
 {
     private ?ChiffresBu $donnees = null;
 
-    public function __construct(private readonly DroitChiffresBu $droit, private readonly ChiffresBuHandler $chiffres) {}
+    public function __construct(private readonly DroitChiffresBu $droit, private readonly ChiffresBuHandler $chiffres, private readonly RegistreIndicateurs $indicateurs) {}
 
     public function donnees(): ChiffresBu
     {
@@ -42,13 +42,13 @@ final class BlocChiffresBu
     {
         $aDate = $this->aDate();
 
-        return array_map(static fn($c): ChiffreBuVue => new ChiffreBuVue($c, IndicateurBu::from($c->code)->source(), $aDate), $this->donnees()->chiffres);
+        return array_map(fn($c): ChiffreBuVue => new ChiffreBuVue($c, $this->indicateurs->parCode($c->code) ?? throw new \LogicException('Indicateur inconnu : ' . $c->code), $aDate), $this->donnees()->chiffres);
     }
 
     /** « Janvier 2027, à date au 18/01 · huit chiffres, avec leur cible quand elle existe » */
     public function sousTitre(): string
     {
-        return ucfirst($this->tuiles()[0]->moisCourant()) . ($this->aDate() ? ', à date au ' . $this->donnees()->fin->format('d/m') : '') . ' · huit chiffres, avec leur cible quand elle existe';
+        return ucfirst($this->tuiles()[0]->tendance->moisCourant()) . ($this->aDate() ? ', à date au ' . $this->donnees()->fin->format('d/m') : '') . ' · huit chiffres, avec leur cible quand elle existe';
     }
 
     public function periode(): string

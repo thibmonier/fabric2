@@ -1,0 +1,126 @@
+/* Besoins de staffing d'un projet (US-047) : formulaire de déclaration et besoins déclarés avec leur couverture. Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.besoins {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-cards);
+  margin-top: var(--gap-cards);
+}
+
+/* Maquette staffing-besoin : le formulaire, puis la liste des besoins déclarés, sur une seule colonne. */
+.besoins__colonnes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-cards);
+}
+
+.besoins__liste {
+  min-width: 0;
+}
+
+/* Champs sur deux colonnes en bureau (profil | jours, du | au), une seule sous 600 px ; certitude, erreurs et validation sur toute la largeur. */
+.besoins__formulaire {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+.besoins__periode {
+  display: contents;
+}
+
+.besoins__formulaire > .alerte,
+.besoins__formulaire > fieldset,
+.besoins__validation {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  .besoins__formulaire {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Certitude : texte et forme (■ plein, ▨ hachuré), le contour en pointillé du probable ne tient pas à la seule couleur. */
+.badge--certitude {
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.badge--probable {
+  border-style: dashed;
+  border-color: var(--color-text-muted);
+}
+
+/* Spécificité au-dessus de « .champ input[type='text'] » de formulaire.css : la bordure d'erreur vaut pour tous les champs. */
+.besoins .champ [aria-invalid='true'] {
+  border-color: var(--color-critical);
+  border-width: 2px;
+}
+
+.besoins .alerte {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.besoins__lignes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.besoins__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.besoins__ligne:last-child {
+  border-bottom: 0;
+}
+
+.besoins__ligne p {
+  margin: 2px 0 0;
+}
+
+.besoins__etat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.besoins__confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.besoins__confirmation p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.besoins .bouton {
+  min-height: 44px;
+}
+
+/* Liens du résumé d'erreurs : cible d'au moins 44 px (WCAG 2.5.8), comme le reste du produit. */
+.besoins .alerte li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+.besoins .alerte:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+}

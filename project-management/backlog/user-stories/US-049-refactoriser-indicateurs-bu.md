@@ -67,3 +67,17 @@ THEN aucune méthode ne dépasse 20 lignes et aucune classe 200 lignes dans `Chi
 ## Notes techniques
 
 Audit technique du sprint 6, constat 5 (`audit-technique-s6.md`). Première tâche du sprint pour la lane B : les tuiles de l'US-044 en dépendent.
+
+## Réalisation (sprint 7)
+
+- **Stratégies** : l'enum `IndicateurBu` (7 `match`) est supprimée. `Application/ChiffresBu/Indicateur` (interface) et huit classes dans `Indicateurs/` (`Tace`, `Intercontrat`, `Conges`, `CaProduit`, `Marge`, `TjmRealise`, `Carnet`, `FacturationDuMois`) portent code, rang d'affichage, libellé, unité, formule, source, masquage, valeur, cible, opérandes, description, note de tuile, précision et lecture en k€.
+- **Registre** : `RegistreIndicateurs` reçoit les indicateurs par la balise `app.indicateur_bu`, posée par `_instanceof` dans `config/services.yaml` (l'Application ne dépend pas de Symfony, Deptrac). Ajouter un indicateur = ajouter une classe qui implémente `Indicateur` ; le test `AjoutIndicateurTest` le prouve avec `IndicateurFactice` (CA-2).
+- **Interface stable pour la lane D (écran Finance)** :
+  - `DbalChiffresBuLecture` garde son constructeur `(Connection)` et le port `ChiffresBuLecture` (`chiffres(list<Periode>)`, `fraicheurs()`) inchangés.
+  - `src/Statistiques/Infrastructure/Doctrine/Requetes/` : `MoisSql::depuis(list<Periode>)` fournit la table `mois(rang, debut, fin, ouvres)` (CTE) et ses paramètres ; `RequeteParMois` (abstraite) offre `lignes()` / `parRang()` ; `Valeurs` convertit les colonnes. Une classe par famille : `RequeteStaffing`, `RequeteProjets`, `RequeteCarnet`, `RequeteFacturation`. Mêmes requêtes SQL qu'avant, même nombre d'appels (quatre plus la fraîcheur) : aucun `EXPLAIN` à refaire, le texte SQL est déplacé tel quel.
+  - `MoisChiffres` : les calculs des contrats (CA produit, marge, TJM, carnet) passent par `Domain/ProjetsDuMois` ; le constructeur et les méthodes publiques sont inchangés.
+  - `ChiffreBuVue` délègue la tendance à `TendanceChiffreVue` (accessible par `vue.tendance`, `vue.indicateur`) ; son constructeur prend désormais l'`Indicateur` au lieu du code de la source.
+- **Tailles** : `ChiffreBuVue` 246 → 174 lignes, `DbalChiffresBuLecture` 188 → 91 (`chiffres()` 15 lignes), `MoisChiffres` 124 lignes (méthodes ≤ 8 lignes), `IndicateurBu` supprimée (130 lignes).
+- **Tests** : `ChiffresBuCaracterisationTest` (sept états × huit indicateurs, handler et vue, fichier `caracterisation.json`) et `ChiffresBuApiCaracterisationTest` (réponse API entière, `caracterisation-api.json`) écrits avant le changement et verts avant et après. Les seuls ajustements de tests existants sont les points de construction (`ChiffresBuHandler` reçoit le registre, `ChiffreBuVue` reçoit l'indicateur) ; aucune attente modifiée.
+- **Mutation** : `src/Statistiques/Application/ChiffresBu` est ajouté aux sources d'Infection (`infection.json5`) ; MSI 100 % sur les mutants couverts (127 mutants, 4 délais dépassés).
+- **Écart admis avec le brief** : le brief citait `RequetesTemps/Affectations/Contrats/Echeances` ; le SQL de staffing mélange temps, congés et affectations dans une seule requête, la découpe suit donc les requêtes existantes (`RequeteStaffing`, `RequeteProjets`, `RequeteCarnet`, `RequeteFacturation`) pour ne rien changer au SQL.

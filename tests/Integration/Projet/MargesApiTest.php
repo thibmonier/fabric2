@@ -16,7 +16,7 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 // US-008 : marges dans GET /api/v1/projets/{id}/indicateurs (CA-1 à CA-5), masquage appliqué avant sérialisation pour le CP.
 /**
- * @phpstan-type Marge array{pourcentage: ?string, statut: string, raison: ?string, formule: string, termes: array<string, ?string>}
+ * @phpstan-type Marge array{pourcentage: ?string, statut: string, raison: ?string, formule: string, termes: array<string, ?string>, montant?: ?string}
  * @phpstan-type Ecart array{points: ?string, statut: string, libelle: string}
  * @phpstan-type Marges array{vendue: Marge, aTerminaison: Marge, ecart: Ecart} */
 final class MargesApiTest extends WebTestCase
@@ -54,6 +54,27 @@ final class MargesApiTest extends WebTestCase
             ['montant_contrat' => '100000.00', 'cout_consomme' => '24000.00', 'cout_reste_a_faire' => '8000.00', 'achats' => '10000.00'],
             $marges['aTerminaison']['termes'],
         );
+    }
+
+    public function testUs045LeDirecteurVoitLeMontantDeLaMargeATerminaisonEnEuros(): void
+    {
+        [$projet] = $this->cas->avecPersonnes(6);
+        $this->ouvrirSession('dominique-dp');
+
+        // 100 000 − 24 000 − 8 000 − 10 000 = 58 000 € (58 %).
+        self::assertSame('58000.00', $this->marges($projet)['aTerminaison']['montant'] ?? null);
+    }
+
+    public function testUs045LeMontantEstMasqueAvecLaMarge(): void
+    {
+        [$projet] = $this->cas->avecPersonnes(2);
+        $this->ouvrirSession('camille-cp');
+
+        $marges = $this->marges($projet);
+
+        self::assertArrayHasKey('montant', $marges['aTerminaison']);
+        self::assertNull($marges['aTerminaison']['montant']);
+        self::assertStringNotContainsString('74000', (string) $this->client->getResponse()->getContent());
     }
 
     public function testLeDirecteurVoitLesValeursMemeSurDeuxPersonnes(): void

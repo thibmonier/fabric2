@@ -111,3 +111,13 @@
   cursor: pointer;
   font-weight: 600;
 }
+
+/* Fil d'Ariane des sous-écrans (maquette staffing-besoin). */
+.fil-ariane {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.fil-ariane a {
+  color: var(--color-accent-text);
+}

@@ -11,6 +11,7 @@ use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\ParameterType;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -113,6 +114,7 @@ final class ActiviteDbalTest extends KernelTestCase
         $this->connexion->update('seuil_intercontrat', ['pourcentage' => '101'], ['niveau' => 'rouge']);
     }
 
+    #[Group('performance')]
     public function testLaRequeteResteSous200MillisecondesPourTrenteDeuxPersonnesEtQuatreSemaines(): void
     {
         $projet = $this->base->creerProjet();

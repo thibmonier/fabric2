@@ -1,0 +1,249 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Integration\Statistiques;
+
+use App\Acces\Domain\Role;
+use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
+use App\Tests\Support\Projet\BaseProjets;
+use Doctrine\DBAL\Connection;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Zenstruck\Foundry\Test\Factories;
+use Zenstruck\Foundry\Test\ResetDatabase;
+
+// US-048 : écran /finance (CA-1 à CA-6) : mêmes handler et droit que l'API, marges absentes quand les coûts sont masqués.
+final class FinanceEcranTest extends WebTestCase
+{
+    use Factories;
+    use ResetDatabase;
+
+    private KernelBrowser $client;
+    private BaseProjets $base;
+    private string $projet;
+
+    protected function tearDown(): void
+    {
+        HorlogeFigee::degeler();
+        parent::tearDown();
+    }
+
+    protected function setUp(): void
+    {
+        $this->client = self::createClient([], ['HTTPS' => 'on']);
+        UtilisateurFactory::createOne(['code' => 'camille-cp', 'nom' => 'Camille', 'role' => Role::ChefDeProjet]);
+        UtilisateurFactory::createOne(['code' => 'dominique-dp', 'nom' => 'Dominique', 'role' => Role::Directeur]);
+        UtilisateurFactory::createOne(['code' => 'admin', 'nom' => 'Admin', 'role' => Role::Administrateur]);
+        $this->base = new BaseProjets(self::getContainer()->get(Connection::class));
+    }
+
+    public function testCA1LeDirecteurVoitLesCinqTuilesLesDeuxGraphiquesEtLeTableau(): void
+    {
+        $this->peupler();
+        $this->ouvrir('dominique-dp');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Finance');
+        foreach (['ca_produit', 'marge', 'carnet', 'a_facturer', 'retard'] as $tuile) {
+            self::assertSelectorExists('[data-finance-tuile="' . $tuile . '"]', $tuile);
+        }
+        self::assertSelectorTextContains('[data-finance-tuile="marge"]', '39,0 %');
+        self::assertSelectorTextContains('[data-finance-tuile="a_facturer"]', 'avance');
+        self::assertSelectorTextContains('[data-finance-tuile="carnet"]', '200 jours signés');
+        self::assertSelectorExists('[data-finance-graphique="ca"]');
+        self::assertSelectorExists('[data-finance-graphique="echeancier"]');
+        self::assertSelectorExists('[data-finance-projets]');
+        self::assertSelectorTextContains('.coque__lien[aria-current="page"]', 'Finance');
+    }
+
+    public function testCA3LeTableauRenvoieChaqueLigneVersLaFicheProjetEtDonneLeTotalDeLaMargePerdue(): void
+    {
+        $this->peupler();
+        $this->ouvrir('dominique-dp');
+
+        $crawler = $this->client->request('GET', '/finance');
+
+        self::assertSame('/projets/' . $this->projet, $crawler->filter('[data-finance-projet="' . $this->projet . '"] a')->attr('href'));
+        self::assertSelectorTextContains('[data-finance-total]', '1,0 k€');
+        self::assertSelectorTextContains('[data-finance-projet] [data-finance-marge]', '39,0 %');
+        self::assertSelectorExists('th[aria-sort="descending"]');
+    }
+
+    public function testCA4LesFiltresSontConservesDansLAdresseEtLePeriodeEstChoisie(): void
+    {
+        // Mi-trimestre : le mois dernier appartient au trimestre en cours, quel que soit le jour réel (au 1er janvier il serait hors période).
+        HorlogeFigee::figer('2026-11-18T10:00:00+01:00');
+        $this->peupler();
+        $this->ouvrir('dominique-dp');
+
+        $crawler = $this->client->request('GET', '/finance?periode=trimestre&type=forfait');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('trimestre', $crawler->filter('select[name="periode"] option[selected]')->attr('value'));
+        self::assertSame('forfait', $crawler->filter('select[name="type"] option[selected]')->attr('value'));
+        self::assertStringContainsString('periode=trimestre', (string) $crawler->filter('th a.table-donnees__tri')->first()->attr('href'));
+    }
+
+    public function testUnFiltreHorsDesListesRepond404(): void
+    {
+        $this->ouvrir('dominique-dp');
+
+        $this->client->request('GET', '/finance?periode=siecle');
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testCA5LesCoutsMasquesALAdministrateurNeLaissentAucuneMarge(): void
+    {
+        $this->peupler();
+        $this->ouvrir('admin');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('[data-finance-tuile="marge"]', 'Masquée');
+        self::assertSelectorNotExists('[data-finance-marge]');
+        self::assertSelectorNotExists('[data-finance-total]');
+        self::assertSelectorExists('[data-finance-masque]');
+        $page = (string) $this->client->getResponse()->getContent();
+        self::assertStringNotContainsString('39,0', $page);
+        self::assertStringNotContainsString('perdus', $page);
+    }
+
+    public function testLeCaProduitEstMasqueALAdministrateurSurLEcranSansAucuneTrace(): void
+    {
+        $this->peupler();
+        $this->ouvrir('admin');
+
+        $crawler = $this->client->request('GET', '/finance');
+
+        self::assertResponseIsSuccessful();
+        foreach (['ca_produit', 'a_facturer'] as $tuile) {
+            self::assertSelectorTextContains('[data-finance-tuile="' . $tuile . '"]', 'Masqué');
+        }
+        self::assertSelectorExists('[data-finance-graphique="ca"] [data-finance-motif-ca]');
+        self::assertSelectorNotExists('[data-finance-graphique="ca"] [data-controller="graphique"]');
+        self::assertSelectorExists('[data-finance-graphique="echeancier"] [data-controller="graphique"]');
+        self::assertCount(0, $crawler->filter('[data-finance-projets] [data-label="Produit"], [data-finance-projets] [data-label="Reste à facturer"]'));
+        self::assertSelectorExists('[data-finance-projets] [data-label="Facturé"]');
+        $page = (string) $this->client->getResponse()->getContent();
+        foreach (['10,0 k€', '10 000', '10000', 'Avance de', 'avance de facturation', 'dans la cible', 'cible de 240', 'Cible de', 'data-graphique-options-value="{&quot;type&quot;:&quot;colonnes&quot;,&quot;titre&quot;:&quot;CA produit'] as $trace) {
+            self::assertStringNotContainsString($trace, $page, $trace);
+        }
+    }
+
+    public function testLeDirecteurVoitLeCaProduitLaCibleEtLeResteAFacturer(): void
+    {
+        $this->peupler();
+        $this->ouvrir('dominique-dp');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertSelectorTextContains('[data-finance-tuile="a_facturer"]', 'avance');
+        self::assertSelectorNotExists('[data-finance-motif-ca]');
+        self::assertSelectorExists('[data-finance-graphique="ca"] [data-controller="graphique"]');
+        self::assertSelectorTextContains('[data-finance-projets] [data-label="Produit"]', '10,0 k€');
+        self::assertSelectorTextContains('[data-finance-projets] [data-label="Reste à facturer"]', 'Avance de 2,0 k€');
+    }
+
+    public function testCA6LeChefDeProjetEstRefuseEtNeVoitPasLEntreeDuMenu(): void
+    {
+        $this->ouvrir('camille-cp');
+
+        $this->client->request('GET', '/finance');
+        self::assertResponseStatusCodeSame(403);
+        $this->client->request('GET', '/accueil');
+
+        self::assertSelectorNotExists('a[href="/finance"]');
+    }
+
+    public function testSansDonneeLEcranDitNonDisponibleEtNInventeAucunChiffre(): void
+    {
+        $this->ouvrir('dominique-dp');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('[data-finance-tuile="ca_produit"]', 'Non disponible');
+        self::assertSelectorTextContains('[data-finance-tuile="carnet"]', 'Non disponible');
+        self::assertSelectorExists('[data-finance-vide]');
+    }
+
+    public function testLesFacturesAEmettreMontrentLeProjetLaDateLeMontantEtLeRetardEnToutesLettres(): void
+    {
+        $this->peupler();
+        $this->ouvrir('dominique-dp');
+
+        $crawler = $this->client->request('GET', '/finance');
+
+        $lignes = $crawler->filter('[data-finance-a-emettre] [data-finance-a-emettre-ligne]');
+        self::assertCount(2, $lignes);
+        $retard = $lignes->eq(0)->text();
+        self::assertStringContainsString('◆', $retard);
+        self::assertStringContainsString('8 jours de retard', $retard);
+        self::assertStringContainsString('14 400 €', $retard);
+        self::assertStringContainsString(HorlogeFigee::relatif('-8 days')->format('d/m'), $retard);
+        self::assertStringNotContainsString('retard', $lignes->eq(1)->text());
+        self::assertStringContainsString('28 350 €', $lignes->eq(1)->text());
+    }
+
+    public function testLePoidsDesClientsDitLeNombreLaPartCumuleeEtChaquePourcentageEnTexte(): void
+    {
+        $this->peupler();
+        $autre = $this->base->creerClient('Banque du Littoral');
+        $this->base->creerProjet(montantContrat: '100000', clientId: $autre);
+        $this->ouvrir('dominique-dp');
+
+        $crawler = $this->client->request('GET', '/finance');
+
+        self::assertSelectorTextContains('[data-finance-poids]', '2 clients font 100 % de l’activité');
+        $lignes = $crawler->filter('[data-finance-poids-ligne]');
+        self::assertCount(2, $lignes);
+        self::assertStringContainsString('50 %', $lignes->eq(0)->text());
+        self::assertSelectorExists('[data-finance-poids-ligne] progress.barre[value="50"]');
+    }
+
+    public function testSansEcheanceNiContratActifLesDeuxBlocsDisentLeurEtatVide(): void
+    {
+        $this->ouvrir('dominique-dp');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertSelectorTextContains('[data-finance-a-emettre]', 'Aucune échéance importée.');
+        self::assertSelectorTextContains('[data-finance-poids]', 'Aucun contrat actif importé.');
+    }
+
+    public function testAucuneBaliseNePorteDeStyleEnLigne(): void
+    {
+        $this->peupler();
+        $this->ouvrir('dominique-dp');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertStringNotContainsString(' style=', (string) $this->client->getResponse()->getContent());
+    }
+
+    /** Un projet de 100 000 € : 20 jours produits le premier lundi du mois dernier (10 000 €), 12 000 € facturés (2 000 € d'avance), marge à terminaison 39 % pour 40 % vendus. */
+    private function peupler(): void
+    {
+        $this->base->definirCoutProfil('dev', '300');
+        $this->projet = $this->base->creerProjet(montantContrat: '100000', coutPrevu: '60000', achats: '1000');
+        $lot = $this->base->creerLot($this->projet, '200');
+        $lundi = (HorlogeFigee::relatif('first day of last month'))->modify('first monday of this month')->format('Y-m-d');
+        $this->base->ajouterTempsDe($this->base->creerCollaborateur('dev'), $this->projet, $lot, $lundi, '20');
+        $this->base->ajouterEcheance($this->projet, 'Jalon 1', $lundi, '12000', 'facturee', $lundi);
+        $this->base->ajouterEcheance($this->projet, 'Jalon en retard', HorlogeFigee::jour('-8 days'), '14400');
+        $this->base->ajouterEcheance($this->projet, 'Jalon à venir', HorlogeFigee::jour('+20 days'), '28350', 'prevue');
+        self::getContainer()->get(Connection::class)->insert('fait_quotidien_projet', ['projet_id' => $this->projet, 'jour' => $lundi, 'consomme_jours' => '20', 'raf_jours' => '180', 'statut_calcule' => 'complet']);
+    }
+
+    private function ouvrir(string $profil): void
+    {
+        $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => $profil]);
+        self::assertResponseStatusCodeSame(201);
+    }
+}

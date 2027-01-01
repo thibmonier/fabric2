@@ -1,0 +1,106 @@
+/* Écran Finance du directeur (US-048) : mise en page de la maquette dashboard-finance. Seuls les jetons de theme.css. */
+.finance {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.finance__tuiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.finance__graphiques {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.finance__graphiques > .panneau {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+/* Statut de la marge (tableau) : la pastille et le libellé portent le statut, la couleur ne fait que le renforcer. */
+.finance__statut--critique {
+  color: var(--color-critical);
+}
+
+.finance__statut--vigilance {
+  color: var(--color-warning);
+}
+
+/* En cartes (mobile), le pourcentage de marge ne se coupe jamais entre le chiffre et « % ». */
+.finance [data-finance-marge] {
+  white-space: nowrap;
+}
+
+/* Factures à émettre et poids des clients (maquette dashboard-finance-sprint7) : deux cartes côte à côte, l'une sous l'autre en mobile. */
+.finance__blocs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.finance__blocs > .panneau {
+  flex: 1 1 360px;
+}
+
+.finance__liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finance__echeance {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.finance__echeance:last-child {
+  border-bottom: 0;
+}
+
+.finance__montant {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Le losange ◆ dit le retard dans le texte : la couleur ne fait que le renforcer. */
+.finance__retard {
+  color: var(--color-warning);
+}
+
+.finance__poids + .finance__poids {
+  margin-top: 12px;
+}
+
+.finance__poids-texte {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+}
+
+.finance__poids-texte strong {
+  font-weight: 600;
+}
+
+/* Barre du client le plus lourd pleine, les autres à l'échelle (progress natif, sans style en ligne ; le pourcentage est dit en texte). */
+.finance__barre {
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 4px;
+}
+
+.finance__barre::-webkit-progress-bar,
+.finance__barre::-webkit-progress-value,
+.finance__barre::-moz-progress-bar {
+  border-radius: 4px;
+}

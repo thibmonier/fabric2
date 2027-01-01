@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Behat;
 
+use App\Tests\Support\HorlogeFigee;
 use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
@@ -26,7 +27,7 @@ final class FraicheurContext implements Context
     #[Given('sur la fraîcheur, la source :source a un import :statut :quand')]
     public function unImport(string $source, string $statut, string $quand): void
     {
-        $instant = (new \DateTimeImmutable($quand))->format('Y-m-d\TH:i:sP');
+        $instant = (HorlogeFigee::relatif($quand))->format('Y-m-d\TH:i:sP');
         $this->connexion->insert('import', [
             'id' => Uuid::v7()->toRfc4122(), 'type_objet' => 'affectations', 'statut' => 'applique' === $statut ? 'applique' : 'rejete', 'lignes' => 1,
             'recu_le' => $instant, 'applique_le' => 'applique' === $statut ? $instant : null, 'source_id' => $this->source($source),

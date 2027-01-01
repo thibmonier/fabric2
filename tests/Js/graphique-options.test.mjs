@@ -179,3 +179,178 @@ test('barres : sans annotation, la marge droite reste minimale', () => {
 
   assert.equal(construireOptions(sansAnnotation, couleurs).grid.right, 8);
 });
+
+// Écarts maquette du sprint 7 (US-046) : colonnes verticales empilées par semaine, trait de capacité, écart au-dessus du trait.
+const colonnes = {
+  type: 'colonnes',
+  titre: 'Charge et capacité par semaine',
+  unite: 'personnes',
+  categories: ['S4 · 25/01', 'S5 · 01/02'],
+  annotations: ['−2', '−3'],
+  capacite: [25, 24],
+  series: [
+    { nom: 'Ferme', jeton: '--chart-1', valeurs: [20, 18] },
+    { nom: 'Provisoire', jeton: '--chart-3', hachure: true, valeurs: [3, 2.5] },
+  ],
+};
+const couleursColonnes = { ...couleurs, '--chart-3': '#0F9D8A' };
+
+test('colonnes : les semaines vont de gauche à droite, les personnes vers le haut', () => {
+  const options = construireOptions(colonnes, couleursColonnes);
+
+  assert.equal(options.xAxis.type, 'category');
+  assert.deepEqual(options.xAxis.data, colonnes.categories);
+  assert.equal(options.yAxis.type, 'value');
+});
+
+test('colonnes : fond transparent, jamais une surface blanche posée sur la carte (lisible en clair et en sombre)', () => {
+  const options = construireOptions(colonnes, couleursColonnes);
+
+  assert.equal(options.backgroundColor, 'transparent');
+  assert.equal(options.tooltip.backgroundColor, '#FFFFFF');
+});
+
+test('colonnes : ferme plein, provisoire hachuré avec contour en pointillé', () => {
+  const [ferme, provisoire] = construireOptions(colonnes, couleursColonnes).series;
+
+  assert.equal(ferme.type, 'bar');
+  assert.equal(ferme.stack, 'charge');
+  assert.equal(ferme.itemStyle.color, '#2F6FDB');
+  assert.equal(ferme.itemStyle.decal, undefined);
+  assert.equal(provisoire.itemStyle.borderType, 'dashed');
+  assert.equal(provisoire.itemStyle.borderColor, '#0F9D8A');
+  assert.ok(provisoire.itemStyle.decal, 'une hachure : le statut ne tient pas à la seule couleur');
+});
+
+test('colonnes : le trait de capacité porte l\'écart écrit au-dessus de chaque colonne', () => {
+  const options = construireOptions(colonnes, couleursColonnes);
+  const capacite = options.series[2];
+
+  assert.equal(capacite.name, 'Capacité');
+  assert.deepEqual(capacite.data, [25, 24]);
+  assert.equal(capacite.symbol, 'rect');
+  assert.equal(capacite.lineStyle.width, 0);
+  assert.equal(capacite.label.position, 'top');
+  assert.equal(capacite.label.formatter({ dataIndex: 1 }), '−3');
+  assert.deepEqual(options.legend.data, ['Ferme', 'Provisoire', 'Capacité']);
+});
+
+test('colonnes : les valeurs s\'écrivent à la française, la virgule décimale (2,5 et non 2.5)', () => {
+  const options = construireOptions(colonnes, couleursColonnes);
+
+  assert.equal(options.series[1].label.formatter({ value: 2.5 }), '2,5');
+  assert.equal(options.series[0].label.formatter({ value: 0 }), '');
+  assert.match(options.tooltip.formatter([{ axisValueLabel: 'S5', seriesName: 'Provisoire', value: 2.5 }]), /Provisoire : 2,5 personnes/);
+});
+
+test('barres : les valeurs décimales s\'écrivent aussi avec la virgule', () => {
+  const options = construireOptions({ ...barres, series: [{ nom: 'Ferme', jeton: '--chart-1', valeurs: [1.5, 0] }] }, couleurs);
+
+  assert.equal(options.series[0].label.formatter({ value: 1.5 }), '1,5');
+});
+
+// Racine partagée (écran Finance à venir) : colonnes sans trait de capacité, surface de la carte pour tous les types.
+test('colonnes : sans capacité, ni trait ni entrée de légende (ex. facturé / à facturer)', () => {
+  const { capacite, annotations, ...sansCapacite } = colonnes;
+  const options = construireOptions(sansCapacite, couleursColonnes);
+
+  assert.equal(options.series.length, 2);
+  assert.deepEqual(options.legend.data, ['Ferme', 'Provisoire']);
+});
+
+test('surface « carte » : fond transparent pour les lignes et les barres, la carte porte la surface', () => {
+  assert.equal(construireOptions({ ...donnees, transparent: true }, couleurs).backgroundColor, 'transparent');
+  assert.equal(construireOptions({ ...barres, transparent: true }, couleurs).backgroundColor, 'transparent');
+  assert.equal(construireOptions(donnees, couleurs).backgroundColor, '#FFFFFF');
+});
+
+// Écarts maquette du sprint 7 (US-048) : bande de cible derrière les colonnes, ▲ au-dessus des mois sous la cible, sans trait de capacité.
+const colonnesCible = {
+  type: 'colonnes',
+  titre: 'CA produit par mois',
+  unite: 'k€',
+  categories: ['janv. 26', 'févr. 26'],
+  annotations: ['▲', ''],
+  bande: { nom: 'Cible de 240 à 320 k€', jeton: '--chart-3', min: 240, max: 320 },
+  series: [{ nom: 'CA produit', jeton: '--chart-1', valeurs: [200, 260] }],
+};
+
+test('colonnes : la bande de cible est une zone entre le minimum et le maximum, nommée dans la légende', () => {
+  const options = construireOptions(colonnesCible, couleursColonnes);
+  const bande = options.series.find((serie) => serie.name === 'Cible de 240 à 320 k€');
+
+  assert.ok(bande, 'une série porte la bande');
+  assert.deepEqual(bande.markArea.data[0].map((borne) => borne.yAxis), [240, 320]);
+  assert.ok(options.legend.data.includes('Cible de 240 à 320 k€'));
+  assert.equal(bande.markArea.itemStyle.color, '#0F9D8A');
+});
+
+test('colonnes : sans capacité, les annotations s\'écrivent au-dessus des colonnes (▲ sous la cible)', () => {
+  const options = construireOptions(colonnesCible, couleursColonnes);
+  const reperes = options.series.find((serie) => serie.name === 'Repères');
+
+  assert.deepEqual(reperes.data, [200, 260]);
+  assert.equal(reperes.label.formatter({ dataIndex: 0 }), '▲');
+  assert.equal(reperes.label.formatter({ dataIndex: 1 }), '');
+  assert.ok(!options.legend.data.includes('Repères'), 'repères jamais dans la légende');
+});
+
+test('colonnes : sans bande ni annotation, aucune série en plus', () => {
+  const options = construireOptions({ ...colonnesCible, bande: undefined, annotations: [] }, couleursColonnes);
+
+  assert.equal(options.series.length, 1);
+});
+
+test('colonnes : decimalesEtiquettes arrondit le chiffre écrit dans la colonne, sans toucher aux données', () => {
+  const options = construireOptions({ ...colonnesCible, decimalesEtiquettes: 0, series: [{ nom: 'CA produit', jeton: '--chart-1', valeurs: [200.4, 260.6] }] }, couleursColonnes);
+  const [ca] = options.series;
+
+  assert.equal(ca.label.formatter({ value: 260.6 }), '261');
+  assert.deepEqual(ca.data, [200.4, 260.6]);
+});
+
+test('colonnes : l\'axe vertical monte au moins jusqu\'au maximum de la bande de cible', () => {
+  const { yAxis } = construireOptions(colonnesCible, couleursColonnes);
+
+  assert.ok(yAxis.max({ max: 130 }) >= 320);
+  assert.equal(yAxis.max({ max: 400 }), 400);
+});
+
+// Audit UX S7 n° 2 : « 320 » et « 300 » se superposaient sur l'axe du CA (bande de cible 240–320) ; le maximum tombe sur un palier rond.
+test('colonnes : le maximum de l\'axe est arrondi au demi-palier supérieur, pour ne pas écrire 320 contre 300', () => {
+  const { yAxis } = construireOptions(colonnesCible, couleursColonnes);
+
+  assert.equal(yAxis.max({ max: 130 }), 350);
+  assert.equal(yAxis.max({ max: 360 }), 400);
+});
+
+test('colonnes : sous 600 px, une annotation sur deux seulement (le tableau de données donne les autres)', () => {
+  const etroit = construireOptions({ ...colonnes, categories: ['a', 'b', 'c', 'd'], annotations: ['−3', '−4', '−12', '−12'], capacite: [1, 1, 1, 1], largeur: 375 }, couleursColonnes).series[2].label;
+  const large = construireOptions({ ...colonnes, categories: ['a', 'b', 'c', 'd'], annotations: ['−3', '−4', '−12', '−12'], capacite: [1, 1, 1, 1], largeur: 1470 }, couleursColonnes).series[2].label;
+
+  assert.deepEqual([0, 1, 2, 3].map((dataIndex) => etroit.formatter({ dataIndex })), ['−3', '', '−12', '']);
+  assert.deepEqual([0, 1, 2, 3].map((dataIndex) => large.formatter({ dataIndex })), ['−3', '−4', '−12', '−12']);
+});
+
+test('colonnes : une colonne trop étroite pour son chiffre ne l\'écrit pas (jamais rogné ni recouvert par le ▲)', () => {
+  const mois = Array.from({ length: 12 }, (_, rang) => `m${rang}`);
+  const donneesFinance = { ...colonnesCible, categories: mois, annotations: mois.map(() => '▲'), series: [{ nom: 'CA', jeton: '--chart-1', valeurs: mois.map(() => 121) }] };
+
+  assert.equal(construireOptions({ ...donneesFinance, largeur: 375 }, couleursColonnes).series[0].label.formatter({ value: 121 }), '');
+  assert.equal(construireOptions({ ...donneesFinance, largeur: 1470 }, couleursColonnes).series[0].label.formatter({ value: 121 }), '121');
+  assert.equal(construireOptions(donneesFinance, couleursColonnes).series[0].label.formatter({ value: 121 }), '121', 'largeur inconnue : le chiffre est écrit');
+});
+
+test('colonnes : le ▲ est décalé au-dessus du chiffre de la colonne', () => {
+  const reperes = construireOptions(colonnesCible, couleursColonnes).series.find((serie) => serie.name === 'Repères');
+
+  assert.ok(reperes.label.offset[1] < 0);
+});
+
+test('colonnes : douze mois sur 375 px, l\'axe masque les libellés qui se chevauchent au lieu de les écraser', () => {
+  const mois = Array.from({ length: 12 }, (_, rang) => `m${rang}`);
+  const options = construireOptions({ ...colonnesCible, categories: mois, annotations: [], bande: undefined, series: [{ nom: 'CA', jeton: '--chart-1', valeurs: mois.map(() => 1) }] }, couleursColonnes);
+
+  assert.equal(options.xAxis.axisLabel.interval, 'auto');
+  assert.equal(construireOptions(colonnes, couleursColonnes).xAxis.axisLabel.interval, 0, 'quelques semaines : toutes les étiquettes');
+});

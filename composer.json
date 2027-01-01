@@ -105,11 +105,13 @@
             "@etapes-behat",
             "@migrations-ctrl",
             "@test:cov",
+            "@test:perf",
             "@behat:run"
         ],
+        "test:perf": "paratest --processes=1 --group=performance",
         "test:cov": [
             "@test:prepare",
-            "@php -d pcov.enabled=1 vendor/bin/paratest --processes=4 --coverage-text --coverage-clover=var/coverage/clover.xml",
+            "@php -d pcov.enabled=1 vendor/bin/paratest --processes=4 --exclude-group=performance --coverage-text --coverage-clover=var/coverage/clover.xml",
             "@php Tools/verifier-couverture.php var/coverage/clover.xml 80"
         ]
     },

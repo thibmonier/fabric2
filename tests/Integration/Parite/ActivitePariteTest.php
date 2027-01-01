@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Parite;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -28,7 +29,7 @@ final class ActivitePariteTest extends WebTestCase
         UtilisateurFactory::createOne(['code' => 'dominique-dp', 'nom' => 'Dominique', 'role' => Role::Directeur]);
         $base = new BaseProjets(self::getContainer()->get(Connection::class));
         $projet = $base->creerProjet();
-        $lundi = static fn(int $n): string => (new \DateTimeImmutable('monday this week'))->modify(\sprintf('+%d weeks', $n))->format('Y-m-d');
+        $lundi = static fn(int $n): string => (HorlogeFigee::relatif('monday this week'))->modify(\sprintf('+%d weeks', $n))->format('Y-m-d');
         $personnes = array_map(static fn(int $i): string => $base->creerCollaborateur('dev'), range(1, 9));
         foreach (\array_slice($personnes, 0, 5) as $p) {
             $base->ajouterAffectation($projet, $p, $lundi(1), '5');

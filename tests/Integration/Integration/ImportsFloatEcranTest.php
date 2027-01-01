@@ -44,6 +44,32 @@ final class ImportsFloatEcranTest extends WebTestCase
         self::assertSelectorExists('[data-source-float] button:contains("Lancer l’import Float")');
     }
 
+    // US-043 CA-5 : sans FLOAT_ACTIF=1, l'écran annonce la simulation même si un jeton est posé.
+    public function testLEcranAnnonceFloatSimuleTantQueLeReelNEstPasActive(): void
+    {
+        $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'admin']);
+        $this->client->request('GET', '/imports');
+
+        self::assertSelectorTextContains('[data-source-float] [data-mode-float]', 'Float simulé');
+    }
+
+    public function testLEcranAnnonceFloatReelQuandLeJetonEtLActivationSontPoses(): void
+    {
+        self::ensureKernelShutdown();
+        $_SERVER['FLOAT_API_TOKEN'] = $_ENV['FLOAT_API_TOKEN'] = 'jeton-de-test';
+        $_SERVER['FLOAT_ACTIF'] = $_ENV['FLOAT_ACTIF'] = '1';
+
+        try {
+            $client = self::createClient([], ['HTTPS' => 'on']);
+            $client->jsonRequest('POST', '/api/v1/session', ['profil' => 'admin']);
+            $client->request('GET', '/imports');
+
+            self::assertSelectorTextContains('[data-source-float] [data-mode-float]', 'Float réel');
+        } finally {
+            unset($_SERVER['FLOAT_API_TOKEN'], $_ENV['FLOAT_API_TOKEN'], $_SERVER['FLOAT_ACTIF'], $_ENV['FLOAT_ACTIF']);
+        }
+    }
+
     public function testLeFormulaireDeDepotNeProposePasLaSourceFloat(): void
     {
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'admin']);

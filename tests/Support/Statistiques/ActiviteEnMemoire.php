@@ -13,20 +13,23 @@ final class ActiviteEnMemoire implements ActiviteLecture
 {
     /** @var list<ActivitePersonneSemaine> */
     private array $lignes = [];
+    /** @var list<?string> profil de chaque ligne, dans le même ordre */
+    private array $profils = [];
     /** @var list<array{string, string}> */
     public array $plages = [];
 
-    public function personne(string $lundi, string $ferme = '0', string $provisoire = '0', string $conges = '0', string $capacite = '5'): self
+    public function personne(string $lundi, string $ferme = '0', string $provisoire = '0', string $conges = '0', string $capacite = '5', ?string $profil = null): self
     {
+        $this->profils[] = $profil;
         $this->lignes[] = new ActivitePersonneSemaine(new \DateTimeImmutable($lundi), Quantite::depuis($capacite), Quantite::depuis($ferme), Quantite::depuis($provisoire), Quantite::depuis($conges));
 
         return $this;
     }
 
-    public function personnes(\DateTimeImmutable $debut, \DateTimeImmutable $fin): array
+    public function personnes(\DateTimeImmutable $debut, \DateTimeImmutable $fin, ?string $profil = null): array
     {
         $this->plages[] = [$debut->format('Y-m-d'), $fin->format('Y-m-d')];
 
-        return array_values(array_filter($this->lignes, static fn(ActivitePersonneSemaine $l): bool => $l->semaine >= $debut && $l->semaine <= $fin));
+        return array_values(array_filter($this->lignes, fn(ActivitePersonneSemaine $l, int $rang): bool => $l->semaine >= $debut && $l->semaine <= $fin && (null === $profil || $this->profils[$rang] === $profil), \ARRAY_FILTER_USE_BOTH));
     }
 }

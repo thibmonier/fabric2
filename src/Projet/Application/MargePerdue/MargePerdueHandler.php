@@ -8,7 +8,7 @@ namespace App\Projet\Application\MargePerdue;
 
 use App\Projet\Application\ListerProjets\ProjetListe;
 use App\Projet\Domain\Centiemes;
-use App\Projet\Domain\StatutCalcule;
+use App\Projet\Domain\Statut;
 
 /**
  * « Marge perdue à terminaison » : pour chaque projet critique (santé rouge), (marge vendue − marge à terminaison) × montant du contrat, cumulée.
@@ -24,7 +24,7 @@ final readonly class MargePerdueHandler
         $projets = 0;
         $exclus = 0;
         foreach ($lignes as $ligne) {
-            if (StatutCalcule::Rouge !== $ligne->sante) {
+            if (Statut::Rouge !== $ligne->sante) {
                 continue;
             }
             $perte = $this->perteEnCentimes($ligne);

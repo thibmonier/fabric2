@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Behat;
 
+use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Behat\Behat\Context\Context;
 use Behat\Step\Given;
@@ -40,7 +41,7 @@ final class FacturationRetardContext implements Context
     public function leProjetAUneEcheanceEnAlerte(string $nom, string $libelle, string $montant, int $jours): void
     {
         $projet = $this->projets[$nom] ?? throw new \LogicException('Projet inconnu : ' . $nom);
-        $id = $this->base->ajouterEcheance($projet, $libelle, (new \DateTimeImmutable('today -' . $jours . ' days'))->format('Y-m-d'), $montant);
+        $id = $this->base->ajouterEcheance($projet, $libelle, (HorlogeFigee::relatif('today -' . $jours . ' days'))->format('Y-m-d'), $montant);
         $this->base->ouvrirAlerteEcheance($projet, $id);
         $this->echeances[$nom . '/' . $libelle] = $id;
     }
