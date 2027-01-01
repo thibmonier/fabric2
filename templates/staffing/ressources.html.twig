@@ -12,6 +12,7 @@
     <div class="page ressources" data-ressources>
         <twig:TitrePage titre="Staffing et ressources" sousTitre="Qui est disponible, où il manque du monde, et jusqu’où l’activité est couverte" />
         <twig:Fraicheur :sources="fraicheur_sources()" />
+        {% if erreurFiltre|default(null) %}{% include 'dashboard/_filtre_inconnu.html.twig' with {route: 'staffing_ressources', message: erreurFiltre} only %}{% endif %}
 
         {% set profils = {} %}
         {% for code in r.profils %}{% set profils = profils|merge({(code): code|libelle_profil}) %}{% endfor %}

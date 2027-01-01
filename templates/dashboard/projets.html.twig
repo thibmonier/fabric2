@@ -9,6 +9,7 @@
     <div class="dashboard-projets" data-dashboard-projets>
         <twig:TitrePage titre="Dashboard projets" sousTitre="Quels projets dérivent, et ce qu’ils coûtent" />
         <twig:Fraicheur :sources="fraicheur_sources()" />
+        {% if erreurFiltre|default(null) %}{% include 'dashboard/_filtre_inconnu.html.twig' with {route: 'dashboard_projets', message: erreurFiltre} only %}{% endif %}
 
         {% set f = d.filtres %}
         {% include 'dashboard/_barre_filtres.html.twig' with {

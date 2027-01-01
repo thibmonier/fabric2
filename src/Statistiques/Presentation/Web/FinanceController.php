@@ -15,7 +15,6 @@ use App\Statistiques\Presentation\DroitFinance;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
 
@@ -30,10 +29,13 @@ final readonly class FinanceController
     {
         $this->droit->exigerVoir();
         $parametre = static fn(string $nom): ?string => $requete->query->has($nom) ? $requete->query->getString($nom) : null;
+        $erreurFiltre = null;
         try {
             $filtres = FiltresFinance::depuis($parametre('periode'), $parametre('client'), $parametre('type'), $parametre('chefProjet'));
         } catch (\InvalidArgumentException $erreur) {
-            throw new NotFoundHttpException($erreur->getMessage(), $erreur);
+            // Un lien enregistré peut viser un client disparu : la page s'affiche sans filtre et le dit (l'API garde sa 422).
+            $erreurFiltre = $erreur->getMessage();
+            $filtres = FiltresFinance::depuis(null, null, null, null);
         }
         $tri = ColonneFinance::depuis($parametre('tri'));
         // Sans ordre demandé, la marge perdue part du pire (décroissante) ; les autres colonnes, du plus grand au plus petit sauf le nom.
@@ -45,6 +47,7 @@ final readonly class FinanceController
             'vue' => new FinanceVue($donnees),
             'clients' => $this->finance->clients(),
             'chefs' => $this->finance->chefsDeProjet(),
+            'erreurFiltre' => $erreurFiltre,
             'periodes' => array_column(array_map(static fn(PeriodeFinance $p): array => [$p->value, $p->libelle()], PeriodeFinance::cases()), 1, 0),
         ]));
     }
