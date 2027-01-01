@@ -55,6 +55,17 @@ final class ProjetsDashboardLectureTest extends KernelTestCase
         self::assertSame([SanteProjet::Critique, SanteProjet::SousControle], array_map(static fn($p): ?SanteProjet => $p->sante, $projets));
     }
 
+    // US-059 : la santé est celle que lit l'accueil (le dernier calcul de santé), même si un fait plus récent n'en porte pas.
+    public function testUnFaitPlusRecentSansSanteLaisseLaDerniereSanteCalculee(): void
+    {
+        $this->connexion()->insert('fait_quotidien_projet', ['projet_id' => $this->critique, 'jour' => '2026-12-22', 'consomme_jours' => '52', 'raf_jours' => '60', 'statut_calcule' => 'complet', 'sante_calculee' => null]);
+
+        $projets = $this->lire(FiltresProjets::depuis('critique', null, null, null))->projets;
+
+        self::assertSame([$this->critique], array_map(static fn($p): string => $p->id, $projets));
+        self::assertSame(SanteProjet::Critique, $projets[0]->sante);
+    }
+
     public function testUnProjetSansFaitNEstPasEvalueEtNEstJamaisVertParDefaut(): void
     {
         $this->connexion()->executeStatement('DELETE FROM fait_quotidien_projet WHERE projet_id = ?', [$this->sain]);
