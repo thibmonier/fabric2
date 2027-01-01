@@ -10,6 +10,7 @@ use App\Statistiques\Application\ConsulterFinance\ColonneFinance;
 use App\Statistiques\Application\ConsulterFinance\ConsulterFinance;
 use App\Statistiques\Application\ConsulterFinance\ConsulterFinanceHandler;
 use App\Statistiques\Domain\FiltresFinance;
+use App\Statistiques\Domain\PeriodeFinance;
 use App\Statistiques\Presentation\DroitFinance;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,7 +31,7 @@ final readonly class FinanceController
         $this->droit->exigerVoir();
         $parametre = static fn(string $nom): ?string => $requete->query->has($nom) ? $requete->query->getString($nom) : null;
         try {
-            $filtres = FiltresFinance::depuis($parametre('periode'), $parametre('client'), $parametre('type'));
+            $filtres = FiltresFinance::depuis($parametre('periode'), $parametre('client'), $parametre('type'), $parametre('chefProjet'));
         } catch (\InvalidArgumentException $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
@@ -43,7 +44,8 @@ final readonly class FinanceController
         return new Response($this->twig->render('finance/index.html.twig', [
             'vue' => new FinanceVue($donnees),
             'clients' => $this->finance->clients(),
-            'types' => FiltresFinance::TYPES,
+            'chefs' => $this->finance->chefsDeProjet(),
+            'periodes' => array_column(array_map(static fn(PeriodeFinance $p): array => [$p->value, $p->libelle()], PeriodeFinance::cases()), 1, 0),
         ]));
     }
 }

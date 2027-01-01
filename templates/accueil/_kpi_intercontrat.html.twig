@@ -2,9 +2,9 @@
 {% import 'accueil/_activite.html.twig' as a %}
 {% set exposee = activite.laPlusExposee %}
 {% if exposee is null %}
-    <twig:CarteKpi data-kpi="intercontrat" libelle="Intercontrat" absence="Pas encore de données" note="Le staffing des prochaines semaines n'est pas encore importé." />
+    <twig:CarteKpi data-kpi="intercontrat" libelle="Intercontrat" absence="Pas encore de données" :lien="path('staffing_ressources')" libelleLien="Voir le staffing" note="Le staffing des prochaines semaines n'est pas encore importé." />
 {% else %}
     <twig:CarteKpi data-kpi="intercontrat" :libelle="'Intercontrat, semaine la plus exposée (S' ~ exposee.numero ~ ')'" :valeur="a.pourcent(exposee.taux)"
         :note="exposee.sansMission ~ (exposee.sansMission == 1 ? ' personne sans mission' : ' personnes sans mission') ~ ' · définition : ADR-009'"
-        :variation="exposee.niveau.libelle" :etat="a.etat(exposee.niveau)" />
+        :variation="exposee.niveau.libelle" :etat="a.etat(exposee.niveau)" :lien="path('staffing_ressources')" libelleLien="Voir le staffing" />
 {% endif %}

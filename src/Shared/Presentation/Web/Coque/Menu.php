@@ -10,7 +10,7 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
 // Barre latérale (maquettes accueil-chef-de-projet, accueil-directeur) : les entrées suivent les droits, pas le rôle.
 // US-051 : « Fiche projet » et « Staffing » ouvrent le premier projet du périmètre sans projet consulté.
-// Staffing et ressources (US-046) et Finance (US-048) : directeur et administrateur, chacun selon son droit.
+// Dashboards (US-046, US-048, US-057) : section à part, pour le directeur et l'administrateur, chaque entrée selon son droit.
 #[AsTwigComponent('Coque:Menu', template: 'components/Coque/Menu.html.twig')]
 final class Menu
 {
@@ -22,11 +22,16 @@ final class Menu
     private const array PRINCIPALES = [
         ['Accueil', 'accueil', 'accueil', null, ['accueil'], false, false],
         ['Projets', 'projets', 'projets', 'PROJETS_LISTER', ['projets'], false, false],
-        ['Staffing et ressources', 'staffing_ressources', 'staffing', 'BU_VOIR_STAFFING', ['staffing_ressources'], false, false],
-        ['Finance', 'finance', 'finance', 'BU_VOIR_FINANCE', ['finance'], false, false],
         ['Fiche projet', 'projet_voir', 'fiche', 'PROJETS_LISTER', ['projet_voir', 'projet_historique'], true, true],
         ['Staffing', 'projet_staffing', 'staffing', 'PROJETS_LISTER', ['projet_staffing'], true, true],
         ['Point hebdomadaire', 'projet_point_hebdo', 'point', 'PROJETS_LISTER', ['projet_point_hebdo'], true, true],
+    ];
+
+    /** Section « Dashboards » (US-057, décision du PO du 01/01/2027) : isolée des listes, pour qui a le droit de chaque écran (directeur et administrateur). */
+    private const array DASHBOARDS = [
+        ['Dashboard projets', 'dashboard_projets', 'dashboard', 'BU_VOIR_PROJETS', ['dashboard_projets'], false, false],
+        ['Staffing et ressources', 'staffing_ressources', 'staffing', 'BU_VOIR_STAFFING', ['staffing_ressources'], false, false],
+        ['Finance', 'finance', 'finance', 'BU_VOIR_FINANCE', ['finance'], false, false],
     ];
 
     private const array ADMINISTRATION = [
@@ -45,6 +50,12 @@ final class Menu
     public function entrees(): array
     {
         return $this->construire(self::PRINCIPALES);
+    }
+
+    /** @return list<EntreeMenu> */
+    public function entreesDashboards(): array
+    {
+        return $this->construire(self::DASHBOARDS);
     }
 
     /** @return list<EntreeMenu> */

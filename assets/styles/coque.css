@@ -44,6 +44,17 @@
   list-style: none;
 }
 
+/* Section « Dashboards » (US-057, maquette menu-lateral-dashboards) : un intitulé sobre au-dessus du groupe nommé. */
+.coque__titre-section {
+  margin: 14px 0 6px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-nav-text);
+}
+
 /* Section d'administration (absente des maquettes) : séparée par un filet visible sur le fond de la barre. */
 .coque__liste--administration {
   margin-top: 8px;
@@ -88,6 +99,11 @@
   .coque__liste {
     flex-direction: row;
     flex-wrap: wrap;
+  }
+
+  .coque__titre-section {
+    flex-basis: 100%;
+    margin: 4px 0 0;
   }
 
   .coque__liste--administration {

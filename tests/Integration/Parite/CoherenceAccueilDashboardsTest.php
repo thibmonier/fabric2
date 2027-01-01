@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Integration\Parite;
+
+use App\Acces\Domain\Role;
+use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
+use App\Tests\Support\Projet\BaseProjets;
+use Doctrine\DBAL\Connection;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Zenstruck\Foundry\Test\Factories;
+use Zenstruck\Foundry\Test\ResetDatabase;
+
+/**
+ * @phpstan-type Accueil array{decisions: array{projetsCritiques: int}, margePerdue: array{euros: ?string}}
+ * @phpstan-type Finance array{margePerdueTotale: ?string, retard: array{echeances: int, montant: ?string, jours: int}}
+ * @phpstan-type Projets array{repartition: array{critiques: int}}
+ */
+// US-059 (TASK-448, ADR-012 « une seule source par chiffre ») : chaque chiffre de l'accueil du directeur est celui de son dashboard, même jeu de données, même filtre par défaut.
+final class CoherenceAccueilDashboardsTest extends WebTestCase
+{
+    use Factories;
+    use ResetDatabase;
+
+    private KernelBrowser $client;
+    private BaseProjets $base;
+    private string $critique;
+
+    protected function setUp(): void
+    {
+        $this->client = self::createClient([], ['HTTPS' => 'on']);
+        UtilisateurFactory::createOne(['code' => 'dominique-dp', 'nom' => 'Dominique', 'role' => Role::Directeur]);
+        UtilisateurFactory::createOne(['code' => 'admin', 'nom' => 'Admin', 'role' => Role::Administrateur]);
+        $connexion = self::getContainer()->get(Connection::class);
+        $this->base = new BaseProjets($connexion);
+        $this->base->definirCoutProfil('dev', '300');
+        // Un projet critique qui perd de la marge, un projet sous contrôle qui en perd aussi : la marge perdue des deux écrans doit les compter de la même façon.
+        $this->critique = $this->projet($connexion, '100000', '50', '200', '160', 'rouge');
+        $this->projet($connexion, '80000', '40', '150', '100', 'vert');
+        $this->base->ajouterEcheance($this->critique, 'Jalon 1', HorlogeFigee::jour('-10 days'), '12000');
+        $this->base->ajouterEcheance($this->critique, 'Jalon 2', HorlogeFigee::jour('-3 days'), '5000');
+    }
+
+    public function testLesChiffresDeLAccueilSontCeuxDeLeurDashboard(): void
+    {
+        $this->session('dominique-dp');
+        /** @var Accueil $accueil */
+        $accueil = $this->json('/api/v1/accueil');
+        /** @var Finance $finance */
+        $finance = $this->json('/api/v1/bu/finance');
+        /** @var Projets $projets */
+        $projets = $this->json('/api/v1/bu/projets');
+
+        self::assertSame($projets['repartition']['critiques'], $accueil['decisions']['projetsCritiques'], 'Projets critiques.');
+        self::assertSame($finance['margePerdueTotale'], $accueil['margePerdue']['euros'], 'Marge perdue : une seule source, Finance.');
+        $this->client->request('GET', '/accueil');
+        $tuile = $this->client->getCrawler()->filter('[data-kpi=facturation-retard]')->text();
+        self::assertStringContainsString('17 000 €', $tuile, 'Facturation en retard : le montant de Finance.');
+        self::assertSame('17000.00', $finance['retard']['montant']);
+        self::assertStringContainsString($finance['retard']['echeances'] . ' échéances', $tuile);
+        self::assertStringContainsString($finance['retard']['jours'] . ' jours', $tuile);
+    }
+
+    public function testUneEcheanceFactureeEnPlusChangeLAccueilEtLeDashboardFinanceDesMemesMontants(): void
+    {
+        $this->session('dominique-dp');
+        /** @var Finance $avant */
+        $avant = $this->json('/api/v1/bu/finance');
+        $connexion = self::getContainer()->get(Connection::class);
+        $connexion->executeStatement("UPDATE echeance SET statut = 'facturee', date_facturation = :jour WHERE libelle = 'Jalon 1'", ['jour' => HorlogeFigee::jour()]);
+
+        /** @var Finance $apres */
+        $apres = $this->json('/api/v1/bu/finance');
+        $this->client->request('GET', '/accueil');
+        $tuile = $this->client->getCrawler()->filter('[data-kpi=facturation-retard]')->text();
+
+        self::assertSame('17000.00', $avant['retard']['montant']);
+        self::assertSame('5000.00', $apres['retard']['montant']);
+        self::assertStringContainsString('5 000 €', $tuile, 'L\'accueil a suivi le dashboard.');
+        self::assertStringContainsString('1 échéance', $tuile);
+    }
+
+    public function testLesCoutsMasquesLeSontSurLAccueilEtLeDashboardFinance(): void
+    {
+        $this->session('admin');
+        /** @var Finance $finance */
+        $finance = $this->json('/api/v1/bu/finance');
+
+        self::assertNull($finance['margePerdueTotale'], 'Masquée sur le dashboard.');
+        $this->client->request('GET', '/accueil');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('[data-kpi=marge-perdue]', 'Absente de l\'accueil comme du dashboard.');
+    }
+
+    private function projet(Connection $connexion, string $contrat, string $consomme, string $vendu, string $reste, string $sante): string
+    {
+        $projet = $this->base->creerProjet('camille-cp', $contrat, null, '60000');
+        $lot = $this->base->creerLot($projet, $vendu);
+        $this->base->ajouterTempsDe($this->base->creerCollaborateur('dev'), $projet, $lot, HorlogeFigee::jour('-14 days'), $consomme);
+        $connexion->insert('fait_quotidien_projet', ['projet_id' => $projet, 'jour' => HorlogeFigee::jour('-7 days'), 'consomme_jours' => $consomme, 'raf_jours' => $reste, 'statut_calcule' => 'complet', 'sante_calculee' => $sante]);
+
+        return $projet;
+    }
+
+    private function session(string $profil): void
+    {
+        $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => $profil]);
+    }
+
+    /** @return array<mixed> */
+    private function json(string $chemin): array
+    {
+        $this->client->request('GET', $chemin, server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseIsSuccessful();
+        $donnees = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        \assert(\is_array($donnees));
+
+        return $donnees;
+    }
+}

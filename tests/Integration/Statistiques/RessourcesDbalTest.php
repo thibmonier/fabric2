@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Statistiques;
 
+use App\Statistiques\Domain\FiltreAffectations;
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\RessourcesLecture;
 use App\Statistiques\Domain\SeuilsOccupation;
@@ -63,6 +64,30 @@ final class RessourcesDbalTest extends KernelTestCase
 
         self::assertCount(2, $qa);
         self::assertSame(['dev_back', 'qa'], $this->lecture()->profils(), 'Ni le profil vide ni celui d\'une personne non facturable.');
+    }
+
+    // US-058 CA-3 : le client et le type ne gardent que les personnes et la charge des projets retenus.
+    public function testUS058LeClientEtLeTypeNeGardentQueLesAffectationsDeLeursProjets(): void
+    {
+        $forfait = $this->base->creerProjet();
+        $autreClient = $this->base->creerClient('Banque du Littoral');
+        $regie = $this->base->creerProjet(clientId: $autreClient, type: 'regie');
+        $julie = $this->base->creerCollaborateur('dev_back');
+        $paul = $this->base->creerCollaborateur('qa');
+        $this->base->ajouterAffectation($forfait, $julie, '2027-01-04', '3');
+        $this->base->ajouterAffectation($regie, $julie, '2027-01-04', '2');
+        $this->base->ajouterAffectation($regie, $paul, '2027-01-04', '4');
+        $debut = new \DateTimeImmutable('2027-01-04');
+
+        $duClient = $this->lecture()->personnes($debut, $debut, null, FiltreAffectations::depuis($autreClient, null));
+        $duType = $this->lecture()->personnes($debut, $debut, null, FiltreAffectations::depuis(null, 'forfait'));
+
+        self::assertSame(['2.00', '4.00'], array_map(static fn($l): string => $l->ferme->enTexte(), $duClient), 'Julie n\'a que ses 2 j du client.');
+        self::assertCount(2, $duClient);
+        self::assertCount(1, $duType, 'Paul n\'a aucune affectation sur un forfait.');
+        self::assertSame('3.00', $duType[0]->ferme->enTexte());
+        self::assertFalse($this->lecture()->affectationsConnues($debut, $debut, FiltreAffectations::depuis($this->base->creerClient('Sans projet'), null)));
+        self::assertTrue($this->lecture()->affectationsConnues($debut, $debut, FiltreAffectations::depuis($autreClient, null)));
     }
 
     public function testLesAffectationsSontConnuesSeulementSiUneExisteSurLaPlage(): void

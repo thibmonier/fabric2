@@ -1596,7 +1596,7 @@
                         "description": "R\u00e9serv\u00e9 au directeur de projets et \u00e0 l'administrateur : probl\u00e8me RFC 9457."
                     },
                     "422": {
-                        "description": "P\u00e9riode, client ou type hors des valeurs admises : probl\u00e8me RFC 9457."
+                        "description": "P\u00e9riode, client, type ou chef de projet hors des valeurs admises : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Finance resource",
@@ -1675,6 +1675,18 @@
                                 "forfait",
                                 "regie"
                             ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "chefProjet",
+                        "in": "query",
+                        "description": "Code d'un chef de projet.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
                         },
                         "style": "form",
                         "explode": true
@@ -2803,6 +2815,118 @@
                 ]
             }
         },
+        "/api/v1/bu/projets": {
+            "get": {
+                "operationId": "api_buprojets_get",
+                "tags": [
+                    "ProjetsBu"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 au directeur de projets et \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Sant\u00e9, type, client ou chef de projet hors des valeurs admises : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "ProjetsBu resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjetsBu"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjetsBu.jsonld"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Dashboard Projets : sant\u00e9, d\u00e9rive, marge selon la d\u00e9rive et projets actifs",
+                "description": "Dashboard Projets : sant\u00e9, d\u00e9rive, marge selon la d\u00e9rive et projets actifs",
+                "parameters": [
+                    {
+                        "name": "sante",
+                        "in": "query",
+                        "description": "Sant\u00e9 d'un projet : critique, a_surveiller ou sous_controle.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "critique",
+                                "a_surveiller",
+                                "sous_controle"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Type de projet : forfait ou regie.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "forfait",
+                                "regie"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "client",
+                        "in": "query",
+                        "description": "Identifiant d'un client.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "chefProjet",
+                        "in": "query",
+                        "description": "Code d'un chef de projet.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            }
+        },
         "/api/v1/lots/{lotId}/restes-a-faire": {
             "get": {
                 "operationId": "api_lots_lotIdrestes-a-faire_get_collection",
@@ -3416,7 +3540,7 @@
                         "description": "R\u00e9serv\u00e9 au directeur et \u00e0 l'administrateur : probl\u00e8me RFC 9457."
                     },
                     "422": {
-                        "description": "Horizon ou profil hors de leur liste : probl\u00e8me RFC 9457."
+                        "description": "Horizon, profil, client ou type hors de leur liste : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "StaffingBu resource",
@@ -3480,6 +3604,35 @@
                         "deprecated": false,
                         "schema": {
                             "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "client",
+                        "in": "query",
+                        "description": "Identifiant d'un client : ne garde que les affectations et les besoins de ses projets.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Type de projet : forfait ou regie.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "forfait",
+                                "regie"
+                            ]
                         },
                         "style": "form",
                         "explode": true
@@ -4999,6 +5152,12 @@
                             "null"
                         ]
                     },
+                    "chefProjet": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "masque": {
                         "type": [
                             "string",
@@ -5109,6 +5268,12 @@
                                 ]
                             },
                             "type": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "chefProjet": {
                                 "type": [
                                     "string",
                                     "null"
@@ -6164,6 +6329,155 @@
                 ],
                 "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran."
             },
+            "ProjetsBu": {
+                "type": "object",
+                "description": "Dashboard Projets du directeur : projets par sant\u00e9, atterrissage total face au vendu et d\u00e9rive totale, marges agr\u00e9g\u00e9es face \u00e0 la marge vendue, seuil de d\u00e9rive,\nles projets actifs (vendu, consomm\u00e9, reste, atterrissage, d\u00e9rive, marge finale, prochain jalon) tri\u00e9s par d\u00e9rive d\u00e9croissante et le nuage marge selon d\u00e9rive.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif ; marges, marge finale et nuage sont nuls ou vides, la d\u00e9rive reste.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Jours \u00e0 deux d\u00e9cimales, marges et d\u00e9rives en pourcentage \u00e0 deux d\u00e9cimales.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "sante": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "client": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "chefProjet": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "masque": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "repartition": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "atterrissage": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "margeATerminaison": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "margeVendue": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "seuilsDerive": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "projets": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "nuage": {
+                        "type": "array",
+                        "items": {}
+                    }
+                }
+            },
+            "ProjetsBu.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "sante": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "type": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "client": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "chefProjet": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "masque": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "repartition": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "atterrissage": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "margeATerminaison": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "margeVendue": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "seuilsDerive": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "projets": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "nuage": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        }
+                    }
+                ],
+                "description": "Dashboard Projets du directeur : projets par sant\u00e9, atterrissage total face au vendu et d\u00e9rive totale, marges agr\u00e9g\u00e9es face \u00e0 la marge vendue, seuil de d\u00e9rive,\nles projets actifs (vendu, consomm\u00e9, reste, atterrissage, d\u00e9rive, marge finale, prochain jalon) tri\u00e9s par d\u00e9rive d\u00e9croissante et le nuage marge selon d\u00e9rive.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif ; marges, marge finale et nuage sont nuls ou vides, la d\u00e9rive reste.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Jours \u00e0 deux d\u00e9cimales, marges et d\u00e9rives en pourcentage \u00e0 deux d\u00e9cimales."
+            },
             "ResteAFaire": {
                 "type": "object",
                 "description": "Reste \u00e0 faire d'un lot, en jours : historique en ajout seul (la derni\u00e8re saisie fait foi). M\u00eames handlers et m\u00eames droits\n(ProjetVoter) que le composant SaisieResteAFaire de la fiche projet. Saisie r\u00e9serv\u00e9e au chef de projet du projet.",
@@ -6410,6 +6724,18 @@
                             "null"
                         ]
                     },
+                    "client": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "debut": {
                         "type": "string"
                     },
@@ -6472,6 +6798,18 @@
                                 "type": "string"
                             },
                             "profil": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "client": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "type": {
                                 "type": [
                                     "string",
                                     "null"
@@ -6887,6 +7225,10 @@
         {
             "name": "Finance",
             "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, le tableau par projet tri\u00e9 par marge perdue, les factures \u00e0 \u00e9mettre (cinq premi\u00e8res \u00e9ch\u00e9ances non factur\u00e9es par date,\nnombre et total de toutes) et le poids des clients (cinq premiers par part du montant des contrats actifs). Ces deux blocs sont des montants de vente : ils ne sont pas masqu\u00e9s avec les co\u00fbts.\nCo\u00fbts masqu\u00e9s : le CA produit l'est aussi (`caProduit`, `niveauCa`, `cible`, `resteAFacturer`, `avance`, `mois[].caProduit`, `projets[].produit|resteAFacturer|avance`), nuls avec le motif `masque`.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales."
+        },
+        {
+            "name": "ProjetsBu",
+            "description": "Dashboard Projets du directeur : projets par sant\u00e9, atterrissage total face au vendu et d\u00e9rive totale, marges agr\u00e9g\u00e9es face \u00e0 la marge vendue, seuil de d\u00e9rive,\nles projets actifs (vendu, consomm\u00e9, reste, atterrissage, d\u00e9rive, marge finale, prochain jalon) tri\u00e9s par d\u00e9rive d\u00e9croissante et le nuage marge selon d\u00e9rive.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif ; marges, marge finale et nuage sont nuls ou vides, la d\u00e9rive reste.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Jours \u00e0 deux d\u00e9cimales, marges et d\u00e9rives en pourcentage \u00e0 deux d\u00e9cimales."
         },
         {
             "name": "StaffingBu",

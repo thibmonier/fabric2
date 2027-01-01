@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Support\Statistiques;
 
 use App\Statistiques\Domain\BesoinsLecture;
+use App\Statistiques\Domain\FiltreAffectations;
 use App\Statistiques\Domain\LigneCouverture;
 use App\Statistiques\Domain\Quantite;
 
@@ -20,7 +21,7 @@ final class BesoinsEnMemoire implements BesoinsLecture
         return $this;
     }
 
-    public function couvertures(\DateTimeImmutable $debut, \DateTimeImmutable $fin, ?string $profil = null, ?string $projetId = null): array
+    public function couvertures(\DateTimeImmutable $debut, \DateTimeImmutable $fin, ?string $profil = null, ?string $projetId = null, ?FiltreAffectations $affectations = null): array
     {
         return array_values(array_filter($this->lignes, static fn(LigneCouverture $l): bool => $l->semaine >= $debut && $l->semaine <= $fin && (null === $profil || $l->profil === $profil) && (null === $projetId || $l->projetId === $projetId)));
     }

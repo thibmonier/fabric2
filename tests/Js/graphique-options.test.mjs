@@ -354,3 +354,80 @@ test('colonnes : douze mois sur 375 px, l\'axe masque les libellés qui se cheva
   assert.equal(options.xAxis.axisLabel.interval, 'auto');
   assert.equal(construireOptions(colonnes, couleursColonnes).xAxis.axisLabel.interval, 0, 'quelques semaines : toutes les étiquettes');
 });
+
+// US-057 : dérive par projet en barres horizontales avec le seuil, et nuage « marge selon la dérive ».
+const couleursDerive = { ...couleurs, '--chart-critical': '#C5362C', '--chart-warning': '#C98500', '--chart-good': '#2E8B5B' };
+const derive = {
+  type: 'derive',
+  titre: 'Dérive par projet',
+  unite: '%',
+  categories: ['Portail adhérents', 'Refonte intranet', 'Back-office'],
+  details: ['Portail adhérents : +12,5 %, 360 jours pour 320 vendus', 'Refonte intranet : +5,6 %, 190 jours pour 180 vendus', 'Back-office : +1,3 %, 152 jours pour 150 vendus'],
+  seuils: { orange: 5, rouge: 10 },
+  series: [{ nom: 'Dérive', jeton: '--chart-1', valeurs: [12.5, 5.6, 1.3] }],
+  jetons: ['--chart-critical', '--chart-warning', '--chart-good'],
+};
+
+test('dérive : une ligne par projet, de haut en bas, une barre par valeur', () => {
+  const options = construireOptions(derive, couleursDerive);
+
+  assert.equal(options.yAxis.type, 'category');
+  assert.equal(options.yAxis.inverse, true);
+  assert.deepEqual(options.yAxis.data, derive.categories);
+  assert.equal(options.series[0].type, 'bar');
+  assert.deepEqual(options.series[0].data.map((d) => d.value), [12.5, 5.6, 1.3]);
+});
+
+test('dérive : la couleur suit les seuils orange et rouge, et la valeur est écrite au bout de la barre', () => {
+  const options = construireOptions(derive, couleursDerive);
+
+  assert.deepEqual(options.series[0].data.map((d) => d.itemStyle.color), ['#C5362C', '#C98500', '#2E8B5B']);
+  assert.equal(options.series[0].label.formatter({ value: 12.5 }), '+12,5 %');
+  assert.equal(options.series[0].label.formatter({ value: -0.8 }), '−0,8 %');
+  assert.equal(options.series[0].label.formatter({ value: 0 }), '0,0 %');
+});
+
+test('dérive : le seuil rouge est un trait en pointillés nommé, l\'infobulle dit le libellé complet du projet', () => {
+  const options = construireOptions(derive, couleursDerive);
+  const ligne = options.series[0].markLine;
+
+  assert.equal(ligne.data[0].xAxis, 10);
+  assert.equal(ligne.lineStyle.type, 'dashed');
+  assert.match(ligne.data[0].label.formatter(), /Seuil 10 %/);
+  assert.equal(options.tooltip.formatter({ dataIndex: 1 }), 'Refonte intranet : +5,6 %, 190 jours pour 180 vendus');
+});
+
+// Nuage : un point par projet, dérive en abscisse et marge en ordonnée.
+const nuage = {
+  type: 'nuage',
+  titre: 'Marge à terminaison selon la dérive',
+  unite: '%',
+  points: [
+    { nom: 'Portail adhérents', derive: 12.5, marge: 27.9, critique: true },
+    { nom: 'Espace client', derive: 0.9, marge: 33.3, critique: false },
+  ],
+  seuils: { orange: 5, rouge: 10 },
+  margeVendue: 33.9,
+  series: [],
+  categories: [],
+  jetons: ['--chart-critical', '--chart-1'],
+};
+
+test('nuage : un point par projet placé par dérive puis marge, les projets critiques se distinguent par la forme', () => {
+  const options = construireOptions(nuage, { ...couleursDerive });
+
+  assert.equal(options.xAxis.type, 'value');
+  assert.equal(options.yAxis.type, 'value');
+  assert.deepEqual(options.series[0].data.map((d) => d.value), [[12.5, 27.9], [0.9, 33.3]]);
+  assert.deepEqual(options.series[0].data.map((d) => d.name), ['Portail adhérents', 'Espace client']);
+  assert.notEqual(options.series[0].data[0].symbol, options.series[0].data[1].symbol);
+});
+
+test('nuage : le seuil de dérive et la marge vendue sont des repères, l\'infobulle nomme le projet avec ses deux valeurs', () => {
+  const options = construireOptions(nuage, { ...couleursDerive });
+  const reperes = options.series[0].markLine.data;
+
+  assert.deepEqual(reperes.map((r) => r.xAxis ?? r.yAxis), [10, 33.9]);
+  assert.equal(options.tooltip.formatter({ name: 'Portail adhérents', value: [12.5, 27.9] }), 'Portail adhérents : dérive +12,5 %, marge 27,9 %');
+  assert.match(options.aria.label.description, /Marge à terminaison selon la dérive/);
+});

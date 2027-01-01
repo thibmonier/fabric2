@@ -1,0 +1,87 @@
+{# Story: US-057 — dashboard Projets du directeur, maquette dashboard-projets-sprint8 (clair, sombre, mobile, marge masquée, aucun projet). #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard projets · Pilotage de La Fabrique{% endblock %}
+
+{% block contenu %}
+    {% set d = vue.dashboard %}
+    {% set vide = vue.estVide %}
+    <div class="dashboard-projets" data-dashboard-projets>
+        <twig:TitrePage titre="Dashboard projets" sousTitre="Quels projets dérivent, et ce qu’ils coûtent" />
+        <twig:Fraicheur :sources="fraicheur_sources()" />
+
+        {% set f = d.filtres %}
+        {% include 'dashboard/_barre_filtres.html.twig' with {
+            route: 'dashboard_projets', libelle: 'Filtres : Dashboard projets', ordre: ['sante', 'type', 'client', 'chefProjet'],
+            valeurs: {sante: f.sante ? f.sante.code : null, type: f.type, client: f.client, chefProjet: f.chefProjet}, clients: clients, chefs: chefs,
+            resume: vue.resume
+        } only %}
+
+        {% set absenceTuile = vue.filtreActif ? 'Aucun résultat pour ce filtre' : 'Aucun projet actif' %}
+        <div class="dashboard-projets__tuiles">
+            {% if vide %}
+                <twig:CarteKpi data-dashboard-tuile="sante" libelle="Projets par santé" :absence="absenceTuile" />
+                <twig:CarteKpi data-dashboard-tuile="atterrissage" libelle="Atterrissage total" :absence="absenceTuile" :note="vue.noteAtterrissage" />
+                <twig:CarteKpi data-dashboard-tuile="marge" libelle="Marge à terminaison" :absence="d.masque ? 'Masquée' : absenceTuile" />
+            {% else %}
+                <section class="kpi" data-dashboard-tuile="sante">
+                    <p class="kpi__libelle">Projets par santé</p>
+                    <ul class="dashboard-projets__sante">
+                        <li><strong class="kpi__valeur">{{ d.repartition.critiques }}</strong> <twig:Badge etat="critique" :libelle="d.repartition.critiques == 1 ? 'critique' : 'critiques'" /></li>
+                        <li><strong class="kpi__valeur">{{ d.repartition.aSurveiller }}</strong> <twig:Badge etat="a_surveiller" libelle="à surveiller" /></li>
+                        <li><strong class="kpi__valeur">{{ d.repartition.sousControle }}</strong> <twig:Badge etat="sous_controle" libelle="sous contrôle" /></li>
+                    </ul>
+                    {% if vue.nonEvalues %}<p class="kpi__note">{{ vue.nonEvalues }} (aucun calcul de santé pour l’instant)</p>{% endif %}
+                </section>
+                <twig:CarteKpi data-dashboard-tuile="atterrissage" libelle="Atterrissage total" :valeur="vue.jours(d.atterrissage.atterrissage)" absence="Non calculé" :note="vue.noteAtterrissage" />
+                {% if d.masque %}
+                    <twig:CarteKpi data-dashboard-tuile="marge" data-dashboard-masque libelle="Marge à terminaison" absence="Masquée" variation="Droits" etat="neutre" :note="d.masque ~ ' Aucune marge n’est affichée ni déduite.'" />
+                {% else %}
+                    <twig:CarteKpi data-dashboard-tuile="marge" libelle="Marge à terminaison" :valeur="vue.pourcentage(d.margeATerminaison)" absence="Non calculée"
+                        :variation="d.margeATerminaison and d.margeVendue ? (d.margeVendue.plusGrandQue(d.margeATerminaison) ? 'Sous la vendue' : 'Au niveau de la vendue') : null"
+                        :etat="d.margeATerminaison and d.margeVendue ? (d.margeVendue.plusGrandQue(d.margeATerminaison) ? 'a_surveiller' : 'sous_controle') : null"
+                        :note="d.margeVendue ? vue.pourcentage(d.margeVendue) ~ ' vendue' : null" />
+                {% endif %}
+            {% endif %}
+        </div>
+
+        {% if vide %}
+            {% if vue.filtreActif %}
+                <div data-dashboard-vide>
+                    {% include 'dashboard/_aucun_resultat.html.twig' with {route: 'dashboard_projets', detail: 'Aucun projet actif ne correspond à ces filtres.'} only %}
+                </div>
+            {% else %}
+                <twig:Carte titre="Aucun projet actif" idTitre="titre-dashboard-vide" data-dashboard-vide>
+                    <p class="etat-vide">Aucun projet actif : la dérive et la marge s’affichent dès qu’un projet est importé. Jamais zéro à la place d’une donnée absente.</p>
+                </twig:Carte>
+            {% endif %}
+        {% else %}
+            <div class="dashboard-projets__graphiques">
+                <twig:Carte :titre="vue.titreDerive" :sousTitre="'Dérive : atterrissage rapporté au budget vendu' ~ (vue.sansDerive ? ' · ' ~ vue.sansDerive ~ (vue.sansDerive == 1 ? ' projet sans reste à faire n’y figure pas' : ' projets sans reste à faire n’y figurent pas') : '')" idTitre="titre-dashboard-derive" data-dashboard-graphique="derive">
+                    {% if vue.parDerive is empty %}
+                        <p class="etat-vide">Aucune dérive calculable : le reste à faire n’est saisi sur aucun projet.</p>
+                    {% else %}
+                        <twig:Graphique type="derive" surface="carte" titre="Dérive par projet" unite="%" enteteCategorie="Projet" :categories="vue.nomsDerive" :libelles="vue.nomsDerive" decimales="1"
+                            :series="[{nom: 'Dérive', jeton: '--chart-1', valeurs: vue.valeursDerive}]" :seuils="vue.seuils" :details="vue.detailsDerive" :jetons="['--chart-critical', '--chart-warning', '--chart-good']"
+                            :complements="[{entete: 'Atterrissage et vendu', valeurs: vue.detailsTableauDerive}]" />
+                    {% endif %}
+                </twig:Carte>
+                {% if d.masque %}
+                    <twig:Carte titre="Marge selon la dérive" sousTitre="Masquée pour votre profil" idTitre="titre-dashboard-nuage" data-dashboard-graphique="nuage" data-dashboard-masque>
+                        <p class="aide" data-dashboard-motif>{{ d.masque }} Aucune marge n’est affichée ni déduite.</p>
+                    </twig:Carte>
+                {% else %}
+                    <twig:Carte titre="Marge à terminaison selon la dérive" sousTitre="Un point par projet, les projets critiques en losange" idTitre="titre-dashboard-nuage" data-dashboard-graphique="nuage">
+                        {% if vue.points is empty %}
+                            <p class="etat-vide">Aucun projet n’a à la fois une dérive et une marge calculables.</p>
+                        {% else %}
+                            <twig:Graphique type="nuage" surface="carte" titre="Marge à terminaison selon la dérive" unite="%" enteteCategorie="Projet" :categories="[]" :libelles="[]" :series="[]"
+                                :points="vue.points" :seuils="vue.seuils" :margeVendue="vue.margeVendue" :jetons="['--chart-critical', '--chart-1']" />
+                        {% endif %}
+                    </twig:Carte>
+                {% endif %}
+            </div>
+            {% include 'dashboard/_projets_tableau.html.twig' %}
+        {% endif %}
+    </div>
+{% endblock %}

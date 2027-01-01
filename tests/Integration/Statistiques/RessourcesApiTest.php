@@ -16,7 +16,7 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 /**
  * @phpstan-type Cellule array{debut: string, statut: string, taux: ?string}
- * @phpstan-type Staffing array{id: string, horizon: string, profil: ?string, debut: string, fin: string, profils: list<string>, staffingConnu: bool, seuils: array{sousCharge: string, surcharge: string}, intercontrat: array{moyenne: ?string, niveau: ?string}, besoinsNonCouverts: array{declare: bool, jours: string, projets: int}, semaines: list<array{debut: string, numero: int, capacite: string, ferme: string, provisoire: string, ecart: string, ecartPersonnes: int}>, personnesATraiter: list<array{id: string, nom: string, profil: ?string, semaines: list<Cellule>}>, profilsResume: list<array{profil: string, effectif: int, joursLibres: string, besoin: string, ecart: string}>}
+ * @phpstan-type Staffing array{id: string, horizon: string, profil: ?string, client: ?string, type: ?string, debut: string, fin: string, profils: list<string>, staffingConnu: bool, seuils: array{sousCharge: string, surcharge: string}, intercontrat: array{moyenne: ?string, niveau: ?string}, besoinsNonCouverts: array{declare: bool, jours: string, projets: int}, semaines: list<array{debut: string, numero: int, capacite: string, ferme: string, provisoire: string, ecart: string, ecartPersonnes: int}>, personnesATraiter: list<array{id: string, nom: string, profil: ?string, semaines: list<Cellule>}>, profilsResume: list<array{profil: string, effectif: int, joursLibres: string, besoin: string, ecart: string}>}
  */
 // US-046 : GET /api/v1/bu/staffing?profil=&horizon= (CA-1, CA-2, CA-3, CA-4, CA-5), directeur et administrateur, erreurs RFC 9457.
 final class RessourcesApiTest extends WebTestCase
@@ -101,6 +101,25 @@ final class RessourcesApiTest extends WebTestCase
         self::assertSame(['dev_back', 'qa'], $donnees['profils']);
     }
 
+    // US-058 CA-3, CA-6 : le client et le type filtrent l'API comme l'écran, et la réponse nomme le filtre.
+    public function testUS058LeClientEtLeTypeFiltrentLaChargeEtSontRappelesDansLaReponse(): void
+    {
+        $forfait = $this->base->creerProjet();
+        $regie = $this->base->creerProjet(type: 'regie');
+        $julie = $this->base->creerCollaborateur('dev_back');
+        $lundi = self::lundi(1);
+        $this->base->ajouterAffectation($forfait, $julie, $lundi, '3');
+        $this->base->ajouterAffectation($regie, $julie, $lundi, '2');
+        $this->ouvrirSession('dominique-dp');
+
+        $this->client->request('GET', '/api/v1/bu/staffing?horizon=4s&type=regie', server: ['HTTP_ACCEPT' => 'application/json']);
+
+        self::assertResponseIsSuccessful();
+        $donnees = $this->decoder();
+        self::assertSame('regie', $donnees['type']);
+        self::assertSame('2.00', $donnees['semaines'][0]['ferme']);
+    }
+
     public function testLesBesoinsNonCouvertsViennentDesBesoinsDeclares(): void
     {
         $projet = $this->base->creerProjet();
@@ -150,7 +169,7 @@ final class RessourcesApiTest extends WebTestCase
     {
         $this->ouvrirSession('dominique-dp');
 
-        foreach (['horizon=7s', 'horizon=', 'profil=inconnu'] as $requete) {
+        foreach (['horizon=7s', 'horizon=', 'profil=inconnu', 'type=tma', 'client=pas-un-identifiant'] as $requete) {
             $this->client->request('GET', '/api/v1/bu/staffing?' . $requete, server: ['HTTP_ACCEPT' => 'application/json']);
             self::assertResponseStatusCodeSame(422, $requete);
             self::assertStringContainsString('application/problem+json', (string) $this->client->getResponse()->headers->get('content-type'));

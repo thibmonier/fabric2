@@ -44,7 +44,7 @@ final readonly class ConsulterFinanceHandler
         $mois = $visibles ? $donnees->mois : array_map(static fn(MoisFinance $m): MoisFinance => new MoisFinance($m->periode, [], $m->facture, $m->aFacturer), $donnees->mois);
         $caProduit = [] === $mois ? null : $mois[\count($mois) - 1]->caProduit();
         $cibles = $this->cibles->cibles();
-        $jugeable = null === $requete->filtres->client && null === $requete->filtres->type;
+        $jugeable = !$requete->filtres->estActif();
 
         return new Finance(
             $requete->filtres,
@@ -71,6 +71,12 @@ final readonly class ConsulterFinanceHandler
     private function blocsVentes(DonneesFinance $donnees): array
     {
         return [$donnees->aEmettre, PoidsClients::depuis($donnees->poids)];
+    }
+
+    /** @return list<string> */
+    public function chefsDeProjet(): array
+    {
+        return $this->lecture->chefsDeProjet();
     }
 
     /** @return list<ClientFinance> */

@@ -1,0 +1,15 @@
+{# Story: US-058 — barre de filtres d'un dashboard : les champs communs (santé, type, client, chef de projet) plus ceux de l'écran, dans l'ordre demandé.
+   Variables : route, libelle, ordre (noms de champs), valeurs {sante, type, client, chefProjet}, clients, chefs, propres (champs propres à l'écran, par nom), resume, marqueur. #}
+{% set optClients = {} %}
+{% for c in clients|default([]) %}{% set optClients = optClients|merge({(c.id): c.nom}) %}{% endfor %}
+{% set optChefs = {} %}
+{% for code in chefs|default([]) %}{% set optChefs = optChefs|merge({(code): code|nom_affichage}) %}{% endfor %}
+{% set tous = {
+    sante: {nom: 'sante', libelle: 'Santé', valeur: valeurs.sante|default(null), toutes: 'Toutes', options: {critique: 'Critique', a_surveiller: 'À surveiller', sous_controle: 'Sous contrôle'}},
+    type: {nom: 'type', libelle: 'Type de projet', valeur: valeurs.type|default(null), toutes: 'Tous', options: constant('App\\Statistiques\\Domain\\FiltresDashboard::TYPES')},
+    client: {nom: 'client', libelle: 'Client', valeur: valeurs.client|default(null), toutes: 'Tous', options: optClients},
+    chefProjet: {nom: 'chefProjet', libelle: 'Chef de projet', valeur: valeurs.chefProjet|default(null), toutes: 'Tous', options: optChefs},
+}|merge(propres|default({})) %}
+{% set champs = [] %}
+{% for nom in ordre %}{% set champs = champs|merge([tous[nom]]) %}{% endfor %}
+<twig:FiltresDashboard :route="route" :libelle="libelle" :champs="champs" :resume="resume|default(null)" :marqueur="marqueur|default(null)" />
