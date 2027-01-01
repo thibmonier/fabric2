@@ -80,7 +80,7 @@ Les votes sont à compléter par le PO ; le tableau ordonne les thèmes selon le
 
 ## Check-out
 
-ROTI : à donner par le PO.
+ROTI : 5/5 (PO, 01/01/2027).
 
 Verbatims :
 - {à remplir par le PO}
