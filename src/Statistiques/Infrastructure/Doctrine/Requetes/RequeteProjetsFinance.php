@@ -11,7 +11,7 @@ use Doctrine\DBAL\Connection;
 
 /**
  * Projets sous contrat, une ligne chacun, filtrés par client et type : contrat, budget, dernier fait connu, coût du consommé au tarif du profil, et sur la période
- * les jours facturables et le facturé. Chaque famille est agrégée une fois par projet puis jointe : aucune sous-requête corrélée dans le SELECT.
+ * les jours facturables et le facturé. Le temps est agrégé une seule fois par projet, collaborateur et jour, avant de chercher le tarif (une recherche par groupe, pas par ligne de temps) ; chaque famille est agrégée une fois par projet puis jointe : aucune sous-requête corrélée dans le SELECT.
  */
 final readonly class RequeteProjetsFinance
 {
@@ -27,18 +27,19 @@ final readonly class RequeteProjetsFinance
             SELECT consomme_jours, raf_jours FROM fait_quotidien_projet WHERE projet_id = p.id AND jour <= :jour ORDER BY jour DESC LIMIT 1
         ) f ON TRUE
         LEFT JOIN (
-            SELECT t.projet_id, COUNT(*) FILTER (WHERE tarif.cout_journalier IS NULL) AS sans_tarif, ROUND(SUM(t.jours * tarif.cout_journalier), 2) AS cout,
-                   SUM(t.jours) FILTER (WHERE t.facturable AND t.jour >= :debut) AS jours_periode
-            FROM temps t
-            JOIN projet p ON p.id = t.projet_id AND
-        SQL . ' ' . FiltreProjets::SQL . <<<'SQL'
-
-            JOIN collaborateur c ON c.id = t.collaborateur_id
+            SELECT g.projet_id, COUNT(*) FILTER (WHERE tarif.cout_journalier IS NULL) AS sans_tarif, ROUND(SUM(g.jours * tarif.cout_journalier), 2) AS cout,
+                   SUM(g.jours_periode) AS jours_periode
+            FROM (
+                SELECT t.projet_id, t.collaborateur_id, t.jour, SUM(t.jours) AS jours, SUM(t.jours) FILTER (WHERE t.facturable AND t.jour >= :debut) AS jours_periode
+                FROM temps t
+                WHERE t.jour <= :jour
+                GROUP BY t.projet_id, t.collaborateur_id, t.jour
+            ) g
+            JOIN collaborateur c ON c.id = g.collaborateur_id
             LEFT JOIN LATERAL (
-                SELECT cp.cout_journalier FROM cout_profil cp WHERE cp.profil_code = c.profil_code AND cp.valable_du <= t.jour ORDER BY cp.valable_du DESC LIMIT 1
+                SELECT cp.cout_journalier FROM cout_profil cp WHERE cp.profil_code = c.profil_code AND cp.valable_du <= g.jour ORDER BY cp.valable_du DESC LIMIT 1
             ) tarif ON TRUE
-            WHERE t.jour <= :jour
-            GROUP BY t.projet_id
+            GROUP BY g.projet_id
         ) c ON c.projet_id = p.id
         LEFT JOIN (
             SELECT projet_id, SUM(montant) AS facture FROM echeance
