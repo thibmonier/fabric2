@@ -37,8 +37,7 @@ use App\Projet\Domain\LigneDetailTemps;
             ],
             responses: [
                 '401' => new Response('Aucune session : problème RFC 9457 (application/problem+json).'),
-                '403' => new Response('Projet hors du périmètre de la personne connectée : problème RFC 9457.'),
-                '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                '404' => new Response('Projet inconnu ou hors du périmètre de la personne connectée (même réponse) : problème RFC 9457.'),
                 '422' => new Response('Découpage hors liste, date illisible, fin avant début ou période de plus de 52 semaines : problème RFC 9457 dont le détail nomme chaque champ.'),
             ],
         ),
