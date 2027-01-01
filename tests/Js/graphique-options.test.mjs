@@ -362,7 +362,7 @@ const derive = {
   titre: 'Dérive par projet',
   unite: '%',
   categories: ['Portail adhérents', 'Refonte intranet', 'Back-office'],
-  libelles: ['Portail adhérents : +12,5 %, 360 jours pour 320 vendus', 'Refonte intranet : +5,6 %, 190 jours pour 180 vendus', 'Back-office : +1,3 %, 152 jours pour 150 vendus'],
+  details: ['Portail adhérents : +12,5 %, 360 jours pour 320 vendus', 'Refonte intranet : +5,6 %, 190 jours pour 180 vendus', 'Back-office : +1,3 %, 152 jours pour 150 vendus'],
   seuils: { orange: 5, rouge: 10 },
   series: [{ nom: 'Dérive', jeton: '--chart-1', valeurs: [12.5, 5.6, 1.3] }],
   jetons: ['--chart-critical', '--chart-warning', '--chart-good'],

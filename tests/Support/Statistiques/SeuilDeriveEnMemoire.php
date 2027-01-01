@@ -6,11 +6,12 @@ namespace App\Tests\Support\Statistiques;
 
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\SeuilDeriveRepository;
+use App\Statistiques\Domain\SeuilsDerive;
 
 final readonly class SeuilDeriveEnMemoire implements SeuilDeriveRepository
 {
-    public function rouge(): Quantite
+    public function seuils(): SeuilsDerive
     {
-        return Quantite::depuis('10');
+        return new SeuilsDerive(Quantite::depuis('5'), Quantite::depuis('10'));
     }
 }

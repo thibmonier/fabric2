@@ -57,7 +57,7 @@ final readonly class ConsulterDashboardProjetsHandler
             DeriveTotale::pourcentage($atterrissage),
             $marges?->aTerminaison,
             $marges?->vendue,
-            $this->seuils->rouge(),
+            $this->seuils->seuils(),
             $this->lignes($projets, $visibles, $tri, $descendant),
             $visibles ? array_values(array_filter(array_map(PointMargeDerive::depuis(...), $projets))) : [],
             $tri,

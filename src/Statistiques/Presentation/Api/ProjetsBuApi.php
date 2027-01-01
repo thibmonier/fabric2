@@ -49,6 +49,7 @@ final readonly class ProjetsBuApi
     /**
      * @param array{critiques: int, aSurveiller: int, sousControle: int, nonEvalues: int}                       $repartition
      * @param array{jours: ?string, vendu: ?string, sansResteAFaire: int, derive: ?string}                       $atterrissage
+     * @param array{orange: string, rouge: string}                                                              $seuilsDerive
      * @param list<array<string, ?string>>                                                                      $projets
      * @param list<array{id: string, nom: string, derive: string, marge: string}>                                $nuage
      */
@@ -64,7 +65,7 @@ final readonly class ProjetsBuApi
         public array $atterrissage,
         public ?string $margeATerminaison,
         public ?string $margeVendue,
-        public string $seuilDerive,
+        public array $seuilsDerive,
         public array $projets,
         public array $nuage,
     ) {}
@@ -84,7 +85,7 @@ final readonly class ProjetsBuApi
             ['jours' => $texte($d->atterrissage->atterrissage), 'vendu' => $texte($d->atterrissage->vendu), 'sansResteAFaire' => $d->atterrissage->sansResteAFaire, 'derive' => $d->deriveTotale],
             $texte($d->margeATerminaison),
             $texte($d->margeVendue),
-            $d->seuilDerive->enTexte(),
+            ['orange' => $d->seuils->orange->enTexte(), 'rouge' => $d->seuils->rouge->enTexte()],
             array_map(self::projet(...), $d->lignes),
             array_map(static fn(PointMargeDerive $p): array => ['id' => $p->id, 'nom' => $p->nom, 'derive' => $p->derive, 'marge' => $p->marge->enTexte()], $d->nuage),
         );

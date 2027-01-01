@@ -8,15 +8,38 @@
    capacite est facultative (sans elle, ni trait ni entrée de légende) ; une série « hachure: true » est hachurée au contour pointillé.
    bande (facultative, colonnes) : {nom, jeton, min, max}, zone de cible derrière les colonnes ; annotations sans capacité : texte au-dessus de chaque colonne.
    decimalesEtiquettes (facultative, colonnes) : décimales du chiffre écrit dans la colonne (le tableau de données garde `decimales`).
-   libelles : une ligne de tableau par catégorie. #}
-{% props titre, unite, enteteCategorie, categories, libelles, series, type = 'lignes', annotations = [], complements = [], decimales = null, capacite = [], bande = null, decimalesEtiquettes = null, surface = 'claire' %}
-{% set options = {type: type, titre: titre, unite: unite, categories: categories, annotations: annotations, series: series, capacite: capacite, bande: bande, decimalesEtiquettes: decimalesEtiquettes, transparent: surface == 'carte'} %}
+   libelles : une ligne de tableau par catégorie.
+   type « derive » (US-057) : barres horizontales de dérive par projet ; series = une série {nom, jeton, valeurs en %}, seuils = {orange, rouge} (%),
+   details = le libellé complet de chaque barre (infobulle et description), jetons = couleurs des seuils lues par le contrôleur ; complements donne le détail dans le tableau.
+   type « nuage » (US-057) : marge selon la dérive ; points = liste de {nom, derive, marge, critique}, seuils, margeVendue (repère facultatif, %) ; le tableau de données donne une ligne par point. #}
+{% props titre, unite, enteteCategorie, categories, libelles, series, type = 'lignes', annotations = [], complements = [], decimales = null, capacite = [], bande = null, decimalesEtiquettes = null, surface = 'claire', seuils = null, details = [], points = [], margeVendue = null, jetons = [] %}
+{% set options = {type: type, titre: titre, unite: unite, categories: categories, annotations: annotations, series: series, capacite: capacite, bande: bande, decimalesEtiquettes: decimalesEtiquettes, transparent: surface == 'carte', seuils: seuils, details: details, points: points, margeVendue: margeVendue, jetons: jetons} %}
 {# surface « claire » (défaut, DES-03) : le graphique garde sa surface claire, option « graphiques sombres » ; surface « carte » : fond transparent et jetons --chart-* du thème courant, le graphique se lit sur la carte en clair comme en sombre. #}
 <figure {{ attributes.defaults({class: 'graphique', 'data-charts': surface == 'carte' ? 'dark' : null, 'data-controller': 'graphique', 'data-graphique-options-value': options|json_encode}) }}>
-    <div class="graphique__zone" data-graphique-target="zone" role="img" aria-label="{{ titre }}, en {{ unite == 'j' ? 'jours' : unite }}, du {{ libelles|first }} au {{ libelles|last }}"></div>
-    <figcaption class="graphique__legende">{{ titre }}, en {{ unite == 'j' ? 'jours' : unite }}, du {{ libelles|first }} au {{ libelles|last }}.</figcaption>
+    <div class="graphique__zone" data-graphique-target="zone" role="img" aria-label="{{ type in ['derive', 'nuage'] ? titre ~ ', ' ~ (type == 'nuage' ? points|length : libelles|length) ~ ' projets' : titre ~ ', en ' ~ (unite == 'j' ? 'jours' : unite) ~ ', du ' ~ libelles|first ~ ' au ' ~ libelles|last }}"></div>
+    <figcaption class="graphique__legende">{{ type in ['derive', 'nuage'] ? titre ~ ', en pourcentage, ' ~ (type == 'nuage' ? points|length : libelles|length) ~ ' projets.' : titre ~ ', en ' ~ (unite == 'j' ? 'jours' : unite) ~ ', du ' ~ libelles|first ~ ' au ' ~ libelles|last ~ '.' }}</figcaption>
     <details class="graphique__donnees" data-graphique-tableau data-graphique-target="tableau" open>
         <summary>Tableau de données</summary>
+        {% if type == 'nuage' %}
+        <twig:Tableau :legende="titre ~ ', tableau de données'" data-graphique-points>
+            <thead>
+                <tr>
+                    <th scope="col" class="table-donnees__entete--gauche">{{ enteteCategorie }}</th>
+                    <th scope="col" class="table-donnees__entete--droite">Dérive (%)</th>
+                    <th scope="col" class="table-donnees__entete--droite">Marge à terminaison (%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in points %}
+                    <tr>
+                        <th scope="row">{{ p.nom }}</th>
+                        <td class="nombre">{{ p.derive|number_format(1, ',', ' ') }}</td>
+                        <td class="nombre">{{ p.marge|number_format(1, ',', ' ') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </twig:Tableau>
+        {% else %}
         <twig:Tableau :legende="titre ~ ', tableau de données'">
             <thead>
                 <tr>
@@ -31,7 +54,7 @@
                     <tr>
                         <th scope="row">{{ libelle }}</th>
                         {% for serie in series %}
-                            <td class="nombre">{{ serie.valeurs[rang] is null ? 'non calculé' : serie.valeurs[rang]|number_format(decimales ?? (type in ['barres', 'colonnes'] ? 0 : 2), ',', ' ') }}</td>
+                            <td class="nombre">{{ serie.valeurs[rang] is null ? 'non calculé' : serie.valeurs[rang]|number_format(decimales ?? (type in ['barres', 'colonnes'] ? 0 : (type == 'derive' ? 1 : 2)), ',', ' ') }}</td>
                         {% endfor %}
                         {% for complement in complements %}
                             <td class="nombre">{{ complement.valeurs[rang] ?? 'non calculé' }}</td>
@@ -40,5 +63,6 @@
                 {% endfor %}
             </tbody>
         </twig:Tableau>
+        {% endif %}
     </details>
 </figure>

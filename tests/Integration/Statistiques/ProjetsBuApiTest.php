@@ -17,7 +17,7 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 // US-057 : GET /api/v1/bu/projets (CA-1 à CA-7), droit BU_VOIR_PROJETS, masquage des coûts sur l'API, erreurs RFC 9457.
 /**
  * @phpstan-type Projet array{id: string, nom: string, client: string, chefProjet: string, type: string, sante: ?string, vendu: string, consomme: string, resteAFaire: ?string, atterrissage: ?string, derive: ?string, margeFinale: ?string, margeVendue: ?string, prochainJalon: ?string}
- * @phpstan-type Dashboard array{id: string, sante: ?string, type: ?string, client: ?string, chefProjet: ?string, masque: ?string, repartition: array{critiques: int, aSurveiller: int, sousControle: int, nonEvalues: int}, atterrissage: array{jours: ?string, vendu: ?string, sansResteAFaire: int, derive: ?string}, margeATerminaison: ?string, margeVendue: ?string, seuilDerive: string, projets: list<Projet>, nuage: list<array{id: string, nom: string, derive: string, marge: string}>}
+ * @phpstan-type Dashboard array{id: string, sante: ?string, type: ?string, client: ?string, chefProjet: ?string, masque: ?string, repartition: array{critiques: int, aSurveiller: int, sousControle: int, nonEvalues: int}, atterrissage: array{jours: ?string, vendu: ?string, sansResteAFaire: int, derive: ?string}, margeATerminaison: ?string, margeVendue: ?string, seuilsDerive: array{orange: string, rouge: string}, projets: list<Projet>, nuage: list<array{id: string, nom: string, derive: string, marge: string}>}
  */
 final class ProjetsBuApiTest extends WebTestCase
 {
@@ -52,7 +52,7 @@ final class ProjetsBuApiTest extends WebTestCase
         self::assertSame('projets', $d['id']);
         self::assertSame(['critiques' => 1, 'aSurveiller' => 0, 'sousControle' => 0, 'nonEvalues' => 0], $d['repartition']);
         self::assertSame(['112.50', '100.00', 0, '12.50'], [$d['atterrissage']['jours'], $d['atterrissage']['vendu'], $d['atterrissage']['sansResteAFaire'], $d['atterrissage']['derive']]);
-        self::assertSame('10.00', $d['seuilDerive']);
+        self::assertSame(['orange' => '5.00', 'rouge' => '10.00'], $d['seuilsDerive']);
         self::assertNull($d['masque']);
         self::assertNotNull($d['margeATerminaison']);
         self::assertNotNull($d['margeVendue']);

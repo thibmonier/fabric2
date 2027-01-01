@@ -33,7 +33,7 @@ final class ConsulterDashboardProjetsHandlerTest extends TestCase
 
         self::assertSame([1, 1, 1, 1], [$d->repartition->critiques, $d->repartition->aSurveiller, $d->repartition->sousControle, $d->repartition->nonEvalues]);
         self::assertSame(['307.50', '300.00', 1, '2.50'], [$d->atterrissage->atterrissage?->enTexte(), $d->atterrissage->vendu?->enTexte(), $d->atterrissage->sansResteAFaire, $d->deriveTotale]);
-        self::assertSame('10.00', $d->seuilDerive->enTexte());
+        self::assertSame(['5.00', '10.00'], [$d->seuils->orange->enTexte(), $d->seuils->rouge->enTexte()]);
         self::assertNotNull($d->margeATerminaison);
         self::assertNotNull($d->margeVendue);
     }

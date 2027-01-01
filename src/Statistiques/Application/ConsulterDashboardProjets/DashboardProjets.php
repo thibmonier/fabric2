@@ -11,6 +11,7 @@ use App\Statistiques\Domain\FiltresProjets;
 use App\Statistiques\Domain\PointMargeDerive;
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\RepartitionSante;
+use App\Statistiques\Domain\SeuilsDerive;
 
 /**
  * Le dashboard Projets du directeur : santé, atterrissage total face au vendu et dérive totale, marges agrégées, nuage marge / dérive et tableau des projets actifs.
@@ -30,7 +31,7 @@ final readonly class DashboardProjets
         public ?string $deriveTotale,
         public ?Quantite $margeATerminaison,
         public ?Quantite $margeVendue,
-        public Quantite $seuilDerive,
+        public SeuilsDerive $seuils,
         public array $lignes,
         public array $nuage,
         public ColonneProjets $tri,

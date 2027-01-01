@@ -37,7 +37,7 @@ export default class extends Controller {
   dessiner() {
     const style = getComputedStyle(this.element);
     const couleurs = {};
-    [...JETONS, ...this.optionsValue.series.flatMap((serie) => [serie.jeton, serie.etiquette].filter(Boolean)), ...(this.optionsValue.bande ? [this.optionsValue.bande.jeton] : [])].forEach((jeton) => {
+    [...JETONS, ...this.optionsValue.series.flatMap((serie) => [serie.jeton, serie.etiquette].filter(Boolean)), ...(this.optionsValue.bande ? [this.optionsValue.bande.jeton] : []), ...(this.optionsValue.jetons || [])].forEach((jeton) => {
       couleurs[jeton] = style.getPropertyValue(jeton).trim();
     });
     this.largeurDessinee = this.zoneTarget.clientWidth;
