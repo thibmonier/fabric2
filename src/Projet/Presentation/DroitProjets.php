@@ -151,9 +151,15 @@ final readonly class DroitProjets
         return $this->autorisations->isGranted('PROJET_DECLARER_BESOIN', $projet);
     }
 
-    /** @throws AccessDeniedException */
+    /**
+     * Hors périmètre : 404 (le projet « n'existe pas ») ; 403 seulement pour qui le voit sans pouvoir le gérer (le directeur).
+     *
+     * @throws AccessDeniedException
+     * @throws NotFoundHttpException
+     */
     public function exigerGererRisques(ProjetAvecResponsable $projet): void
     {
+        $this->exigerVoirOuIgnorer($projet);
         if (!$this->peutGererRisques($projet)) {
             throw new AccessDeniedException();
         }
@@ -165,8 +171,15 @@ final readonly class DroitProjets
         return $this->autorisations->isGranted('PROJET_GERER_RISQUES', $projet);
     }
 
+    /**
+     * Hors périmètre : 404 ; 403 seulement pour qui voit l'alerte sans pouvoir la traiter (le directeur).
+     *
+     * @throws AccessDeniedException
+     * @throws NotFoundHttpException
+     */
     public function exigerTraiterAlerte(ProjetAvecResponsable $projet): void
     {
+        $this->exigerVoirOuIgnorer($projet);
         if (!$this->peutTraiterAlerte($projet)) {
             throw new AccessDeniedException();
         }

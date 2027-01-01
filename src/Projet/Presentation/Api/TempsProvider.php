@@ -31,7 +31,7 @@ final readonly class TempsProvider implements ProviderInterface
         } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $this->droit->exigerVoir($projet);
+        $this->droit->exigerVoirOuIgnorer($projet);
         $requete = $context['request'] ?? null;
 
         try {

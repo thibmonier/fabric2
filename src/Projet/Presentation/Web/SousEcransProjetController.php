@@ -81,7 +81,7 @@ final readonly class SousEcransProjetController
     #[Route('/projets/{id}/temps', name: 'projet_temps', methods: ['GET'])]
     public function temps(string $id): Response
     {
-        return $this->rendre('temps', 'Temps', $this->projet($id));
+        return $this->rendre('temps', 'Temps', $this->projet($id, true));
     }
 
     #[Route('/projets/{id}/arbitrage', name: 'projet_arbitrage', methods: ['GET'])]
@@ -100,14 +100,15 @@ final readonly class SousEcransProjetController
         ]));
     }
 
-    private function projet(string $id): ProjetConsomme
+    /** @param bool $introuvableHorsPerimetre 404 plutôt que 403 hors périmètre (ressource désignée par son identifiant, audit sécurité du sprint 8) ; les autres sous-écrans gardent le 403 historique */
+    private function projet(string $id, bool $introuvableHorsPerimetre = false): ProjetConsomme
     {
         try {
             $projet = ($this->voir)($id);
         } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $this->droit->exigerVoir($projet);
+        $introuvableHorsPerimetre ? $this->droit->exigerVoirOuIgnorer($projet) : $this->droit->exigerVoir($projet);
 
         return $projet;
     }

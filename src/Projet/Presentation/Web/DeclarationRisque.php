@@ -26,6 +26,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
+use Symfony\UX\LiveComponent\Attribute\PostHydrate;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
@@ -82,6 +83,13 @@ final class DeclarationRisque
         private readonly ModifierRisqueHandler $modification,
         private readonly CloreRisqueHandler $cloture,
     ) {}
+
+    /** Le droit se vérifie avant le rendu : une 404 levée dans Twig deviendrait une 500 (l'exception y est enveloppée). */
+    #[PostHydrate]
+    public function verifierLeDroit(): void
+    {
+        $this->droit->exigerVoirOuIgnorer($this->projet());
+    }
 
     #[LiveAction]
     public function ouvrir(): void
@@ -165,7 +173,7 @@ final class DeclarationRisque
 
     public function risques(): RisquesDuProjet
     {
-        $this->droit->exigerVoir($this->projet());
+        $this->droit->exigerVoirOuIgnorer($this->projet());
 
         return ($this->lecture)($this->projetId);
     }
