@@ -138,6 +138,8 @@ final class EcheancesEnMemoire implements EcheanceRepository, AlerteRepository, 
 
     public function trouver(string $id): ?AlerteVue
     {
-        return null;
+        $a = $this->alertes[$id] ?? null;
+
+        return null === $a ? null : new AlerteVue($a->id, $a->projetId, $this->noms[$a->projetId] ?? $a->projetId, 'Client', 'camille-cp', $a->regle, $a->niveau, $a->valeur, $a->seuil, $a->unite, $a->detail, $a->ouverteLe, null, $a->accuse, $a->report);
     }
 }

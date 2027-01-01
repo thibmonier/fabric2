@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-007, US-011, US-014, US-015, US-018
+// Story: US-003, US-007, US-011, US-014, US-015, US-018, US-054, US-056
 
 namespace App\Projet\Presentation;
 
@@ -149,5 +149,19 @@ final readonly class DroitProjets
     public function peutDeclarerBesoin(ProjetAvecResponsable $projet): bool
     {
         return $this->autorisations->isGranted('PROJET_DECLARER_BESOIN', $projet);
+    }
+
+    /** @throws AccessDeniedException */
+    public function exigerTraiterAlerte(ProjetAvecResponsable $projet): void
+    {
+        if (!$this->peutTraiterAlerte($projet)) {
+            throw new AccessDeniedException();
+        }
+    }
+
+    /** Accuser, reporter ou lever un report : le chef de projet responsable seulement (le directeur lit). */
+    public function peutTraiterAlerte(ProjetAvecResponsable $projet): bool
+    {
+        return $this->autorisations->isGranted('ALERTE_TRAITER', $projet);
     }
 }
