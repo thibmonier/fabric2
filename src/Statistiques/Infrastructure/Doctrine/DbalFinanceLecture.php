@@ -73,8 +73,16 @@ final readonly class DbalFinanceLecture implements FinanceLecture
             self::retard($this->retard->lire($filtres, $jour)),
             $this->personnes->lire($filtres, $jour),
             self::aEmettre($this->aEmettre->lire($filtres, $jour)),
-            array_map(static fn(array $l): MontantClient => new MontantClient(self::texte($l['nom']), Valeurs::exiger($l['montant'])), $this->poids->lire($filtres->type, $jour)),
+            array_map(static fn(array $l): MontantClient => new MontantClient(self::texte($l['nom']), Valeurs::exiger($l['montant'])), $this->poids->lire($filtres->type, $filtres->chefProjet, $jour)),
         );
+    }
+
+    public function chefsDeProjet(): array
+    {
+        /** @var list<string> $codes */
+        $codes = $this->connexion->fetchFirstColumn('SELECT DISTINCT chef_projet_code FROM projet ORDER BY chef_projet_code');
+
+        return $codes;
     }
 
     public function clients(): array

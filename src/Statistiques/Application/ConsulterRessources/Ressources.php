@@ -8,6 +8,8 @@ namespace App\Statistiques\Application\ConsulterRessources;
 
 use App\Statistiques\Application\ActiviteQuatreSemaines\ActiviteQuatreSemaines;
 use App\Statistiques\Application\ChiffresBu\ChiffreBu;
+use App\Statistiques\Domain\ClientFinance;
+use App\Statistiques\Domain\FiltreAffectations;
 use App\Statistiques\Domain\SeuilsOccupation;
 
 /** Tout l'écran « Staffing et ressources » : tuiles, charge contre capacité, personnes à traiter, profils. Calculé à chaque appel, rien n'est enregistré. */
@@ -20,6 +22,7 @@ final readonly class Ressources
      * @param list<LigneProfil>         $parProfil sur les quatre premières semaines
      * @param list<\DateTimeImmutable>  $semainesPersonnes
      * @param list<ActionBesoin>        $actions
+     * @param list<ClientFinance>       $clients   options du filtre client
      */
     public function __construct(
         public HorizonRessources $horizon,
@@ -36,5 +39,8 @@ final readonly class Ressources
         public array $parProfil,
         public array $actions,
         public ProvisoiresAConfirmer $provisoires,
+        public ?FiltreAffectations $filtre = null,
+        public array $clients = [],
+        public int $nombrePersonnes = 0,
     ) {}
 }

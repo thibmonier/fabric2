@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Statistiques\Infrastructure\Doctrine;
 
+use App\Statistiques\Domain\FiltreAffectations;
 use App\Statistiques\Domain\BesoinsLecture;
 use App\Statistiques\Domain\LigneCouverture;
 use App\Statistiques\Domain\Quantite;
@@ -21,7 +22,7 @@ final readonly class DbalBesoinsLecture implements BesoinsLecture
 {
     public function __construct(private Connection $connexion) {}
 
-    public function couvertures(\DateTimeImmutable $debut, \DateTimeImmutable $fin, ?string $profil = null, ?string $projetId = null): array
+    public function couvertures(\DateTimeImmutable $debut, \DateTimeImmutable $fin, ?string $profil = null, ?string $projetId = null, ?FiltreAffectations $affectations = null): array
     {
         if (null !== $projetId && !Uuid::isValid($projetId)) {
             return [];
@@ -44,8 +45,9 @@ final readonly class DbalBesoinsLecture implements BesoinsLecture
              JOIN semaines s ON s.semaine BETWEEN date_trunc('week', b.du)::date AND date_trunc('week', b.au)::date
              LEFT JOIN affectations a ON a.projet_id = b.projet_id AND a.profil_code = b.profil_code AND a.semaine = s.semaine
              WHERE (CAST(:profil AS text) IS NULL OR b.profil_code = :profil) AND (CAST(:projet AS uuid) IS NULL OR b.projet_id = CAST(:projet AS uuid))
+               AND (CAST(:client AS uuid) IS NULL OR p.client_id = CAST(:client AS uuid)) AND (CAST(:type AS varchar) IS NULL OR p.type = CAST(:type AS varchar))
              ORDER BY s.semaine, b.profil_code, b.id",
-            ['debut' => $debut->format('Y-m-d'), 'fin' => $fin->format('Y-m-d'), 'profil' => $profil, 'projet' => $projetId],
+            ['debut' => $debut->format('Y-m-d'), 'fin' => $fin->format('Y-m-d'), 'profil' => $profil, 'projet' => $projetId, 'client' => $affectations?->client, 'type' => $affectations?->type],
         );
 
         return array_map(static fn(array $l): LigneCouverture => new LigneCouverture(

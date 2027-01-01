@@ -30,7 +30,7 @@ final readonly class FinanceController
         $this->droit->exigerVoir();
         $parametre = static fn(string $nom): ?string => $requete->query->has($nom) ? $requete->query->getString($nom) : null;
         try {
-            $filtres = FiltresFinance::depuis($parametre('periode'), $parametre('client'), $parametre('type'));
+            $filtres = FiltresFinance::depuis($parametre('periode'), $parametre('client'), $parametre('type'), $parametre('chefProjet'));
         } catch (\InvalidArgumentException $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }

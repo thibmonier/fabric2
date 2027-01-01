@@ -24,9 +24,11 @@ final readonly class RessourcesProvider implements ProviderInterface
         $requete = $context['request'] ?? null;
         $horizon = $requete instanceof Request ? $requete->query->get('horizon') : null;
         $profil = $requete instanceof Request ? $requete->query->get('profil') : null;
+        $client = $requete instanceof Request ? $requete->query->get('client') : null;
+        $type = $requete instanceof Request ? $requete->query->get('type') : null;
 
         try {
-            return RessourcesApi::depuis(($this->ressources)(null === $horizon ? null : (string) $horizon, null === $profil ? null : (string) $profil));
+            return RessourcesApi::depuis(($this->ressources)(null === $horizon ? null : (string) $horizon, null === $profil ? null : (string) $profil, null === $client ? null : (string) $client, null === $type ? null : (string) $type));
         } catch (\InvalidArgumentException $erreur) {
             throw new UnprocessableEntityHttpException($erreur->getMessage(), $erreur);
         }

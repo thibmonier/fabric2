@@ -26,6 +26,11 @@ final class FinanceEnMemoire implements FinanceLecture
         return $this->donnees;
     }
 
+    public function chefsDeProjet(): array
+    {
+        return ['alex-cp', 'camille-cp'];
+    }
+
     public function clients(): array
     {
         return $this->clients;

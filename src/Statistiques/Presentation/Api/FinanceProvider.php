@@ -27,7 +27,7 @@ final readonly class FinanceProvider implements ProviderInterface
         $parametre = static fn(string $nom): ?string => $requete instanceof Request && $requete->query->has($nom) ? $requete->query->getString($nom) : null;
 
         try {
-            return FinanceApi::depuis(($this->handler)(new ConsulterFinance(FiltresFinance::depuis($parametre('periode'), $parametre('client'), $parametre('type')))));
+            return FinanceApi::depuis(($this->handler)(new ConsulterFinance(FiltresFinance::depuis($parametre('periode'), $parametre('client'), $parametre('type'), $parametre('chefProjet')))));
         } catch (\InvalidArgumentException $erreur) {
             throw new UnprocessableEntityHttpException($erreur->getMessage(), $erreur);
         }

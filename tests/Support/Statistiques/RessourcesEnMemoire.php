@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Statistiques;
 
+use App\Statistiques\Domain\FiltreAffectations;
 use App\Statistiques\Domain\OccupationPersonneSemaine;
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\RessourcesLecture;
@@ -23,16 +24,21 @@ final class RessourcesEnMemoire implements RessourcesLecture
         return $this;
     }
 
-    public function personnes(\DateTimeImmutable $debut, \DateTimeImmutable $fin, ?string $profil = null): array
+    public function personnes(\DateTimeImmutable $debut, \DateTimeImmutable $fin, ?string $profil = null, ?FiltreAffectations $affectations = null): array
     {
         $this->appels[] = [$debut->format('Y-m-d'), $fin->format('Y-m-d'), $profil];
 
         return array_values(array_filter($this->lignes, static fn(OccupationPersonneSemaine $l): bool => $l->semaine >= $debut && $l->semaine <= $fin && (null === $profil || $l->profil === $profil)));
     }
 
-    public function affectationsConnues(\DateTimeImmutable $debut, \DateTimeImmutable $fin): bool
+    public function affectationsConnues(\DateTimeImmutable $debut, \DateTimeImmutable $fin, ?FiltreAffectations $affectations = null): bool
     {
         return array_any($this->lignes, static fn(OccupationPersonneSemaine $l): bool => $l->semaine >= $debut && $l->semaine <= $fin && !$l->affecte()->estNul());
+    }
+
+    public function clients(): array
+    {
+        return [];
     }
 
     public function profils(): array

@@ -29,13 +29,15 @@ final readonly class RessourcesController
         // Le formulaire envoie « Tous » comme une valeur vide : ni horizon ni profil imposés.
         $horizon = $requete->query->getString('horizon');
         $profil = $requete->query->getString('profil');
+        $client = $requete->query->getString('client');
+        $type = $requete->query->getString('type');
 
         try {
-            $ressources = ($this->ressources)('' === $horizon ? null : $horizon, '' === $profil ? null : $profil);
+            $ressources = ($this->ressources)('' === $horizon ? null : $horizon, '' === $profil ? null : $profil, '' === $client ? null : $client, '' === $type ? null : $type);
         } catch (\InvalidArgumentException $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
 
-        return new Response($this->twig->render('staffing/ressources.html.twig', ['vue' => new RessourcesVue($ressources), 'horizons' => HorizonRessources::cases(), 'filtreActif' => '' !== $horizon || '' !== $profil]));
+        return new Response($this->twig->render('staffing/ressources.html.twig', ['vue' => new RessourcesVue($ressources), 'horizons' => HorizonRessources::cases(), 'filtreActif' => '' !== $horizon || '' !== $profil || '' !== $client || '' !== $type]));
     }
 }

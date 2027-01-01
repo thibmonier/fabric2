@@ -12,6 +12,7 @@ use App\Statistiques\Application\ChiffresBu\ChiffreBu;
 use App\Statistiques\Application\ChiffresBu\ChiffresBuHandler;
 use App\Statistiques\Application\ChiffresBu\Indicateurs\Tace;
 use App\Statistiques\Domain\BesoinsLecture;
+use App\Statistiques\Domain\FiltreAffectations;
 use App\Statistiques\Domain\LigneCouverture;
 use App\Statistiques\Domain\OccupationPersonneSemaine;
 use App\Statistiques\Domain\Quantite;
@@ -41,18 +42,19 @@ final readonly class ConsulterRessourcesHandler
         private Horloge $horloge,
     ) {}
 
-    /** @throws \InvalidArgumentException horizon ou profil hors de leur liste */
-    public function __invoke(?string $horizon = null, ?string $profil = null): Ressources
+    /** @throws \InvalidArgumentException horizon, profil, client ou type hors de leur liste */
+    public function __invoke(?string $horizon = null, ?string $profil = null, ?string $client = null, ?string $type = null): Ressources
     {
         $periode = null === $horizon ? HorizonRessources::DouzeSemaines : (HorizonRessources::tryFrom($horizon) ?? throw new \InvalidArgumentException('Horizon inconnu : 12s, 4s, 6m ou 12m attendu.'));
         $profils = $this->lecture->profils();
         if (null !== $profil && !\in_array($profil, $profils, true)) {
             throw new \InvalidArgumentException('Profil inconnu.');
         }
+        $filtre = FiltreAffectations::depuis($client, $type);
         $lundis = $this->lundis($periode->semaines());
-        $lignes = $this->lecture->personnes($lundis[0], $lundis[\count($lundis) - 1], $profil);
+        $lignes = $this->lecture->personnes($lundis[0], $lundis[\count($lundis) - 1], $profil, $filtre);
         $seuils = $this->seuils->seuils();
-        $couvertures = $this->besoins->couvertures($lundis[0], $lundis[\count($lundis) - 1], $profil);
+        $couvertures = $this->besoins->couvertures($lundis[0], $lundis[\count($lundis) - 1], $profil, null, $filtre);
         /** @var non-empty-list<\DateTimeImmutable> $premiers */
         $premiers = \array_slice($lundis, 0, self::SEMAINES_RESUME);
         $semainesPersonnes = \array_slice($lundis, 0, self::SEMAINES_PERSONNES);
@@ -64,7 +66,7 @@ final readonly class ConsulterRessourcesHandler
             $periode,
             $profil,
             $profils,
-            $this->lecture->affectationsConnues($lundis[0], $lundis[\count($lundis) - 1]),
+            $this->lecture->affectationsConnues($lundis[0], $lundis[\count($lundis) - 1], $filtre),
             array_map(fn(\DateTimeImmutable $lundi): SemaineRessources => self::semaine($lundi, $lignes), $lundis),
             ($this->activite)(self::SEMAINES_RESUME, $profil),
             $this->tace(),
@@ -75,6 +77,9 @@ final readonly class ConsulterRessourcesHandler
             $profilsLignes,
             self::actions($couvertures, $aTraiter, $derniere, $profilsLignes),
             self::provisoires($lignes, $derniere),
+            $filtre,
+            $this->lecture->clients(),
+            \count(array_unique(array_map(static fn(OccupationPersonneSemaine $l): string => $l->personneId, $lignes))),
         );
     }
 
