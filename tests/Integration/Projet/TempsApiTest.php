@@ -141,7 +141,7 @@ final class TempsApiTest extends WebTestCase
         foreach (['alex-cp', 'admin'] as $profil) {
             $this->ouvrirSession($profil);
             $this->client->request('GET', '/api/v1/projets/' . $projet . '/temps', server: ['HTTP_ACCEPT' => 'application/json']);
-            self::assertResponseStatusCodeSame(403);
+            self::assertResponseStatusCodeSame(404);
         }
         $this->ouvrirSession('dominique-dp');
         self::assertSame('10.00', $this->detail($projet, 'personne')['totalGeneral'] ?? null);

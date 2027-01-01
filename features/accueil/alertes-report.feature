@@ -47,7 +47,7 @@ Fonctionnalité: Accuser réception d'une alerte ou la reporter
     Alors sur le report des alertes, le report est refusé avec le message "entre demain et dans 30 jours"
 
   @ecran @api
-  Scénario: CA-6 Le projet d'un autre chef de projet est refusé par l'écran comme par l'API
+  Scénario: CA-6 Le projet d'un autre chef de projet est introuvable par l'écran comme par l'API
     Soit sur le report des alertes, une alerte "orange" ouverte sur un projet de "alex-cp"
     Quand sur le report des alertes, je tente d'accuser réception par l'écran puis par l'API
-    Alors sur le report des alertes, l'écran et l'API refusent avec le statut "403"
+    Alors sur le report des alertes, l'écran et l'API refusent avec le statut "404"
