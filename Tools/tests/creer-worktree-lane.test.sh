@@ -31,6 +31,11 @@ verdict "crée un worktree dont le HEAD est celui de la branche du sprint" ok "$
 [ "$(git -C "$TMP/lane-a" rev-parse HEAD)" = "$(git -C "$TMP/nominal" rev-parse origin/feature/sprint-x)" ] || { echo "ECHEC HEAD différent de la branche du sprint"; echec=1; }
 [ -f "$TMP/lane-a/b" ] || { echo "ECHEC le commit du sprint est absent du worktree"; echec=1; }
 
+journal="$TMP/nominal/var/lanes.log"
+[ -f "$journal" ] && grep -q "$(printf 'lane/lane-a\tfeature/sprint-x\t')$(git -C "$TMP/nominal" rev-parse origin/feature/sprint-x)" "$journal" \
+    || { echo "ECHEC la base de la lane n'est pas enregistrée dans var/lanes.log"; [ -f "$journal" ] && cat "$journal"; echec=1; }
+grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T' "$journal" || { echo "ECHEC journal des lanes : horodatage ISO absent"; echec=1; }
+
 nouveau_depot inconnue
 (cd "$TMP/inconnue" && bash "$SCRIPT" lane-a feature/absente "$TMP/lane-b" > "$TMP/sortie" 2>&1) && c=0 || c=$?
 verdict "refuse une branche de sprint inconnue" ko "$c"
@@ -44,5 +49,6 @@ nouveau_depot controle
 (cd "$TMP/controle" && CREER_WORKTREE_BASE=main bash "$SCRIPT" lane-c feature/sprint-x "$TMP/lane-c" > "$TMP/sortie" 2>&1) && c=0 || c=$?
 verdict "refuse et supprime un worktree dont la base n'est pas la branche du sprint" ko "$c"
 [ ! -e "$TMP/lane-c" ] || { echo "ECHEC le worktree fautif n'a pas été supprimé"; echec=1; }
+[ ! -s "$TMP/controle/var/lanes.log" ] || { echo "ECHEC une lane refusée ne doit pas être enregistrée"; echec=1; }
 
 exit "$echec"
