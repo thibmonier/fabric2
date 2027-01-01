@@ -185,6 +185,34 @@ final class FinanceContext implements Context
         Verifier::vrai(!str_contains($this->texte('body'), '39,0'), 'Aucun pourcentage de marge déductible.');
     }
 
+    #[Then('sur la finance, le CA produit est masqué')]
+    public function leCaProduitEstMasque(): void
+    {
+        Verifier::vrai(str_contains($this->texte('[data-finance-tuile=ca_produit]'), 'Masqué'), 'La tuile du CA produit est masquée.');
+        Verifier::egal(0, $this->page()->filter('[data-finance-graphique=ca] [data-controller=graphique], [data-finance-projets] [data-label="Produit"]')->count(), 'Ni graphique du CA ni colonne Produit.');
+        Verifier::vrai(!str_contains($this->texte('body'), '10,0 k€'), 'Aucun CA produit déductible.');
+    }
+
+    #[Then('sur la finance, le tableau dit :texte de produit pour le premier projet')]
+    public function leTableauDitLeProduit(string $texte): void
+    {
+        $cellule = $this->texte('[data-finance-projets] tbody tr:first-child [data-label=Produit]');
+        Verifier::vrai(str_contains($cellule, $texte), \sprintf('Le produit du projet dit « %s » (obtenu « %s »).', $texte, $cellule));
+    }
+
+    #[Then('sur la finance, l\'API ne donne aucun CA produit')]
+    public function lApiNeDonneAucunCaProduit(): void
+    {
+        $projets = $this->api['projets'] ?? [];
+        \assert(\is_array($projets));
+        $premier = $projets[0] ?? [];
+        \assert(\is_array($premier));
+        $cles = ['caProduit' => $this->api, 'resteAFacturer' => $this->api, 'produit' => $premier, 'avance' => $premier];
+        foreach ($cles as $cle => $source) {
+            Verifier::vrai(null === ($source[$cle] ?? null), 'L\'API ne donne pas « ' . $cle . ' » (clé absente ou nulle).');
+        }
+    }
+
     #[Then('sur la finance, l\'API donne :nombre projet dont la marge à terminaison est :marge')]
     public function lApiDonne(int $nombre, string $marge): void
     {

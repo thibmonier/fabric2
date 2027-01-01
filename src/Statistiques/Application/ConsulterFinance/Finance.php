@@ -17,6 +17,7 @@ use App\Statistiques\Domain\RetardFacturation;
 /**
  * L'écran Finance du directeur : cinq tuiles, le CA produit et l'échéancier de chaque mois, le tableau par projet, les factures à émettre et le poids des clients. Une valeur absente est nulle, jamais zéro.
  * Quand les coûts sont masqués (`masque` donne le motif), la marge à terminaison, la marge vendue et la marge perdue sont nulles partout : tuiles, lignes et total.
+ * Il en va de même du CA produit et de ce qui le redonne : tuile, cible, CA de chaque mois, produit par projet, reste à facturer et avance (décision du PO du 01/01/2027).
  */
 final readonly class Finance
 {

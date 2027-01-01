@@ -11,7 +11,7 @@ use App\Statistiques\Domain\StatutMargeFinance;
 
 /**
  * Une ligne du tableau « Marge et facturation par projet ». Marges, écart, marge perdue et statut sont nuls quand les coûts sont masqués (US-008) ou non calculables :
- * le tableau n'en laisse aucune trace. `produit` est nul sans budget en jours (projet non valorisable).
+ * le tableau n'en laisse aucune trace. `produit`, `resteAFacturer` et `avance` (ils redonnent le CA produit) sont nuls eux aussi quand les coûts sont masqués ; `produit` est nul sans budget en jours (projet non valorisable).
  */
 final readonly class LigneFinance
 {

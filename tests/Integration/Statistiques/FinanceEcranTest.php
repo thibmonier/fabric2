@@ -114,6 +114,42 @@ final class FinanceEcranTest extends WebTestCase
         self::assertStringNotContainsString('perdus', $page);
     }
 
+    public function testLeCaProduitEstMasqueALAdministrateurSurLEcranSansAucuneTrace(): void
+    {
+        $this->peupler();
+        $this->ouvrir('admin');
+
+        $crawler = $this->client->request('GET', '/finance');
+
+        self::assertResponseIsSuccessful();
+        foreach (['ca_produit', 'a_facturer'] as $tuile) {
+            self::assertSelectorTextContains('[data-finance-tuile="' . $tuile . '"]', 'Masqué');
+        }
+        self::assertSelectorExists('[data-finance-graphique="ca"] [data-finance-motif-ca]');
+        self::assertSelectorNotExists('[data-finance-graphique="ca"] [data-controller="graphique"]');
+        self::assertSelectorExists('[data-finance-graphique="echeancier"] [data-controller="graphique"]');
+        self::assertCount(0, $crawler->filter('[data-finance-projets] [data-label="Produit"], [data-finance-projets] [data-label="Reste à facturer"]'));
+        self::assertSelectorExists('[data-finance-projets] [data-label="Facturé"]');
+        $page = (string) $this->client->getResponse()->getContent();
+        foreach (['10,0 k€', '10 000', '10000', 'Avance de', 'avance de facturation', 'dans la cible', 'cible de 240', 'Cible de', 'data-graphique-options-value="{&quot;type&quot;:&quot;colonnes&quot;,&quot;titre&quot;:&quot;CA produit'] as $trace) {
+            self::assertStringNotContainsString($trace, $page, $trace);
+        }
+    }
+
+    public function testLeDirecteurVoitLeCaProduitLaCibleEtLeResteAFacturer(): void
+    {
+        $this->peupler();
+        $this->ouvrir('dominique-dp');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertSelectorTextContains('[data-finance-tuile="a_facturer"]', 'avance');
+        self::assertSelectorNotExists('[data-finance-motif-ca]');
+        self::assertSelectorExists('[data-finance-graphique="ca"] [data-controller="graphique"]');
+        self::assertSelectorTextContains('[data-finance-projets] [data-label="Produit"]', '10,0 k€');
+        self::assertSelectorTextContains('[data-finance-projets] [data-label="Reste à facturer"]', 'Avance de 2,0 k€');
+    }
+
     public function testCA6LeChefDeProjetEstRefuseEtNeVoitPasLEntreeDuMenu(): void
     {
         $this->ouvrir('camille-cp');

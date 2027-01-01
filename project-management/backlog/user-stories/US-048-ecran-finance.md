@@ -48,9 +48,27 @@
 - **Poids des clients** : les clients classés par montant des contrats des projets actifs, barres proportionnelles (le premier client pleine largeur) avec le pourcentage en texte. N = 5 comme la maquette (`PoidsClients::PREMIERS`) ; le titre est « N clients font X % de l'activité », X étant la part cumulée des N premiers, arrondie sur les montants exacts (elle peut différer d'un point de la somme des parts affichées) ; moins de cinq clients : tous, « 1 client fait 100 % » pour un seul. Projet actif : montant de contrat positif et fin prévue inconnue ou non passée (pas de statut de projet en base).
 - **Effet des filtres** : ni l'un ni l'autre ne dépend de la période (état « à date », comme le retard). Le filtre **type** s'applique aux deux blocs ; le filtre **client** s'applique aux factures à émettre mais pas au poids (un seul client ferait toujours 100 %).
 - **API** : `aEmettre` (`nombre`, `total`, `echeances[]` : `projet`, `date`, `montant`, `joursRetard`) et `poidsClients` (`nombre`, `partCumulee`, `clients[]` : `nom`, `montant`, `pourcent`), même handler que l'écran.
-- **Masquage** : montants de vente, non masqués (décision du PO sur le masquage du CA produit pour l'administrateur en attente) ; le point de décision unique est `ConsulterFinanceHandler::blocsVentes()`.
+- **Masquage** : montants de vente (contrats et échéances), non masqués : ils ne dépendent pas du CA produit (voir « Masquage du CA produit » ci-dessous) ; le point de décision unique reste `ConsulterFinanceHandler::blocsVentes()`.
 - **États vides** : « Aucune échéance importée. » et « Aucun contrat actif importé. » (sous-titre « Non disponible »), comme la maquette `-aucune-donnee`.
 - Le jeu fictif remplit déjà les deux blocs (échéances passées et futures non facturées, quatre clients sous contrat forfaitaire) : aucune fixture ajoutée, donc quatre clients et non cinq comme la maquette. Lecture : deux requêtes de plus (sept au total, `FinancePerformanceTest`).
+
+### Masquage du CA produit pour l'administrateur (décision du PO, 01/01/2027)
+
+Décision : « masque le CA produit partout pour l'administrateur » (constat n° 1 de l'audit de sécurité du sprint 7). Le CA produit est un résultat sensible au même titre que les marges : il suit le masquage de l'US-008 (`MasquageCouts`, même motif affiché), appliqué dans `ConsulterFinanceHandler` avant tout DTO (l'API renvoie null avec le motif `masque`, comme les marges). Le directeur voit tout. Règle : masquer le CA produit et tout ce qui permet de le retrouver ; ne pas masquer ce qui n'en dépend pas.
+
+| Élément de `/finance` et de l'API | Décision | Raison |
+|---|---|---|
+| Tuile « CA produit » (`caProduit`, `niveauCa`) | masqué | c'est le CA produit |
+| Série mensuelle du graphique de production, `mois[].caProduit` | masqué (carte remplacée par le motif) | c'est le CA produit, mois par mois |
+| Bande de cible (`cible`), repères ▲, « N mois sur 12 dans la cible » | masqués | disent quels mois sont sous ou dans la cible, donc le CA produit par tranche |
+| Colonne « Produit » du tableau (`projets[].produit`) et tri par produit | masqués ; le tri par produit ou par marge perdue retombe sur le contrat, décroissant | la valeur, puis l'ordre des valeurs |
+| Tuile « Produit, reste à facturer » (`resteAFacturer`), colonne « Reste à facturer » et « Avance de X k€ » (`avance`) | masqués | reste = produit − facturé : avec le facturé, on retrouve le produit |
+| Carnet de commandes, jours signés | visibles | contrat × (1 − avancement en jours), sans le CA produit |
+| Facturé, échéancier (« restent à facturer »), retard de facturation | visibles | montants des échéances signées, indépendants du produit |
+| Colonne « Contrat » | visible | montant signé |
+| « Factures à émettre », « Poids des clients » (`blocsVentes()`) | visibles | échéances et contrats, sans lien avec le produit |
+
+Limite assumée (`shortcut`) : l'état « Aucune donnée à afficher » se déduit du CA produit du mois, nul pour l'administrateur ; sans projet, sans carnet et sans retard, l'écran de l'administrateur montre ses tuiles masquées et le tableau vide plutôt que ce message.
 
 ### Complément à l'ADR-012 (à intégrer à la fusion)
 

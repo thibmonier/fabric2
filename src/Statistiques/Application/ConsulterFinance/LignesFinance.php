@@ -11,7 +11,7 @@ use App\Statistiques\Domain\ProjetFinance;
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\StatutMargeFinance;
 
-/** Lignes du tableau : seuls les projets actifs sur la période (du temps facturable ou une facture) y figurent, les marges se calculent seulement si les coûts sont visibles. */
+/** Lignes du tableau : seuls les projets actifs sur la période (du temps facturable ou une facture) y figurent, les marges, le produit, le reste à facturer et l'avance (qui redonnent le CA produit) se calculent seulement si les coûts sont visibles. */
 final class LignesFinance
 {
     /**
@@ -30,7 +30,7 @@ final class LignesFinance
 
     private static function ligne(ProjetFinance $p, bool $coutsVisibles): LigneFinance
     {
-        $produit = FormulesProjetFinance::produit($p);
+        $produit = $coutsVisibles ? FormulesProjetFinance::produit($p) : null;
         $facture = $p->facture;
         $ecart = $coutsVisibles ? self::ecart($p) : null;
         [$reste, $avance] = null === $produit ? [null, null] : self::resteEtAvance($produit, $facture ?? Quantite::zero());

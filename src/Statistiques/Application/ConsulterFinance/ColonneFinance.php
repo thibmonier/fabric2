@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace App\Statistiques\Application\ConsulterFinance;
 
-/** Colonnes triables du tableau « Marge et facturation par projet » ; la marge perdue (décroissante) est le tri par défaut, elle seule révèle les coûts. */
+/** Colonnes triables du tableau « Marge et facturation par projet » ; la marge perdue (décroissante) est le tri par défaut ; elle révèle les coûts, et le produit le CA produit. */
 enum ColonneFinance: string
 {
     case MargePerdue = 'marge_perdue';
@@ -34,6 +34,6 @@ enum ColonneFinance: string
 
     public function revelerCout(): bool
     {
-        return self::MargePerdue === $this;
+        return self::MargePerdue === $this || self::Produit === $this;
     }
 }

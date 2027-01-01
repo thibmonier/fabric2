@@ -14,6 +14,7 @@ use App\Statistiques\Domain\DonneesFinance;
 use App\Statistiques\Domain\FacturesAEmettre;
 use App\Statistiques\Domain\FinanceLecture;
 use App\Statistiques\Domain\FormulesProjetFinance;
+use App\Statistiques\Domain\MoisFinance;
 use App\Statistiques\Domain\NiveauCible;
 use App\Statistiques\Domain\PoidsClients;
 use App\Statistiques\Domain\ProjetFinance;
@@ -23,6 +24,7 @@ use App\Statistiques\Domain\Somme;
 /**
  * Écran et API Finance : même requête, même handler. Le droit (BU_VOIR_FINANCE) est exigé par l'appelant.
  * Le masquage des coûts (US-008) est appliqué ici, avant tout DTO : masqué, rien d'une marge ne sort, ni valeur, ni total, ni tri sur la marge perdue.
+ * Le CA produit suit le même masquage (décision du PO du 01/01/2027) : série mensuelle, cible, produit par projet, reste à facturer, avance et tri par produit disparaissent aussi.
  */
 final readonly class ConsulterFinanceHandler
 {
@@ -34,21 +36,22 @@ final readonly class ConsulterFinanceHandler
         $donnees = $this->lecture->lire($requete->filtres, $jour);
         $masque = $this->masquage->raison($donnees->personnes);
         $visibles = null === $masque;
-        // Trier par marge perdue dirait l'ordre des marges : sans les coûts, on trie par produit, du plus grand au plus petit.
+        // Trier par marge perdue ou par produit dirait l'ordre des marges ou du CA produit : sans les coûts, on trie par contrat, du plus grand au plus petit.
         $repli = !$visibles && $requete->tri->revelerCout();
-        $tri = $repli ? ColonneFinance::Produit : $requete->tri;
+        $tri = $repli ? ColonneFinance::Contrat : $requete->tri;
         $descendant = $repli || $requete->descendant;
         $lignes = LignesFinance::depuis($donnees->projets, $visibles, $tri, $descendant);
-        $caProduit = [] === $donnees->mois ? null : $donnees->mois[\count($donnees->mois) - 1]->caProduit();
+        $mois = $visibles ? $donnees->mois : array_map(static fn(MoisFinance $m): MoisFinance => new MoisFinance($m->periode, [], $m->facture, $m->aFacturer), $donnees->mois);
+        $caProduit = [] === $mois ? null : $mois[\count($mois) - 1]->caProduit();
         $cibles = $this->cibles->cibles();
         $jugeable = null === $requete->filtres->client && null === $requete->filtres->type;
 
         return new Finance(
             $requete->filtres,
             $masque,
-            $donnees->mois,
-            $cibles->caProduitMin,
-            $cibles->caProduitMax,
+            $mois,
+            $visibles ? $cibles->caProduitMin : null,
+            $visibles ? $cibles->caProduitMax : null,
             $caProduit,
             null !== $caProduit && $jugeable ? NiveauCible::evaluer($caProduit, $cibles->caProduitMin, $cibles->caProduitMax) : null,
             ...$this->tuilesMarge($donnees, $visibles),
@@ -61,7 +64,7 @@ final readonly class ConsulterFinanceHandler
 
     /**
      * Factures à émettre et poids des clients : des montants de vente, pas des coûts, donc visibles des deux profils (décision du PO).
-     * Point de décision du masquage du CA produit pour l'administrateur, en attente : c'est ici seulement qu'il se branchera.
+     * Ils ne dépendent pas du CA produit (contrats et échéances) : le masquage du CA produit de l'administrateur les laisse (décision du PO du 01/01/2027).
      *
      * @return array{FacturesAEmettre, PoidsClients}
      */
