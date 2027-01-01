@@ -6,6 +6,8 @@ namespace App\Tests\Integration\Integration;
 
 use App\Integration\Infrastructure\Fixtures\JeuFictifFixtures;
 use App\Integration\Infrastructure\Fixtures\SourcesFixtures;
+use App\Projet\Application\ConsulterTemps\ConsulterTemps;
+use App\Projet\Application\ConsulterTemps\ConsulterTempsHandler;
 use App\Projet\Application\Staffing\ConfronterStaffingHandler;
 use App\Statistiques\Application\ConsulterRessources\ConsulterRessourcesHandler;
 use Doctrine\DBAL\Connection;
@@ -111,6 +113,34 @@ final class JeuFictifFixturesTest extends KernelTestCase
         foreach (['couvert', 'insuffisant'] as $attendu) {
             self::assertContains($attendu, $etats, $attendu);
         }
+    }
+
+    // US-062 : le détail des temps de PRJ-001 a huit semaines de temps de plusieurs personnes et profils, et une semaine d'affectation ferme sans temps.
+    public function testLeJeuFictifDonneDesTempsSurHuitSemainesEtUneSemaineNonSaisie(): void
+    {
+        $this->charger();
+        $connexion = self::getContainer()->get(Connection::class);
+        $projet = $connexion->fetchOne("SELECT id FROM projet WHERE code = 'PRJ-001'");
+
+        $vue = self::getContainer()->get(ConsulterTempsHandler::class)(new ConsulterTemps(\is_string($projet) ? $projet : '', 'personne'));
+        $parProfil = self::getContainer()->get(ConsulterTempsHandler::class)(new ConsulterTemps(\is_string($projet) ? $projet : '', 'profil'));
+
+        self::assertCount(8, $vue->detail->semaines);
+        self::assertGreaterThanOrEqual(2, \count($vue->detail->lignes));
+        self::assertGreaterThanOrEqual(2, \count($parProfil->detail->lignes));
+        self::assertSame(1, array_sum($vue->detail->signalements), 'Une seule semaine non saisie est visible à la démonstration.');
+        self::assertSame($vue->detail->totalGeneral, $parProfil->detail->totalGeneral);
+    }
+
+    public function testRechargerLeJeuNeDuppliquePasLesAffectationsPassees(): void
+    {
+        $this->charger();
+        $connexion = self::getContainer()->get(Connection::class);
+        $avant = $connexion->fetchOne('SELECT COUNT(*) FROM affectation');
+
+        $this->charger(sources: false);
+
+        self::assertSame($avant, $connexion->fetchOne('SELECT COUNT(*) FROM affectation'));
     }
 
     private function charger(bool $sources = true): void
