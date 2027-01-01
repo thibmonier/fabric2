@@ -18,6 +18,12 @@
 <figure {{ attributes.defaults({class: 'graphique', 'data-charts': surface == 'carte' ? 'dark' : null, 'data-controller': 'graphique', 'data-graphique-options-value': options|json_encode}) }}>
     <div class="graphique__zone" data-graphique-target="zone" role="img" aria-label="{{ type in ['derive', 'nuage'] ? titre ~ ', ' ~ (type == 'nuage' ? points|length : libelles|length) ~ ' projets' : titre ~ ', en ' ~ (unite == 'j' ? 'jours' : unite) ~ ', du ' ~ libelles|first ~ ' au ' ~ libelles|last }}"></div>
     <figcaption class="graphique__legende">{{ type in ['derive', 'nuage'] ? titre ~ ', en pourcentage, ' ~ (type == 'nuage' ? points|length : libelles|length) ~ ' projets.' : titre ~ ', en ' ~ (unite == 'j' ? 'jours' : unite) ~ ', du ' ~ libelles|first ~ ' au ' ~ libelles|last ~ '.' }}</figcaption>
+    {% if type == 'nuage' %}
+    <ul class="graphique__formes" data-graphique-formes aria-label="Légende des formes">
+        <li><svg class="graphique__forme graphique__forme--critique" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M7 1 13 7 7 13 1 7z"/></svg> Losange rouge : projet critique</li>
+        <li><svg class="graphique__forme graphique__forme--autre" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5"/></svg> Rond bleu : autre projet</li>
+    </ul>
+    {% endif %}
     <details class="graphique__donnees" data-graphique-tableau data-graphique-target="tableau" open>
         <summary>Tableau de données</summary>
         {% if type == 'nuage' %}

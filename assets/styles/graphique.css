@@ -133,3 +133,27 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Légende des formes du nuage : la forme porte l'état, la couleur n'est qu'un renfort. */
+.graphique__formes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--chart-text-muted);
+  font-size: 13px;
+}
+
+.graphique__forme {
+  vertical-align: -2px;
+}
+
+.graphique__forme--critique {
+  fill: var(--chart-critical);
+}
+
+.graphique__forme--autre {
+  fill: var(--chart-1);
+}

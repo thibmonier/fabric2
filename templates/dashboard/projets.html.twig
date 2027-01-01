@@ -39,7 +39,7 @@
                     <twig:CarteKpi data-dashboard-tuile="marge" data-dashboard-masque libelle="Marge à terminaison" absence="Masquée" variation="Droits" etat="neutre" :note="d.masque ~ ' Aucune marge n’est affichée ni déduite.'" />
                 {% else %}
                     <twig:CarteKpi data-dashboard-tuile="marge" libelle="Marge à terminaison" :valeur="vue.pourcentage(d.margeATerminaison)" absence="Non calculée"
-                        :variation="d.margeATerminaison and d.margeVendue ? (d.margeVendue.plusGrandQue(d.margeATerminaison) ? 'Sous la vendue' : 'Au niveau de la vendue') : null"
+                        :variation="d.margeATerminaison and d.margeVendue ? (d.margeVendue.plusGrandQue(d.margeATerminaison) ? 'Sous la marge vendue' : 'Au niveau de la vendue') : null"
                         :etat="d.margeATerminaison and d.margeVendue ? (d.margeVendue.plusGrandQue(d.margeATerminaison) ? 'a_surveiller' : 'sous_controle') : null"
                         :note="d.margeVendue ? vue.pourcentage(d.margeVendue) ~ ' vendue' : null" />
                 {% endif %}

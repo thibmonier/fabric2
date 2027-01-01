@@ -131,6 +131,7 @@ final class DashboardProjetsContext implements Context
     public function leTableauDuNuageCompte(int $nombre): void
     {
         Verifier::egal($nombre, $this->page()->filter('[data-dashboard-graphique=nuage] [data-graphique-points] tbody tr')->count(), 'Lignes du tableau de données du nuage (rendu serveur, sans JavaScript).');
+        Verifier::egal(2, $this->page()->filter('[data-dashboard-graphique=nuage] [data-graphique-formes] li')->count(), 'Légende des formes du nuage (losange critique, rond autre).');
     }
 
     #[Then('sur le dashboard projets, le tableau liste dans l\'ordre :projets')]

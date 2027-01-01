@@ -431,3 +431,33 @@ test('nuage : le seuil de dérive et la marge vendue sont des repères, l\'infob
   assert.equal(options.tooltip.formatter({ name: 'Portail adhérents', value: [12.5, 27.9] }), 'Portail adhérents : dérive +12,5 %, marge 27,9 %');
   assert.match(options.aria.label.description, /Marge à terminaison selon la dérive/);
 });
+
+test('nuage : les libellés des projets critiques s\'écartent au lieu de se superposer et restent dans la zone du graphique', () => {
+  const options = construireOptions(nuage, { ...couleursDerive });
+  const serie = options.series[0];
+
+  assert.equal(serie.label.position, 'left');
+  assert.deepEqual(options.xAxis.boundaryGap, [0, '8%']);
+});
+
+test('nuage et dérive : le repère du seuil s\'écrit dans la marge du haut, jamais sur la graduation', () => {
+  const nuageOptions = construireOptions(nuage, { ...couleursDerive });
+  const repere = nuageOptions.series[0].markLine.data.find((r) => r.xAxis !== undefined);
+  const marge = nuageOptions.series[0].markLine.data.find((r) => r.yAxis !== undefined);
+
+  assert.equal(repere.label.position, 'insideEndTop');
+  assert.equal(marge.label.position, 'insideStartTop');
+});
+
+test('nuage : trois projets critiques voisins ont des libellés espacés de 16 px, un seul reste à sa hauteur', () => {
+  const points = [
+    { nom: 'A', derive: 11, marge: 22, critique: true },
+    { nom: 'B', derive: 11, marge: 20, critique: true },
+    { nom: 'C', derive: 12, marge: 19, critique: true },
+    { nom: 'D', derive: 2, marge: 40, critique: false },
+  ];
+  const options = construireOptions({ ...nuage, points }, { ...couleursDerive });
+
+  assert.deepEqual(options.series[0].data.map((d) => d.label.offset[1]), [-16, 0, 16, 0]);
+  assert.equal(construireOptions({ ...nuage, points: [points[0]] }, { ...couleursDerive }).series[0].data[0].label.offset[1], 0);
+});
