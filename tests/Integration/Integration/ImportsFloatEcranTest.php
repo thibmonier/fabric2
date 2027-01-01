@@ -124,8 +124,38 @@ final class ImportsFloatEcranTest extends WebTestCase
         self::assertCount(1, $page->filter('[role=status][data-flash-float] a[href^="/imports/"]'));
         $bouton = $page->filter('[data-source-float] button[aria-disabled=true]');
         self::assertCount(1, $bouton);
-        self::assertStringContainsString('Import en cours…', $bouton->text());
+        self::assertSame('En cours', trim($bouton->text()));
+        self::assertSame('true', $bouton->attr('aria-busy'));
         self::assertStringNotContainsString('se met à jour', (string) $this->client->getResponse()->getContent());
+    }
+
+    // US-053 CA-3 : l'état de la carte se met à jour sans recharger la page (cadre Turbo rafraîchi tant que l'import tourne, aucun JavaScript maison).
+    public function testLaCarteSeMetAJourSansRechargerTantQueLImportTourneEtLeMessageSurvitAuRafraichissement(): void
+    {
+        $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'admin']);
+        $this->client->request('GET', '/imports');
+        $this->client->submit($this->client->getCrawler()->filter('[data-source-float]')->selectButton('Lancer l’import Float')->form());
+        $this->client->followRedirect();
+
+        $page = $this->client->request('GET', '/imports');
+
+        $cadre = $page->filter('[data-source-float] turbo-frame#source-float[data-controller="suivi-import"]');
+        self::assertCount(1, $cadre);
+        self::assertCount(1, $cadre->filter('[data-suivi-termine="non"]'));
+        self::assertSame('/imports', $cadre->attr('data-suivi-import-url-value'));
+        self::assertStringContainsString('Import Float lancé', $cadre->filter('[role=status][data-flash-float]')->text());
+        self::assertSame('_top', $cadre->filter('[data-flash-float] a')->attr('data-turbo-frame'));
+        self::assertSame('_top', $cadre->filter('form.source__action')->attr('data-turbo-frame'));
+    }
+
+    public function testLeCadreArreteSonRafraichissementQuandLImportEstTermine(): void
+    {
+        $this->poserUnImportFloat('applique');
+
+        $page = $this->ouvrirEnAdmin();
+
+        self::assertCount(1, $page->filter('turbo-frame#source-float [data-suivi-termine="oui"]'));
+        self::assertCount(0, $page->filter('turbo-frame#source-float[data-controller]'));
     }
 
     public function testLeBoutonResteActifQuandAucunImportNeTourne(): void
