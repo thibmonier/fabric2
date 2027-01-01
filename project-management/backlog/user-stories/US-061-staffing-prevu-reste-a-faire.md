@@ -98,3 +98,13 @@ Formules (à reprendre dans l'ADR-012 par la lane C, TASK-430), avec R le reste 
 Écart avec le jeu fictif (TASK-468) : le jeu donne un projet couvert et un projet insuffisamment couvert ; le troisième état (reste à faire non saisi) n'y figure pas, car `JeuDemoRealisteTest` exige un reste à faire sur les douze projets et en retirer un changerait l'atterrissage et les montants d'accueil. À décider avec le PO (un treizième projet sans reste à faire, ou adapter `JeuDemoRealisteTest`).
 
 Non vérifié : l'affichage, le texte pour lecteur d'écran.
+
+## Réalisation des écrans (sprint 8, lane F)
+
+Livré : carte « Staffing prévu et reste à faire » au-dessus du graphique de l'écran Staffing du projet (reste à faire, staffing prévu ferme et provisoire, écart, fin résultante avec l'écart en semaines à la fin contractuelle), rappel d'une ligne dans la carte de staffing de la fiche. Mêmes handlers (`ConfronterStaffingHandler`) et même droit que l'API. Tests : `features/projet/staffing-reste-a-faire.feature` (CA-1 à CA-5, parité, 403). L'état « reste à faire non saisi » est couvert par les tests, sans 13e projet (décision du PO).
+
+Écarts admis avec la maquette :
+- La confrontation est au niveau du projet, pas par profil : le reste à faire est saisi par lot, jamais par profil ; le tableau « Confrontation par profil » et le graphique par profil ne sont pas livrés.
+- L'écart est dit en texte selon la règle de la fiche (positif : « N j non couverts », négatif : « N j de marge »), pas signé « prévu moins reste à faire » comme sur la maquette ; le ferme seul et le provisoire en plus sont nommés tous deux.
+- La fin résultante est une semaine (« Fin prévue : semaine du 25/01 »), pas un numéro de semaine du projet ; sans couverture, « Non couvert : il manque N j ».
+- L'encadré « Comment lire la date de fin » n'est pas repris : la carte le dit dans sa note.

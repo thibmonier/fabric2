@@ -15,13 +15,13 @@
 {# Dans le contenu d'un <twig:Carte>, `this` désigne la carte : tout ce dont le contenu a besoin est posé ici. #}
 <div {{ attributes.defaults({class: 'temps', 'data-controller': 'focus-erreurs', 'data-temps': '', 'data-du': temps.du|date('Y-m-d', false), 'data-au': temps.au|date('Y-m-d', false)}) }}>
     <div class="fiche__kpis">
-        <twig:CarteKpi libelle="Temps sur la période" :valeur="detail.estVide ? null : detail.totalGeneral|jours ~ ' j'" absence="Aucun temps importé" :note="'Semaines S' ~ (detail.semaines|first|date('W', false)) ~ ' à S' ~ (detail.semaines|last|date('W', false)) ~ ', ' ~ periode" />
+        <twig:CarteKpi libelle="Temps sur la période" :valeur="detail.estVide ? null : (detail.totalGeneral / 100)|jours ~ ' j'" absence="Aucun temps importé" :note="'Semaines S' ~ (detail.semaines|first|date('W', false)) ~ ' à S' ~ (detail.semaines|last|date('W', false)) ~ ', ' ~ periode" />
         <twig:CarteKpi libelle="Semaines avec temps non saisis" :valeur="signalees" :note="signalements == 0 ? 'Aucune personne affectée ferme sans temps' : signalements ~ (signalements > 1 ? ' signalements' : ' signalement') ~ ' : une personne sans saisie sur une semaine compte pour un'" data-temps-signalements="{{ signalements }}" />
     </div>
 
     {% if signalees > 0 %}
         <twig:Bandeau etat="attention" :titre="signalees ~ (signalees > 1 ? ' semaines sans saisie de temps' : ' semaine sans saisie de temps')" data-temps-signalement>
-            Les jours correspondants ne sont pas comptés dans le consommé. Le statut « temps non validé » n’existe pas dans la source : seuls les temps non saisis sont signalés.
+            <br>Les jours correspondants ne sont pas comptés dans le consommé. Le statut « temps non validé » n’existe pas dans la source : seuls les temps non saisis sont signalés.
         </twig:Bandeau>
     {% endif %}
 
