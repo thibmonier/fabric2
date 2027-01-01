@@ -99,7 +99,7 @@ Audits du sprint 7 : `audit-securite-s7.md` (2), `audit-technique-s7.md` (6), `a
 - **Intercontrat** : trois libellés nommant leur fenêtre ; le libellé de la tuile de la BU (« Intercontrat, semaine en cours ») est aussi celui de l'API.
 - **Finance sans donnée pour l'administrateur** : le comportement était déjà correct (test ajouté) ; la carte unique « Aucune donnée à afficher » reste celle livrée au sprint 7 (la maquette montre une carte par bloc, écart à arbitrer).
 - **Jeu fictif** : PRJ-008 et PRJ-009 passent chez les clients Alpha et Delta (six clients sous contrat).
-- **En-tête à 375 px (CA-5, TASK-392 et TASK-393)** : non fait, la maquette attend la validation du PO.
+- **En-tête à 375 px (CA-5, TASK-392 et TASK-393)** : fait par la lane C (maquettes `coque-mobile*` validées le 01/01/2027). Sous 600 px : barre de marque et deux icônes (recherche, menu), repli actif une fois le contrôleur Stimulus `entete-mobile` connecté (sans JavaScript tout reste visible), Échap referme, `aria-expanded` suit l'état. Écarts admis : le menu ouvert montre le panneau thème / profil / fraîcheur avant la navigation (ordre du balisage) ; « Mon compte » et « Se déconnecter » restent derrière le nom du profil (`details`) au lieu d'être listés d'emblée. Scénarios Behat de balisage (CA-5) dans `features/accueil/constats-mineurs-s7.feature` ; la mesure du titre sans défiler à 375 px n'est pas automatisée.
 
 ## Comparaison à la maquette
 

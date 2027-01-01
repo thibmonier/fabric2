@@ -78,3 +78,7 @@ THEN ce qui est absent d'un dashboard l'est aussi de l'accueil
 ## Notes techniques
 
 Audit UX du sprint 7, constat 6 : trois « intercontrat » différents à l'écran. Le tableau des chiffres est ajouté à l'ADR-012.
+
+## Comparaison à la maquette
+
+Comparaison (lane C) : accueil du directeur comparé à `accueil-directeur` (rapport `var/mobile/comparaison/s8-c/rapport.md`), différences de titres et de colonnes identiques à celles d'avant le sprint ; axe-core 0 violation.

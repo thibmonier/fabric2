@@ -96,3 +96,7 @@ THEN les totaux et les séries sont identiques
 ## Notes techniques
 
 Reprend `FiltresFinance` et le filtre d'horizon de `RessourcesController` : un seul type de filtre au lieu de trois. Conflit probable sur `FinanceController` et `RessourcesController` : une seule lane.
+
+## Comparaison à la maquette
+
+Comparaison (lane C) : les maquettes `filtres-dashboards*` et `filtres-aucun-resultat` ne se comparent pas par l'outil (leur chemin porte un paramètre `=`) ; l'état sans résultat est vérifié par Behat et axe-core (0 violation, clair et sombre).

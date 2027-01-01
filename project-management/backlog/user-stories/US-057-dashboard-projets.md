@@ -103,3 +103,7 @@ THEN chaque bloc dit « Aucun projet actif », jamais zéro
 ## Notes techniques
 
 Lecture seule en Statistiques, sur le modèle de `FinanceLecture` (US-048). Les chiffres sont ceux que l'accueil du directeur reprendra (US-059) : une seule source.
+
+## Comparaison à la maquette
+
+Comparaison (lane C) : `var/mobile/comparaison/s8-c/rapport.md`, 10 écrans comparés (Projets directeur clair et sombre, Projets administrateur marge masquée, Finance, Staffing, accueil), 0 non comparé ; axe-core 0 violation (clair, sombre, 375 px, menu ouvert).
