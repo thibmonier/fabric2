@@ -10,8 +10,9 @@ metadata:
 stories:
   US-042:
     title: "Corriger les écarts de la démonstration du sprint 6"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "ready-for-dev"
+    tdd_phase: "refactor"
     sprint_id: "sprint-7-staffing_finance"
     story_points: 2
     epic_id: "EPIC-005"
@@ -22,14 +23,14 @@ stories:
       validated: 0
     tasks:
       total: 5
-      completed: 0
+      completed: 5
       list: ["TASK-334", "TASK-335", "TASK-336", "TASK-337", "TASK-338"]
       status:
-        TASK-334: "to-do"
-        TASK-335: "to-do"
-        TASK-336: "to-do"
-        TASK-337: "to-do"
-        TASK-338: "to-do"
+        TASK-334: "done"
+        TASK-335: "done"
+        TASK-336: "done"
+        TASK-337: "done"
+        TASK-338: "done"
     history:
       - timestamp: "2026-12-31T19:39:07Z"
         from: "none"
@@ -41,10 +42,16 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-7-staffing_finance (/bear-workflow:start 7)"
+      - timestamp: "2026-12-31T20:56:29Z"
+        from: "ready-for-dev"
+        to: "review"
+        by: "auto-sprint"
+        reason: "lane A fusionnée (b3c47fd), vérification complète verte"
   US-043:
     title: "Confronter Float et l'IA à la réalité de demo"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "in-progress"
+    previous_status: "ready-for-dev"
+    tdd_phase: "red"
     sprint_id: "sprint-7-staffing_finance"
     story_points: 3
     epic_id: "EPIC-006"
@@ -55,14 +62,14 @@ stories:
       validated: 0
     tasks:
       total: 6
-      completed: 0
+      completed: 5
       list: ["TASK-339", "TASK-340", "TASK-341", "TASK-342", "TASK-343", "TASK-344"]
       status:
-        TASK-339: "to-do"
-        TASK-340: "to-do"
-        TASK-341: "to-do"
-        TASK-342: "to-do"
-        TASK-343: "to-do"
+        TASK-339: "done"
+        TASK-340: "done"
+        TASK-341: "done"
+        TASK-342: "done"
+        TASK-343: "done"
         TASK-344: "to-do"
     history:
       - timestamp: "2026-12-31T19:39:07Z"
@@ -75,10 +82,16 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-7-staffing_finance (/bear-workflow:start 7)"
+      - timestamp: "2026-12-31T20:03:12Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 7 : lane A (commutateur FLOAT_ACTIF en premier)"
   US-044:
     title: "Sous-lignes des tuiles de la BU"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "ready-for-dev"
+    tdd_phase: "refactor"
     sprint_id: "sprint-7-staffing_finance"
     story_points: 2
     epic_id: "EPIC-004"
@@ -89,14 +102,14 @@ stories:
       validated: 0
     tasks:
       total: 5
-      completed: 0
+      completed: 5
       list: ["TASK-325", "TASK-326", "TASK-327", "TASK-328", "TASK-329"]
       status:
-        TASK-325: "to-do"
-        TASK-326: "to-do"
-        TASK-327: "to-do"
-        TASK-328: "to-do"
-        TASK-329: "to-do"
+        TASK-325: "done"
+        TASK-326: "done"
+        TASK-327: "done"
+        TASK-328: "done"
+        TASK-329: "done"
     history:
       - timestamp: "2026-12-31T19:39:07Z"
         from: "none"
@@ -108,10 +121,16 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-7-staffing_finance (/bear-workflow:start 7)"
+      - timestamp: "2026-12-31T21:03:33Z"
+        from: "ready-for-dev"
+        to: "review"
+        by: "auto-sprint"
+        reason: "lane B fusionnée (76f198c + 907806a), vérification complète verte"
   US-045:
     title: "Montant de la marge à terminaison sur la fiche projet"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "ready-for-dev"
+    tdd_phase: "refactor"
     sprint_id: "sprint-7-staffing_finance"
     story_points: 1
     epic_id: "EPIC-002"
@@ -122,13 +141,13 @@ stories:
       validated: 0
     tasks:
       total: 4
-      completed: 0
+      completed: 4
       list: ["TASK-330", "TASK-331", "TASK-332", "TASK-333"]
       status:
-        TASK-330: "to-do"
-        TASK-331: "to-do"
-        TASK-332: "to-do"
-        TASK-333: "to-do"
+        TASK-330: "done"
+        TASK-331: "done"
+        TASK-332: "done"
+        TASK-333: "done"
     history:
       - timestamp: "2026-12-31T19:39:07Z"
         from: "none"
@@ -140,10 +159,16 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-7-staffing_finance (/bear-workflow:start 7)"
+      - timestamp: "2026-12-31T21:03:33Z"
+        from: "ready-for-dev"
+        to: "review"
+        by: "auto-sprint"
+        reason: "lane B fusionnée (76f198c + 907806a), vérification complète verte"
   US-046:
     title: "Écran « Staffing et ressources » du directeur"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "refactor"
     sprint_id: "sprint-7-staffing_finance"
     story_points: 6
     epic_id: "EPIC-004"
@@ -154,22 +179,22 @@ stories:
       validated: 0
     tasks:
       total: 13
-      completed: 0
+      completed: 13
       list: ["TASK-345", "TASK-346", "TASK-347", "TASK-348", "TASK-349", "TASK-350", "TASK-351", "TASK-352", "TASK-353", "TASK-354", "TASK-355", "TASK-356", "TASK-357"]
       status:
-        TASK-345: "to-do"
-        TASK-346: "to-do"
-        TASK-347: "to-do"
-        TASK-348: "to-do"
-        TASK-349: "to-do"
-        TASK-350: "to-do"
-        TASK-351: "to-do"
-        TASK-352: "to-do"
-        TASK-353: "to-do"
-        TASK-354: "to-do"
-        TASK-355: "to-do"
-        TASK-356: "to-do"
-        TASK-357: "to-do"
+        TASK-345: "done"
+        TASK-346: "done"
+        TASK-347: "done"
+        TASK-348: "done"
+        TASK-349: "done"
+        TASK-350: "done"
+        TASK-351: "done"
+        TASK-352: "done"
+        TASK-353: "done"
+        TASK-354: "done"
+        TASK-355: "done"
+        TASK-356: "done"
+        TASK-357: "done"
     history:
       - timestamp: "2026-12-31T19:39:07Z"
         from: "none"
@@ -181,10 +206,21 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-7-staffing_finance (/bear-workflow:start 7)"
+      - timestamp: "2026-12-31T20:20:03Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 7 : lane C (maquettes validées)"
+      - timestamp: "2026-12-31T22:01:20Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "lanes C et F fusionnées (5a821eb, 7310dd0), alignée sur la maquette, vérification complète verte"
   US-047:
     title: "Déclarer un besoin de staffing sur un projet"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "ready-for-dev"
+    tdd_phase: "green"
     sprint_id: "sprint-7-staffing_finance"
     story_points: 3
     epic_id: "EPIC-002"
@@ -195,18 +231,18 @@ stories:
       validated: 0
     tasks:
       total: 9
-      completed: 0
+      completed: 9
       list: ["TASK-358", "TASK-359", "TASK-360", "TASK-361", "TASK-362", "TASK-363", "TASK-364", "TASK-365", "TASK-366"]
       status:
-        TASK-358: "to-do"
-        TASK-359: "to-do"
-        TASK-360: "to-do"
-        TASK-361: "to-do"
-        TASK-362: "to-do"
-        TASK-363: "to-do"
-        TASK-364: "to-do"
-        TASK-365: "to-do"
-        TASK-366: "to-do"
+        TASK-358: "done"
+        TASK-359: "done"
+        TASK-360: "done"
+        TASK-361: "done"
+        TASK-362: "done"
+        TASK-363: "done"
+        TASK-364: "done"
+        TASK-365: "done"
+        TASK-366: "done"
     history:
       - timestamp: "2026-12-31T19:39:07Z"
         from: "none"
@@ -218,10 +254,16 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-7-staffing_finance (/bear-workflow:start 7)"
+      - timestamp: "2026-12-31T21:19:26Z"
+        from: "ready-for-dev"
+        to: "review"
+        by: "auto-sprint"
+        reason: "lane C fusionnée (5a821eb + 76d4c9b), vérification complète verte"
   US-048:
     title: "Écran « Finance » du directeur"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "refactor"
     sprint_id: "sprint-7-staffing_finance"
     story_points: 4
     epic_id: "EPIC-004"
@@ -232,18 +274,18 @@ stories:
       validated: 0
     tasks:
       total: 9
-      completed: 0
+      completed: 9
       list: ["TASK-367", "TASK-368", "TASK-369", "TASK-370", "TASK-371", "TASK-372", "TASK-373", "TASK-374", "TASK-375"]
       status:
-        TASK-367: "to-do"
-        TASK-368: "to-do"
-        TASK-369: "to-do"
-        TASK-370: "to-do"
-        TASK-371: "to-do"
-        TASK-372: "to-do"
-        TASK-373: "to-do"
-        TASK-374: "to-do"
-        TASK-375: "to-do"
+        TASK-367: "done"
+        TASK-368: "done"
+        TASK-369: "done"
+        TASK-370: "done"
+        TASK-371: "done"
+        TASK-372: "done"
+        TASK-373: "done"
+        TASK-374: "done"
+        TASK-375: "done"
     history:
       - timestamp: "2026-12-31T19:39:07Z"
         from: "none"
@@ -255,10 +297,36 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-7-staffing_finance (/bear-workflow:start 7)"
+      - timestamp: "2026-12-31T21:03:32Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 7 : lane D (après lanes B et ADR-012)"
+      - timestamp: "2026-12-31T21:37:30Z"
+        from: "in-progress"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "lane D fusionnée (ddc9f7b), vérification verte ; écarts visuels à corriger (graphiques, blocs Factures à émettre et Poids des clients)"
+      - timestamp: "2026-12-31T22:25:34Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "lanes D et G fusionnées (ddc9f7b, 663739d), alignée sur la maquette hors blocs Factures à émettre et Poids des clients (décision PO en attente)"
+      - timestamp: "2027-01-01T08:56:33Z"
+        from: "review"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "PO du 01/01/2027 : blocs « Factures à émettre » et « Poids des clients » ajoutés au sprint (lane J)"
+      - timestamp: "2027-01-01T09:49:45Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "lanes D, G, J, K fusionnées (793ce7d) : écran Finance aligné, blocs Factures à émettre et Poids des clients, CA produit masqué à l'administrateur"
   US-049:
     title: "Refactoriser les indicateurs de la BU selon l'OCP"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "refactor"
     sprint_id: "sprint-7-staffing_finance"
     story_points: 3
     epic_id: "EPIC-004"
@@ -269,15 +337,15 @@ stories:
       validated: 0
     tasks:
       total: 6
-      completed: 0
+      completed: 6
       list: ["TASK-319", "TASK-320", "TASK-321", "TASK-322", "TASK-323", "TASK-324"]
       status:
-        TASK-319: "to-do"
-        TASK-320: "to-do"
-        TASK-321: "to-do"
-        TASK-322: "to-do"
-        TASK-323: "to-do"
-        TASK-324: "to-do"
+        TASK-319: "done"
+        TASK-320: "done"
+        TASK-321: "done"
+        TASK-322: "done"
+        TASK-323: "done"
+        TASK-324: "done"
     history:
       - timestamp: "2026-12-31T19:39:07Z"
         from: "none"
@@ -289,10 +357,21 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-7-staffing_finance (/bear-workflow:start 7)"
+      - timestamp: "2026-12-31T20:03:12Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 7 : lane B"
+      - timestamp: "2026-12-31T21:03:33Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "lane B fusionnée (76f198c + 907806a), vérification complète verte"
   US-050:
     title: "Port de lecture des collaborateurs et statut unique"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "refactor"
     sprint_id: "sprint-7-staffing_finance"
     story_points: 2
     epic_id: "EPIC-004"
@@ -303,13 +382,13 @@ stories:
       validated: 0
     tasks:
       total: 4
-      completed: 0
+      completed: 4
       list: ["TASK-315", "TASK-316", "TASK-317", "TASK-318"]
       status:
-        TASK-315: "to-do"
-        TASK-316: "to-do"
-        TASK-317: "to-do"
-        TASK-318: "to-do"
+        TASK-315: "done"
+        TASK-316: "done"
+        TASK-317: "done"
+        TASK-318: "done"
     history:
       - timestamp: "2026-12-31T19:39:07Z"
         from: "none"
@@ -321,6 +400,16 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-7-staffing_finance (/bear-workflow:start 7)"
+      - timestamp: "2026-12-31T19:44:39Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 7 : lane E (jour 1)"
+      - timestamp: "2026-12-31T20:02:50Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "lane E fusionnée (95944c5 + correctif PHPStan), vérification complète verte"
 archived_sprints:
   sprint-1-walking_skeleton:
     name: "Walking skeleton"
@@ -417,25 +506,25 @@ archived_sprints:
 cross_cutting_tasks:
   TASK-308:
     title: "CHANGELOG en fragments assemblés en fin de sprint"
-    status: "to-do"
+    status: "done"
   TASK-309:
     title: "Vérification complète après chaque fusion de lane"
-    status: "to-do"
+    status: "done"
   TASK-310:
     title: "Comparaison écran / maquette dans chaque lane (Playwright)"
-    status: "to-do"
+    status: "done"
   TASK-311:
     title: "Pré-clôture à mi-sprint : audits, mises à jour, écarts aux maquettes"
-    status: "to-do"
+    status: "done"
   TASK-312:
     title: "Vérification mobile des écrans livrés (375 px, clair et sombre)"
-    status: "to-do"
+    status: "done"
   TASK-313:
     title: "Pré-clôture finale avant la PR : audits, mises à jour, écarts aux maquettes"
-    status: "to-do"
+    status: "done"
   TASK-314:
     title: "Revue des actions de la rétro du sprint 6"
-    status: "to-do"
+    status: "done"
   TASK-376:
     title: "Démonstration du sprint sur demo après merge"
     status: "to-do"
