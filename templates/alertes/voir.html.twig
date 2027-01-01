@@ -13,6 +13,7 @@
             <twig:block name="actions"><a class="alerte-ligne__action" href="{{ path('alertes') }}">Retour aux alertes</a></twig:block>
         </twig:TitrePage>
 
+        {% include 'alertes/_confirmation.html.twig' %}
         <div class="accueil__colonnes">
         <twig:Carte titre="Pourquoi cette alerte" idTitre="titre-pourquoi">
             <dl class="alerte-detail">
@@ -28,6 +29,22 @@
             <a class="bouton bouton--principal bouton--lien" href="{{ lien_action_alerte(a, x) }}" data-action-alerte>{{ x.actionLibelle }}</a>
             <p class="aide alerte-detail__cloture">L'alerte se ferme seule quand sa cause disparaît ({{ x.causeDeCloture|lower }}), avec sa date de clôture.</p>
         </twig:Carte>
+
+        {% if a.closeLe is null %}
+            <twig:Carte titre="Traitement de l'alerte" idTitre="titre-traitement" id="traitement" data-traitement>
+                {% import 'alertes/_alerte.html.twig' as m %}
+                {% set traitable = peut_traiter_alerte(a) %}
+                {{ m.etat(alerte, traitable) }}
+                <p class="aide">{% if traitable %}Accuser réception ou reporter une alerte la garde visible du directeur. Un report dure 30 jours au plus ; l'alerte revient à la date choisie, ou avant si son niveau s'aggrave.{% else %}Seul le chef de projet responsable accuse réception ou reporte une alerte.{% endif %}</p>
+                {% if traitable %}
+                    <div class="alerte-actions">
+                        {{ m.accuser(alerte) }}
+                        {% if alerte.etatReport is not null and alerte.etatReport.value == 'actif' %}{{ m.annuler_report(alerte) }}{% endif %}
+                    </div>
+                    {{ component('ReportAlerte', {alerteId: a.id, ouvert: ouvrirReport}) }}
+                {% endif %}
+            </twig:Carte>
+        {% endif %}
         </div>
     </div>
 {% endblock %}

@@ -13,6 +13,7 @@ use App\Projet\Domain\AlerteInconnue;
 use App\Projet\Domain\FiltreAlertes;
 use App\Projet\Domain\NiveauAlerte;
 use App\Projet\Presentation\DroitProjets;
+use App\Shared\Application\PerimetreCourant;
 use App\Shared\Domain\Horloge;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -35,6 +36,7 @@ final readonly class AlertesController
         private DetailAlerteHandler $detail,
         private ListerProjetsHandler $projets,
         private Horloge $horloge,
+        private PerimetreCourant $perimetre,
     ) {}
 
     #[Route('/alertes', name: 'alertes', methods: ['GET'])]
@@ -44,7 +46,12 @@ final readonly class AlertesController
         $filtre = $this->filtre($requete);
         $alertes = ($this->lister)($filtre);
 
+        // Le directeur voit tout, reportées comprises : l'onglet « Reportées » est celui du chef de projet (ADR-013).
+        $onglets = !$this->perimetre->obtenir()->estTous();
+
         return new Response($this->twig->render('alertes/index.html.twig', [
+            'onglets' => $onglets,
+            'onglet' => $onglets && 'reportees' === $requete->query->getString('onglet') ? 'reportees' : 'ouvertes',
             'alertes' => $alertes,
             'filtre' => $filtre,
             'anciennetes' => self::ANCIENNETES,
@@ -54,7 +61,7 @@ final readonly class AlertesController
     }
 
     #[Route('/alertes/{id}', name: 'alerte_voir', methods: ['GET'])]
-    public function voir(string $id): Response
+    public function voir(string $id, Request $requete): Response
     {
         try {
             $alerte = ($this->detail)($id);
@@ -63,7 +70,7 @@ final readonly class AlertesController
         }
         $this->droit->exigerVoir($alerte->alerte);
 
-        return new Response($this->twig->render('alertes/voir.html.twig', ['alerte' => $alerte, 'maintenant' => $this->horloge->maintenant()]));
+        return new Response($this->twig->render('alertes/voir.html.twig', ['alerte' => $alerte, 'maintenant' => $this->horloge->maintenant(), 'ouvrirReport' => $requete->query->getBoolean('reporter')]));
     }
 
     /** Une valeur de filtre inconnue est ignorée : la liste complète s'affiche, jamais une erreur. */

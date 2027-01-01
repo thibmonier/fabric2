@@ -44,7 +44,7 @@ final class AlertesTraitementEcranTest extends WebTestCase
         $ligne = $this->client->getCrawler()->filter('[data-alertes-ouvertes] [data-alerte="' . $this->alerte . '"]');
         self::assertCount(1, $ligne->filter('form[data-accuser] button'));
         self::assertStringContainsString('Accuser réception', $ligne->filter('form[data-accuser] button')->text());
-        self::assertSame('/alertes/' . $this->alerte . '#traitement', $ligne->filter('a[data-reporter]')->attr('href'));
+        self::assertSame('/alertes/' . $this->alerte . '?reporter=1#traitement', $ligne->filter('a[data-reporter]')->attr('href'));
         self::assertStringContainsString('Non accusée', $ligne->filter('[data-etat-alerte]')->text());
     }
 

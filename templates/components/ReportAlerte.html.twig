@@ -1,0 +1,30 @@
+{# Story: US-054 — reporter une alerte : choix rapides et date libre, 30 jours au plus (maquette alerte-detail-reporter). #}
+{% set erreurs = this.erreurs %}
+<div {{ attributes.defaults({class: 'report', 'data-controller': 'focus-erreurs'}) }}>
+    {% if not this.ouvert %}
+        <button type="button" class="bouton" data-action="live#action" data-live-action-param="ouvrir" data-reporter-ouvrir>Reporter l'alerte</button>
+    {% else %}
+        <form class="report__formulaire" aria-label="Reporter l'alerte" data-report-alerte data-action="live#action:prevent" data-live-action-param="reporter" novalidate>
+            {% if erreurs is not empty %}
+                <div class="alerte" role="alert" tabindex="-1" data-report-erreurs data-focus-erreurs-target="resume">
+                    <p><strong>{{ erreurs|length > 1 ? erreurs|length ~ ' champs à corriger' : '1 champ à corriger' }} avant de reporter l'alerte</strong></p>
+                    <ul>{% for champ, message in erreurs %}<li><a href="#champ-report-date">{{ message|capitalize }}</a></li>{% endfor %}</ul>
+                </div>
+            {% endif %}
+            <div class="champ">
+                <label for="champ-report-date">Reporter jusqu’au <span class="aide">(obligatoire)</span></label>
+                <input type="date" id="champ-report-date" value="{{ this.date }}" data-model="norender|date" aria-describedby="aide-report-date"{% if erreurs.jusquAu is defined %} aria-invalid="true"{% endif %}>
+                <span class="aide" id="aide-report-date">De demain à 30 jours au plus</span>
+            </div>
+            <div class="report__choix" role="group" aria-label="Choix rapides">
+                {% for jours in constant('App\\Projet\\Presentation\\Web\\ReportAlerte::CHOIX') %}
+                    <button type="button" class="bouton bouton--compact" data-action="live#action" data-live-action-param="choisir" data-live-jours-param="{{ jours }}">Dans {{ jours }} jours</button>
+                {% endfor %}
+            </div>
+            <div class="report__validation">
+                <button class="bouton bouton--principal" type="submit">Reporter l'alerte</button>
+                <button class="bouton" type="button" data-action="live#action" data-live-action-param="annuler">Annuler</button>
+            </div>
+        </form>
+    {% endif %}
+</div>

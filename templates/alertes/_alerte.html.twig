@@ -11,7 +11,10 @@
             <strong class="alerte-ligne__projet"><a href="{{ path('alerte_voir', {id: a.id}) }}">{{ a.projetNom }}</a></strong>
             <span class="alerte-ligne__phrase">{{ (x.phrase ?? (x.regle ~ ' : ' ~ x.valeur ~ '.'))|jours_dans_texte }}</span>
             <span class="sous-ligne">{{ x.seuil|jours_dans_texte }} · ouverte le {{ a.ouverteLe|date('d/m') }}</span>
+            {% set traitable = peut_traiter_alerte(a) %}
+            {% if traitable or a.accuse is not null or e.etatReport is not null %}{{ _self.etat(e, traitable) }}{% endif %}
         </span>
+        {% if peut_traiter_alerte(a) %}<span class="alerte-actions">{{ _self.actions(e) }}</span>{% endif %}
         <a class="alerte-ligne__action" href="{{ lien_action_alerte(a, x) }}" data-action-alerte>{{ x.actionLibelle }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11M11 6l4 4-4 4"/></svg></a>
     </li>
 {% endmacro %}
@@ -28,6 +31,77 @@
         <td data-label="Valeur constatée"><strong class="alerte-valeur alerte-valeur--{{ a.niveau.value }}">{{ x.valeur|jours_dans_texte }}</strong>{% if x.phrase %}<br><span class="sous-ligne">{{ x.phrase|jours_dans_texte }}</span>{% endif %}</td>
         <td data-label="Seuil">{{ x.seuil|jours_dans_texte }}</td>
         <td data-label="Ouverte depuis">{{ a.ouverteLe|date('d/m') }}<br><span class="sous-ligne">{{ jours < 1 ? 'aujourd\'hui' : jours ~ ' j' }}</span></td>
-        <td><a class="alerte-ligne__action" href="{{ path('alerte_voir', {id: a.id}) }}" data-voir-alerte>Voir le détail<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11M11 6l4 4-4 4"/></svg></a></td>
+        <td data-label="État">{{ _self.etat(e, peut_traiter_alerte(a)) }}</td>
+        <td><div class="alerte-actions">{{ _self.actions(e) }}<a class="alerte-ligne__action" href="{{ path('alerte_voir', {id: a.id}) }}" data-voir-alerte>Voir le détail<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11M11 6l4 4-4 4"/></svg></a></div></td>
+    </tr>
+{% endmacro %}
+
+{# US-054 — mentions d'état en texte (jamais la couleur seule) : accusée, reportée, revenue, aggravée depuis le report. `traitable` : la personne peut accuser ou reporter, « Non accusée » a alors un sens. #}
+{% macro etat(e, traitable) %}
+    {% set a = e.alerte %}
+    {% set r = e.etatReport is null ? '' : e.etatReport.value %}
+    {% set mentions = [] %}
+    {% if r == 'aggrave' %}
+        {% set mentions = mentions|merge(['Aggravée depuis le report']) %}
+    {% elseif r == 'echu' %}
+        {% set mentions = mentions|merge(['Reportée jusqu\'au ' ~ a.report.jusquAu|date('d/m', false) ~ ', de retour']) %}
+    {% elseif r == 'actif' %}
+        {% set mentions = mentions|merge(['Reportée jusqu\'au ' ~ a.report.jusquAu|date('d/m', false)]) %}
+    {% endif %}
+    {% if a.accuse is not null %}
+        {% set mentions = mentions|merge([(a.accuse.par == app.user?.userIdentifier ? 'Accusée par moi le ' : 'Accusée le ') ~ a.accuse.le|date('d/m')]) %}
+    {% elseif traitable %}
+        {% set mentions = mentions|merge(['Non accusée']) %}
+    {% endif %}
+    <span class="alerte-etat" data-etat-alerte>{% for m in mentions %}<span class="alerte-etat__mention{{ r in ['aggrave', 'echu'] and loop.first ? ' alerte-etat__mention--revenue' : '' }}">{{ m }}</span>{% else %}<span class="sous-ligne">—</span>{% endfor %}</span>
+{% endmacro %}
+
+{# Accuser réception : formulaire Turbo vers le même handler que l'API ; rien si l'alerte est déjà accusée ou si la personne n'a pas le droit ALERTE_TRAITER. #}
+{% macro accuser(e) %}
+    {% set a = e.alerte %}
+    {% if peut_traiter_alerte(a) and a.accuse is null %}
+        <form method="post" action="{{ path('alerte_accuser', {id: a.id}) }}" class="alerte-actions__formulaire" data-accuser>
+            <input type="hidden" name="_csrf_token" value="{{ jeton_traitement_alerte() }}">
+            <input type="hidden" name="retour" value="{{ app.request.requestUri }}">
+            <button class="bouton" type="submit" aria-label="Accuser réception : {{ a.projetNom }}">Accuser réception</button>
+        </form>
+    {% endif %}
+{% endmacro %}
+
+{# Accuser et Reporter (ce dernier mène au formulaire du détail). #}
+{% macro actions(e) %}
+    {% set a = e.alerte %}
+    {% if peut_traiter_alerte(a) %}
+        {{ _self.accuser(e) }}
+        <a class="bouton bouton--lien" href="{{ path('alerte_voir', {id: a.id, reporter: 1}) }}#traitement" data-reporter aria-label="Reporter l'alerte : {{ a.projetNom }}">Reporter</a>
+    {% endif %}
+{% endmacro %}
+
+{# Annuler le report : formulaire Turbo vers le handler LeverReport. #}
+{% macro annuler_report(e) %}
+    {% set a = e.alerte %}
+    <form method="post" action="{{ path('alerte_lever_report', {id: a.id}) }}" class="alerte-actions__formulaire" data-lever-report>
+        <input type="hidden" name="_csrf_token" value="{{ jeton_traitement_alerte() }}">
+        <input type="hidden" name="retour" value="{{ app.request.requestUri }}">
+        <button class="bouton" type="submit" aria-label="Annuler le report : {{ a.projetNom }}">Annuler le report</button>
+    </form>
+{% endmacro %}
+
+{# Une ligne de l'onglet « Reportées » : date de retour et conditions de retour (maquette alertes-reportees). #}
+{% macro rangee_reportee(e) %}
+    {% set a = e.alerte %}
+    {% set x = e.explication %}
+    <tr data-alerte="{{ a.id }}" data-niveau="{{ a.niveau.value }}">
+        <th scope="row"><a href="{{ path('alerte_voir', {id: a.id}) }}">{{ a.projetNom }}</a><br><span class="sous-ligne">{{ a.client }}</span></th>
+        <td data-label="Gravité">{{ _self.gravite(a.niveau) }}</td>
+        <td data-label="Règle">{{ x.regle }}<br><span class="sous-ligne">{{ x.valeur|jours_dans_texte }}</span></td>
+        <td data-label="Reportée jusqu’au"><strong>{{ a.report.jusquAu|date('d/m', false) }}</strong></td>
+        <td data-label="Revient">Le {{ a.report.jusquAu|date('d/m', false) }}{% if a.report.niveauAuReport.value == 'orange' %}, ou avant si l'alerte devient critique{% endif %}</td>
+        <td>
+            <div class="alerte-actions">
+                {% if peut_traiter_alerte(a) %}{{ _self.annuler_report(e) }}{% endif %}
+                <a class="bouton bouton--lien" href="{{ path('alerte_voir', {id: a.id}) }}" data-voir-alerte>Détail</a>
+            </div>
+        </td>
     </tr>
 {% endmacro %}
