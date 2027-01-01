@@ -74,7 +74,7 @@ jobs:
         run: |
           docker compose run --rm --no-deps web composer validate --strict
           docker compose run --rm --no-deps web php bin/console lint:container
-          docker compose run --rm --no-deps web php bin/console lint:yaml config
+          docker compose run --rm --no-deps web php bin/console lint:yaml config --parse-tags
           docker compose run --rm --no-deps web php bin/console lint:twig templates
 
       - name: PHP-CS-Fixer (PER-CS 3.0)
