@@ -136,6 +136,22 @@ final class FinanceEcranTest extends WebTestCase
         }
     }
 
+    // US-051 CA-5 : « les coûts sont réservés au directeur » ne s'écrit que sous la marge ; le CA produit, qui n'est pas un coût, a son propre motif.
+    public function testLeMotifDesCoutsNeSEcritPasSousLeCaProduit(): void
+    {
+        $this->peupler();
+        $this->ouvrir('admin');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertSelectorTextContains('[data-finance-tuile="marge"]', 'les coûts sont réservés au directeur');
+        foreach (['[data-finance-tuile="ca_produit"]', '[data-finance-tuile="a_facturer"]', '[data-finance-graphique="ca"]'] as $bloc) {
+            self::assertSelectorExists($bloc);
+            self::assertStringNotContainsString('les coûts sont réservés', $this->client->getCrawler()->filter($bloc)->text(), $bloc);
+            self::assertStringContainsString('Le CA produit est réservé au directeur', $this->client->getCrawler()->filter($bloc)->text(), $bloc);
+        }
+    }
+
     public function testLeDirecteurVoitLeCaProduitLaCibleEtLeResteAFacturer(): void
     {
         $this->peupler();
