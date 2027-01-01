@@ -2,7 +2,7 @@
 project: fabric2  # Pilotage de La Fabrique
 track: enterprise
 initialized_at: 2026-12-28T08:27:52Z
-updated_at: 2026-12-31T19:40:03Z
+updated_at: 2027-01-01T16:04:21Z
 current_phase: implementation
 
 scope:
@@ -41,5 +41,5 @@ phases:
   implementation:
     status: in-progress  # sprint-1-walking_skeleton clôturé le 2026-12-28 (18/18 pts) ; sprint-2-fiche_projet démarré le 2026-12-28 (29 pts)
 
-next_action: "Valider la préparation du sprint 7 (staffing et finance), puis implémenter : US-050 seule le jour 1"
-next_command: "/bear-gate:check sprint 7"
+next_action: "Démarrer le sprint 8 (US-043 reportée, écarts de la démonstration du sprint 7)"
+next_command: "/bear-workflow:start 8"
