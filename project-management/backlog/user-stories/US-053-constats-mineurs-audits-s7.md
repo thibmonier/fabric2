@@ -101,6 +101,14 @@ Audits du sprint 7 : `audit-securite-s7.md` (2), `audit-technique-s7.md` (6), `a
 - **Jeu fictif** : PRJ-008 et PRJ-009 passent chez les clients Alpha et Delta (six clients sous contrat).
 - **En-tête à 375 px (CA-5, TASK-392 et TASK-393)** : non fait, la maquette attend la validation du PO.
 
-## Écarts admis avec la maquette (constatés en revue)
+## Comparaison à la maquette
 
-Voir la section « Comparaison à la maquette » ci-dessous.
+Rapport : `var/mobile/comparaison/s8-a/rapport.md` (ignoré par git, produit par `Tools/verifier-mobile.sh --maquette --lane=s8-a` sur la tête de la lane, clair et sombre). axe-core (WCAG 2.2 AA, clair et sombre) : 0 violation sur /accueil, /staffing et /finance du directeur, /accueil et /projets du chef de projet, /imports et /finance de l'administrateur.
+
+Écarts constatés, tous liés aux données du jeu fictif ou à la maquette du sprint 7, aucun introduit par ces changements :
+- /accueil du directeur : la maquette porte « Projets » et « Finance » et pas « Chiffres de la BU » ni « Décisions à prendre » (blocs livrés aux sprints 6 et 7, maquette `accueil-directeur` non mise à jour) ; la mention de repli n'apparaît que le 1er du mois sans temps et n'a pas de maquette.
+- /staffing : titres et chiffres issus des données de la maquette (14 personnes, besoins non couverts) contre le jeu fictif (12 personnes, besoins couverts) ; la maquette `dashboard-staffing-sprint7` n'a pas de variante sombre, le sombre n'est donc pas comparé (axe-core couvre les contrastes).
+- /finance : idem pour les chiffres (jeu fictif : 5 clients = 90 %, après TASK-394) ; la maquette montre 5 tuiles, l'application 4 (« Reste à facturer » regroupé) ; pas de variante sombre de `dashboard-finance-sprint7`.
+- /projets et /accueil du chef de projet : 3 projets dans le jeu fictif contre 4 dans la maquette, colonne « Prochain jalon » absente de l'application (écart du sprint 7).
+- /imports : la maquette `imports-float` montre le tableau « Fichiers CSV » ; l'application ajoute le dépôt et les recalculs en échec.
+- Non vérifié : la carte Float « En cours » n'a pas été capturée (aucun import en cours sur le jeu fictif) ; elle est couverte par `ImportsFloatEcranTest` et Behat.
