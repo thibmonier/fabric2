@@ -4,6 +4,48 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+## [Sprint 7] - 2027-01-01
+
+### Added
+
+- US-043 : commande `app:verifier-connecteurs`, sonde en lecture seule de Float et d'Anthropic, sans secret en sortie.
+- US-043 : correspondances Float du jeu fictif et identifiants vraisemblables : l'import simulé de demo n'a plus qu'une anomalie volontaire.
+- US-043 : commutateur `FLOAT_ACTIF` ; l'écran Imports indique « Float simulé » ou « Float réel ».
+- US-044 : sous-lignes des tuiles « Facturation du mois » (« 110 000 € prévus au mois · 79 % à date », « Aucune échéance prévue ») et « Intercontrat » (« 3 personnes sans mission »), sur l'accueil, le détail et `GET /api/v1/bu/chiffres` (`sousLigne`).
+- US-046 : écran « Staffing et ressources » du directeur (`/staffing`, entrée du menu, API `GET /api/v1/bu/staffing`) : tuiles, charge contre capacité sur 4 semaines à 12 mois, personnes à traiter (libres, sous-chargées, au-dessus de 100 %, congés), besoins par profil, actions attendues et provisoires à confirmer.
+- US-046 : droit `BU_VOIR_STAFFING` (directeur et administrateur) ; seuils d'occupation 80 % et 100 % dans la table `seuil` (migration `Version20270104020000`).
+- US-047 : le chef de projet déclare un besoin de staffing (profil, 0,5 à 5 jours par semaine, période, certitude) sur le staffing de son projet, écran et API (`GET` et `POST /api/v1/projets/{id}/besoins`, `DELETE …/besoins/{besoinId}`), droit `PROJET_DECLARER_BESOIN` ; table `besoin` (migration `Version20270104020100`).
+- US-047 : le besoin non couvert (non couvert, couvert, couvert en provisoire) s'affiche sur le projet et alimente l'écran du directeur ; le jeu fictif déclare trois besoins et ajoute des surcharges et des provisoires.
+- US-048 : écran « Finance » du directeur (`/finance`, entrée du menu) : CA produit du mois face à sa cible, marge à terminaison, carnet, produit à facturer, retard de facturation, graphiques du CA produit et de l'échéancier sur la période, tableau par projet trié par marge perdue ; filtres période, client et type dans l'adresse.
+- US-048 : `GET /api/v1/bu/finance?periode=&client=&type=`, mêmes handler et droit (`BU_VOIR_FINANCE`, directeur et administrateur) que l'écran ; coûts masqués : aucune marge, aucun total, aucun tri sur la marge perdue.
+- US-048 : écran Finance : graphiques en colonnes sur la carte (bande de cible, ▲ sous la cible, échéancier empilé), filtres compacts et pastilles de statut alignés sur la maquette.
+- US-048 : écran Finance : blocs « Factures à émettre » (cinq prochaines échéances non facturées par date, retard en toutes lettres) et « N clients font X % de l’activité » (cinq premiers clients par part des contrats actifs) ; mêmes données dans `GET /api/v1/bu/finance` (`aEmettre`, `poidsClients`).
+
+### Changed
+
+- Audits de pré-clôture du sprint 7 : contraste du graphique du staffing du projet (surface de la carte), focus sur le résumé d'erreurs du formulaire « Déclarer un besoin », liens du résumé de 44 px, bordure d'erreur sur tous les champs, zones de tableau atteignables au clavier, étiquettes de graphique lisibles à 375 px, libellés d'intercontrat explicites (« semaine la plus exposée », « moyenne S… à S… »), titre « Staffing — projet ».
+- Audits de pré-clôture du sprint 7 : carnet de commandes et staffing mensuels lus sans LATERAL ni EXISTS corrélé ; image Playwright de `Tools/verifier-mobile.sh` en v1.66.1.
+- US-043 : le client Float réel exige le jeton et `FLOAT_ACTIF=1` ; sinon l'import reste simulé, sans appel à Float.
+- US-045 : la ligne « Marge à terminaison » du calcul de la marge de la fiche projet donne le montant en euros puis le pourcentage (« 57 200 € · 27,9 % ») ; `GET /api/v1/projets/{id}/indicateurs` expose `marges.aTerminaison.montant`, masqué avec la marge.
+- US-046 : l'écran Staffing et ressources suit la maquette (colonnes verticales empilées avec trait de capacité, pastilles d'occupation, deux colonnes, filtres discrets) ; le composant `Graphique` gagne le type `colonnes`, la surface `carte` (fond transparent, lisible en clair et en sombre) et des valeurs à la française.
+- US-047 : le staffing d'un projet lit nom et profil des collaborateurs par le port partagé `FichesCollaborateurs`, plus aucun SQL sur `collaborateur` dans le module Projet.
+- US-047 : le staffing d'un projet suit la maquette (menu « Staffing » actif, fil d'Ariane, bouton « Déclarer un besoin », profils en libellés, formulaire puis liste des besoins).
+- US-049 : chaque indicateur de la BU est une classe (interface `Indicateur`, registre par balise de service) ; ajouter un indicateur ne touche plus le handler. `ChiffreBuVue`, `MoisChiffres` et `DbalChiffresBuLecture` sont découpés sous les limites de taille. Aucun changement visible : écrans, API et valeurs identiques.
+- US-050 : un seul statut de santé (`Statut`), `StatutCalcule` est supprimé ; les valeurs stockées ne changent pas.
+- US-050 : la pseudonymisation de la synthèse IA lit les collaborateurs par le port partagé `NomsCollaborateurs`, plus aucun SQL direct sur `collaborateur` depuis l'IA du module Projet (test d'architecture).
+
+### Fixed
+
+- Tests indépendants de la date du jour : l'horloge de l'environnement `test` est figée (`App\Tests\Support\HorlogeFigee`, 16/12/2026 par défaut, rejouable avec `HORLOGE_TEST=<instant ISO>`), les tests calculent leurs dates relatives par rapport à elle, une étape Behat « Soit nous sommes le jj/mm/aaaa » permet de choisir le jour d'un scénario. Les suites cassaient depuis le 01/01/2027 (« 2026-11 », jour de la semaine, minuit Paris/UTC) sans changement du code de production.
+- US-042 : les alertes lisent les jours entiers (« 100 j » et non « 99,99 j »), comme la fiche projet ; l'API garde ses centièmes.
+- US-042 : l'entrée « Point hebdomadaire » du menu ouvre le premier projet sans point cette semaine, sinon le premier projet ; jamais la liste des projets.
+- US-042 : le jeu fictif ne pose plus de point de la semaine pour les trois projets de Camille.
+
+### Security
+
+- Audits de pré-clôture du sprint 7 : un besoin de staffing a une période de 2 ans au plus et une fin au plus tard 3 ans après aujourd'hui, un projet porte 50 besoins au plus, un profil est refusé quand la liste des profils connus est vide ; les écritures JSON de l'API (`POST /api/v1/projets/{id}/besoins`, arbitrages) répondent 415 en `application/problem+json` hors `Content-Type: application/json`.
+- US-048 : le CA produit est masqué à l'administrateur sur l'écran Finance et dans `GET /api/v1/bu/finance` (décision du PO du 01/01/2027, constat n° 1 de l'audit) : tuile, série mensuelle et cible du graphique, colonne « Produit », reste à facturer, avance et tri par produit ; le directeur voit tout, le carnet, le facturé, les échéances et le poids des clients restent visibles.
+
 ## [Sprints 1 à 6] - 2026-12-31
 
 ### Added
