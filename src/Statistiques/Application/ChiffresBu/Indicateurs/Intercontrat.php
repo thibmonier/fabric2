@@ -27,7 +27,7 @@ final class Intercontrat extends IndicateurAbstrait
 
     public function libelle(): string
     {
-        return 'Intercontrat';
+        return 'Intercontrat, semaine en cours';
     }
 
     public function unite(): string

@@ -128,7 +128,7 @@
             },
             {
                 "code": "intercontrat",
-                "libelle": "Intercontrat",
+                "libelle": "Intercontrat, semaine en cours",
                 "unite": "pct",
                 "formule": "max(0, jours disponibles − jours affectés en ferme ou en provisoire) ÷ jours disponibles",
                 "valeur": "15.00",
@@ -214,7 +214,7 @@
                     ],
                     "series": [
                         {
-                            "nom": "Intercontrat",
+                            "nom": "Intercontrat, semaine en cours",
                             "jeton": "--chart-1",
                             "trait": "plein",
                             "valeurs": [
@@ -999,7 +999,7 @@
             },
             {
                 "code": "intercontrat",
-                "libelle": "Intercontrat",
+                "libelle": "Intercontrat, semaine en cours",
                 "unite": "pct",
                 "formule": "max(0, jours disponibles − jours affectés en ferme ou en provisoire) ÷ jours disponibles",
                 "valeur": "15.00",
@@ -1085,7 +1085,7 @@
                     ],
                     "series": [
                         {
-                            "nom": "Intercontrat",
+                            "nom": "Intercontrat, semaine en cours",
                             "jeton": "--chart-1",
                             "trait": "plein",
                             "valeurs": [
@@ -1834,7 +1834,7 @@
             },
             {
                 "code": "intercontrat",
-                "libelle": "Intercontrat",
+                "libelle": "Intercontrat, semaine en cours",
                 "unite": "pct",
                 "formule": "max(0, jours disponibles − jours affectés en ferme ou en provisoire) ÷ jours disponibles",
                 "valeur": null,
@@ -1920,7 +1920,7 @@
                     ],
                     "series": [
                         {
-                            "nom": "Intercontrat",
+                            "nom": "Intercontrat, semaine en cours",
                             "jeton": "--chart-1",
                             "trait": "plein",
                             "valeurs": [
@@ -2705,7 +2705,7 @@
             },
             {
                 "code": "intercontrat",
-                "libelle": "Intercontrat",
+                "libelle": "Intercontrat, semaine en cours",
                 "unite": "pct",
                 "formule": "max(0, jours disponibles − jours affectés en ferme ou en provisoire) ÷ jours disponibles",
                 "valeur": "15.00",
@@ -2791,7 +2791,7 @@
                     ],
                     "series": [
                         {
-                            "nom": "Intercontrat",
+                            "nom": "Intercontrat, semaine en cours",
                             "jeton": "--chart-1",
                             "trait": "plein",
                             "valeurs": [
@@ -3576,7 +3576,7 @@
             },
             {
                 "code": "intercontrat",
-                "libelle": "Intercontrat",
+                "libelle": "Intercontrat, semaine en cours",
                 "unite": "pct",
                 "formule": "max(0, jours disponibles − jours affectés en ferme ou en provisoire) ÷ jours disponibles",
                 "valeur": "15.00",
@@ -3662,7 +3662,7 @@
                     ],
                     "series": [
                         {
-                            "nom": "Intercontrat",
+                            "nom": "Intercontrat, semaine en cours",
                             "jeton": "--chart-1",
                             "trait": "plein",
                             "valeurs": [
@@ -4447,7 +4447,7 @@
             },
             {
                 "code": "intercontrat",
-                "libelle": "Intercontrat",
+                "libelle": "Intercontrat, semaine en cours",
                 "unite": "pct",
                 "formule": "max(0, jours disponibles − jours affectés en ferme ou en provisoire) ÷ jours disponibles",
                 "valeur": "0.00",
@@ -4533,7 +4533,7 @@
                     ],
                     "series": [
                         {
-                            "nom": "Intercontrat",
+                            "nom": "Intercontrat, semaine en cours",
                             "jeton": "--chart-1",
                             "trait": "plein",
                             "valeurs": [
@@ -5318,7 +5318,7 @@
             },
             {
                 "code": "intercontrat",
-                "libelle": "Intercontrat",
+                "libelle": "Intercontrat, semaine en cours",
                 "unite": "pct",
                 "formule": "max(0, jours disponibles − jours affectés en ferme ou en provisoire) ÷ jours disponibles",
                 "valeur": "15.00",
@@ -5404,7 +5404,7 @@
                     ],
                     "series": [
                         {
-                            "nom": "Intercontrat",
+                            "nom": "Intercontrat, semaine en cours",
                             "jeton": "--chart-1",
                             "trait": "plein",
                             "valeurs": [
