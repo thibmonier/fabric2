@@ -46,7 +46,7 @@ final class ConstatsMineursContext implements Context
     #[Given('sur les constats mineurs, des seuils valables seulement à partir du :jour sont posés')]
     public function desSeuilsPlusTard(string $jour): void
     {
-        $depuis = \DateTimeImmutable::createFromFormat('!d/m/Y', $jour)?->format('Y-m-d') ?? throw new \LogicException('Date attendue : jj/mm/aaaa.');
+        $depuis = (\DateTimeImmutable::createFromFormat('!d/m/Y', $jour) ?: throw new \LogicException('Date attendue : jj/mm/aaaa.'))->format('Y-m-d');
         $this->connexion->executeStatement("DELETE FROM seuil WHERE regle IN ('source_ancienne', 'tace_cible')");
         foreach ([['source_ancienne', 'orange', '30', 'jours'], ['tace_cible', 'cible', '99', 'pct'], ['occupation_sous_charge', 'cible', '70', 'pct'], [RegleEcheanceNonFacturee::CODE, 'orange', '7', 'jours']] as [$regle, $niveau, $valeur, $unite]) {
             $this->connexion->insert('seuil', ['regle' => $regle, 'niveau' => $niveau, 'valeur' => $valeur, 'unite' => $unite, 'valide_depuis' => $depuis]);

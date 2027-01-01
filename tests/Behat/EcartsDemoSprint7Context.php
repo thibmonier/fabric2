@@ -28,7 +28,7 @@ final class EcartsDemoSprint7Context implements Context
     #[Given('sur l\'accueil du directeur, :jours jours de temps sont saisis le :jour')]
     public function desTempsSontSaisis(string $jours, string $jour): void
     {
-        $date = \DateTimeImmutable::createFromFormat('!d/m/Y', $jour)?->format('Y-m-d') ?? throw new \LogicException('Date attendue : jj/mm/aaaa.');
+        $date = (\DateTimeImmutable::createFromFormat('!d/m/Y', $jour) ?: throw new \LogicException('Date attendue : jj/mm/aaaa.'))->format('Y-m-d');
         $this->base->definirCoutProfil('dev', '300');
         $projet = $this->base->creerProjet(montantContrat: '100000');
         $this->base->ajouterTempsDe($this->base->creerCollaborateur('dev'), $projet, $this->base->creerLot($projet, '200'), $date, $jours);
@@ -78,7 +78,7 @@ final class EcartsDemoSprint7Context implements Context
         foreach (['titre-actions', 'titre-profils'] as $titre) {
             $texte = $this->page()->filter('section[aria-labelledby=' . $titre . ']')->text();
             Verifier::egal(1, preg_match('/S\d+ à S\d+/u', $texte, $trouve), 'Le bloc ' . $titre . ' nomme sa fenêtre de semaines : ' . $texte);
-            $fenetres[] = $trouve[0];
+            $fenetres[] = $trouve[0] ?? '';
         }
         Verifier::egal($fenetres[0], $fenetres[1], 'Les deux blocs parlent de la même fenêtre.');
     }

@@ -8,6 +8,7 @@ use App\Projet\Infrastructure\Doctrine\DbalSeuilsRepository;
 use App\Tests\Support\Integration\HorlogeFixe;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Schema;
+use Doctrine\Migrations\AbstractMigration;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -40,7 +41,9 @@ final class PlafondBesoinsSeuilTest extends KernelTestCase
 
     public function testLaMigrationEstReversible(): void
     {
-        $migration = new (self::MIGRATION)($this->connexion(), new NullLogger());
+        /** @var class-string<AbstractMigration> $classe */
+        $classe = self::MIGRATION;
+        $migration = new $classe($this->connexion(), new NullLogger());
         $migration->down(new Schema());
         foreach ($migration->getSql() as $requete) {
             $this->connexion()->executeStatement($requete->getStatement());

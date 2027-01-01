@@ -208,13 +208,18 @@ final class ChiffresBuHandlerTest extends TestCase
         $this->handlerAu('2027-01-01')();
         self::assertCount(2, $this->lecture->appels);
 
-        $this->lecture->appels = [];
+        $avant = $this->nombreDeLectures();
         $this->lecture->declarer('2027-01', $this->decembre(mois: '2027-01'));
         $courant = $this->handlerAu('2027-01-01')();
 
         self::assertNull($courant->repli);
         self::assertSame('2027-01', $courant->mois);
-        self::assertCount(1, $this->lecture->appels);
+        self::assertSame($avant + 1, $this->nombreDeLectures());
+    }
+
+    private function nombreDeLectures(): int
+    {
+        return \count($this->lecture->appels);
     }
 
     public function testAucunMoisAvecTempsLaValeurResteAbsenteSansRepli(): void

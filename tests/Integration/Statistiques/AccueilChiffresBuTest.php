@@ -77,8 +77,9 @@ final class AccueilChiffresBuTest extends WebTestCase
         self::assertSelectorTextContains('[data-chiffres-bu] .panneau__sous-titre', 'Décembre 2026');
         self::assertStringNotContainsString('Non disponible', $this->texte('[data-chiffre-bu-tuile="tace"]'));
         $this->client->request('GET', '/api/v1/bu/chiffres');
-        self::assertSame('2026-12', json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR)['mois']);
-        self::assertSame('2027-01', json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR)['repli']);
+        /** @var array{mois: string, repli: string} $api */
+        $api = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame(['2026-12', '2027-01'], [$api['mois'], $api['repli']]);
     }
 
     public function testSansAucunTempsNullePartAucuneMentionDeRepliNEstAffichee(): void
