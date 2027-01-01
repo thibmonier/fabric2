@@ -121,3 +121,13 @@
   flex-direction: column;
   gap: 8px;
 }
+
+/* Confrontation du staffing prévu et du reste à faire (US-061) : les valeurs qui sont des phrases (écart, fin résultante) restent lisibles sans la taille d'un chiffre. */
+.confrontation .fiche__kpis {
+  align-items: stretch;
+}
+
+.confrontation__texte .kpi__valeur {
+  font-size: 18px;
+  line-height: 1.3;
+}

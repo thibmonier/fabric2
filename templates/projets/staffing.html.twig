@@ -1,4 +1,4 @@
-{# Story: US-040, US-010, US-047 — détail du staffing sur 8 semaines : graphique et tableaux de données (maquette staffing-projet). #}
+{# Story: US-040, US-010, US-047, US-061 — détail du staffing sur 8 semaines : graphique et tableaux de données (maquette staffing-projet). #}
 {% extends 'projets/sous_ecran.html.twig' %}
 
 {% block entete %}
@@ -22,6 +22,7 @@
 {% endblock %}
 
 {% block corps %}
+    {% include 'projets/_confrontation.html.twig' with {confrontation: confrontation, projet: projet} only %}
     <twig:Carte titre="Staffing sur 8 semaines" idTitre="titre-graphique-staffing">
         {% include 'projets/_staffing_barres.html.twig' with {staffing: staffing} only %}
         {% include 'projets/_staffing.html.twig' with {staffing: staffing} only %}

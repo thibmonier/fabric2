@@ -1,4 +1,4 @@
-{# Story: US-011, US-012, US-013, US-025 — point hebdomadaire : sections numérotées de la maquette (sombre et mobile font foi), mêmes handlers que l'API. #}
+{# Story: US-011, US-012, US-013, US-025, US-060 — point hebdomadaire : sections numérotées de la maquette (sombre et mobile font foi), mêmes handlers que l'API. #}
 {% set projet = this.projet %}
 {% set niveaux = this.niveaux %}
 {% set tendances = this.tendances %}
@@ -58,6 +58,28 @@
             {% if point.synthese %}<p>Note : {{ point.synthese }}</p>{% endif %}
         </twig:Carte>
     {% else %}
+        {# US-060 : les actions de risque échues, avant la première section (maquette point-hebdomadaire-actions-echues). #}
+        {% set echus = nouveau.risquesEchus %}
+        {% if echus is not empty %}
+            <twig:Carte titre="Actions de risque échues" :sousTitre="echus|length ~ (echus|length > 1 ? ' actions échues' : ' action échue') ~ ' sur ce projet'" idTitre="titre-risques-echus" class="point-hebdo__echues" data-risques-echus>
+                <twig:block name="actions"><a class="bouton bouton--lien" href="{{ path('projet_voir', {id: projet.id}) }}#titre-risques">Voir les risques</a></twig:block>
+                <twig:Tableau legende="Actions de risque échues">
+                    <thead>
+                    <tr><th scope="col">Risque</th><th scope="col">Action</th><th scope="col">Responsable</th><th scope="col">Échéance</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for suivi in echus %}
+                        <tr data-risque-echu="{{ suivi.risque.id }}">
+                            <th scope="row">{{ suivi.risque.libelle }}</th>
+                            <td>{{ suivi.risque.action }}</td>
+                            <td>{{ suivi.risque.responsable }}</td>
+                            <td><twig:Badge etat="critique" :libelle="'Échue depuis ' ~ suivi.joursDeRetard ~ (suivi.joursDeRetard > 1 ? ' jours' : ' jour')" /><br><span class="aide">{{ suivi.risque.echeance|date('d/m', false) }}</span></td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </twig:Tableau>
+            </twig:Carte>
+        {% endif %}
         <div class="point-hebdo__colonnes">
             <div class="point-hebdo__principal">
                 <twig:Carte titre="1. Reste à faire" sousTitre="En jours, un champ par lot ; chaque lot s'enregistre seul" idTitre="titre-point-raf">

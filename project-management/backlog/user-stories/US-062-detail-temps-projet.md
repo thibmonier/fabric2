@@ -98,3 +98,13 @@ Décisions de réalisation :
 - Aucun coût ni marge exposé : pas de masquage à prévoir (testé sur la réponse de l'API).
 
 Non vérifié : l'affichage, la lisibilité sans JavaScript et à 375 px.
+
+## Réalisation des écrans (sprint 8, lane F)
+
+Livré : sous-écran `/projets/{id}/temps` (fil d'Ariane, lien « Voir le détail des temps » depuis la fiche) ; Live Component `DetailTempsLive` : découpage (personne, profil, lot) et période (jj/mm/aaaa) dans l'adresse (`url: true`), tableau `Tableau` lisible sans JavaScript (zone défilante atteignable au clavier), totaux de ligne, de semaine et général, temps non saisis dits en texte (« ◆ 3 j non saisis », « 1 non saisi » par semaine), « Aucun temps importé » avec la fraîcheur de la source, résumé d'erreurs focalisable. Même handler et même droit (`PROJET_VOIR`) que l'API ; aucun coût affiché. Tests : `features/projet/detail-temps.feature`.
+
+Écarts admis avec la maquette :
+- Les cartes « Par profil » et « Par lot » fixes, le découpage « Par semaine » (les semaines sont déjà les colonnes) et le bouton « Relancer les personnes » (hors périmètre) ne sont pas livrés : le découpage se choisit dans un seul tableau.
+- Le tableau n'a pas les colonnes « Profil » et « Lot » à côté de chaque personne : le découpage par profil ou par lot donne ces regroupements.
+- Les cartes de synthèse disent le total de la période et le nombre de semaines avec temps non saisis (pas « temps saisis de la semaine 2 ») ; « temps non validés » reste non modélisé.
+- Non vérifié : le temps de réponse (< 2 s p95) n'est pas mesuré sur l'écran ; la lecture de 100 000 lignes est testée par la lane D (< 200 ms).
