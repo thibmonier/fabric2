@@ -127,7 +127,7 @@ final class RisquesContext implements Context
         $projet = $this->projets[$nom] ?? '';
         $id = $this->connexion->fetchOne('SELECT id FROM risque WHERE projet_id = :p LIMIT 1', ['p' => $projet]);
         $id = \is_string($id) ? $id : $this->base->ajouterRisque($projet, 'Risque de ' . $nom, '2027-02-26');
-        $this->navigateur->appeler('POST', '/api/v1/projets/' . ($this->projets[$nom] ?? '') . '/risques/' . (\is_string($id) ? $id : '') . '/cloture', [], '{}');
+        $this->navigateur->appeler('POST', '/api/v1/projets/' . ($this->projets[$nom] ?? '') . '/risques/' . $id . '/cloture', [], '{}');
     }
 
     #[When('sur les risques, j\'appelle la déclaration du composant')]

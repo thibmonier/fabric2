@@ -196,7 +196,7 @@ final class DetailTempsContext implements Context
         $attendu = [];
         foreach (\is_array($lignes) ? $lignes : [] as $ligne) {
             \assert(\is_array($ligne));
-            $attendu[] = [$ligne['libelle'] ?? '', isset($ligne['total']) ? JoursExtension::afficher((string) $ligne['total']) . ' j' : '–'];
+            $attendu[] = [$ligne['libelle'] ?? '', \is_string($ligne['total'] ?? null) ? JoursExtension::afficher($ligne['total']) . ' j' : '–'];
         }
         $affiche = $ecran->filter('[data-ligne]')->each(static fn(Crawler $l): array => [(string) $l->attr('data-ligne'), self::texte($l->filter('[data-total-ligne]'))]);
         Verifier::egal($attendu, $affiche, 'Mêmes lignes et mêmes totaux : API et écran.');
