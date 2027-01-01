@@ -527,7 +527,7 @@ cross_cutting_tasks:
     status: "done"
   TASK-376:
     title: "Démonstration du sprint sur demo après merge"
-    status: "to-do"
+    status: "done"
   TASK-247:
     title: "Dépendances des connecteurs : http-client, scheduler, SDK Anthropic"
     status: "done"
