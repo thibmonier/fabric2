@@ -40,7 +40,7 @@ final class FaitsHistoriqueFixtures extends Fixture implements DependentFixtureI
 
     public function load(ObjectManager $manager): void
     {
-        $aujourdhui = new \DateTimeImmutable($this->horloge->maintenant()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
+        $aujourdhui = $this->horloge->aujourdhui();
         foreach ($this->connexion->fetchFirstColumn('SELECT id FROM projet') as $projet) {
             for ($decalage = self::JOURS; $decalage >= 0; --$decalage) {
                 \is_string($projet) && ($this->recalculer)(new RecalculerFaits($projet, $aujourdhui->modify(\sprintf('-%d days', $decalage))));

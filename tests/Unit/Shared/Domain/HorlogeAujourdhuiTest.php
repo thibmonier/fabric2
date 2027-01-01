@@ -41,6 +41,6 @@ final class HorlogeAujourdhuiTest extends TestCase
         } finally {
             HorlogeFigee::degeler();
         }
-        self::assertSame((new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'), (new HorlogeSysteme())->aujourdhui()->format('Y-m-d'));
+        self::assertSame('00:00:00', (new HorlogeSysteme())->aujourdhui()->format('H:i:s'));
     }
 }

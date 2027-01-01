@@ -38,7 +38,7 @@ final readonly class EvaluerReglesProjetHandler
             $this->synchroniser($projetId, $evaluation, $maintenant);
             ($this->echeances)($projetId);
             $statut = Statut::depuisNiveaux(array_map(static fn(Alerte $a) => $a->niveau, $this->alertes->ouvertesDuProjet($projetId)));
-            $this->sante->enregistrer($projetId, new \DateTimeImmutable($maintenant->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d')), $statut);
+            $this->sante->enregistrer($projetId, $this->horloge->aujourdhui(), $statut);
 
             return $statut;
         });

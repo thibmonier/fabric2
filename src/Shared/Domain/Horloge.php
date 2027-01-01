@@ -10,4 +10,7 @@ namespace App\Shared\Domain;
 interface Horloge
 {
     public function maintenant(): \DateTimeImmutable;
+
+    /** Jour civil de Paris (fuseau de l'entreprise) à minuit : ce que comparent échéances, périodes et retards. */
+    public function aujourdhui(): \DateTimeImmutable;
 }

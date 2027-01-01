@@ -86,7 +86,7 @@ final readonly class ConsulterRessourcesHandler
     /** @return non-empty-list<\DateTimeImmutable> */
     private function lundis(int $semaines): array
     {
-        $aujourdhui = new \DateTimeImmutable($this->horloge->maintenant()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
+        $aujourdhui = $this->horloge->aujourdhui();
         $suivant = $aujourdhui->modify('monday this week')->modify('+1 week');
 
         return array_map(static fn(int $rang): \DateTimeImmutable => $suivant->modify(\sprintf('+%d weeks', $rang)), range(0, $semaines - 1));

@@ -32,7 +32,7 @@ final readonly class ConsulterFinanceHandler
 
     public function __invoke(ConsulterFinance $requete): Finance
     {
-        $jour = new \DateTimeImmutable($this->horloge->maintenant()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
+        $jour = $this->horloge->aujourdhui();
         $donnees = $this->lecture->lire($requete->filtres, $jour);
         $masque = $this->masquage->raison($donnees->personnes);
         $visibles = null === $masque;
