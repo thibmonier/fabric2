@@ -46,8 +46,6 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
         $finance = $this->json('/api/v1/bu/finance');
         $projets = $this->json('/api/v1/bu/projets');
 
-        fwrite(STDERR, json_encode([HorlogeFigee::jour('-7 days'), $projets['projets'][0]], JSON_THROW_ON_ERROR) . "
-");
         self::assertSame($projets['repartition']['critiques'], $accueil['decisions']['projetsCritiques'], 'Projets critiques.');
         self::assertSame($finance['margePerdueTotale'], $accueil['margePerdue']['euros'], 'Marge perdue : une seule source, Finance.');
         $this->client->request('GET', '/accueil');
@@ -82,7 +80,8 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
 
         self::assertNull($finance['margePerdueTotale'], 'Masquée sur le dashboard.');
         $this->client->request('GET', '/accueil');
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('[data-kpi=marge-perdue]', 'Absente de l\'accueil comme du dashboard.');
     }
 
     private function projet(Connection $connexion, string $contrat, string $consomme, string $vendu, string $reste, string $sante): string
