@@ -3470,6 +3470,17 @@
                                 "type": "null"
                             }
                         ]
+                    },
+                    "prochainesEcheances": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "dernierControle": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
                     }
                 }
             },
@@ -3527,6 +3538,17 @@
                                         "type": "null"
                                     }
                                 ]
+                            },
+                            "prochainesEcheances": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "dernierControle": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
                             }
                         }
                     }

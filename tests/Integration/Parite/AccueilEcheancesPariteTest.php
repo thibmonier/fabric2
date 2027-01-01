@@ -145,6 +145,10 @@ final class AccueilEcheancesPariteTest extends WebTestCase
     /** Le point de la semaine est fait : l'échéance « point hebdomadaire » n'entre pas dans le cas testé. */
     private function pointFait(string $projet): void
     {
-        $this->connexion->insert('point_hebdo', ['id' => Uuid::v7()->toRfc4122(), 'projet_id' => $projet, 'semaine' => HorlogeFigee::lundi()->format('Y-m-d'), 'saisi_par' => 'camille-cp', 'saisi_le' => HorlogeFigee::instant()->format('Y-m-d\TH:i:sP')]);
+        $id = Uuid::v7()->toRfc4122();
+        $this->connexion->insert('point_hebdo', ['id' => $id, 'projet_id' => $projet, 'semaine' => HorlogeFigee::lundi()->format('Y-m-d'), 'statut_global' => 'vert', 'statut_affiche' => 'vert', 'saisi_par' => 'camille-cp', 'saisi_le' => HorlogeFigee::instant()->format('Y-m-d\TH:i:sP')]);
+        foreach (['delais', 'perimetre_qualite', 'budget', 'relation_client'] as $axe) {
+            $this->connexion->insert('cotation', ['id' => Uuid::v7()->toRfc4122(), 'point_hebdo_id' => $id, 'axe' => $axe, 'niveau' => 'vert', 'tendance' => 'stable']);
+        }
     }
 }

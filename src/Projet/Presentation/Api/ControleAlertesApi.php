@@ -38,8 +38,8 @@ final readonly class ControleAlertesApi
         return new self(null === $etat->dernier ? null : self::controle($etat->dernier), $etat->enRetard, $etat->heuresDeRetard);
     }
 
-    /** @return array{id: string, demarreLe: string, termineLe: string, projetsEvalues: int, echecs: int, resultat: string} */
-    private static function controle(ControleAlertes $c): array
+    /** @return array{id: string, demarreLe: string, termineLe: string, projetsEvalues: int, echecs: int, resultat: string} Même forme dans l'accueil (`dernierControle`). */
+    public static function controle(ControleAlertes $c): array
     {
         $paris = new \DateTimeZone('Europe/Paris');
 
