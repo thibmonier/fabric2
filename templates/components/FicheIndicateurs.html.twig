@@ -25,7 +25,7 @@
     {# Écart masqué pour la même raison : conservé dans le HTML (parité écran/API), non affiché car le motif figure déjà ci-dessus. #}
     <span data-indicateur="ecart-marge" data-statut="{{ ecart.statut }}" hidden>{{ ecart.libelle }}</span>
     {%- else %}<br>Écart de marge : <span data-indicateur="ecart-marge" data-statut="{{ ecart.statut }}">
-        {%- if ecart.points is not null %}{{ ecart.points|nombre_fiche(1) }} points : {% endif -%}
+        {%- if ecart.points is not null %}{{ ecart.points|nombre_fiche(1) }} points {% endif -%}
         <span class="statut{{ ecart.statut == 'rouge' ? ' statut--rejete' : (ecart.statut == 'normal' ? ' statut--applique' : '') }}">{{ ecart.libelle }}</span></span>{% endif %}
 {% endset %}
 

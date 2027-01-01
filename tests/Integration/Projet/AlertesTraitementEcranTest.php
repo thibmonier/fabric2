@@ -82,7 +82,7 @@ final class AlertesTraitementEcranTest extends WebTestCase
         self::assertNull($this->connexion->fetchOne('SELECT accusee_par FROM alerte WHERE id = :id', ['id' => $this->alerte]));
     }
 
-    public function testUnChefDeProjetQuiNEstPasResponsableEstRefuseEn403(): void
+    public function testUnChefDeProjetQuiNEstPasResponsableNeVoitPasLAlerteEn404(): void
     {
         $this->ouvrir('camille-cp', '/alertes');
         $jeton = (string) $this->client->getCrawler()->filter('form[data-accuser] input[name=_csrf_token]')->attr('value');
@@ -90,7 +90,7 @@ final class AlertesTraitementEcranTest extends WebTestCase
 
         $this->client->request('POST', '/alertes/' . $this->alerte . '/accuse-reception', ['_csrf_token' => $jeton]);
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertNull($this->connexion->fetchOne('SELECT accusee_par FROM alerte WHERE id = :id', ['id' => $this->alerte]));
     }
 

@@ -215,7 +215,7 @@
                         <div><dt>Atterrissage</dt><dd data-importe="atterrissage">{{ nouveau.chiffres.atterrissage is null ? 'non calculable' : (nouveau.chiffres.atterrissage|number_format(2, ',', ' ') ~ ' j') }}</dd></div>
                         <div><dt>Staffing prévu</dt><dd class="etat-vide">Non alimenté</dd></div>
                         <div><dt>Facturé</dt><dd class="etat-vide">Non alimenté</dd></div>
-                        <div><dt>Actions échues</dt><dd class="etat-vide">Non alimenté</dd></div>
+                        <div><dt>Actions échues</dt><dd data-importe="actions-echues">{% set nbEchus = nouveau.risquesEchus|length %}{{ nbEchus == 0 ? 'Aucune action échue' : nbEchus ~ (nbEchus > 1 ? ' actions échues' : ' action échue') }}</dd></div>
                     </dl>
                 </twig:Carte>
             </aside>

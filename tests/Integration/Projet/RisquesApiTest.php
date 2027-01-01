@@ -126,17 +126,17 @@ final class RisquesApiTest extends WebTestCase
         self::assertSame(0, $this->nombre());
     }
 
-    public function testLeChefDUnAutreProjetLeDirecteurEtLAdministrateurNeGerentPas(): void
+    public function testLeProjetHorsPerimetreEstIntrouvableLeDirecteurVoitMaisNeGerePas(): void
     {
         $projet = $this->base->creerProjet('camille-cp');
         $risque = $this->base->ajouterRisque($projet, 'Un', '2027-01-29');
 
-        foreach (['alex-cp', 'dominique-dp', 'admin'] as $profil) {
+        foreach (['alex-cp' => 404, 'admin' => 404, 'dominique-dp' => 403] as $profil => $statut) {
             $this->ouvrirSession($profil);
             $this->declarer($projet, $this->corps());
-            self::assertResponseStatusCodeSame(403);
+            self::assertResponseStatusCodeSame($statut);
             $this->client->jsonRequest('POST', '/api/v1/projets/' . $projet . '/risques/' . $risque . '/cloture');
-            self::assertResponseStatusCodeSame(403);
+            self::assertResponseStatusCodeSame($statut);
         }
         self::assertSame(1, $this->nombre());
         self::assertSame('ouvert', $this->connexion->fetchOne('SELECT statut FROM risque WHERE id = :id', ['id' => $risque]));
@@ -154,7 +154,7 @@ final class RisquesApiTest extends WebTestCase
 
         $this->ouvrirSession('alex-cp');
         $this->client->jsonRequest('GET', '/api/v1/projets/' . $projet . '/risques');
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testUnProjetInconnuRepond404EtSansSessionRepond401(): void

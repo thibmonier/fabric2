@@ -78,6 +78,15 @@ final class FiltresDashboardContext implements Context
         Verifier::egal($statut, $this->statut, 'Statut de la réponse.');
     }
 
+    #[Then('sur les filtres, la page dit que le filtre est inconnu et propose de réinitialiser')]
+    public function leFiltreInconnuEstDit(): void
+    {
+        Verifier::egal(200, $this->navigateur->reponse()->getStatusCode(), 'La page s\'affiche.');
+        $message = $this->page()->filter('[data-filtre-inconnu][role=alert]');
+        Verifier::vrai($message->count() > 0 && str_contains($message->text(), 'inconnu'), 'Le message de filtre inconnu est annoncé.');
+        Verifier::vrai($message->filter('a[data-reinitialiser]')->count() > 0, 'Lien « Réinitialiser les filtres ».');
+    }
+
     #[Then('sur les filtres, le tableau des projets liste :projets')]
     public function leTableauListe(string $projets): void
     {

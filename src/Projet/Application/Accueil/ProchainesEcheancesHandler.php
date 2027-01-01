@@ -36,7 +36,7 @@ final readonly class ProchainesEcheancesHandler
             return new ProchainesEcheances([]);
         }
         $maintenant = $this->horloge->maintenant();
-        $aujourdhui = new \DateTimeImmutable($maintenant->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
+        $aujourdhui = $this->horloge->aujourdhui();
         $avant = $aujourdhui->modify(\sprintf('+%d days', self::JOURS + 1));
         $ids = array_map(static fn(ProjetConsomme $p): string => $p->id, $projets);
         $echeances = $this->echeances->jalonsEtFacturations($ids, $aujourdhui, $avant, self::LIMITE);

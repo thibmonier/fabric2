@@ -81,17 +81,17 @@ final class AlerteTraitementPariteTest extends WebTestCase
         self::assertSame([null, null], $this->report($alerte));
     }
 
-    public function testUnAutreChefDeProjetEtLeDirecteurSontRefusesEn403PartoutSansRienEcrire(): void
+    public function testUnAutreChefDeProjetEstIntrouvableEtLeDirecteurRefuseEn403PartoutSansRienEcrire(): void
     {
         $alerte = $this->alertes->ouvrir($this->projet, 'derive_budget', 'orange', '2026-12-10');
-        foreach (['alex-cp', 'dominique-dp'] as $profil) {
+        foreach (['alex-cp' => 404, 'dominique-dp' => 403] as $profil => $statut) {
             $this->session($profil);
             $this->client->request('POST', '/alertes/' . $alerte . '/accuse-reception', ['_csrf_token' => 'x']);
-            self::assertResponseStatusCodeSame(403);
+            self::assertResponseStatusCodeSame($statut);
             $this->client->jsonRequest('POST', '/api/v1/alertes/' . $alerte . '/accuse-reception');
-            self::assertResponseStatusCodeSame(403);
+            self::assertResponseStatusCodeSame($statut);
             $this->client->jsonRequest('POST', '/api/v1/alertes/' . $alerte . '/report', ['jusquAu' => '2027-01-05']);
-            self::assertResponseStatusCodeSame(403);
+            self::assertResponseStatusCodeSame($statut);
         }
 
         self::assertSame([null, false], $this->etat($alerte));

@@ -14,7 +14,6 @@ use App\Statistiques\Presentation\DroitProjetsBu;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
 
@@ -29,10 +28,13 @@ final readonly class DashboardProjetsController
     {
         $this->droit->exigerVoir();
         $parametre = static fn(string $nom): ?string => $requete->query->has($nom) ? $requete->query->getString($nom) : null;
+        $erreurFiltre = null;
         try {
             $filtres = FiltresProjets::depuis($parametre('sante'), $parametre('type'), $parametre('client'), $parametre('chefProjet'));
         } catch (\InvalidArgumentException $erreur) {
-            throw new NotFoundHttpException($erreur->getMessage(), $erreur);
+            // Un lien enregistré peut viser un client disparu : la page s'affiche sans filtre et le dit (l'API garde sa 422).
+            $erreurFiltre = $erreur->getMessage();
+            $filtres = FiltresProjets::depuis(null, null, null, null);
         }
         $tri = ColonneProjets::depuis($parametre('tri'));
         // Sans ordre demandé, chaque colonne part du plus grand (le pire pour la dérive), sauf le nom, de A à Z.
@@ -44,6 +46,7 @@ final readonly class DashboardProjetsController
             'clients' => $this->dashboard->clients(),
             'chefs' => $this->dashboard->chefsDeProjet(),
             'types' => FiltresProjets::TYPES,
+            'erreurFiltre' => $erreurFiltre,
         ]));
     }
 }

@@ -38,6 +38,12 @@ final readonly class ControleAlertesApi
         return new self(null === $etat->dernier ? null : self::controle($etat->dernier), $etat->enRetard, $etat->heuresDeRetard);
     }
 
+    /** @return array{termineLe: string} Pour qui n'a pas le droit de lire l'état du contrôle : ni projets évalués ni échecs. */
+    public static function horodatage(ControleAlertes $c): array
+    {
+        return ['termineLe' => $c->termineLe->setTimezone(new \DateTimeZone('Europe/Paris'))->format(\DATE_ATOM)];
+    }
+
     /** @return array{id: string, demarreLe: string, termineLe: string, projetsEvalues: int, echecs: int, resultat: string} Même forme dans l'accueil (`dernierControle`). */
     public static function controle(ControleAlertes $c): array
     {

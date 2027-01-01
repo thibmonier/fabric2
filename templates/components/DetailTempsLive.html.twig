@@ -49,7 +49,7 @@
                        aria-describedby="{{ erreurs.au is defined ? 'erreur-temps-au' : 'aide-temps-periode' }}"{% if erreurs.au is defined %} aria-invalid="true"{% endif %}>
             </div>
             <noscript><button class="bouton" type="submit">Afficher</button></noscript>
-            <p class="aide" id="aide-temps-periode">Période affichée : {{ periode }}, 52 semaines au plus. Laissez vide pour les huit dernières semaines complètes.</p>
+            <p class="aide" id="aide-temps-periode">Format jj/mm/aaaa. Période affichée : {{ periode }}, 52 semaines au plus. Laissez vide pour les huit dernières semaines complètes.</p>
         </form>
 
         {% if erreurs is not empty %}

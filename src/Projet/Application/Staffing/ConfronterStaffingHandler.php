@@ -29,7 +29,7 @@ final readonly class ConfronterStaffingHandler
 
     public function __invoke(string $projetId): ConfrontationStaffing
     {
-        $debut = new \DateTimeImmutable($this->horloge->maintenant()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'))->modify('monday this week');
+        $debut = $this->horloge->aujourdhui()->modify('monday this week');
         $finHorizon = $debut->modify(\sprintf('+%d weeks', self::SEMAINES - 1));
         $reste = $this->chiffres->duProjet($projetId)->resteAFaire;
         if (null === $reste) {

@@ -34,7 +34,7 @@ final readonly class ChiffresBuHandler
     /** @throws \InvalidArgumentException mois mal formé (AAAA-MM attendu) ou dans le futur */
     public function __invoke(?string $mois = null): ChiffresBu
     {
-        $aujourdhui = new \DateTimeImmutable($this->horloge->maintenant()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
+        $aujourdhui = $this->horloge->aujourdhui();
         $dernier = $this->dernierMois($mois, $aujourdhui);
         $donnees = $this->lecture->chiffres($this->periodes($dernier, $aujourdhui));
         $repli = null;

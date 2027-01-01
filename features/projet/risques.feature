@@ -79,9 +79,9 @@ Fonctionnalité: Suivre au plus trois risques majeurs d'un projet
     Quand sur les risques, j'ouvre la fiche du projet "Beta"
     Alors sur les risques, l'accès est refusé avec 403
     Quand sur les risques, j'appelle l'API pour déclarer un risque sur le projet "Beta"
-    Alors sur les risques, l'accès est refusé avec 403
+    Alors sur les risques, l'accès est refusé avec 404
     Quand sur les risques, j'appelle l'API pour clore le risque du projet "Beta"
-    Alors sur les risques, l'accès est refusé avec 403
+    Alors sur les risques, l'accès est refusé avec 404
 
   @ecran @api
   Scénario: CA-6 bis Le directeur lit les risques sans pouvoir les gérer

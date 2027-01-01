@@ -84,13 +84,24 @@ final class AccueilsAlertesEcheancesEcranTest extends WebTestCase
         self::assertSelectorTextContains('[data-dernier-controle]', 'Dernier contrôle des alertes : le 15/12 à 08:30');
     }
 
-    public function testUnControlePartielLeDit(): void
+    public function testLeChefDeProjetNeVoitQueLHorodatageDuControlePartiel(): void
     {
         $this->enregistrer('2026-12-16T09:00:00+01:00', ResultatControle::Partiel);
 
         $this->ouvrir('camille-cp');
 
-        self::assertSelectorTextContains('[data-dernier-controle]', 'partiel');
+        self::assertSelectorTextContains('[data-dernier-controle]', 'Dernier contrôle des alertes : aujourd\'hui à 09:00');
+        self::assertSelectorTextNotContains('[data-dernier-controle]', 'partiel');
+        self::assertSelectorTextNotContains('[data-dernier-controle]', 'non évalué');
+    }
+
+    public function testLeDirecteurVoitQueLeControleEstPartielEtCombienDeProjetsOntEchoue(): void
+    {
+        $this->enregistrer('2026-12-16T09:00:00+01:00', ResultatControle::Partiel);
+
+        $this->ouvrir('dominique-dp');
+
+        self::assertSelectorTextContains('[data-dernier-controle]', 'partiel : 1 projet(s) non évalué(s)');
     }
 
     public function testSansControleEnregistreLaLigneLeDitSansDateInventee(): void
@@ -151,6 +162,7 @@ final class AccueilsAlertesEcheancesEcranTest extends WebTestCase
 
         self::assertSelectorTextContains('[data-controle-en-retard]', 'Aucun contrôle des alertes enregistré');
         self::assertSelectorTextNotContains('[data-controle-en-retard]', 'depuis');
+        self::assertSame(1, substr_count((string) $this->client->getCrawler()->filter('[data-controle-en-retard]')->text(), 'Aucun contrôle des alertes enregistré'), 'Le titre et le corps ne se répètent pas.');
     }
 
     public function testLeChefDeProjetNeVoitJamaisLeBandeau(): void

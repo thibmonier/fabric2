@@ -29,13 +29,13 @@ final class ControleAlertesExtension extends AbstractExtension
         ];
     }
 
-    /** « Dernier contrôle des alertes : aujourd'hui à 09:00 » ; sans contrôle, jamais une date inventée. */
-    public function dernierControle(?ControleAlertes $controle): string
+    /** « Dernier contrôle des alertes : aujourd'hui à 09:00 » ; sans contrôle, jamais une date inventée. Sans `$detaille`, ni résultat partiel ni nombre d'échecs. */
+    public function dernierControle(?ControleAlertes $controle, bool $detaille = true): string
     {
         if (null === $controle) {
             return 'Aucun contrôle des alertes enregistré';
         }
-        $suffixe = match ($controle->resultat) {
+        $suffixe = !$detaille ? '' : match ($controle->resultat) {
             ResultatControle::Reussi => '',
             ResultatControle::Partiel => ' (partiel : ' . $controle->echecs . ' projet(s) non évalué(s))',
             ResultatControle::Echec => ' (en échec)',

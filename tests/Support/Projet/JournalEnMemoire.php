@@ -14,6 +14,14 @@ final class JournalEnMemoire implements JournalAlertes
     /** @var list<?int> */
     public array $retards = [];
 
+    /** @var list<string> */
+    public array $santesPerdues = [];
+
+    public function santeNonEnregistree(string $projetId): void
+    {
+        $this->santesPerdues[] = $projetId;
+    }
+
     public function evaluationEnEchec(string $projetId, string $exception): void
     {
         $this->echecs[] = [$projetId, $exception];

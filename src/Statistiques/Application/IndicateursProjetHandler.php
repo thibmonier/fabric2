@@ -40,7 +40,7 @@ final readonly class IndicateursProjetHandler
     /** @throws ProjetIntrouvable */
     public function __invoke(string $projetId): IndicateursProjet
     {
-        $au = new \DateTimeImmutable($this->horloge->maintenant()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
+        $au = $this->horloge->aujourdhui();
         $fait = ($this->recalculer)(new RecalculerFaits($projetId, $au));
         $contrat = $this->contrats->contrat($projetId) ?? throw ProjetIntrouvable::pourId($projetId);
 

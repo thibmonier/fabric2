@@ -32,8 +32,7 @@ use App\Projet\Domain\RisqueSuivi;
                 summary: 'Risques ouverts du projet, échéance la plus proche d\'abord, avec les jours de retard de leur action',
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457 (application/problem+json).'),
-                    '403' => new Response('Projet hors du périmètre de la personne connectée : problème RFC 9457.'),
-                    '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                    '404' => new Response('Projet inconnu ou hors du périmètre de la personne connectée (même réponse) : problème RFC 9457.'),
                 ],
             ),
         ),
@@ -61,8 +60,8 @@ use App\Projet\Domain\RisqueSuivi;
                 ]]])),
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
-                    '403' => new Response('Projet qui n\'est pas celui de la personne connectée, ou profil sans droit de gestion : problème RFC 9457.'),
-                    '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                    '403' => new Response('Projet visible mais non gérable par la personne connectée (le directeur) : problème RFC 9457.'),
+                    '404' => new Response('Projet inconnu ou hors du périmètre (autre chef de projet, administrateur) : problème RFC 9457.'),
                     '415' => new Response('Content-Type différent de application/json : problème RFC 9457 ; rien n\'est écrit.'),
                     '422' => new Response('Un champ manquant ou invalide, ou trois risques déjà ouverts (« Trois risques majeurs au plus : clos ou modifie l\'un d\'eux ») : problème RFC 9457 dont le détail nomme chaque champ ; rien n\'est écrit.'),
                 ],
@@ -81,8 +80,8 @@ use App\Projet\Domain\RisqueSuivi;
                 summary: 'Clôt un risque : il sort de la liste, ne compte plus dans les trois et n\'apparaît plus en tête du point hebdomadaire',
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
-                    '403' => new Response('Projet qui n\'est pas celui de la personne connectée, ou profil sans droit de gestion : problème RFC 9457.'),
-                    '404' => new Response('Projet ou risque inconnu (un risque d\'un autre projet est inconnu) : problème RFC 9457.'),
+                    '403' => new Response('Projet visible mais non gérable par la personne connectée (le directeur) : problème RFC 9457.'),
+                    '404' => new Response('Projet hors du périmètre, ou projet ou risque inconnu (un risque d\'un autre projet est inconnu) : problème RFC 9457.'),
                 ],
             ),
         ),

@@ -8,7 +8,7 @@
         <twig:TitrePage titre="Administration" :sousTitre="date_du_jour()" />
         {% if etatControle is not null and etatControle.enRetard %}
             <twig:Bandeau etat="attention" role="alert" data-controle-en-retard :titre="etatControle.heuresDeRetard is null ? 'Aucun contrôle des alertes enregistré.' : 'Aucun contrôle des alertes depuis ' ~ etatControle.heuresDeRetard ~ ' h.'">
-                {{ libelle_dernier_controle(etatControle.dernier) }}. Il doit tourner toutes les heures : les alertes affichées peuvent ne plus être à jour. Vérifier que le worker <code>scheduler_default</code> tourne.
+                {% if etatControle.dernier is not null %}{{ libelle_dernier_controle(etatControle.dernier) }}. {% endif %}Il doit tourner toutes les heures : les alertes affichées peuvent ne plus être à jour. Vérifier que le worker <code>scheduler_default</code> tourne.
             </twig:Bandeau>
         {% endif %}
         <twig:ResumeImports />

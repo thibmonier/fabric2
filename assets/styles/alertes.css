@@ -149,7 +149,7 @@
 /* Onglets des états d'alertes (US-054) : Ouvertes, Reportées, Closes. L'onglet courant se lit par le soulignement ET par le gras. */
 .onglets {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   overflow-x: auto;
   border-bottom: 1px solid var(--color-border);
 }

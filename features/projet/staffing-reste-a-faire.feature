@@ -61,6 +61,14 @@ Fonctionnalité: Confronter le staffing prévu et le reste à faire
     Et sur la confrontation, l'API donne les mêmes chiffres que l'écran
 
   @ecran
+  Scénario: Sans provisoire, l'écart n'écrit pas deux fois la même ligne
+    Soit sur la confrontation, un reste à faire de "146" j
+    Et sur la confrontation, "Hugo" de profil "dev_back" est affecté "5" jours en "ferme" chaque semaine pendant 16 semaines à partir du "04/01/2027"
+    Quand sur la confrontation, j'ouvre le staffing du projet
+    Alors sur la confrontation, la carte dit "Écart" avec "Avec le ferme seul"
+    Et sur la confrontation, la carte "Écart" ne dit pas "Avec le provisoire en plus"
+
+  @ecran
   Scénario: Le reste à faire saisi change l'écart affiché
     Soit sur la confrontation, un reste à faire de "146" j
     Et sur la confrontation, "Hugo" de profil "dev_back" est affecté "5" jours en "ferme" chaque semaine pendant 24 semaines à partir du "04/01/2027"

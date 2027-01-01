@@ -22,7 +22,7 @@ final readonly class FacturationEnRetardHandler
 
     public function __invoke(): FacturationEnRetard
     {
-        $jour = new \DateTimeImmutable($this->horloge->maintenant()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
+        $jour = $this->horloge->aujourdhui();
         $retard = $this->finance->retard(FiltresFinance::depuis(null, null, null), $jour);
         if (0 === $retard->echeances || null === $retard->projetId) {
             return new FacturationEnRetard(0, null, null);

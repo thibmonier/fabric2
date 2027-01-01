@@ -11,11 +11,11 @@ use Doctrine\DBAL\Connection;
 
 /**
  * Projets actifs du dashboard, une ligne chacun : contrat, budget (révisé sinon lots), dernier fait connu (consommé, reste à faire, santé) et coût du consommé au tarif du profil.
- * Le temps est agrégé une seule fois par projet, collaborateur et jour avant de chercher le tarif ; chaque famille est agrégée une fois par projet puis jointe : aucune sous-requête corrélée dans le SELECT.
+ * Le temps est agrégé une seule fois par collaborateur et jour, pour les seuls projets retenus, avant de chercher le tarif ; chaque famille est agrégée une fois par projet puis jointe : aucune sous-requête corrélée dans le SELECT.
  */
 final readonly class RequeteProjetsDashboard
 {
-    private const string SQL = <<<'SQL'
+    public const string SQL = <<<'SQL'
         SELECT p.id::text AS id, p.nom, cl.nom AS client, p.chef_projet_code AS chef, p.type, p.montant_contrat::text AS montant, p.cout_prevu::text AS cout_prevu, COALESCE(p.achats, 0)::text AS achats,
                COALESCE(p.budget_jours_revise, b.budget, 0)::text AS budget, COALESCE(f.consomme_jours, 0)::text AS consomme, f.raf_jours::text AS reste, s.sante_calculee AS sante,
                CASE WHEN COALESCE(c.sans_tarif, 0) = 0 THEN COALESCE(c.cout, 0)::text END AS cout_consomme
@@ -29,20 +29,20 @@ final readonly class RequeteProjetsDashboard
         LEFT JOIN LATERAL (
             SELECT sante_calculee FROM fait_quotidien_projet WHERE projet_id = p.id AND jour <= :jour AND sante_calculee IS NOT NULL ORDER BY jour DESC LIMIT 1
         ) s ON TRUE
-        LEFT JOIN (
-            SELECT g.projet_id, COUNT(*) FILTER (WHERE tarif.cout_journalier IS NULL) AS sans_tarif, ROUND(SUM(g.jours * tarif.cout_journalier), 2) AS cout
+        -- LATERAL : le temps n'est lu que pour les projets que les filtres retiennent (index temps_projet_jour_idx), jamais toute la table.
+        LEFT JOIN LATERAL (
+            SELECT COUNT(*) FILTER (WHERE tarif.cout_journalier IS NULL) AS sans_tarif, ROUND(SUM(g.jours * tarif.cout_journalier), 2) AS cout
             FROM (
-                SELECT t.projet_id, t.collaborateur_id, t.jour, SUM(t.jours) AS jours
+                SELECT t.collaborateur_id, t.jour, SUM(t.jours) AS jours
                 FROM temps t
-                WHERE t.jour <= :jour
-                GROUP BY t.projet_id, t.collaborateur_id, t.jour
+                WHERE t.projet_id = p.id AND t.jour <= :jour
+                GROUP BY t.collaborateur_id, t.jour
             ) g
-            JOIN collaborateur c ON c.id = g.collaborateur_id
+            JOIN collaborateur col ON col.id = g.collaborateur_id
             LEFT JOIN LATERAL (
-                SELECT cp.cout_journalier FROM cout_profil cp WHERE cp.profil_code = c.profil_code AND cp.valable_du <= g.jour ORDER BY cp.valable_du DESC LIMIT 1
+                SELECT cp.cout_journalier FROM cout_profil cp WHERE cp.profil_code = col.profil_code AND cp.valable_du <= g.jour ORDER BY cp.valable_du DESC LIMIT 1
             ) tarif ON TRUE
-            GROUP BY g.projet_id
-        ) c ON c.projet_id = p.id
+        ) c ON TRUE
         WHERE
         SQL . ' ' . FiltreProjetsDashboard::SQL . <<<'SQL'
 

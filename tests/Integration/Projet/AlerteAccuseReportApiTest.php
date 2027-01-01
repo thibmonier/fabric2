@@ -180,16 +180,16 @@ final class AlerteAccuseReportApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
-    public function testLeChefDUnAutreProjetEtLAdministrateurSontRefuses(): void
+    public function testLAlerteDUnProjetHorsPerimetreEstIntrouvableEnEcritureComme(): void
     {
         foreach (['alex-cp', 'admin'] as $profil) {
             $this->session($profil);
             $this->envoyer('POST', '/accuse-reception');
-            self::assertResponseStatusCodeSame(403);
+            self::assertResponseStatusCodeSame(404);
             $this->envoyer('POST', '/report', ['jusquAu' => '2026-12-20']);
-            self::assertResponseStatusCodeSame(403);
+            self::assertResponseStatusCodeSame(404);
             $this->client->request('DELETE', '/api/v1/alertes/' . $this->alerte . '/report', server: ['HTTP_ACCEPT' => 'application/json']);
-            self::assertResponseStatusCodeSame(403);
+            self::assertResponseStatusCodeSame(404);
         }
         self::assertSame(0, $this->connexion->fetchOne('SELECT COUNT(*) FROM alerte WHERE accusee_par IS NOT NULL OR reportee_jusqu_au IS NOT NULL'));
     }

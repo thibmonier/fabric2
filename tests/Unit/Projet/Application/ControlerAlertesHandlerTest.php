@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Projet\Application;
 
+use App\Projet\Application\ControlerAlertes\ControlerAlertes;
 use App\Projet\Application\ControlerAlertes\ControlerAlertesHandler;
 use App\Projet\Application\ControlerAlertes\EtatControleAlertes;
 use App\Projet\Application\ControlerAlertes\EtatControleAlertesHandler;
@@ -14,6 +15,7 @@ use App\Projet\Domain\ChiffresImportes;
 use App\Projet\Domain\ChiffresProjet;
 use App\Projet\Domain\ControleAlertes;
 use App\Projet\Domain\ResultatControle;
+use App\Projet\Infrastructure\Scheduler\ControlerAlertesPlanifieHandler;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Projet\ChiffresFixes;
 use App\Tests\Support\Projet\ControlesEnMemoire;
@@ -95,7 +97,7 @@ final class ControlerAlertesHandlerTest extends TestCase
         self::assertSame([[self::B, \RuntimeException::class]], $this->journal->echecs);
     }
 
-    public function testUnDernierControleReussiIlYA25HeuresEstEnRetardEtJournalise(): void
+    public function testUnDernierControleReussiIlYA25HeuresEstEnRetardSansQueLaLectureJournalise(): void
     {
         $this->controles->enregistrer($this->controle('2027-01-04T09:00:00+01:00', ResultatControle::Reussi));
 
@@ -103,7 +105,27 @@ final class ControlerAlertesHandlerTest extends TestCase
 
         self::assertTrue($etat->enRetard);
         self::assertSame(25, $etat->heuresDeRetard);
+        self::assertSame([], $this->journal->retards, 'Lire l\'état (accueil, API) ne journalise pas : une ligne par affichage inonderait le journal.');
+    }
+
+    public function testLaTachePlanifieeJournaliseLeRetardUneFoisParDeclenchementPuisLanceLeControle(): void
+    {
+        $this->controles->enregistrer($this->controle('2027-01-04T09:00:00+01:00', ResultatControle::Reussi));
+
+        $this->planifie();
+        $this->etat();
+        $this->etat();
+
         self::assertSame([25], $this->journal->retards);
+    }
+
+    public function testLaTachePlanifieeNeJournaliseRienQuandLeControleEstAJour(): void
+    {
+        $this->controles->enregistrer($this->controle('2027-01-05T08:00:00+01:00', ResultatControle::Reussi));
+
+        $this->planifie();
+
+        self::assertSame([], $this->journal->retards);
     }
 
     public function testUnDernierControleReussiIlYA2HeuresEstAJourSansJournal(): void
@@ -135,7 +157,7 @@ final class ControlerAlertesHandlerTest extends TestCase
         self::assertTrue($etat->enRetard);
         self::assertNull($etat->dernier);
         self::assertNull($etat->heuresDeRetard);
-        self::assertSame([null], $this->journal->retards);
+        self::assertSame([], $this->journal->retards);
     }
 
     private function controler(ChiffresProjet $chiffres): ControleAlertes
@@ -150,7 +172,17 @@ final class ControlerAlertesHandlerTest extends TestCase
 
     private function etat(): EtatControleAlertes
     {
-        return (new EtatControleAlertesHandler($this->controles, $this->horloge, $this->journal))();
+        return (new EtatControleAlertesHandler($this->controles, $this->horloge))();
+    }
+
+    private function planifie(): void
+    {
+        $points = new PointsHebdoEnMemoire();
+        $evaluation = new EvaluationProjet(new ChiffresFixes(), $points, new ResteAFaireEnMemoire(), $this->base, $this->base, $this->horloge);
+        $evaluer = new EvaluerReglesProjetHandler($evaluation, $this->base, new RecalculerEcheancesHandler($this->base, $this->base, $this->base, $this->horloge), $this->sante, new TransactionDirecte(), $this->horloge);
+        $controler = new ControlerAlertesHandler($this->controles, $this->controles, $evaluer, $this->horloge, $this->journal);
+
+        (new ControlerAlertesPlanifieHandler($controler, new EtatControleAlertesHandler($this->controles, $this->horloge), $this->journal))(new ControlerAlertes());
     }
 
     private function chiffresEnEchecPour(string $projet): ChiffresProjet

@@ -127,14 +127,14 @@ final class AlertesEcranTest extends WebTestCase
         self::assertSame('/alertes', $this->client->getCrawler()->selectLink('Retour aux alertes')->attr('href'));
     }
 
-    public function testLAlerteDUnProjetQuiNEstPasLeSienEstRefusee(): void
+    public function testLAlerteDUnProjetQuiNEstPasLeSienEstIntrouvable(): void
     {
         $autre = $this->projets->creerProjet('alex-cp', '100000', '100');
         $id = $this->alertes->ouvrir($autre, 'derive_budget', 'rouge', '2027-01-03');
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'camille-cp']);
 
         $this->client->request('GET', '/alertes/' . $id);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         $this->client->request('GET', '/alertes/0194f1c2-ffff-7000-8000-000000000001');
         self::assertResponseStatusCodeSame(404);
         // Elle n'apparaît pas non plus dans la liste de Camille.

@@ -16,6 +16,7 @@ use App\Projet\Presentation\DroitProjets;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
+use Symfony\UX\LiveComponent\Attribute\PostHydrate;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
@@ -47,6 +48,13 @@ final class DetailTempsLive
 
     public function __construct(private readonly DroitProjets $droit, private readonly VoirProjetHandler $voir, private readonly ConsulterTempsHandler $temps) {}
 
+    /** Le droit se vérifie avant le rendu : une 404 levée dans Twig deviendrait une 500 (l'exception y est enveloppée). */
+    #[PostHydrate]
+    public function verifierLeDroit(): void
+    {
+        $this->temps();
+    }
+
     public function temps(): TempsDuProjet
     {
         if (null !== $this->resultat) {
@@ -57,7 +65,7 @@ final class DetailTempsLive
         } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $this->droit->exigerVoir($projet);
+        $this->droit->exigerVoirOuIgnorer($projet);
         try {
             return $this->resultat = ($this->temps)(new ConsulterTemps($this->projetId, $this->decoupage, '' === $this->du ? null : $this->du, '' === $this->au ? null : $this->au));
         } catch (ChampsInvalides $erreur) {

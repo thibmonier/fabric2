@@ -53,12 +53,12 @@ Fonctionnalité: Détail des temps d'un projet par personne, profil, lot et sema
     Et sur le détail des temps, aucun total n'est affiché
 
   @ecran @api
-  Scénario: CA-5 Un chef de projet qui n'est pas responsable du projet n'y accède pas
+  Scénario: CA-5 Un chef de projet qui n'est pas responsable du projet ne le voit pas (404)
     Soit sur le détail des temps, un projet "Beta" de "autre-cp" sans aucun temps
     Quand sur le détail des temps, j'ouvre le détail du projet "Beta"
-    Alors sur le détail des temps, l'accès est refusé avec 403
+    Alors sur le détail des temps, l'accès est refusé avec 404
     Quand sur le détail des temps, j'appelle l'API du détail du projet "Beta"
-    Alors sur le détail des temps, l'accès est refusé avec 403
+    Alors sur le détail des temps, l'accès est refusé avec 404
 
   @ecran
   Scénario: Le directeur lit le détail des temps

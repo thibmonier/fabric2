@@ -74,7 +74,7 @@ final readonly class AlertesController
         } catch (AlerteInconnue $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $this->droit->exigerVoir($alerte->alerte);
+        $this->droit->exigerVoirOuIgnorer($alerte->alerte);
 
         return new Response($this->twig->render('alertes/voir.html.twig', ['alerte' => $alerte, 'maintenant' => $this->horloge->maintenant(), 'ouvrirReport' => $requete->query->getBoolean('reporter')]));
     }

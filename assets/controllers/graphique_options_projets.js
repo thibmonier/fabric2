@@ -34,7 +34,8 @@ function jetonDerive(valeur, seuils) {
 export function construireOptionsDerive(donnees, couleurs) {
   const texte = couleurs['--chart-text'];
   const valeurs = donnees.series[0].valeurs;
-  const reperes = [{ xAxis: donnees.seuils.rouge, label: { formatter: () => `Seuil ${donnees.seuils.rouge} %`, color: texte } }];
+  // Le repère est écrit en haut de la ligne, dans la marge du haut : jamais sur la graduation de l'axe.
+  const reperes = [{ xAxis: donnees.seuils.rouge, label: { formatter: () => `Seuil ${donnees.seuils.rouge} %`, color: texte, position: 'insideEndTop', distance: 4 } }];
 
   return {
     ...base(donnees, couleurs, `${donnees.titre}, en pourcentage du budget vendu : ${donnees.details.join(' ; ')}. Le tableau de données sous le graphique donne toutes les valeurs.`),
@@ -57,23 +58,25 @@ export function construireOptionsNuage(donnees, couleurs) {
   const texte = couleurs['--chart-text'];
   const muet = couleurs['--chart-text-muted'];
   const reperes = [
-    { xAxis: donnees.seuils.rouge, label: { formatter: () => `Seuil ${donnees.seuils.rouge} %`, color: texte } },
-    ...(null === donnees.margeVendue || undefined === donnees.margeVendue ? [] : [{ yAxis: donnees.margeVendue, label: { formatter: () => 'Marge vendue', color: texte } }]),
+    { xAxis: donnees.seuils.rouge, label: { formatter: () => `Seuil ${donnees.seuils.rouge} %`, color: texte, position: 'insideEndTop', distance: 4 } },
+    // À gauche de la ligne : le bord droit est celui des projets les plus dérivés, où les libellés se pressent.
+    ...(null === donnees.margeVendue || undefined === donnees.margeVendue ? [] : [{ yAxis: donnees.margeVendue, label: { formatter: () => 'Marge vendue', color: texte, position: 'insideStartTop', distance: 4 } }]),
   ];
 
   return {
     ...base(donnees, couleurs, `${donnees.titre} : ${donnees.points.map((p) => `${p.nom}, dérive ${pourcentSigne(p.derive)}, marge ${formaterPourcent(p.marge)}`).join(' ; ')}. Le tableau de données sous le graphique donne toutes les valeurs.`),
-    grid: { left: 8, right: 24, top: 24, bottom: 32, containLabel: true },
+    grid: { left: 8, right: 24, top: 32, bottom: 32, containLabel: true },
     tooltip: infobulle(couleurs, (point) => `${point.name} : dérive ${pourcentSigne(point.value[0])}, marge ${formaterPourcent(point.value[1])}`),
-    xAxis: { type: 'value', name: 'Dérive', nameLocation: 'middle', nameGap: 28, nameTextStyle: { color: muet }, axisLabel: { color: muet, formatter: (v) => `${v} %` }, splitLine: { lineStyle: { color: couleurs['--chart-grid'] } }, axisLine: { lineStyle: { color: couleurs['--chart-axis'] } } },
+    xAxis: { type: 'value', boundaryGap: [0, '8%'], name: 'Dérive', nameLocation: 'middle', nameGap: 28, nameTextStyle: { color: muet }, axisLabel: { color: muet, formatter: (v) => `${v} %` }, splitLine: { lineStyle: { color: couleurs['--chart-grid'] } }, axisLine: { lineStyle: { color: couleurs['--chart-axis'] } } },
     yAxis: { type: 'value', name: 'Marge à terminaison', nameTextStyle: { color: muet }, axisLabel: { color: muet, formatter: (v) => `${v} %` }, splitLine: { lineStyle: { color: couleurs['--chart-grid'] } } },
     series: [{
       name: 'Projets',
       type: 'scatter',
       symbolSize: 12,
       // Un projet critique est un losange, les autres des ronds : la forme porte l'état, la couleur n'est qu'un renfort.
-      data: donnees.points.map((p) => ({ name: p.nom, value: [p.derive, p.marge], symbol: p.critique ? 'diamond' : 'circle', symbolSize: p.critique ? 16 : 12, itemStyle: { color: couleurs[p.critique ? '--chart-critical' : '--chart-1'] } })),
-      label: { show: true, position: 'right', color: texte, fontWeight: 600, formatter: (point) => (donnees.points[point.dataIndex].critique ? point.name : '') },
+      data: donnees.points.map((p, i) => ({ name: p.nom, label: { offset: [0, decalageLibelle(donnees.points, i)] }, value: [p.derive, p.marge], symbol: p.critique ? 'diamond' : 'circle', symbolSize: p.critique ? 16 : 12, itemStyle: { color: couleurs[p.critique ? '--chart-critical' : '--chart-1'] } })),
+      // Libellé à gauche du losange (les critiques sont à droite du nuage) ; les libellés se répartissent en hauteur, du point le plus haut au plus bas.
+      label: { show: true, position: 'left', distance: 8, color: texte, fontWeight: 600, formatter: (point) => (donnees.points[point.dataIndex].critique ? point.name : '') },
       markLine: { silent: true, symbol: 'none', lineStyle: { type: 'dashed', color: couleurs['--chart-axis'] }, data: reperes },
     }],
   };
@@ -81,4 +84,14 @@ export function construireOptionsNuage(donnees, couleurs) {
 
 function formaterPourcent(valeur) {
   return `${valeur.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+}
+
+const PAS_LIBELLE = 16;
+
+// Décalage vertical (px) du libellé d'un projet critique : les libellés sont espacés de 16 px autour du milieu, du marge la plus haute à la plus basse, sans superposition même quand les points se touchent.
+export function decalageLibelle(points, indice) {
+  const critiques = points.map((p, i) => ({ i, p })).filter(({ p }) => p.critique).sort((a, b) => b.p.marge - a.p.marge);
+  const rang = critiques.findIndex(({ i }) => i === indice);
+
+  return rang < 0 ? 0 : (rang - (critiques.length - 1) / 2) * PAS_LIBELLE;
 }

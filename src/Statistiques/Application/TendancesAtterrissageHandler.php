@@ -43,7 +43,7 @@ final readonly class TendancesAtterrissageHandler
     /** @return list<\DateTimeImmutable> */
     private function jours(): array
     {
-        $aujourdhui = new \DateTimeImmutable($this->horloge->maintenant()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
+        $aujourdhui = $this->horloge->aujourdhui();
         $dimanche = $aujourdhui->modify('last sunday');
         $jours = [$aujourdhui];
         for ($i = 0; $i < self::POINTS - 1; ++$i) {

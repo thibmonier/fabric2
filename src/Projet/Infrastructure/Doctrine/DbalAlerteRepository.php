@@ -25,7 +25,7 @@ use Symfony\Component\Uid\Uuid;
 final readonly class DbalAlerteRepository implements AlerteRepository
 {
     private const string FORMAT_DATE = 'Y-m-d H:i:sP';
-    /** Report en cours (ADR-013) : ni levé, ni arrivé à sa date, ni dépassé par une aggravation (orange reportée passée au rouge). */
+    /** Report en cours (ADR-013), même règle que `ReportAlerte::etatA` (parité vérifiée par DbalAlerteReportPariteTest) : ni levé, ni arrivé à sa date, ni dépassé par une aggravation (orange reportée passée au rouge). */
     private const string REPORT_ACTIF = "a.reportee_jusqu_au IS NOT NULL AND a.report_leve_le IS NULL AND a.reportee_jusqu_au > :jour AND (a.niveau = 'orange' OR a.niveau_au_report = 'rouge')";
 
     public function __construct(private Connection $connexion, private PerimetreExtension $perimetre) {}
