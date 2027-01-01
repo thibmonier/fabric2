@@ -106,6 +106,18 @@ final class ListeEcranTest extends WebTestCase
         self::assertSame('non saisi', $this->client->getCrawler()->filter('[data-reste]')->last()->text());
     }
 
+    // US-051 CA-3 : la liste lit les jours entiers comme l'accueil ; la valeur exacte reste dans l'API.
+    public function testLeResteEtLAtterrissageSontLusEnJoursEntiers(): void
+    {
+        $projet = $this->projet('100', '20', '17.99');
+        $this->ouvrir('camille-cp', '/projets');
+
+        $ligne = $this->client->getCrawler()->filter('[data-projet="' . $projet . '"]');
+        self::assertSame('18 j', $ligne->filter('[data-reste]')->text());
+        self::assertSame('38 j', $ligne->filter('[data-atterrissage]')->text());
+        self::assertStringNotContainsString('37,99', (string) $this->client->getResponse()->getContent());
+    }
+
     public function testLesColonnesSansDonneesSontUnEtatVideJustifie(): void
     {
         $this->quatreProjets();

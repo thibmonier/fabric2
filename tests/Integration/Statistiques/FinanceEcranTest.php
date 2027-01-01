@@ -220,6 +220,21 @@ final class FinanceEcranTest extends WebTestCase
         self::assertSelectorExists('[data-finance-poids-ligne] progress.barre[value="50"]');
     }
 
+    // US-051 CA-4 : les barres sont à l'échelle de 100 % de l'activité (la première occupe sa part), plus relatives à la première.
+    public function testLesBarresDuPoidsDesClientsSontALEchelleDeCentPourCent(): void
+    {
+        foreach ([['Alpha', '42000'], ['Bêta', '30000'], ['Gamma', '18000'], ['Delta', '10000']] as [$nom, $montant]) {
+            $this->base->creerProjet(montantContrat: $montant, clientId: $this->base->creerClient($nom));
+        }
+        $this->ouvrir('dominique-dp');
+
+        $crawler = $this->client->request('GET', '/finance');
+
+        $barres = $crawler->filter('[data-finance-poids-ligne] progress.barre');
+        self::assertSame(['100', '100', '100', '100'], $barres->each(static fn($b): string => (string) $b->attr('max')));
+        self::assertSame(['42', '30', '18', '10'], $barres->each(static fn($b): string => (string) $b->attr('value')));
+    }
+
     public function testSansEcheanceNiContratActifLesDeuxBlocsDisentLeurEtatVide(): void
     {
         $this->ouvrir('dominique-dp');
