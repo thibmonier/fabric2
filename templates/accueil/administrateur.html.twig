@@ -1,4 +1,4 @@
-{# Story: US-001, US-036 — maquette accueil-administrateur : indicateurs d'import et accès Imports / Correspondances. #}
+{# Story: US-001, US-036, US-056 — maquette accueil-administrateur : indicateurs d'import et accès Imports / Correspondances. #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Accueil de l'administration · Pilotage de La Fabrique{% endblock %}
@@ -6,6 +6,11 @@
 {% block contenu %}
     <div class="page" data-accueil="ADMIN">
         <twig:TitrePage titre="Administration" :sousTitre="date_du_jour()" />
+        {% if etatControle is not null and etatControle.enRetard %}
+            <twig:Bandeau etat="attention" role="alert" data-controle-en-retard :titre="etatControle.heuresDeRetard is null ? 'Aucun contrôle des alertes enregistré.' : 'Aucun contrôle des alertes depuis ' ~ etatControle.heuresDeRetard ~ ' h.'">
+                {{ libelle_dernier_controle(etatControle.dernier) }}. Il doit tourner toutes les heures : les alertes affichées peuvent ne plus être à jour. Vérifier que le worker <code>scheduler_default</code> tourne.
+            </twig:Bandeau>
+        {% endif %}
         <twig:ResumeImports />
         <div class="page__rangee">
             <twig:Carte titre="Imports" sousTitre="Déposer un fichier CSV et suivre l’état de chaque import : appliqué, déjà appliqué, rejeté ou en cours." idTitre="titre-imports">

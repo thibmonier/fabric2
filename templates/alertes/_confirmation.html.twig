@@ -1,0 +1,4 @@
+{# Story: US-054 — confirmation d'un accusé de réception, d'un report ou de son annulation (message éclair « alerte »). #}
+{% for message in app.flashes('alerte') %}
+    <twig:Bandeau data-confirmation-alerte>{{ message }}</twig:Bandeau>
+{% endfor %}

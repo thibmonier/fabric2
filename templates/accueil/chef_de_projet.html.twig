@@ -12,10 +12,14 @@
         <twig:TitrePage :titre="n == 0 ? 'Aucun projet' : titreAlertes ~ (n == 1 ? ' sur votre projet' : ' sur vos ' ~ n ~ ' projets')" :sousTitre="date_du_jour()" />
         <twig:Fraicheur :sources="fraicheur_sources()" />
 
+        {% include 'alertes/_confirmation.html.twig' %}
+
         <div class="accueil__colonnes">
             <twig:Carte titre="Alertes" sousTitre="Classées par gravité, puis par ancienneté" idTitre="titre-alertes" data-alertes>
                 {% if alertes.alertes is empty %}
                     <p class="etat-vide">Aucune alerte : vos projets respectent leurs seuils.</p>
+                    <p class="alertes-controle" data-dernier-controle>{{ libelle_dernier_controle(dernierControle) }}</p>
+                    <p class="alertes-pied"><a href="{{ path('alertes') }}#titre-alertes-closes">Voir les alertes closes</a></p>
                 {% else %}
                     {% import 'alertes/_alerte.html.twig' as m %}
                     <ul class="alertes-liste">
@@ -52,6 +56,11 @@
                 {% endif %}
             </twig:Carte>
         </div>
+
+        {# Sans alerte, la carte des échéances prend la place que les alertes laissent vide (US-055). #}
+        {% if alertes.alertes is empty %}
+            {% include 'accueil/_echeances.html.twig' with {echeances: prochainesEcheances, portee: n == 1 ? 'votre projet' : 'vos ' ~ n ~ ' projets'} only %}
+        {% endif %}
 
         <div class="accueil__kpis">
             {% include 'accueil/_kpi_derive_marge.html.twig' with {agregats: agregats, libelleDerive: 'Dérive de mes projets'} only %}

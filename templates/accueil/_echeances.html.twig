@@ -1,0 +1,16 @@
+{# Story: US-055 — les cinq prochaines échéances sur 30 jours : date, type, libellé et projet en texte (maquettes accueil-*-sans-alerte). `portee` : « vos 4 projets », « les 12 projets actifs ». #}
+<twig:Carte titre="Prochaines échéances" :sousTitre="'Les cinq prochaines sur 30 jours, jusqu’au ' ~ fin_echeances() ~ ' · ' ~ portee" idTitre="titre-echeances" data-echeances>
+    {% if echeances.echeances is empty %}
+        <p class="etat-vide" data-echeances-vide>Aucune échéance dans les 30 jours : jalons, facturations, actions et points hebdomadaires sont à jour.</p>
+    {% else %}
+        <ul class="echeances">
+            {% for e in echeances.echeances %}
+                <li class="echeances__ligne" data-echeance data-type="{{ e.type.value }}">
+                    <span class="echeances__date">{{ e.date|date('d/m', false) }}</span>
+                    <span class="echeances__type">{{ e.type.libelle }}</span>
+                    <span class="echeances__texte"><strong>{{ e.libelle }}</strong><span class="sous-ligne">{{ e.projetNom }}</span></span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</twig:Carte>

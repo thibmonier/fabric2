@@ -28,6 +28,7 @@
 
 - La maquette de l'accueil n'a pas d'état « aucune alerte » avec les échéances : produit en TASK UX, à valider par le PO.
 - Réponse par défaut : les cinq prochaines échéances des 30 jours (jalons, échéances de facturation, actions à échéance, point hebdomadaire), tous projets du périmètre confondus.
+- Écrans livrés (lane E) : la carte « Prochaines échéances » se place sous la rangée Alertes / À faire (chef de projet), et à côté de la carte « Alertes » (directeur) ; pas de pastille « Contrôle à jour » (l'accueil ne porte pas l'état de retard, réservé à l'administrateur) ; la carte d'alertes du directeur avec alertes se limite au compte et au lien.
 
 ## Décisions appliquées (partie sans écran)
 
