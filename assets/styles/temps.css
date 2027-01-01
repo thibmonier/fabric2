@@ -1,0 +1,31 @@
+/* Détail des temps d'un projet (US-062) : choix du découpage et de la période, signalement des temps non saisis. Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.temps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-cards);
+}
+
+.temps__choix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+}
+
+.temps__choix .aide {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.temps__decoupage {
+  margin: 0;
+}
+
+/* Le signalement est un texte précédé d'une forme (◆) : jamais la couleur seule. */
+.temps__non-saisi {
+  display: inline-block;
+  font-weight: 600;
+  color: var(--color-critical);
+}

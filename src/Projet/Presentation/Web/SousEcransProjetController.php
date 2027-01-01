@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-040, US-061
+// Story: US-040, US-061, US-062
 
 namespace App\Projet\Presentation\Web;
 
@@ -24,7 +24,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
 
 /**
- * Les cinq sous-écrans de la fiche projet : mêmes handlers et même droit (ProjetVoter) que la fiche et l'API, 403 hors périmètre,
+ * Les six sous-écrans de la fiche projet : mêmes handlers et même droit (ProjetVoter) que la fiche et l'API, 403 hors périmètre,
  * 404 pour un projet inconnu. Les actions (saisie, notes, arbitrage) restent des composants qui revérifient leurs droits.
  */
 #[AsController]
@@ -75,6 +75,13 @@ final readonly class SousEcransProjetController
         $projet = $this->projet($id);
 
         return $this->rendre('staffing', 'Staffing', $projet, ['staffing' => ($this->staffing)($projet->id), 'confrontation' => ($this->confrontation)($projet->id)]);
+    }
+
+    /** Détail des temps (US-062) : le composant lit le découpage et la période dans l'adresse et revérifie le droit à chaque rendu. */
+    #[Route('/projets/{id}/temps', name: 'projet_temps', methods: ['GET'])]
+    public function temps(string $id): Response
+    {
+        return $this->rendre('temps', 'Temps', $this->projet($id));
     }
 
     #[Route('/projets/{id}/arbitrage', name: 'projet_arbitrage', methods: ['GET'])]

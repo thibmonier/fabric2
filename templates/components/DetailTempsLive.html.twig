@@ -1,0 +1,111 @@
+{# Story: US-062 — détail des temps du projet : synthèse, signalement des temps non saisis, choix du découpage et de la période, tableau lisible sans JavaScript (maquette fiche-projet-temps). #}
+{% set temps = this.temps %}
+{% set detail = temps.detail %}
+{% set erreurs = this.erreurs %}
+{% set decoupage = this.decoupage %}
+{% set saisieDu = this.du %}
+{% set saisieAu = this.au %}
+{% set projetId = this.projetId %}
+{% set decoupages = {personne: 'Par personne', profil: 'Par profil', lot: 'Par lot'} %}
+{% set premiereColonne = {personne: 'Personne', profil: 'Profil', lot: 'Lot'}[detail.decoupage.value] %}
+{% set signalees = 0 %}
+{% set signalements = 0 %}
+{% for nombre in detail.signalements %}{% if nombre > 0 %}{% set signalees = signalees + 1 %}{% set signalements = signalements + nombre %}{% endif %}{% endfor %}
+{% set periode = 'du ' ~ temps.du|date('d/m/Y', false) ~ ' au ' ~ temps.au|date('d/m/Y', false) %}
+{# Dans le contenu d'un <twig:Carte>, `this` désigne la carte : tout ce dont le contenu a besoin est posé ici. #}
+<div {{ attributes.defaults({class: 'temps', 'data-controller': 'focus-erreurs', 'data-temps': '', 'data-du': temps.du|date('Y-m-d', false), 'data-au': temps.au|date('Y-m-d', false)}) }}>
+    <div class="fiche__kpis">
+        <twig:CarteKpi libelle="Temps sur la période" :valeur="detail.estVide ? null : detail.totalGeneral|jours ~ ' j'" absence="Aucun temps importé" :note="'Semaines S' ~ (detail.semaines|first|date('W', false)) ~ ' à S' ~ (detail.semaines|last|date('W', false)) ~ ', ' ~ periode" />
+        <twig:CarteKpi libelle="Semaines avec temps non saisis" :valeur="signalees" :note="signalements == 0 ? 'Aucune personne affectée ferme sans temps' : signalements ~ (signalements > 1 ? ' signalements' : ' signalement') ~ ' : une personne sans saisie sur une semaine compte pour un'" data-temps-signalements="{{ signalements }}" />
+    </div>
+
+    {% if signalees > 0 %}
+        <twig:Bandeau etat="attention" :titre="signalees ~ (signalees > 1 ? ' semaines sans saisie de temps' : ' semaine sans saisie de temps')" data-temps-signalement>
+            Les jours correspondants ne sont pas comptés dans le consommé. Le statut « temps non validé » n’existe pas dans la source : seuls les temps non saisis sont signalés.
+        </twig:Bandeau>
+    {% endif %}
+
+    <twig:Carte titre="Temps saisis" sousTitre="En jours · les semaines sans saisie sont signalées, pas complétées" idTitre="titre-temps">
+        <form class="temps__choix" method="get" action="{{ path('projet_temps', {id: projetId}) }}" aria-label="Découpage et période">
+            <fieldset class="demande__options temps__decoupage">
+                <legend>Regrouper les temps</legend>
+                <div class="demande__puces">
+                    {% for valeur, texte in decoupages %}
+                        <label class="puce{{ detail.decoupage.value == valeur ? ' puce--actif' : '' }}">
+                            <input type="radio" name="decoupage" value="{{ valeur }}" data-model="decoupage"{{ decoupage == valeur ? ' checked' : '' }}>
+                            <span>{{ texte }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+            <div class="champ champ--souple">
+                <label for="champ-temps-du">Du</label>
+                <input type="text" id="champ-temps-du" name="du" inputmode="numeric" autocomplete="off" placeholder="jj/mm/aaaa" value="{{ saisieDu }}" data-model="on(change)|du"
+                       aria-describedby="{{ erreurs.du is defined ? 'erreur-temps-du' : 'aide-temps-periode' }}"{% if erreurs.du is defined %} aria-invalid="true"{% endif %}>
+            </div>
+            <div class="champ champ--souple">
+                <label for="champ-temps-au">Au</label>
+                <input type="text" id="champ-temps-au" name="au" inputmode="numeric" autocomplete="off" placeholder="jj/mm/aaaa" value="{{ saisieAu }}" data-model="on(change)|au"
+                       aria-describedby="{{ erreurs.au is defined ? 'erreur-temps-au' : 'aide-temps-periode' }}"{% if erreurs.au is defined %} aria-invalid="true"{% endif %}>
+            </div>
+            <noscript><button class="bouton" type="submit">Afficher</button></noscript>
+            <p class="aide" id="aide-temps-periode">Période affichée : {{ periode }}, 52 semaines au plus. Laissez vide pour les huit dernières semaines complètes.</p>
+        </form>
+
+        {% if erreurs is not empty %}
+            <div class="alerte" role="alert" tabindex="-1" data-temps-erreurs data-focus-erreurs-target="resume">
+                <p><strong>{{ erreurs|length }} {{ erreurs|length > 1 ? 'champs à corriger' : 'champ à corriger' }} : la période par défaut est affichée</strong></p>
+                <ul>
+                    {% for champ, message in erreurs %}<li><a href="#champ-temps-{{ champ == 'decoupage' ? 'du' : champ }}">{{ {decoupage: 'Découpage', du: 'Du', au: 'Au'}[champ] ?? champ }}</a> : <span id="erreur-temps-{{ champ }}">{{ message }}</span></li>{% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        {% if detail.estVide %}
+            <div data-temps-vide>
+                <p class="etat-vide"><strong>Aucun temps importé</strong> sur cette période : le détail apparaîtra dès qu'un fichier de temps sera importé.</p>
+                <twig:Fraicheur :sources="fraicheur_sources()" />
+            </div>
+        {% else %}
+            <twig:Tableau :legende="'Temps par ' ~ detail.decoupage.value ~ ' et par semaine, en jours'" data-temps-tableau>
+                <thead>
+                <tr>
+                    <th scope="col">{{ premiereColonne }}</th>
+                    {% for semaine in detail.semaines %}
+                        <th scope="col" data-semaine="{{ semaine|date('Y-m-d', false) }}">S{{ semaine|date('W', false) }}<br><span class="staffing__date">{{ semaine|date('d/m', false) }}</span></th>
+                    {% endfor %}
+                    <th scope="col" class="table-donnees__entete--droite">Total</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for ligne in detail.lignes %}
+                    <tr data-ligne="{{ ligne.libelle }}">
+                        <th scope="row">{{ detail.decoupage.value == 'profil' ? ligne.libelle|libelle_profil : ligne.libelle }}</th>
+                        {% for cellule in ligne.cellules %}
+                            <td data-cellule="{{ detail.semaines[loop.index0]|date('Y-m-d', false) }}">
+                                {%- if cellule.jours is not null %}{{ (cellule.jours / 100)|jours }} j{% endif -%}
+                                {%- if cellule.nonSaisis is not null %}{% if cellule.jours is not null %}<br>{% endif %}<span class="temps__non-saisi"><span aria-hidden="true">◆</span> {{ (cellule.nonSaisis / 100)|jours }} j non saisis</span>{% endif -%}
+                                {%- if cellule.jours is null and cellule.nonSaisis is null %}<span class="staffing__vide"><span aria-hidden="true">–</span><span class="sr-only">Aucun temps</span></span>{% endif -%}
+                            </td>
+                        {% endfor %}
+                        <td class="nombre" data-total-ligne>{{ ligne.total is null ? '–' : (ligne.total / 100)|jours ~ ' j' }}</td>
+                    </tr>
+                {% endfor %}
+                <tr class="staffing__total" data-temps-totaux>
+                    <th scope="row">Total de la semaine</th>
+                    {% for semaine in detail.semaines %}
+                        {% set total = detail.totauxSemaines[loop.index0] %}
+                        {% set signalement = detail.signalements[loop.index0] %}
+                        <td data-total-semaine="{{ semaine|date('Y-m-d', false) }}" data-signalements="{{ signalement }}">
+                            {%- if total is not null %}{{ (total / 100)|jours }} j{% else %}<span class="staffing__vide"><span aria-hidden="true">–</span><span class="sr-only">Aucun temps</span></span>{% endif -%}
+                            {%- if signalement > 0 %}<br><span class="temps__non-saisi"><span aria-hidden="true">◆</span> {{ signalement }} non saisi{{ signalement > 1 ? 's' : '' }}</span>{% endif -%}
+                        </td>
+                    {% endfor %}
+                    <td class="nombre" data-total-general>{{ (detail.totalGeneral / 100)|jours }} j</td>
+                </tr>
+                </tbody>
+            </twig:Tableau>
+            <p class="aide">Par lot, les affectations n'ont pas de lot : seuls les signalements de la semaine sont comptés.</p>
+        {% endif %}
+    </twig:Carte>
+</div>
