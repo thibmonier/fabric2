@@ -90,3 +90,17 @@ THEN l'état « Aucune donnée à afficher » de la maquette s'affiche, comme po
 ## Notes techniques
 
 Audits du sprint 7 : `audit-securite-s7.md` (2), `audit-technique-s7.md` (6), `audit-ux-s7.md` (6, 12, 13) et la dette de `sprint-retro.md`. Le constat technique 5 (deux `match` de présentation) est consigné sans correction.
+
+## Décisions du PO et réalisation (sprint 8)
+
+- **Seuils** : quatre lectures à l'horloge injectée (paramètre `:maintenant`), plus aucun `now()` dans `src/`.
+- **Plafond de besoins** : le plafond passe de 50 (constante) à 20, lu dans `seuil` (migration `Version20270105040100`, règle `besoins_par_projet`, 20 par défaut sans ligne). Le constat sur `Marge.php` était déjà corrigé : aucune ligne n'y dépasse 120 caractères.
+- **Import Float** : cadre Turbo `source-float` rafraîchi par le contrôleur Stimulus `suivi-import` existant (aucun JavaScript nouveau) ; le message de lancement se déduit de l'état, il survit donc au rafraîchissement.
+- **Intercontrat** : trois libellés nommant leur fenêtre ; le libellé de la tuile de la BU (« Intercontrat, semaine en cours ») est aussi celui de l'API.
+- **Finance sans donnée pour l'administrateur** : le comportement était déjà correct (test ajouté) ; la carte unique « Aucune donnée à afficher » reste celle livrée au sprint 7 (la maquette montre une carte par bloc, écart à arbitrer).
+- **Jeu fictif** : PRJ-008 et PRJ-009 passent chez les clients Alpha et Delta (six clients sous contrat).
+- **En-tête à 375 px (CA-5, TASK-392 et TASK-393)** : non fait, la maquette attend la validation du PO.
+
+## Écarts admis avec la maquette (constatés en revue)
+
+Voir la section « Comparaison à la maquette » ci-dessous.

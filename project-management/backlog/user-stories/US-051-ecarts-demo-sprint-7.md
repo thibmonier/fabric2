@@ -89,3 +89,15 @@ THEN il arrive sur le staffing de son premier projet, jamais sur la liste des pr
 ## Notes techniques
 
 Les six écarts de `sprint-7-staffing_finance/sprint-review.md` (Démonstration). Aucun changement de schéma.
+
+## Décisions du PO et réalisation (sprint 8)
+
+- **Le 1er du mois** : décision du PO (planification du 01/01/2027), le dernier mois qui a des temps est affiché avec le mois nommé. Réalisé : repli sur les six derniers mois cherchés dans la lecture déjà faite ; une seule lecture de plus, et seulement quand le mois courant est vide. L'API donne `mois` (présenté) et `repli` (mois courant sans temps) ; un `mois` demandé explicitement n'est jamais remplacé.
+- **« À traiter »** : règle consignée dans l'ADR-012 (fenêtre S1 à S4 nommée dans chaque bloc ; personne entièrement libre, sinon les jours libres du tableau).
+- **Jours entiers** : reste et atterrissage de la liste des projets et de l'accueil du chef de projet ; consommé et vendu gardent leurs décimales.
+- **Texte de masquage** : motif propre au CA produit (« Masqué : le CA produit est réservé au directeur de projets »), le texte des coûts reste sous la marge.
+- **Menu** : « Staffing » et « Fiche projet » ouvrent le projet désigné par la règle du « Point hebdomadaire » (une seule recherche par affichage, aucune quand un projet a été consulté).
+
+## Écarts admis avec la maquette (constatés en revue)
+
+Voir la section « Comparaison à la maquette » ci-dessous.
