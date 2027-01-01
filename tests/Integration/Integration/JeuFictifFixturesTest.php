@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Integration;
 
 use App\Integration\Infrastructure\Fixtures\JeuFictifFixtures;
 use App\Integration\Infrastructure\Fixtures\SourcesFixtures;
+use App\Projet\Application\Staffing\ConfronterStaffingHandler;
 use App\Statistiques\Application\ConsulterRessources\ConsulterRessourcesHandler;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -87,6 +88,28 @@ final class JeuFictifFixturesTest extends KernelTestCase
         self::assertGreaterThan(0, $ressources->provisoires->nombre);
         self::assertTrue($ressources->besoins->declare);
         self::assertGreaterThan(0, \count($ressources->actions));
+    }
+
+    // US-061 : la carte « Staffing prévu et reste à faire » a un projet couvert, un insuffisamment couvert et un sans reste à faire à montrer.
+    public function testLeJeuFictifDonneLesTroisEtatsDeLaConfrontationDuStaffing(): void
+    {
+        $this->charger();
+        $connexion = self::getContainer()->get(Connection::class);
+        $confronter = self::getContainer()->get(ConfronterStaffingHandler::class);
+
+        $etats = [];
+        foreach ($connexion->fetchFirstColumn('SELECT id FROM projet') as $projet) {
+            $confrontation = $confronter(\is_string($projet) ? $projet : '');
+            $etats[] = match (true) {
+                null === $confrontation->ecart => 'sans_reste_a_faire',
+                $confrontation->ecart->estCouvert() => 'couvert',
+                default => 'insuffisant',
+            };
+        }
+
+        foreach (['couvert', 'insuffisant', 'sans_reste_a_faire'] as $attendu) {
+            self::assertContains($attendu, $etats, $attendu);
+        }
     }
 
     private function charger(bool $sources = true): void
