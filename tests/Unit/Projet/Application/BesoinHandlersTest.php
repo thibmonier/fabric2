@@ -14,6 +14,7 @@ use App\Projet\Domain\BesoinInconnu;
 use App\Projet\Domain\ChampsInvalides;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Projet\BesoinsDeclaresEnMemoire;
+use App\Tests\Support\Projet\EcheancesEnMemoire;
 use App\Tests\Support\Statistiques\BesoinsEnMemoire;
 use App\Tests\Support\Statistiques\RessourcesEnMemoire;
 use PHPUnit\Framework\TestCase;
@@ -67,21 +68,21 @@ final class BesoinHandlersTest extends TestCase
         self::assertSame([], $this->base->besoins);
     }
 
-    // Audit sécurité S7 n° 2 : plafond de besoins par projet.
+    // Audit sécurité S7 n° 2, US-053 CA-2 : plafond de 20 de besoins par projet.
     public function testLePlafondDeBesoinsParProjetRefuseLeBesoinEnTrop(): void
     {
-        for ($i = 0; $i < 50; ++$i) {
+        for ($i = 0; $i < 20; ++$i) {
             $this->declarer(new DeclarerBesoin(self::PROJET, 'qa', '2', '18/01/2027', '12/02/2027', 'probable', 'camille-cp'));
         }
         $this->declarer(new DeclarerBesoin(self::AUTRE, 'qa', '2', '18/01/2027', '12/02/2027', 'probable', 'camille-cp'));
 
         try {
             $this->declarer(new DeclarerBesoin(self::PROJET, 'qa', '2', '18/01/2027', '12/02/2027', 'probable', 'camille-cp'));
-            self::fail('Le 51e besoin du projet doit être refusé.');
+            self::fail('Le 21e besoin du projet doit être refusé.');
         } catch (ChampsInvalides $erreur) {
-            self::assertSame(['besoins' => 'Un projet ne peut pas porter plus de 50 besoins : supprimez-en avant d\'en déclarer un autre.'], $erreur->erreurs);
+            self::assertSame(['besoins' => 'Un projet ne peut pas porter plus de 20 besoins : supprimez-en avant d\'en déclarer un autre.'], $erreur->erreurs);
         }
-        self::assertCount(51, $this->base->besoins);
+        self::assertCount(21, $this->base->besoins);
     }
 
     public function testSupprimerUnBesoinDuProjetLeRetire(): void
@@ -140,6 +141,6 @@ final class BesoinHandlersTest extends TestCase
     {
         $profils = (new RessourcesEnMemoire())->personne('Léa', 'dev_back', '2027-01-04')->personne('Marc', 'dev_front', '2027-01-04')->personne('Nina', 'qa', '2027-01-04');
 
-        return (new DeclarerBesoinHandler($this->base, $profils, $this->horloge))($commande);
+        return (new DeclarerBesoinHandler($this->base, $profils, $this->horloge, new EcheancesEnMemoire()))($commande);
     }
 }
