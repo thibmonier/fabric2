@@ -105,6 +105,18 @@ final class ConnecteursContext implements Context
         $this->lancer(self::JETON, '', $statut);
     }
 
+    #[When('sur la sonde des connecteurs, je lance la vérification avec Float qui répond :statut et Anthropic qui refuse la facturation en citant la clé')]
+    public function verificationAvecRefusDeFacturation(int $statut): void
+    {
+        $this->lancer(self::JETON, self::CLE, $statut, new TransportFactice(400, '{"type":"error","error":{"type":"billing_error","message":"credit balance is too low ' . self::CLE . '"}}'));
+    }
+
+    #[When('sur la sonde des connecteurs, je lance la vérification avec Float qui répond :statut et Anthropic qui répond une erreur 400 sans rapport')]
+    public function verificationAvecUneAutre400(int $statut): void
+    {
+        $this->lancer(self::JETON, self::CLE, $statut, new TransportFactice(400, '{"type":"error","error":{"type":"invalid_request_error","message":"champ invalide ' . self::CLE . '"}}'));
+    }
+
     #[When('sur la sonde des connecteurs, je lance la vérification sans aucune clé')]
     public function verificationSansCle(): void
     {
@@ -115,6 +127,12 @@ final class ConnecteursContext implements Context
     public function laSortieIndique(string $texte): void
     {
         Verifier::vrai(str_contains($this->sortie, $texte), \sprintf('La sortie contient « %s » : %s', $texte, $this->sortie));
+    }
+
+    #[Then('sur la sonde des connecteurs, la sortie n\'indique pas :texte')]
+    public function laSortieNIndiquePas(string $texte): void
+    {
+        Verifier::vrai(!str_contains($this->sortie, $texte), \sprintf('La sortie ne contient pas « %s » : %s', $texte, $this->sortie));
     }
 
     #[Then('sur la sonde des connecteurs, aucun jeton ni aucune clé n\'apparaît en sortie')]
@@ -129,7 +147,7 @@ final class ConnecteursContext implements Context
         Verifier::egal(0, $this->requetesFloat + $this->requetesAnthropic, 'Appels reçus par les transports simulés.');
     }
 
-    private function lancer(string $jeton, string $cle, int $statutFloat): void
+    private function lancer(string $jeton, string $cle, int $statutFloat, ?TransportFactice $transport = null): void
     {
         $this->requetesFloat = $this->requetesAnthropic = 0;
         $float = new MockHttpClient(function () use ($statutFloat): MockResponse {
@@ -137,7 +155,7 @@ final class ConnecteursContext implements Context
 
             return new MockResponse('{"secret":"' . self::JETON . '"}', ['http_code' => $statutFloat]);
         }, 'https://api.float.test/v3/');
-        $transport = new TransportFactice(200, '{}');
+        $transport ??= new TransportFactice(200, '{}');
         $commande = new VerifierConnecteursCommand([
             new SondeFloat(new ClientGetSeulement($float), $jeton, '' === $jeton ? '' : 'contact@exemple.test'),
             new SondeAnthropic($cle, 'claude-opus-5-6', $transport),
