@@ -120,8 +120,35 @@ final class FinanceApiTest extends WebTestCase
         self::assertStringStartsWith('Masqué', (string) $finance['masque']);
         self::assertSame([null, null, null], [$finance['margeATerminaison'], $finance['margeVendue'], $finance['margePerdueTotale']]);
         self::assertSame([null, null, null, null, null], [$finance['projets'][0]['margeVendue'], $finance['projets'][0]['margeATerminaison'], $finance['projets'][0]['ecartPoints'], $finance['projets'][0]['margePerdue'], $finance['projets'][0]['statut']]);
-        self::assertSame(['10000.00', '12000.00'], [$finance['projets'][0]['produit'], $finance['projets'][0]['facture']]);
+        self::assertSame('12000.00', $finance['projets'][0]['facture']);
         self::assertStringNotContainsString('39.00', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testLeCaProduitEstMasqueALAdministrateurPartoutDansLaReponse(): void
+    {
+        $this->ouvrirSession('admin');
+
+        $finance = $this->finance();
+
+        self::assertSame([null, null, null, null, null], [$finance['caProduit'], $finance['niveauCa'], $finance['cible'], $finance['resteAFacturer'], $finance['avance']]);
+        self::assertSame([null, null, null], [$finance['projets'][0]['produit'], $finance['projets'][0]['resteAFacturer'], $finance['projets'][0]['avance']]);
+        foreach ($finance['mois'] as $mois) {
+            self::assertNull($mois['caProduit']);
+        }
+        self::assertSame('12000.00', $finance['projets'][0]['facture']);
+        // Le CA produit du mois dernier (10 000 €) ne figure nulle part, sous aucune clé.
+        self::assertStringNotContainsString('10000.00', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testLeDirecteurGardeLeCaProduitSaCibleEtLeResteAFacturer(): void
+    {
+        $this->ouvrirSession('dominique-dp');
+
+        $finance = $this->finance();
+
+        self::assertSame(['10000.00', '10000.00', '0.00', '2000.00'], [$finance['caProduit'], $finance['projets'][0]['produit'], $finance['projets'][0]['resteAFacturer'], $finance['projets'][0]['avance']]);
+        self::assertNotNull($finance['cible']);
+        self::assertNotNull($finance['niveauCa']);
     }
 
     public function testCA6LeChefDeProjetEstRefuseEnProblemeRfc9457(): void

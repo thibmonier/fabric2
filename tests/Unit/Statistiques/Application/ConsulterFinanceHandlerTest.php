@@ -135,7 +135,7 @@ final class ConsulterFinanceHandlerTest extends TestCase
         self::assertSame(['Back-office', 'Application terrain', 'Données RH'], array_map(static fn(LigneFinance $l): string => $l->nom, $croissant->lignes));
     }
 
-    public function testCA5LesCoutsMasquesSupprimentToutesLesMargesEtLeurTotalMaisGardentProduitEtFacturation(): void
+    public function testCA5LesCoutsMasquesSupprimentToutesLesMargesEtLeurTotalMaisGardentLaFacturationEtLeCarnet(): void
     {
         $finance = $this->consulter(masquage: new MasquageEnMemoire(Role::Administrateur));
 
@@ -143,19 +143,53 @@ final class ConsulterFinanceHandlerTest extends TestCase
         self::assertSame([null, null, null], [$finance->margeATerminaison, $finance->margeVendue, $finance->margePerdueTotale]);
         foreach ($finance->lignes as $ligne) {
             self::assertSame([null, null, null, null, null], [$ligne->margeVendue, $ligne->margeATerminaison, $ligne->margePerdue, $ligne->ecartPoints, $ligne->ecartEuros]);
-            self::assertNotNull($ligne->produit);
+            self::assertNotNull($ligne->facture);
         }
-        self::assertSame('32500.00', $finance->caProduit?->enTexte());
-        self::assertSame('2500.00', $finance->resteAFacturer?->enTexte());
         self::assertSame('183333.33', $finance->carnet?->enTexte());
     }
 
-    public function testCA5LeTriParMargePerduePasseAuProduitQuandLesCoutsSontMasquesEtAucunOrdreNeDeduitLesMarges(): void
+    public function testLeCaProduitMasqueNeLaisseAucuneTraceAuTitreDeLAdministrateur(): void
     {
         $finance = $this->consulter(masquage: new MasquageEnMemoire(Role::Administrateur));
 
-        self::assertSame(ColonneFinance::Produit, $finance->tri);
-        self::assertSame(['Données RH', 'Application terrain', 'Back-office'], array_map(static fn(LigneFinance $l): string => $l->nom, $finance->lignes));
+        self::assertSame([null, null, null, null, null, null], [$finance->caProduit, $finance->niveauCa, $finance->cibleMin, $finance->cibleMax, $finance->resteAFacturer, $finance->avance]);
+        foreach ($finance->mois as $mois) {
+            self::assertNull($mois->caProduit());
+        }
+        foreach ($finance->lignes as $ligne) {
+            self::assertSame([null, null, null], [$ligne->produit, $ligne->resteAFacturer, $ligne->avance]);
+        }
+    }
+
+    public function testLeCaProduitMasqueLaisseLesMontantsQuiNEnDependentPas(): void
+    {
+        $finance = $this->consulter(masquage: new MasquageEnMemoire(Role::Administrateur));
+
+        self::assertNotNull($finance->aEmettre->total);
+        self::assertNotEmpty($finance->poids->lignes);
+        self::assertNotNull($finance->retard->montant);
+        self::assertSame(array_map(static fn(MoisFinance $m): ?string => $m->facture?->enTexte(), $this->consulter()->mois), array_map(static fn(MoisFinance $m): ?string => $m->facture?->enTexte(), $finance->mois));
+    }
+
+    public function testLeDirecteurVoitToujoursLeCaProduitSaCibleEtLeResteAFacturer(): void
+    {
+        $finance = $this->consulter(masquage: new MasquageEnMemoire(Role::Directeur));
+
+        self::assertSame(['32500.00', '2500.00'], [$finance->caProduit?->enTexte(), $finance->resteAFacturer?->enTexte()]);
+        self::assertNotNull($finance->niveauCa);
+        self::assertNotNull($finance->cibleMin);
+        self::assertNotNull($finance->mois[11]->caProduit());
+    }
+
+    public function testCA5LeTriParMargePerdueOuParProduitPasseAuContratQuandLesCoutsSontMasquesEtAucunOrdreNeDeduitLesMargesNiLeProduit(): void
+    {
+        foreach ([ColonneFinance::MargePerdue, ColonneFinance::Produit] as $colonne) {
+            $finance = $this->consulter(new ConsulterFinance($this->filtres(), $colonne, false), new MasquageEnMemoire(Role::Administrateur));
+
+            self::assertSame(ColonneFinance::Contrat, $finance->tri);
+            self::assertTrue($finance->descendant);
+            self::assertSame(['Application terrain', 'Données RH', 'Back-office'], array_map(static fn(LigneFinance $l): string => $l->nom, $finance->lignes), $colonne->value);
+        }
     }
 
     public function testLeDirecteurVoitLesMargesMemeSiLeFiltreNeLaisseQueDeuxPersonnes(): void

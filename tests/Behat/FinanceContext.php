@@ -185,6 +185,25 @@ final class FinanceContext implements Context
         Verifier::vrai(!str_contains($this->texte('body'), '39,0'), 'Aucun pourcentage de marge déductible.');
     }
 
+    #[Then('sur la finance, le CA produit est masqué')]
+    public function leCaProduitEstMasque(): void
+    {
+        Verifier::vrai(str_contains($this->texte('[data-finance-tuile=ca_produit]'), 'Masquée'), 'La tuile du CA produit est masquée.');
+        Verifier::egal(0, $this->page()->filter('[data-finance-graphique=ca] [data-controller=graphique], [data-finance-projets] [data-label="Produit"]')->count(), 'Ni graphique du CA ni colonne Produit.');
+        Verifier::vrai(!str_contains($this->texte('body'), '10,0 k€'), 'Aucun CA produit déductible.');
+    }
+
+    #[Then('sur la finance, l\'API ne donne aucun CA produit')]
+    public function lApiNeDonneAucunCaProduit(): void
+    {
+        Verifier::egal([null, null], [$this->api['caProduit'] ?? 'absent', $this->api['resteAFacturer'] ?? 'absent'], 'CA produit et reste à facturer de l\'API.');
+        $projets = $this->api['projets'] ?? [];
+        \assert(\is_array($projets));
+        $premier = $projets[0] ?? [];
+        \assert(\is_array($premier));
+        Verifier::egal([null, null, null], [$premier['produit'] ?? 'absent', $premier['resteAFacturer'] ?? 'absent', $premier['avance'] ?? 'absent'], 'Produit du projet dans l\'API.');
+    }
+
     #[Then('sur la finance, l\'API donne :nombre projet dont la marge à terminaison est :marge')]
     public function lApiDonne(int $nombre, string $marge): void
     {
