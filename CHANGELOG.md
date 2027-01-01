@@ -33,6 +33,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 - US-049 : chaque indicateur de la BU est une classe (interface `Indicateur`, registre par balise de service) ; ajouter un indicateur ne touche plus le handler. `ChiffreBuVue`, `MoisChiffres` et `DbalChiffresBuLecture` sont découpés sous les limites de taille. Aucun changement visible : écrans, API et valeurs identiques.
 - US-050 : un seul statut de santé (`Statut`), `StatutCalcule` est supprimé ; les valeurs stockées ne changent pas.
 - US-050 : la pseudonymisation de la synthèse IA lit les collaborateurs par le port partagé `NomsCollaborateurs`, plus aucun SQL direct sur `collaborateur` depuis l'IA du module Projet (test d'architecture).
+- US-048 : la lecture Finance sur 12 mois est environ 4 fois plus rapide (40 ms au lieu de 177 ms sur 100 000 lignes de temps) : les jours facturables sont agrégés par projet dans chaque mois, le temps est agrégé une fois avant la recherche du tarif, et les personnes derrière le coût se comptent par collaborateur. Résultats inchangés.
+- Tests de durée des lectures (groupe `performance`) joués sans couverture par `composer test:perf`, en local et en CI, au budget strict de 200 ms ; la vérification avant push rejoue `composer validate`, `lint:container` et `lint:yaml config --parse-tags` comme la CI.
 
 ### Fixed
 
