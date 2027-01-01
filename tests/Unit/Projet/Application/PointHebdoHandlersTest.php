@@ -138,7 +138,7 @@ final class PointHebdoHandlersTest extends TestCase
 
     private function nouveau(): \App\Projet\Application\PointHebdoNouveau\PointHebdoPreRempli
     {
-        return (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge, new JalonsEnMemoire(), new \App\Tests\Support\Projet\StatutCalculeDepuisChiffres($this->chiffres)))(new PointHebdoNouveau(self::PROJET));
+        return (new PointHebdoNouveauHandler($this->points, $this->chiffres, $this->horloge, new JalonsEnMemoire(), new \App\Tests\Support\Projet\StatutCalculeDepuisChiffres($this->chiffres), new \App\Tests\Support\Projet\RisquesEnMemoire()))(new PointHebdoNouveau(self::PROJET));
     }
 
     private function enregistrer(?string $synthese, ?\DateTimeImmutable $instant = null): \App\Projet\Domain\PointHebdo

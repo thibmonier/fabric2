@@ -15,6 +15,8 @@ final class StaffingEnMemoire implements StaffingLecture
     public array $affectations = [];
     /** @var list<AbsenceSemaine> */
     public array $absences = [];
+    /** @var array<string, \DateTimeImmutable> fin prévue (contractuelle) par projet */
+    public array $finsPrevues = [];
 
     public function affectations(string $projetId, \DateTimeImmutable $debut, \DateTimeImmutable $fin): array
     {
@@ -24,5 +26,10 @@ final class StaffingEnMemoire implements StaffingLecture
     public function absences(array $collaborateurIds, \DateTimeImmutable $debut, \DateTimeImmutable $fin): array
     {
         return array_values(array_filter($this->absences, static fn(AbsenceSemaine $a): bool => \in_array($a->collaborateurId, $collaborateurIds, true) && $a->semaine >= $debut && $a->semaine <= $fin));
+    }
+
+    public function finPrevue(string $projetId): ?\DateTimeImmutable
+    {
+        return $this->finsPrevues[$projetId] ?? null;
     }
 }

@@ -90,3 +90,18 @@ THEN l'accès est refusé (403) ; le directeur les lit
 ## Notes techniques
 
 Se distingue des notes-actions (US-014, `ActionEchue`) : le risque est un objet suivi, au plus trois par projet. Dates et ordre de tri relatifs à l'horloge injectée. Conflit probable sur `PointHebdo` et `JeuFictifFixtures`.
+
+## Réalisation sans écran (sprint 8, lane D)
+
+Livré : table `risque` (migration `Version20270105020000`, réversible), domaine `Risque` (libellé ≤ 200, action ≤ 500, responsable ≤ 100 caractères ; gravité faible, moyenne, élevée ; échéance ; un message par champ via `ChampsInvalides`), cas d'usage `DeclarerRisque`, `ModifierRisque`, `CloreRisque`, `ListerRisques`, droit `PROJET_GERER_RISQUES` (chef de projet du projet ; le directeur lit par `PROJET_VOIR`), API `GET` et `POST /api/v1/projets/{id}/risques`, `POST …/risques/{risqueId}/cloture` (204), champ `risquesEchus` de `GET …/points-hebdo/nouveau`, jeu fictif `RisquesFixtures`. Le bandeau, la carte et le formulaire (TASK UX, FE-WEB, REV) attendent la validation des maquettes par le PO.
+
+Décisions du PO appliquées : un risque = libellé, gravité, une action, un responsable, une échéance ; au plus trois ouverts ; un risque clos ne compte plus.
+
+Décisions de réalisation :
+- Plafond tenu dans une transaction qui verrouille la ligne du projet (`SELECT … FOR UPDATE`) avant de compter les risques ouverts : deux déclarations simultanées s'exécutent l'une après l'autre. Message : « Trois risques majeurs au plus : clos ou modifie l'un d'eux » (422 côté API, champ `risques`).
+- Action échue = risque ouvert dont l'échéance est antérieure au jour (le jour même n'est pas échu) ; comparaison par jour civil, heure de l'horloge injectée. Les risques échus sont rendus du plus ancien au plus récent, avec leurs jours de retard.
+- Un risque d'un autre projet est traité comme inconnu (404) à la modification et à la clôture : pas d'IDOR. Un risque clos ne se modifie plus ; clore un risque déjà clos est sans effet.
+- L'auteur est stocké par code de compte (`cree_par`), jamais en clair. Le responsable de l'action est un texte libre (comme pour les notes-actions).
+- `ModifierRisque` n'a pas de route d'API : l'écran seul le demande (FE-WEB), l'API du sprint se limite à lister, déclarer et clore.
+
+Non vérifié : l'affichage (aucun gabarit touché), le rendu du bandeau en tête du point.
