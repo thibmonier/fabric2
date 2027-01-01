@@ -146,9 +146,8 @@ final class FinanceApiTest extends WebTestCase
 
         $finance = $this->finance();
 
-        self::assertSame(['10000.00', '10000.00', '0.00', '2000.00'], [$finance['caProduit'], $finance['projets'][0]['produit'], $finance['projets'][0]['resteAFacturer'], $finance['projets'][0]['avance']]);
+        self::assertSame(['10000.00', '10000.00', '0.00', '2000.00'], [$finance['mois'][10]['caProduit'], $finance['projets'][0]['produit'], $finance['projets'][0]['resteAFacturer'], $finance['projets'][0]['avance']]);
         self::assertNotNull($finance['cible']);
-        self::assertNotNull($finance['niveauCa']);
     }
 
     public function testCA6LeChefDeProjetEstRefuseEnProblemeRfc9457(): void

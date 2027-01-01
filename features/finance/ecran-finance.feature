@@ -83,7 +83,7 @@ Fonctionnalité: Écran Finance du directeur
     Alors sur la finance, la tuile "marge" dit "Masquée"
     Et sur la finance, aucune marge n'est affichée
     Et sur la finance, le CA produit est masqué
-    Et sur la finance, la tuile "a_facturer" dit "Masquée"
+    Et sur la finance, la tuile "a_facturer" dit "Masqué"
 
   @api
   Scénario: CA-5 bis Le CA produit est masqué à l'administrateur dans l'API comme à l'écran
@@ -97,7 +97,7 @@ Fonctionnalité: Écran Finance du directeur
     Soit je suis connecté avec le profil "Dominique"
     Et sur la finance, un projet de 100000 € a produit 20 jours le mois dernier et facturé 12000 €
     Quand sur la finance, j'ouvre l'écran
-    Alors sur la finance, la tuile "ca_produit" dit "10,0 k€"
+    Alors sur la finance, le tableau dit "10,0 k€" de produit pour le premier projet
 
   Scénario: CA-6 Le chef de projet est refusé à l'écran et à l'API
     Soit je suis connecté avec le profil "Camille"

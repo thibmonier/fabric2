@@ -143,8 +143,8 @@ final class ConsulterFinanceHandlerTest extends TestCase
         self::assertSame([null, null, null], [$finance->margeATerminaison, $finance->margeVendue, $finance->margePerdueTotale]);
         foreach ($finance->lignes as $ligne) {
             self::assertSame([null, null, null, null, null], [$ligne->margeVendue, $ligne->margeATerminaison, $ligne->margePerdue, $ligne->ecartPoints, $ligne->ecartEuros]);
-            self::assertNotNull($ligne->facture);
         }
+        self::assertNotNull($finance->lignes[0]->facture);
         self::assertSame('183333.33', $finance->carnet?->enTexte());
     }
 

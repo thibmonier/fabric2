@@ -38,9 +38,13 @@
         <div class="finance__tuiles">
             {% set vide = vue.estVide %}
             {% set absence = vide ? 'Non disponible' : 'Non calculé' %}
-            <twig:CarteKpi data-finance-tuile="ca_produit" libelle="CA produit" :valeur="vue.tuileKEuros(f.caProduit)" :absence="absence"
-                :variation="f.niveauCa ? f.niveauCa.libelle : null" :etat="f.niveauCa ? vue.etatNiveau : null"
-                :note="f.caProduit ? vue.moisCourant ~ (vue.libelleCible ? ' · ' ~ vue.libelleCible : '') : (vide ? 'Aucun import Everwin' : 'Aucun temps ce mois-ci')" />
+            {% if f.masque %}
+                <twig:CarteKpi data-finance-tuile="ca_produit" libelle="CA produit" absence="Masqué" variation="Droits" etat="neutre" :note="f.masque ~ ' Aucun CA produit n’est affiché ni déduit.'" data-finance-masque />
+            {% else %}
+                <twig:CarteKpi data-finance-tuile="ca_produit" libelle="CA produit" :valeur="vue.tuileKEuros(f.caProduit)" :absence="absence"
+                    :variation="f.niveauCa ? f.niveauCa.libelle : null" :etat="f.niveauCa ? vue.etatNiveau : null"
+                    :note="f.caProduit ? vue.moisCourant ~ (vue.libelleCible ? ' · ' ~ vue.libelleCible : '') : (vide ? 'Aucun import Everwin' : 'Aucun temps ce mois-ci')" />
+            {% endif %}
             {% if f.masque %}
                 <twig:CarteKpi data-finance-tuile="marge" libelle="Marge à terminaison" absence="Masquée" variation="Droits" etat="neutre" :note="f.masque ~ ' Aucune marge n’est affichée ni déduite.'" data-finance-masque />
             {% else %}
@@ -51,8 +55,12 @@
             {% endif %}
             <twig:CarteKpi data-finance-tuile="carnet" libelle="Carnet de commandes" :valeur="vue.tuileKEuros(f.carnet)" :absence="absence"
                 :note="f.joursSignes ? f.joursSignes.enTexte|number_format(0, ',', ' ') ~ ' jours signés' : (vide ? 'Aucun contrat importé' : null)" />
-            <twig:CarteKpi data-finance-tuile="a_facturer" libelle="Produit, reste à facturer" :valeur="vue.tuileKEuros(f.resteAFacturer)" :absence="absence"
-                :note="f.avance and not f.avance.estNul ? 'Et ' ~ vue.kEuros(f.avance) ~ ' facturés d’avance (avance de facturation)' : (vide ? 'Aucune échéance importée' : null)" />
+            {% if f.masque %}
+                <twig:CarteKpi data-finance-tuile="a_facturer" libelle="Produit, reste à facturer" absence="Masqué" variation="Droits" etat="neutre" :note="f.masque ~ ' Aucun CA produit n’est affiché ni déduit.'" data-finance-masque />
+            {% else %}
+                <twig:CarteKpi data-finance-tuile="a_facturer" libelle="Produit, reste à facturer" :valeur="vue.tuileKEuros(f.resteAFacturer)" :absence="absence"
+                    :note="f.avance and not f.avance.estNul ? 'Et ' ~ vue.kEuros(f.avance) ~ ' facturés d’avance (avance de facturation)' : (vide ? 'Aucune échéance importée' : null)" />
+            {% endif %}
             <twig:CarteKpi data-finance-tuile="retard" libelle="En retard de facturation" :valeur="vue.euros(f.retard.montant)" absence="Aucun retard"
                 :variation="f.retard.montant ? 'En retard' : null" :etat="f.retard.montant ? 'critique' : null"
                 :note="f.retard.projet ? f.retard.projet ~ ' · ' ~ f.retard.jours ~ (f.retard.jours > 1 ? ' jours' : ' jour') ~ (f.retard.echeances > 1 ? ' · ' ~ f.retard.echeances ~ ' échéances' : '') : null" />
@@ -64,10 +72,16 @@
             </twig:Carte>
         {% else %}
             <div class="finance__graphiques">
-                <twig:Carte :titre="vue.moisDansLaCible ?? 'CA produit par mois'" :sousTitre="(vue.totalProduit ? vue.totalProduit ~ ' produits sur la période · ' : '') ~ 'en milliers d’euros par mois'" idTitre="titre-finance-ca" data-finance-graphique="ca">
-                    <twig:Graphique type="colonnes" surface="carte" titre="CA produit par mois" unite="k€" enteteCategorie="Mois" :categories="vue.categories" :libelles="vue.libelles" decimales="1" :decimalesEtiquettes="0"
-                        :series="[{nom: 'CA produit', jeton: '--chart-1', valeurs: vue.serieCa}]" :bande="vue.bandeCible" :annotations="vue.reperesCa" />
-                </twig:Carte>
+                {% if f.masque %}
+                    <twig:Carte titre="CA produit par mois" sousTitre="Masqué pour votre profil" idTitre="titre-finance-ca" data-finance-graphique="ca">
+                        <p class="aide" data-finance-motif-ca>{{ f.masque }} Aucun CA produit n’est affiché ni déduit.</p>
+                    </twig:Carte>
+                {% else %}
+                    <twig:Carte :titre="vue.moisDansLaCible ?? 'CA produit par mois'" :sousTitre="(vue.totalProduit ? vue.totalProduit ~ ' produits sur la période · ' : '') ~ 'en milliers d’euros par mois'" idTitre="titre-finance-ca" data-finance-graphique="ca">
+                        <twig:Graphique type="colonnes" surface="carte" titre="CA produit par mois" unite="k€" enteteCategorie="Mois" :categories="vue.categories" :libelles="vue.libelles" decimales="1" :decimalesEtiquettes="0"
+                            :series="[{nom: 'CA produit', jeton: '--chart-1', valeurs: vue.serieCa}]" :bande="vue.bandeCible" :annotations="vue.reperesCa" />
+                    </twig:Carte>
+                {% endif %}
                 <twig:Carte :titre="vue.totalAFacturer ? vue.kEuros(vue.totalAFacturer, 0) ~ ' restent à facturer' : 'Échéancier de facturation'" sousTitre="En milliers d’euros, échéances signées" idTitre="titre-finance-echeancier" data-finance-graphique="echeancier">
                     <twig:Graphique type="colonnes" surface="carte" titre="Échéancier signé" unite="k€" enteteCategorie="Mois" :categories="vue.categories" :libelles="vue.libelles" decimales="1" :decimalesEtiquettes="0"
                         :series="[{nom: 'Facturé', jeton: '--chart-1', valeurs: vue.serieFacture}, {nom: 'À facturer', jeton: '--chart-2', hachure: true, valeurs: vue.serieAFacturer}]" />

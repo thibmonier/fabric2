@@ -1,4 +1,4 @@
-{# Story: US-048 — tableau « Marge et facturation par projet » ; variable : vue. Colonnes de marge absentes quand les coûts sont masqués. #}
+{# Story: US-048 — tableau « Marge et facturation par projet » ; variable : vue. Colonnes de marge, de produit et de reste à facturer absentes quand les coûts sont masqués. #}
 {% set f = vue.finance %}
 {% set filtres = f.filtres %}
 {% set sens = f.descendant ? 'descendant' : 'ascendant' %}
@@ -6,7 +6,7 @@
 {% for colonne in ['nom', 'contrat', 'produit', 'facture', 'marge_perdue'] %}
     {% set liens = liens|merge({(colonne): path('finance', {periode: filtres.periode.value, client: filtres.client, type: filtres.type, tri: colonne, ordre: f.tri.value == colonne ? (f.descendant ? 'asc' : 'desc') : ('nom' == colonne ? 'asc' : 'desc')})}) %}
 {% endfor %}
-{% set sousTitre = 'Triés par ' ~ f.tri.libelle ~ (f.masque ? ' · les marges sont masquées pour votre profil' : (f.margePerdueTotale ? ' · ' ~ vue.kEuros(f.margePerdueTotale) ~ ' perdus au total' : '')) %}
+{% set sousTitre = 'Triés par ' ~ f.tri.libelle ~ (f.masque ? ' · les marges et le CA produit sont masqués pour votre profil' : (f.margePerdueTotale ? ' · ' ~ vue.kEuros(f.margePerdueTotale) ~ ' perdus au total' : '')) %}
 <twig:Carte :titre="f.masque ? 'Facturation par projet' : 'Marge et facturation par projet'" :sousTitre="sousTitre" idTitre="titre-finance-projets">
     {% if f.masque %}<p class="aide" data-finance-motif>{{ f.masque }}</p>{% endif %}
     {% if f.margePerdueTotale %}<p class="sr-only" data-finance-total>{{ vue.kEuros(f.margePerdueTotale) }} de marge perdue au total</p>{% endif %}
@@ -18,10 +18,12 @@
                 <tr>
                     <twig:ColonneTri libelle="Projet" :href="liens.nom" :sens="'nom' == f.tri.value ? sens : null" />
                     <twig:ColonneTri libelle="Contrat" :href="liens.contrat" :sens="'contrat' == f.tri.value ? sens : null" alignement="droite" />
-                    <twig:ColonneTri libelle="Produit" :href="liens.produit" :sens="'produit' == f.tri.value ? sens : null" alignement="droite" />
-                    <twig:ColonneTri libelle="Facturé" :href="liens.facture" :sens="'facture' == f.tri.value ? sens : null" alignement="droite" />
-                    <th scope="col" class="table-donnees__entete--droite">Reste à facturer</th>
                     {% if not f.masque %}
+                        <twig:ColonneTri libelle="Produit" :href="liens.produit" :sens="'produit' == f.tri.value ? sens : null" alignement="droite" />
+                    {% endif %}
+                    <twig:ColonneTri libelle="Facturé" :href="liens.facture" :sens="'facture' == f.tri.value ? sens : null" alignement="droite" />
+                    {% if not f.masque %}
+                        <th scope="col" class="table-donnees__entete--droite">Reste à facturer</th>
                         <th scope="col" class="table-donnees__entete--droite">Marge vendue</th>
                         <twig:ColonneTri libelle="À terminaison" :href="liens.marge_perdue" :sens="'marge_perdue' == f.tri.value ? sens : null" alignement="droite" />
                     {% endif %}
@@ -32,15 +34,17 @@
                     <tr data-finance-projet="{{ l.id }}">
                         <th scope="row"><a href="{{ path('projet_voir', {id: l.id}) }}">{{ l.nom }}</a><br><span class="sous-ligne">{{ l.client }}</span></th>
                         <td class="nombre" data-label="Contrat">{{ vue.kEuros(l.montant) }}</td>
-                        <td class="nombre" data-label="Produit">{{ vue.kEuros(l.produit) ?? 'non calculé' }}</td>
-                        <td class="nombre" data-label="Facturé">{{ vue.kEuros(l.facture) ?? '–' }}</td>
-                        <td class="nombre" data-label="Reste à facturer">
-                            {% if l.resteAFacturer is null %}non calculé
-                            {% elseif l.avance and not l.avance.estNul %}Avance de {{ vue.kEuros(l.avance) }}
-                            {% elseif l.resteAFacturer.estNul %}–
-                            {% else %}{{ vue.kEuros(l.resteAFacturer) }}{% endif %}
-                        </td>
                         {% if not f.masque %}
+                            <td class="nombre" data-label="Produit">{{ vue.kEuros(l.produit) ?? 'non calculé' }}</td>
+                        {% endif %}
+                        <td class="nombre" data-label="Facturé">{{ vue.kEuros(l.facture) ?? '–' }}</td>
+                        {% if not f.masque %}
+                            <td class="nombre" data-label="Reste à facturer">
+                                {% if l.resteAFacturer is null %}non calculé
+                                {% elseif l.avance and not l.avance.estNul %}Avance de {{ vue.kEuros(l.avance) }}
+                                {% elseif l.resteAFacturer.estNul %}–
+                                {% else %}{{ vue.kEuros(l.resteAFacturer) }}{% endif %}
+                            </td>
                             <td class="nombre" data-label="Marge vendue">{{ vue.pourcentage(l.margeVendue) ?? 'non calculée' }}</td>
                             <td class="nombre" data-label="À terminaison">
                                 {% if l.margeATerminaison is null %}non calculée

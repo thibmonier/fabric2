@@ -23,6 +23,7 @@ use App\Statistiques\Domain\Quantite;
  * Écran Finance du directeur : CA produit du mois face à sa cible, marge à terminaison et vendue, carnet, reste à facturer et facturation d'avance, retard de facturation,
  * CA produit et échéancier (facturé, à facturer) de chaque mois de la période, le tableau par projet trié par marge perdue, les factures à émettre (cinq premières échéances non facturées par date,
  * nombre et total de toutes) et le poids des clients (cinq premiers par part du montant des contrats actifs). Ces deux blocs sont des montants de vente : ils ne sont pas masqués avec les coûts.
+ * Coûts masqués : le CA produit l'est aussi (`caProduit`, `niveauCa`, `cible`, `resteAFacturer`, `avance`, `mois[].caProduit`, `projets[].produit|resteAFacturer|avance`), nuls avec le motif `masque`.
  * Mêmes handler et droit (BuVoter : directeur et administrateur) que l'écran. Coûts masqués : `masque` donne le motif et les marges, écarts et marges perdues sont nuls partout.
  * Une valeur sans donnée est nulle, jamais un zéro inventé. Montants en euros, marges en pourcentage, deux décimales.
  */

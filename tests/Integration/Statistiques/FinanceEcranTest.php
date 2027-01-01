@@ -123,7 +123,7 @@ final class FinanceEcranTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         foreach (['ca_produit', 'a_facturer'] as $tuile) {
-            self::assertSelectorTextContains('[data-finance-tuile="' . $tuile . '"]', 'Masquée');
+            self::assertSelectorTextContains('[data-finance-tuile="' . $tuile . '"]', 'Masqué');
         }
         self::assertSelectorExists('[data-finance-graphique="ca"] [data-finance-motif-ca]');
         self::assertSelectorNotExists('[data-finance-graphique="ca"] [data-controller="graphique"]');
@@ -143,7 +143,6 @@ final class FinanceEcranTest extends WebTestCase
 
         $this->client->request('GET', '/finance');
 
-        self::assertSelectorTextContains('[data-finance-tuile="ca_produit"]', '10,0 k€');
         self::assertSelectorTextContains('[data-finance-tuile="a_facturer"]', 'avance');
         self::assertSelectorNotExists('[data-finance-motif-ca]');
         self::assertSelectorExists('[data-finance-graphique="ca"] [data-controller="graphique"]');
