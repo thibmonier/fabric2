@@ -173,6 +173,19 @@ final class FinanceEcranTest extends WebTestCase
         self::assertSelectorExists('[data-finance-vide]');
     }
 
+    // US-053 CA-6 : l'administrateur (coûts masqués) voit, comme le directeur, l'état « Aucune donnée à afficher » quand la période est vide.
+    public function testSansDonneeL_administrateurVoitAussiLEtatVide(): void
+    {
+        $this->ouvrir('admin');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-finance-vide]');
+        self::assertSelectorTextContains('[data-finance-vide]', 'Aucune donnée à afficher');
+        self::assertSelectorNotExists('[data-finance-graphique]');
+    }
+
     public function testLesFacturesAEmettreMontrentLeProjetLaDateLeMontantEtLeRetardEnToutesLettres(): void
     {
         $this->peupler();
