@@ -90,8 +90,9 @@ final class JeuFictifFixturesTest extends KernelTestCase
         self::assertGreaterThan(0, \count($ressources->actions));
     }
 
-    // US-061 : la carte « Staffing prévu et reste à faire » a un projet couvert, un insuffisamment couvert et un sans reste à faire à montrer.
-    public function testLeJeuFictifDonneLesTroisEtatsDeLaConfrontationDuStaffing(): void
+    // US-061 : la carte « Staffing prévu et reste à faire » a un projet couvert et un insuffisamment couvert à montrer. Le troisième état (reste à faire non saisi)
+    // n'est pas dans le jeu : les douze projets ont un reste à faire (JeuDemoRealisteTest) et en retirer un changerait l'atterrissage et les montants d'accueil.
+    public function testLeJeuFictifDonneUnProjetCouvertEtUnProjetInsuffisammentCouvert(): void
     {
         $this->charger();
         $connexion = self::getContainer()->get(Connection::class);
@@ -107,7 +108,7 @@ final class JeuFictifFixturesTest extends KernelTestCase
             };
         }
 
-        foreach (['couvert', 'insuffisant', 'sans_reste_a_faire'] as $attendu) {
+        foreach (['couvert', 'insuffisant'] as $attendu) {
             self::assertContains($attendu, $etats, $attendu);
         }
     }
