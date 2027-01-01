@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-009
+// Story: US-009, US-054
 
 namespace App\Projet\Domain;
 
@@ -17,5 +17,11 @@ enum NiveauAlerte: string
             self::Orange => 'À surveiller',
             self::Rouge => 'Critique',
         };
+    }
+
+    /** Vrai si ce niveau est strictement plus grave que l'autre (orange < rouge). */
+    public function depasse(self $autre): bool
+    {
+        return self::Rouge === $this && self::Orange === $autre;
     }
 }

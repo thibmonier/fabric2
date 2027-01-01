@@ -2,15 +2,17 @@
 
 declare(strict_types=1);
 
-// Story: US-009, US-016
+// Story: US-009, US-016, US-054
 
 namespace App\Projet\Infrastructure\Doctrine;
 
+use App\Projet\Domain\AccuseAlerte;
 use App\Projet\Domain\Alerte;
 use App\Projet\Domain\AlerteRepository;
 use App\Projet\Domain\AlerteVue;
 use App\Projet\Domain\FiltreAlertes;
 use App\Projet\Domain\NiveauAlerte;
+use App\Projet\Domain\ReportAlerte;
 use App\Shared\Domain\PerimetreProjets;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Query\QueryBuilder;
@@ -32,7 +34,7 @@ final readonly class DbalAlerteRepository implements AlerteRepository
             return [];
         }
         $lignes = $this->connexion->fetchAllAssociative(
-            'SELECT id, projet_id, echeance_id, regle, niveau, ouverte_le, valeur, seuil, unite, detail FROM alerte WHERE projet_id = :projet AND close_le IS NULL ORDER BY ouverte_le, id',
+            'SELECT id, projet_id, echeance_id, regle, niveau, ouverte_le, valeur, seuil, unite, detail, accusee_par, accusee_le, reportee_jusqu_au, niveau_au_report, report_leve_le FROM alerte WHERE projet_id = :projet AND close_le IS NULL ORDER BY ouverte_le, id',
             ['projet' => $projetId],
         );
 
@@ -47,6 +49,8 @@ final readonly class DbalAlerteRepository implements AlerteRepository
             self::texteOuNul($l['seuil']),
             self::texteOuNul($l['unite']),
             self::texteOuNul($l['detail']),
+            self::accuse($l),
+            self::report($l),
         ), $lignes);
     }
 
@@ -74,6 +78,26 @@ final readonly class DbalAlerteRepository implements AlerteRepository
     public function actualiser(string $id, NiveauAlerte $niveau, ?string $valeur, ?string $seuil, ?string $detail): void
     {
         $this->connexion->update('alerte', ['niveau' => $niveau->value, 'valeur' => $valeur, 'seuil' => $seuil, 'detail' => $detail], ['id' => $id]);
+    }
+
+    public function accuser(string $id, string $par, \DateTimeImmutable $le): void
+    {
+        $this->connexion->executeStatement('UPDATE alerte SET accusee_par = :par, accusee_le = :le WHERE id = :id AND accusee_par IS NULL', ['par' => $par, 'le' => $le->format(self::FORMAT_DATE), 'id' => $id]);
+    }
+
+    public function reporter(string $id, ReportAlerte $report): void
+    {
+        $this->connexion->update('alerte', ['reportee_jusqu_au' => $report->jusquAu->format('Y-m-d'), 'niveau_au_report' => $report->niveauAuReport->value, 'report_leve_le' => null], ['id' => $id]);
+    }
+
+    public function leverReport(string $id): void
+    {
+        $this->connexion->update('alerte', ['reportee_jusqu_au' => null, 'niveau_au_report' => null, 'report_leve_le' => null], ['id' => $id]);
+    }
+
+    public function leverReportParAggravation(string $id, \DateTimeImmutable $le): void
+    {
+        $this->connexion->update('alerte', ['report_leve_le' => $le->format(self::FORMAT_DATE)], ['id' => $id]);
     }
 
     public function clore(string $id, \DateTimeImmutable $le): void
@@ -120,7 +144,7 @@ final readonly class DbalAlerteRepository implements AlerteRepository
     private function base(): QueryBuilder
     {
         return $this->connexion->createQueryBuilder()
-            ->select('a.id', 'a.projet_id', 'p.nom AS projet_nom', 'c.nom AS client', 'p.chef_projet_code', 'a.regle', 'a.niveau', 'a.valeur', 'a.seuil', 'a.unite', 'a.detail', 'a.ouverte_le', 'a.close_le')
+            ->select('a.id', 'a.projet_id', 'p.nom AS projet_nom', 'c.nom AS client', 'p.chef_projet_code', 'a.regle', 'a.niveau', 'a.valeur', 'a.seuil', 'a.unite', 'a.detail', 'a.ouverte_le', 'a.close_le', 'a.accusee_par', 'a.accusee_le', 'a.reportee_jusqu_au', 'a.niveau_au_report', 'a.report_leve_le')
             ->from('alerte', 'a')
             ->innerJoin('a', 'projet', 'p', 'p.id = a.projet_id')
             ->innerJoin('p', 'client', 'c', 'c.id = p.client_id');
@@ -161,6 +185,28 @@ final readonly class DbalAlerteRepository implements AlerteRepository
             self::texteOuNul($l['detail']),
             new \DateTimeImmutable(self::texte($l['ouverte_le'])),
             null === $l['close_le'] ? null : new \DateTimeImmutable(self::texte($l['close_le'])),
+            self::accuse($l),
+            self::report($l),
+        );
+    }
+
+    /** @param array<string, mixed> $l */
+    private static function accuse(array $l): ?AccuseAlerte
+    {
+        return null === $l['accusee_par'] ? null : new AccuseAlerte(self::texte($l['accusee_par']), new \DateTimeImmutable(self::texte($l['accusee_le'])));
+    }
+
+    /** @param array<string, mixed> $l */
+    private static function report(array $l): ?ReportAlerte
+    {
+        if (null === $l['reportee_jusqu_au']) {
+            return null;
+        }
+
+        return new ReportAlerte(
+            new \DateTimeImmutable(self::texte($l['reportee_jusqu_au']), new \DateTimeZone('Europe/Paris')),
+            NiveauAlerte::from(self::texte($l['niveau_au_report'])),
+            null === $l['report_leve_le'] ? null : new \DateTimeImmutable(self::texte($l['report_leve_le'])),
         );
     }
 
