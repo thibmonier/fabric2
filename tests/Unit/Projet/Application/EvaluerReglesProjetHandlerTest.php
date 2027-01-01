@@ -107,6 +107,48 @@ final class EvaluerReglesProjetHandlerTest extends TestCase
         self::assertSame('12.50', $this->base->alertes[$id]->valeur);
     }
 
+    public function testUneAggravationLeveLeReportEtLaisseLAlerteOuverte(): void
+    {
+        $this->chiffres->chiffres = new ChiffresImportes('96.00', '12.00', '339.20', '320.00');
+        $this->recalculer();
+        $id = (string) array_key_first($this->base->alertes);
+        $this->base->alertes[$id] = $this->base->alertes[$id]->reporter(new \DateTimeImmutable('2027-01-29'), $this->horloge->maintenant());
+
+        $this->chiffres->chiffres = new ChiffresImportes('96.00', '12.00', '360.00', '320.00');
+        $this->recalculer();
+
+        $alerte = $this->base->alertes[$id];
+        self::assertSame(NiveauAlerte::Rouge, $alerte->niveau);
+        self::assertEquals($this->horloge->maintenant(), $alerte->report?->leveLe);
+        self::assertFalse($alerte->reportActifA($this->horloge->maintenant()));
+    }
+
+    public function testUnRecalculSansAggravationGardeLeReport(): void
+    {
+        $this->chiffres->chiffres = new ChiffresImportes('96.00', '12.00', '339.20', '320.00');
+        $this->recalculer();
+        $id = (string) array_key_first($this->base->alertes);
+        $this->base->alertes[$id] = $this->base->alertes[$id]->reporter(new \DateTimeImmutable('2027-01-29'), $this->horloge->maintenant());
+
+        $this->recalculer();
+
+        self::assertNull($this->base->alertes[$id]->report?->leveLe);
+        self::assertTrue($this->base->alertes[$id]->reportActifA($this->horloge->maintenant()));
+    }
+
+    public function testUneAlerteAccuseeResteAccuseeApresUnRecalcul(): void
+    {
+        $this->chiffres->chiffres = new ChiffresImportes('96.00', '12.00', '339.20', '320.00');
+        $this->recalculer();
+        $id = (string) array_key_first($this->base->alertes);
+        $this->base->alertes[$id] = $this->base->alertes[$id]->accuser('camille-cp', $this->horloge->maintenant());
+
+        $this->chiffres->chiffres = new ChiffresImportes('96.00', '12.00', '360.00', '320.00');
+        $this->recalculer();
+
+        self::assertSame('camille-cp', $this->base->alertes[$id]->accuse?->par);
+    }
+
     public function testUneAlerteSeFermeQuandLaCauseDisparait(): void
     {
         $this->chiffres->chiffres = new ChiffresImportes('96.00', '12.00', '339.20', '320.00');

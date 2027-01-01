@@ -31,7 +31,7 @@ appel réel en test ni en démo, et sans clé dans le dépôt.
 - Paquets ajoutés : `anthropic-ai/sdk`, `symfony/scheduler`, `nyholm/psr7` (déclarés), `symfony/http-client` (déclaré) ;
   transitifs : `php-http/discovery`, `psr/http-client`, `psr/http-message`, `psr/http-factory`, `open-telemetry/api`,
   `open-telemetry/context`, `standard-webhooks/standard-webhooks`.
-- Le Scheduler exige un worker `messenger:consume scheduler_default` en exploitation.
+- Le Scheduler exige un worker `messenger:consume scheduler_default` en exploitation. Depuis l'ADR-013, le planning `default` regroupe l'import Float (06:00) et le contrôle horaire des alertes.
 - Surface de chaîne d'approvisionnement accrue (SDK et ses dépendances) : `composer audit` fait partie de la CI.
 
 ## Synthèse IA (US-025) : fournisseur, données envoyées et garde-fous

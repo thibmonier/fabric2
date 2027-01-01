@@ -34,6 +34,12 @@ final readonly class PerimetreProjets
         return $this->tous || $this->chefProjetCode === $chefProjetCode;
     }
 
+    /** Tous les projets : le directeur. */
+    public function estTous(): bool
+    {
+        return $this->tous;
+    }
+
     public function estVide(): bool
     {
         return !$this->tous && null === $this->chefProjetCode;

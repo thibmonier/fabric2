@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-016
+// Story: US-016, US-054
 
 namespace App\Projet\Application\EvaluerRegles;
 
@@ -57,6 +57,8 @@ final readonly class EvaluerReglesProjetHandler
                 $this->alertes->ouvrir(new Alerte($this->alertes->identifiantSuivant(), $projetId, null, $resultat->regle, $resultat->niveau, $maintenant, $resultat->valeur, $resultat->seuil, $resultat->unite, $resultat->detail));
             } elseif ([$existante->niveau, $existante->valeur, $existante->seuil, $existante->detail] !== [$resultat->niveau, $resultat->valeur, $resultat->seuil, $resultat->detail]) {
                 $this->alertes->actualiser($existante->id, $resultat->niveau, $resultat->valeur, $resultat->seuil, $resultat->detail);
+                // Aggravation : le report est levé, l'alerte reparaît (ADR-013).
+                $existante->reportAAggraver($resultat->niveau) && $this->alertes->leverReportParAggravation($existante->id, $maintenant);
             }
         }
         // Cause disparue : l'alerte se ferme seule, avec sa date.

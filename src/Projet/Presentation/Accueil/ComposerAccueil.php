@@ -2,14 +2,16 @@
 
 declare(strict_types=1);
 
-// Story: US-017, US-018, US-019, US-039
+// Story: US-017, US-018, US-019, US-039, US-055
 
 namespace App\Projet\Presentation\Accueil;
 
+use App\Projet\Application\Accueil\ProchainesEcheancesHandler;
 use App\Projet\Application\Accueil\SyntheseProjetsHandler;
 use App\Projet\Application\ActionsSemaine\ActionsDeLaSemaineHandler;
 use App\Projet\Application\Alertes\AlertesPrioritairesHandler;
 use App\Projet\Application\Arbitrage\ArbitragesOuvertsHandler;
+use App\Projet\Application\ControlerAlertes\DernierControleAlertesHandler;
 use App\Projet\Application\DecisionsAPrendre\DecisionsAPrendreHandler;
 use App\Projet\Application\FacturationEnRetard\FacturationEnRetardHandler;
 use App\Projet\Application\MargePerdue\MargePerdueHandler;
@@ -41,6 +43,8 @@ final readonly class ComposerAccueil
         private FactureSurContratHandler $facture,
         private TempsSaisisSemaineHandler $tempsSaisis,
         private MargePerdueHandler $margePerdue,
+        private ProchainesEcheancesHandler $echeances,
+        private DernierControleAlertesHandler $dernierControle,
     ) {}
 
     /** @throws AccessDeniedException */
@@ -50,8 +54,10 @@ final readonly class ComposerAccueil
         $directeur = $this->droit->peutVoirDecisions();
         $synthese = ($this->synthese)();
         $alertes = ($this->alertes)();
+        $projets = array_map(static fn($l): ProjetConsomme => $l->projet, $synthese->projets);
+        $echeances = ($this->echeances)($projets, $directeur);
+        $controle = ($this->dernierControle)();
         if (!$directeur) {
-            $projets = array_map(static fn($l): ProjetConsomme => $l->projet, $synthese->projets);
 
             return new AccueilCompose(
                 $synthese,
@@ -60,6 +66,8 @@ final readonly class ComposerAccueil
                 ($this->actions)($projets),
                 facture: ($this->facture)(array_column(array_map(static fn($l): array => [$l->projet->id, $l->indicateurs->venduEuros], $synthese->projets), 1, 0)),
                 tempsSaisis: ($this->tempsSaisis)($projets),
+                prochainesEcheances: $echeances,
+                dernierControle: $controle,
             );
         }
         $arbitrages = ($this->arbitrages)();
@@ -74,6 +82,8 @@ final readonly class ComposerAccueil
             ($this->facturationEnRetard)(),
             $this->autorisations->isGranted('ACTIVITE_VOIR') ? ($this->activite)() : null,
             margePerdue: ($this->margePerdue)($synthese->projets),
+            prochainesEcheances: $echeances,
+            dernierControle: $controle,
         );
     }
 }

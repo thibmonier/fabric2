@@ -29,6 +29,13 @@
 - Les maquettes n'ont ni bouton « Accuser réception » ni « Reporter » : produits en TASK UX, à valider par le PO.
 - Réponse par défaut : un report dure au plus 30 jours ; l'alerte revient à la date dite, ou dès que son niveau dépasse celui du jour du report. Une alerte accusée reste visible, marquée « Accusée par … le … », et ne change pas le compte de l'en-tête (à confirmer).
 
+## Décisions du PO appliquées (partie sans écran, ADR-013)
+
+- Report de 1 à 30 jours (date strictement future) ; l'alerte revient à la date dite, ou dès que son niveau dépasse celui du jour du report (`report_leve_le` garde la trace pour « Aggravée depuis le report »).
+- Une alerte accusée reste visible et comptée ; elle passe après les non accusées de même gravité. Le directeur voit tout, reportées comprises. Levée à la demande : `DELETE /alertes/{id}/report`.
+- Droit `ALERTE_TRAITER` : le chef de projet responsable seulement (403 sinon, y compris pour le directeur). Route d'accusé : `POST /api/v1/alertes/{id}/accuse-reception` (sans accent).
+- Livré sans écran : boutons, formulaire, onglet « Reportées » et mentions attendent la validation des maquettes (TASK UX).
+
 ## Critères d'Acceptation
 
 ### CA-1 (nominal) : Accuser réception
