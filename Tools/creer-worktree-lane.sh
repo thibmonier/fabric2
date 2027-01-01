@@ -3,7 +3,9 @@
 # Usage : Tools/creer-worktree-lane.sh <lane> <branche-du-sprint> [chemin] [plage-migrations]
 # Refuse la lane si le HEAD du worktree ne descend pas de la branche du sprint (sinon le worker devrait faire
 # un fast-forward à la main, cause d'incident au sprint 3) ; le worktree fautif est supprimé.
-# Variable de test : CREER_WORKTREE_BASE (référence utilisée à la place de la branche du sprint pour créer le worktree).
+# Enregistre la base de la lane (sha de la tête du sprint) dans var/lanes.log (TASK-377) : Tools/fusionner-lane.sh refuse
+# ensuite toute lane qui ne descend pas de cette base. Format : horodatage<TAB>branche<TAB>sprint<TAB>sha de la base.
+# Variables de test : LANES_JOURNAL (journal des lanes), CREER_WORKTREE_BASE (référence utilisée à la place de la branche du sprint pour créer le worktree).
 set -euo pipefail
 
 [ "$#" -ge 2 ] || { echo "Usage : $0 <lane> <branche-du-sprint> [chemin]" >&2; exit 2; }
@@ -25,6 +27,10 @@ if ! git -C "$chemin" merge-base --is-ancestor "origin/${sprint}" HEAD; then
     echo "ECHEC : le worktree ne descend pas de origin/${sprint}, lane refusée." >&2
     exit 1
 fi
+
+journal="${LANES_JOURNAL:-$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/var/lanes.log}"
+mkdir -p "$(dirname "$journal")"
+printf '%s\tlane/%s\t%s\t%s\n' "$(date +%Y-%m-%dT%H:%M:%S%z)" "$lane" "$sprint" "$(git -C "$chemin" rev-parse HEAD)" >> "$journal"
 
 echo "OK : worktree ${chemin} (branche lane/${lane}) sur $(git -C "$chemin" rev-parse --short HEAD)."
 if [ -n "$plage" ]; then
