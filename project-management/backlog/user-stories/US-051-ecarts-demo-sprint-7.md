@@ -1,0 +1,91 @@
+# US-051: Corriger les écarts de la démonstration du sprint 7
+
+## Métadonnées
+- **ID**: US-051
+- **EPIC**: EPIC-005
+- **Sprint**: sprint-8-alertes_dashboards
+- **Statut**: suivi dans .bmad/sprint-status.yaml
+- **Points**: 3
+- **Priorité (MoSCoW)**: Must
+- **Persona**: P-002
+- **Créé le**: 2027-01-01
+- **Mis à jour**: 2027-01-01
+
+## Traçabilité
+- **Implements**: FR-018, FR-017, FR-013
+- **Dépend de**: US-044, US-046, US-048
+- **Bloque**: -
+- **Maquette de référence**: `chiffres-bu*.html`, `dashboard-staffing*.html`, `liste-projets*.html`, `dashboard-finance*.html`, `design/maquettes/`
+- **Spec Technique**: ADR-007 (front Symfony UX) ; design/theme.css
+
+## User Story
+
+**En tant que** directeur de La Fabrique,
+**je veux** que les chiffres de la BU, du staffing, des projets et de la finance se lisent sans incohérence ni texte trompeur,
+**afin** de faire confiance à ce que je lis le 1er du mois, dans « À traiter » et dans la liste des projets.
+
+## Écarts admis avec la maquette
+
+- Aucune maquette à produire : l'écart est entre l'application et des maquettes déjà validées.
+- Le 1er du mois, la maquette des chiffres de la BU ne dit pas quel mois afficher faute de temps saisi : réponse par défaut, le dernier mois qui a des temps, avec le mois nommé (à confirmer).
+
+## Critères d'Acceptation
+
+### CA-1 (nominal) : Chiffres de la BU le 1er du mois
+```gherkin
+GIVEN le 1er janvier et aucun temps saisi en janvier
+WHEN l'accueil du directeur s'affiche
+THEN les tuiles montrent les chiffres de décembre avec la mention « Chiffres de décembre : aucun temps saisi en janvier », jamais « Non disponible » partout
+```
+
+### CA-2 (nominal) : « À traiter » cohérent avec les profils
+```gherkin
+GIVEN un profil annoncé « +15,50 j libres » sur S1 à S4 dans le tableau des profils
+WHEN l'écran « Staffing et ressources » s'affiche
+THEN « À traiter » ne dit pas qu'aucun profil n'est libre sur la même fenêtre, et chacun des deux blocs nomme sa fenêtre de semaines
+```
+
+### CA-3 (nominal) : Jours entiers dans la liste des projets
+```gherkin
+GIVEN un projet dont l'atterrissage est 37,99 j et la dérive 99,99 j
+WHEN la liste des projets s'affiche
+THEN le reste, l'atterrissage et la dérive sont lus « 38 j » et « 100 j », comme sur l'accueil
+```
+
+### CA-4 (nominal) : Poids des clients à l'échelle de 100 %
+```gherkin
+GIVEN quatre clients dont le premier pèse 42 % de l'activité
+WHEN « Poids des clients » s'affiche
+THEN la barre du premier occupe 42 % de la largeur et la somme des barres ne dépasse pas 100 %
+```
+
+### CA-5 (alternatif) : Texte de masquage limité aux coûts
+```gherkin
+GIVEN les coûts masqués pour l'administrateur
+WHEN l'écran Finance s'affiche
+THEN « les coûts sont réservés au directeur » n'apparaît que sous les colonnes et tuiles de coût ou de marge, jamais sous le CA produit
+```
+
+### CA-6 (alternatif) : Entrée « Staffing » sans projet consulté
+```gherkin
+GIVEN un chef de projet qui n'a consulté aucun projet
+WHEN il clique sur « Staffing » dans le menu latéral
+THEN il arrive sur le staffing de son premier projet, jamais sur la liste des projets
+```
+
+## Critères par couche
+
+| Couche | Critère |
+|--------|---------|
+| UI (Twig / Live Components) | Gabarits des chiffres de la BU, de `/staffing`, de la liste des projets et de Finance, entrée du menu |
+| API (API Platform) | Aucun changement de contrat, sauf le mois affiché des chiffres de la BU (`mois`, `repli`) ajouté à `GET /api/v1/bu/chiffres` |
+
+## Contraintes communes
+
+- CSP `style-src 'self'` : aucun `style=`, classes CSS sur les seuls tokens de `assets/styles/theme.css`.
+- Données absentes : état vide explicite, jamais de chiffre inventé.
+- Les attributs `data-*` utilisés par les tests sont conservés.
+
+## Notes techniques
+
+Les six écarts de `sprint-7-staffing_finance/sprint-review.md` (Démonstration). Aucun changement de schéma.
