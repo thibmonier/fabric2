@@ -73,6 +73,13 @@ Réponses aux questions ouvertes (validées par le PO) :
 10. **Masquage** : la marge est masquée comme ailleurs (`MasquageCouts`) et le CA produit est masqué pour l'administrateur (décision du PO du 01/01/2027, appliquée au sprint 7).
 11. **Optimisations** (CI, image Alpine, Playwright) : examinées en pré-clôture, aucune tâche de livraison dédiée.
 
+## Décisions du PO sur les maquettes (validation du 01/01/2027)
+
+- Les 74 artboards de la section « Sprint 8 » du canvas sont validés tels quels (copies dans `design/maquettes/`).
+- La section « Dashboards » du menu est visible pour le directeur **et l'administrateur** ; le chef de projet garde la seule liste « Projets ».
+- Jeu fictif de l'US-061 : l'état « reste à faire non saisi » est couvert par les tests seulement, sans 13e projet (TASK-468 close ainsi).
+- US-054 : une alerte qui s'aggrave après son report revient et garde la mention « Aggravée depuis le report » ; une rétrogradation ne réactive pas le report.
+
 ## Maquettes à produire
 
 | Écran | Manquant | Tâche | Heures |
