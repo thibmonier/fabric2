@@ -3787,7 +3787,7 @@
             },
             "ChiffresBu": {
                 "type": "object",
-                "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\n`sousLigne` (facturation du mois, intercontrat) donne la phrase affich\u00e9e sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (factur\u00e9 \u00f7 pr\u00e9vu), ou `personnesSansMission` ;\nnulle quand la donn\u00e9e manque (aucune \u00e9ch\u00e9ance pr\u00e9vue : texte \u00ab Aucune \u00e9ch\u00e9ance pr\u00e9vue \u00bb et mesures nulles). Jamais un z\u00e9ro invent\u00e9.\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales.",
+                "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\n`sousLigne` (facturation du mois, intercontrat) donne la phrase affich\u00e9e sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (factur\u00e9 \u00f7 pr\u00e9vu), ou `personnesSansMission` ;\nnulle quand la donn\u00e9e manque (aucune \u00e9ch\u00e9ance pr\u00e9vue : texte \u00ab Aucune \u00e9ch\u00e9ance pr\u00e9vue \u00bb et mesures nulles). Jamais un z\u00e9ro invent\u00e9.\n`repli` (AAAA-MM) n'est renseign\u00e9 que sans param\u00e8tre `mois`, quand le mois courant n'a encore aucun temps saisi : `mois` donne alors le dernier mois qui en a, et `repli` le mois courant sans temps.\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales.",
                 "properties": {
                     "id": {
                         "type": "string"
@@ -3810,6 +3810,12 @@
                     "chiffres": {
                         "type": "array",
                         "items": {}
+                    },
+                    "repli": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -3842,11 +3848,17 @@
                             "chiffres": {
                                 "type": "array",
                                 "items": {}
+                            },
+                            "repli": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             }
                         }
                     }
                 ],
-                "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\n`sousLigne` (facturation du mois, intercontrat) donne la phrase affich\u00e9e sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (factur\u00e9 \u00f7 pr\u00e9vu), ou `personnesSansMission` ;\nnulle quand la donn\u00e9e manque (aucune \u00e9ch\u00e9ance pr\u00e9vue : texte \u00ab Aucune \u00e9ch\u00e9ance pr\u00e9vue \u00bb et mesures nulles). Jamais un z\u00e9ro invent\u00e9.\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales."
+                "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\n`sousLigne` (facturation du mois, intercontrat) donne la phrase affich\u00e9e sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (factur\u00e9 \u00f7 pr\u00e9vu), ou `personnesSansMission` ;\nnulle quand la donn\u00e9e manque (aucune \u00e9ch\u00e9ance pr\u00e9vue : texte \u00ab Aucune \u00e9ch\u00e9ance pr\u00e9vue \u00bb et mesures nulles). Jamais un z\u00e9ro invent\u00e9.\n`repli` (AAAA-MM) n'est renseign\u00e9 que sans param\u00e8tre `mois`, quand le mois courant n'a encore aucun temps saisi : `mois` donne alors le dernier mois qui en a, et `repli` le mois courant sans temps.\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales."
             },
             "ConstraintViolation": {
                 "type": "object",
@@ -5807,7 +5819,7 @@
         },
         {
             "name": "ChiffresBu",
-            "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\n`sousLigne` (facturation du mois, intercontrat) donne la phrase affich\u00e9e sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (factur\u00e9 \u00f7 pr\u00e9vu), ou `personnesSansMission` ;\nnulle quand la donn\u00e9e manque (aucune \u00e9ch\u00e9ance pr\u00e9vue : texte \u00ab Aucune \u00e9ch\u00e9ance pr\u00e9vue \u00bb et mesures nulles). Jamais un z\u00e9ro invent\u00e9.\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales."
+            "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\n`sousLigne` (facturation du mois, intercontrat) donne la phrase affich\u00e9e sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (factur\u00e9 \u00f7 pr\u00e9vu), ou `personnesSansMission` ;\nnulle quand la donn\u00e9e manque (aucune \u00e9ch\u00e9ance pr\u00e9vue : texte \u00ab Aucune \u00e9ch\u00e9ance pr\u00e9vue \u00bb et mesures nulles). Jamais un z\u00e9ro invent\u00e9.\n`repli` (AAAA-MM) n'est renseign\u00e9 que sans param\u00e8tre `mois`, quand le mois courant n'a encore aucun temps saisi : `mois` donne alors le dernier mois qui en a, et `repli` le mois courant sans temps.\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales."
         },
         {
             "name": "Finance",

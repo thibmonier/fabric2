@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-020
+// Story: US-020, US-051
 
 namespace App\Statistiques\Presentation\Web;
 
@@ -49,6 +49,19 @@ final class BlocChiffresBu
     public function sousTitre(): string
     {
         return ucfirst($this->tuiles()[0]->tendance->moisCourant()) . ($this->aDate() ? ', à date au ' . $this->donnees()->fin->format('d/m') : '') . ' · huit chiffres, avec leur cible quand elle existe';
+    }
+
+    /** « Chiffres de décembre : aucun temps saisi en janvier » ; vide quand le mois courant a ses temps. */
+    public function repli(): ?string
+    {
+        $repli = $this->donnees()->repli;
+
+        return null === $repli ? null : \sprintf('Chiffres de %s : aucun temps saisi en %s', self::nomDuMois($this->donnees()->mois), self::nomDuMois($repli));
+    }
+
+    private static function nomDuMois(string $cle): string
+    {
+        return ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][(int) substr($cle, 5, 2) - 1];
     }
 
     public function periode(): string

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-020
+// Story: US-020, US-051
 
 namespace App\Statistiques\Application\ChiffresBu;
 
@@ -35,8 +35,17 @@ final readonly class ChiffresBuHandler
     public function __invoke(?string $mois = null): ChiffresBu
     {
         $aujourdhui = new \DateTimeImmutable($this->horloge->maintenant()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
-        $periodes = $this->periodes($this->dernierMois($mois, $aujourdhui), $aujourdhui);
-        $donnees = $this->lecture->chiffres($periodes);
+        $dernier = $this->dernierMois($mois, $aujourdhui);
+        $donnees = $this->lecture->chiffres($this->periodes($dernier, $aujourdhui));
+        $repli = null;
+        if (null === $mois && null === $donnees[self::MOIS_DE_TENDANCE - 1]->joursFacturables) {
+            // Le 1er du mois (ou avant le premier import de temps), le mois courant est vide : on présente le dernier mois qui a des temps, et on le dit.
+            $dernierAvecTemps = $this->dernierMoisAvecTemps($donnees);
+            if (null !== $dernierAvecTemps) {
+                $repli = $donnees[self::MOIS_DE_TENDANCE - 1]->periode->cle();
+                $donnees = $this->lecture->chiffres($this->periodes($dernierAvecTemps, $aujourdhui));
+            }
+        }
         $courant = $donnees[self::MOIS_DE_TENDANCE - 1];
         $cibles = $this->cibles->cibles();
         $fraicheurs = $this->lecture->fraicheurs();
@@ -49,7 +58,20 @@ final readonly class ChiffresBuHandler
             $courant->periode->joursOuvresDuMois,
             $courant->effectif(),
             array_map(fn(Indicateur $i): ChiffreBu => $this->chiffre($i, $donnees, $cibles, $fraicheurs[$i->source()] ?? null, $i->revelerCout() ? $raison : null), $this->indicateurs->tous()),
+            $repli,
         );
+    }
+
+    /** @param list<MoisChiffres> $donnees du plus ancien au mois courant */
+    private function dernierMoisAvecTemps(array $donnees): ?\DateTimeImmutable
+    {
+        foreach (array_reverse($donnees) as $mois) {
+            if (null !== $mois->joursFacturables) {
+                return $mois->periode->debut;
+            }
+        }
+
+        return null;
     }
 
     /**

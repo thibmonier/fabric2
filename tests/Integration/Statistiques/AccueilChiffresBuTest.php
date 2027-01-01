@@ -6,6 +6,9 @@ namespace App\Tests\Integration\Statistiques;
 
 use App\Acces\Domain\Role;
 use App\Acces\Infrastructure\Fixtures\UtilisateurFactory;
+use App\Tests\Support\HorlogeFigee;
+use App\Tests\Support\Projet\BaseProjets;
+use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Test\Factories;
@@ -57,6 +60,38 @@ final class AccueilChiffresBuTest extends WebTestCase
 
         self::assertStringContainsString('Non disponible', $this->texte('[data-chiffre-bu-tuile="conges"]'));
         self::assertStringContainsString('Non disponible', $this->texte('[data-chiffre-bu-tuile="tace"]'));
+    }
+
+    // US-051 CA-1 : le 1er janvier sans temps en janvier, les tuiles montrent décembre et le disent.
+    public function testLe1erDuMoisSansTempsLesTuilesMontrentLeMoisPrecedentAvecLaMention(): void
+    {
+        HorlogeFigee::figer('2027-01-01T10:00:00+01:00');
+        $base = new BaseProjets(self::getContainer()->get(Connection::class));
+        $base->definirCoutProfil('dev', '300');
+        $projet = $base->creerProjet(montantContrat: '100000');
+        $base->ajouterTempsDe($base->creerCollaborateur('dev'), $projet, $base->creerLot($projet, '200'), '2026-12-14', '20');
+
+        $this->ouvrir('dominique-dp');
+
+        self::assertSelectorTextContains('[data-chiffres-bu-repli]', 'Chiffres de décembre : aucun temps saisi en janvier');
+        self::assertSelectorTextContains('[data-chiffres-bu] .panneau__sous-titre', 'Décembre 2026');
+        self::assertStringNotContainsString('Non disponible', $this->texte('[data-chiffre-bu-tuile="tace"]'));
+        $this->client->request('GET', '/api/v1/bu/chiffres');
+        self::assertSame('2026-12', json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR)['mois']);
+        self::assertSame('2027-01', json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR)['repli']);
+    }
+
+    public function testSansAucunTempsNullePartAucuneMentionDeRepliNEstAffichee(): void
+    {
+        $this->ouvrir('dominique-dp');
+
+        self::assertSelectorNotExists('[data-chiffres-bu-repli]');
+    }
+
+    protected function tearDown(): void
+    {
+        HorlogeFigee::degeler();
+        parent::tearDown();
     }
 
     public function testLAdministrateurNeVoitPasLeBlocQuiAPourAccueilUneCoqueVide(): void
