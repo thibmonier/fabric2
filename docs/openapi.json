@@ -183,9 +183,25 @@
                         }
                     }
                 },
-                "summary": "Alertes ouvertes de mes projets, class\u00e9es par gravit\u00e9 puis par anciennet\u00e9, chacune avec sa r\u00e8gle, sa valeur, son seuil et l'action propos\u00e9e",
-                "description": "Alertes ouvertes de mes projets, class\u00e9es par gravit\u00e9 puis par anciennet\u00e9, chacune avec sa r\u00e8gle, sa valeur, son seuil et l'action propos\u00e9e",
-                "parameters": []
+                "summary": "Alertes ouvertes de mes projets, class\u00e9es par gravit\u00e9 puis par anciennet\u00e9 (non accus\u00e9es avant accus\u00e9es), chacune avec sa r\u00e8gle, sa valeur, son seuil et l'action propos\u00e9e",
+                "description": "Les alertes dont le report court encore sont masqu\u00e9es pour le chef de projet (`reportees=1` les liste) ; le directeur voit tout.",
+                "parameters": [
+                    {
+                        "name": "reportees",
+                        "in": "query",
+                        "description": "Mettre \u00e0 1 pour ne lister que les alertes report\u00e9es (onglet \u00ab Report\u00e9es \u00bb), celles qui reviennent le plus t\u00f4t d'abord.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "1"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
             }
         },
         "/api/v1/alertes/{id}": {
@@ -222,6 +238,249 @@
                 },
                 "summary": "Une alerte, ouverte ou close, expliqu\u00e9e",
                 "description": "Une alerte, ouverte ou close, expliqu\u00e9e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Alerte identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
+        "/api/v1/alertes/{id}/accuse-reception": {
+            "post": {
+                "operationId": "api_alertes_idaccuse-reception_post",
+                "tags": [
+                    "Alerte"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Chef de projet d'un autre projet, directeur ou administrateur : probl\u00e8me RFC 9457, rien n'est \u00e9crit."
+                    },
+                    "404": {
+                        "description": "Alerte inconnue ou close : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Alerte resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Alerte"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Alerte.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Accuse r\u00e9ception d'une alerte : elle reste dans la liste et dans le compte, marqu\u00e9e accus\u00e9e (idempotent, le premier accus\u00e9 est conserv\u00e9)",
+                "description": "Accuse r\u00e9ception d'une alerte : elle reste dans la liste et dans le compte, marqu\u00e9e accus\u00e9e (idempotent, le premier accus\u00e9 est conserv\u00e9)",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Alerte identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Alerte resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Alerte"
+                            }
+                        },
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Alerte"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/v1/alertes/{id}/report": {
+            "post": {
+                "operationId": "api_alertes_idreport_post",
+                "tags": [
+                    "Alerte"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Chef de projet d'un autre projet, directeur ou administrateur : probl\u00e8me RFC 9457, rien n'est \u00e9crit."
+                    },
+                    "404": {
+                        "description": "Alerte inconnue ou close : probl\u00e8me RFC 9457."
+                    },
+                    "415": {
+                        "description": "Content-Type application/json exig\u00e9 : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Date absente, illisible, pass\u00e9e, du jour ou \u00e0 plus de 30 jours : probl\u00e8me RFC 9457 qui d\u00e9signe le champ `jusquAu`.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "200": {
+                        "description": "Alerte resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Alerte"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Alerte.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Reporte une alerte jusqu'\u00e0 une date (de demain \u00e0 30 jours) : elle dispara\u00eet de la liste et de l'accueil, revient \u00e0 la date ou d\u00e8s que son niveau d\u00e9passe celui du jour du report",
+                "description": "Reporte une alerte jusqu'\u00e0 une date (de demain \u00e0 30 jours) : elle dispara\u00eet de la liste et de l'accueil, revient \u00e0 la date ou d\u00e8s que son niveau d\u00e9passe celui du jour du report",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Alerte identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Alerte resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "jusquAu"
+                                ],
+                                "properties": {
+                                    "jusquAu": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2027-01-12",
+                                        "description": "Jour de retour (Europe/Paris), entre demain et dans 30 jours."
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            },
+            "delete": {
+                "operationId": "api_alertes_idreport_delete",
+                "tags": [
+                    "Alerte"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Chef de projet d'un autre projet, directeur ou administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Alerte inconnue ou close : probl\u00e8me RFC 9457."
+                    },
+                    "204": {
+                        "description": "Alerte resource deleted"
+                    }
+                },
+                "summary": "L\u00e8ve le report d'une alerte : elle revient dans la liste (l'accus\u00e9 est conserv\u00e9)",
+                "description": "L\u00e8ve le report d'une alerte : elle revient dans la liste (l'accus\u00e9 est conserv\u00e9)",
                 "parameters": [
                     {
                         "name": "id",
@@ -3447,6 +3706,28 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "accusee": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "reporteeJusquAu": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "etatReport": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "aggravee": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -3530,6 +3811,28 @@
                                     "string",
                                     "null"
                                 ]
+                            },
+                            "accusee": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "reporteeJusquAu": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "etatReport": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "aggravee": {
+                                "type": "boolean"
                             }
                         }
                     }

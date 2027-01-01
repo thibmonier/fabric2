@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-016, US-017
+// Story: US-016, US-017, US-054
 
 namespace App\Projet\Presentation\Api;
 
@@ -13,6 +13,7 @@ use App\Projet\Application\Alertes\DetailAlerteHandler;
 use App\Projet\Application\Alertes\ListerAlertesHandler;
 use App\Projet\Domain\AlerteInconnue;
 use App\Projet\Presentation\DroitProjets;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /** @implements ProviderInterface<AlerteApi> */
@@ -26,7 +27,11 @@ final readonly class AlerteProvider implements ProviderInterface
         if ($operation instanceof CollectionOperationInterface) {
             $this->droit->exigerListe();
 
-            return array_map(AlerteApi::depuis(...), ($this->lister)()->ouvertes);
+            $liste = ($this->lister)();
+            $requete = $context['request'] ?? null;
+            $reportees = $requete instanceof Request && $requete->query->getBoolean('reportees');
+
+            return array_map(AlerteApi::depuis(...), $reportees ? $liste->reportees : $liste->ouvertes);
         }
 
         $id = $uriVariables['id'] ?? null;

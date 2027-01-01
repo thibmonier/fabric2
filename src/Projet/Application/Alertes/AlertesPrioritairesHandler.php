@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Projet\Application\Alertes;
 
 use App\Projet\Domain\AlerteRepository;
+use App\Projet\Domain\AlerteVue;
 use App\Projet\Domain\FiltreAlertes;
 use App\Shared\Application\PerimetreCourant;
 use App\Shared\Domain\Horloge;
@@ -27,7 +28,7 @@ final readonly class AlertesPrioritairesHandler
 
         return new AlertesPrioritaires(
             $this->alertes->compterOuvertes($perimetre, $filtre, $maintenant),
-            array_map(AlerteExpliquee::depuis(...), $this->alertes->ouvertes($perimetre, $filtre, $maintenant, self::LIMITE, 0)),
+            array_map(static fn(AlerteVue $a): AlerteExpliquee => AlerteExpliquee::depuis($a, $maintenant), $this->alertes->ouvertes($perimetre, $filtre, $maintenant, self::LIMITE, 0)),
         );
     }
 }

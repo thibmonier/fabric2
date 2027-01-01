@@ -129,7 +129,7 @@ final class AlerteAccuseReportApiTest extends WebTestCase
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
     }
 
-    public function testLeverLeReportRamèneLAlerteDansLaListe(): void
+    public function testLeverLeReportRameneLAlerteDansLaListe(): void
     {
         $this->session('camille-cp');
         $this->envoyer('POST', '/report', ['jusquAu' => '2026-12-20']);
@@ -200,7 +200,6 @@ final class AlerteAccuseReportApiTest extends WebTestCase
         $this->envoyer('POST', '/accuse-reception', [], '0194f1c2-ffff-7000-8000-000000000001');
         self::assertResponseStatusCodeSame(404);
 
-        $this->client->request('POST', '/api/v1/session', server: ['REQUEST_METHOD' => 'DELETE']);
         $this->client->getCookieJar()->clear();
         $this->envoyer('POST', '/accuse-reception');
         self::assertResponseStatusCodeSame(401);
