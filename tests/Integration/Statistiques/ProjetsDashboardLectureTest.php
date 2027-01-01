@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Statistiques;
 use App\Statistiques\Domain\FiltresProjets;
 use App\Statistiques\Domain\ProjetsDashboardLecture;
 use App\Statistiques\Domain\SanteProjet;
+use App\Statistiques\Infrastructure\Doctrine\DbalProjetsDashboardLecture;
 use App\Tests\Support\CompteurRequetes;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
@@ -142,7 +143,7 @@ final class ProjetsDashboardLectureTest extends KernelTestCase
 
     private function lecture(): ProjetsDashboardLecture
     {
-        return self::getContainer()->get(ProjetsDashboardLecture::class);
+        return new DbalProjetsDashboardLecture($this->connexion());
     }
 
     private function connexion(): Connection

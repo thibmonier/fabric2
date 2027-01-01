@@ -13,6 +13,28 @@ enum SanteProjet: string
     case ASurveiller = 'orange';
     case SousControle = 'vert';
 
+    /** @throws \InvalidArgumentException code hors de critique, a_surveiller ou sous_controle */
+    public static function depuisCode(string $code): self
+    {
+        foreach (self::cases() as $sante) {
+            if ($sante->code() === $code) {
+                return $sante;
+            }
+        }
+
+        throw new \InvalidArgumentException('Santé inconnue : critique, a_surveiller ou sous_controle attendu.');
+    }
+
+    /** Valeur du filtre dans l'adresse et de l'API. */
+    public function code(): string
+    {
+        return match ($this) {
+            self::Critique => 'critique',
+            self::ASurveiller => 'a_surveiller',
+            self::SousControle => 'sous_controle',
+        };
+    }
+
     public function libelle(): string
     {
         return match ($this) {
