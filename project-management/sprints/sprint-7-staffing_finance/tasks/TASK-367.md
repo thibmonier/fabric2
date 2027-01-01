@@ -18,7 +18,7 @@
 ## Fichiers à créer ou modifier
 
 - `artifact R24xf4PKSbAeMUfLWfeaLj : project/*.dc.html`
-- `design/maquettes/dashboard-finance-sombre.html`
+- `design/maquettes/dashboard-finance-sprint7-sombre.html`
 - `design/maquettes/dashboard-finance-mobile.html`
 - `design/maquettes/dashboard-finance-mobile-sombre.html`
 - `design/maquettes/dashboard-finance-marge-masquee.html`

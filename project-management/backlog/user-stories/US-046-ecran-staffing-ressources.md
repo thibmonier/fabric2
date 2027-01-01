@@ -15,7 +15,7 @@
 - **Implements**: FR-017, FR-057
 - **Dépend de**: US-010, US-019, US-020
 - **Bloque**: -
-- **Maquette de référence**: `dashboard-staffing.html` (clair) ; `dashboard-staffing-sombre.html` et `dashboard-staffing-mobile.html` à produire (TASK UX) ; `staffing-projet*.html` pour la ligne « Besoin »
+- **Maquette de référence**: `dashboard-staffing.html` (clair) ; `dashboard-staffing-sprint7-sombre.html` et `dashboard-staffing-mobile.html` à produire (TASK UX) ; `staffing-projet*.html` pour la ligne « Besoin »
 - **Spec Technique**: ADR-007 (front Symfony UX) ; design/theme.css
 
 ## User Story

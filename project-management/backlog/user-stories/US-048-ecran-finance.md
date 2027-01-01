@@ -15,7 +15,7 @@
 - **Implements**: FR-018, FR-057
 - **Dépend de**: US-009, US-020, US-039
 - **Bloque**: -
-- **Maquette de référence**: `dashboard-finance.html` (clair) ; `dashboard-finance-sombre.html` et `dashboard-finance-mobile.html` à produire (TASK UX)
+- **Maquette de référence**: `dashboard-finance.html` (clair) ; `dashboard-finance-sprint7-sombre.html` et `dashboard-finance-mobile.html` à produire (TASK UX)
 - **Spec Technique**: ADR-007 (front Symfony UX) ; design/theme.css
 
 ## User Story
