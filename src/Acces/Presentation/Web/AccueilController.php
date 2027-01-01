@@ -55,6 +55,7 @@ final readonly class AccueilController
             'margePerdue' => $accueil->margePerdue,
             'prochainesEcheances' => $accueil->prochainesEcheances,
             'dernierControle' => $accueil->dernierControle,
+            'controleDetaille' => $accueil->controleDetaille,
         ]));
     }
 }

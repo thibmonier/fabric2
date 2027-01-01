@@ -51,7 +51,7 @@
             <twig:Carte titre="Alertes" idTitre="titre-alertes" data-alertes>
                 {% if alertes.total == 0 %}
                     <p class="etat-vide">Aucune alerte ouverte : {{ n == 1 ? 'le projet actif est sous ses seuils' : 'les ' ~ n ~ ' projets actifs sont sous leurs seuils' }}.</p>
-                    <p class="alertes-controle" data-dernier-controle>{{ libelle_dernier_controle(dernierControle) }}</p>
+                    <p class="alertes-controle" data-dernier-controle>{{ libelle_dernier_controle(dernierControle, controleDetaille) }}</p>
                 {% else %}
                     <p>{{ alertes.total == 1 ? '1 alerte ouverte' : alertes.total ~ ' alertes ouvertes' }}, reportées comprises.</p>
                 {% endif %}

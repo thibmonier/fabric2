@@ -29,7 +29,7 @@ final readonly class AccueilProvider implements ProviderInterface
             null === $accueil->facture || null === $accueil->tempsSaisis ? null : SuiviSemaineApi::depuis($accueil->facture, $accueil->tempsSaisis),
             null === $accueil->margePerdue ? null : MargePerdueApi::depuis($accueil->margePerdue),
             array_map(static fn(EcheanceAVenir $e): array => ['type' => $e->type->value, 'typeLibelle' => $e->type->libelle(), 'date' => $e->date->format('Y-m-d'), 'projetId' => $e->projetId, 'projetNom' => $e->projetNom, 'libelle' => $e->libelle], $accueil->prochainesEcheances->echeances ?? []),
-            null === $accueil->dernierControle ? null : ControleAlertesApi::controle($accueil->dernierControle),
+            null === $accueil->dernierControle ? null : ($accueil->controleDetaille ? ControleAlertesApi::controle($accueil->dernierControle) : ControleAlertesApi::horodatage($accueil->dernierControle)),
         );
     }
 }

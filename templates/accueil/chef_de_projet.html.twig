@@ -18,7 +18,7 @@
             <twig:Carte titre="Alertes" sousTitre="Classées par gravité, puis par ancienneté" idTitre="titre-alertes" data-alertes>
                 {% if alertes.alertes is empty %}
                     <p class="etat-vide">Aucune alerte : vos projets respectent leurs seuils.</p>
-                    <p class="alertes-controle" data-dernier-controle>{{ libelle_dernier_controle(dernierControle) }}</p>
+                    <p class="alertes-controle" data-dernier-controle>{{ libelle_dernier_controle(dernierControle, controleDetaille) }}</p>
                     <p class="alertes-pied"><a href="{{ path('alertes') }}#titre-alertes-closes">Voir les alertes closes</a></p>
                 {% else %}
                     {% import 'alertes/_alerte.html.twig' as m %}

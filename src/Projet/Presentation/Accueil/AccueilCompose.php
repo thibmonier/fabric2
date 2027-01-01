@@ -39,5 +39,7 @@ final readonly class AccueilCompose
         public ?MargePerdue $margePerdue = null,
         public ?ProchainesEcheances $prochainesEcheances = null,
         public ?ControleAlertes $dernierControle = null,
+        /** Projets évalués et échecs du dernier contrôle : pour qui a CONTROLE_ALERTES_VOIR seulement ; sinon l'horodatage seul. */
+        public bool $controleDetaille = false,
     ) {}
 }

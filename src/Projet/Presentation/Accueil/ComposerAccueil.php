@@ -68,6 +68,7 @@ final readonly class ComposerAccueil
                 tempsSaisis: ($this->tempsSaisis)($projets),
                 prochainesEcheances: $echeances,
                 dernierControle: $controle,
+                controleDetaille: $this->droit->peutVoirControleAlertes(),
             );
         }
         $arbitrages = ($this->arbitrages)();
@@ -84,6 +85,7 @@ final readonly class ComposerAccueil
             margePerdue: ($this->margePerdue)($synthese->projets),
             prochainesEcheances: $echeances,
             dernierControle: $controle,
+            controleDetaille: $this->droit->peutVoirControleAlertes(),
         );
     }
 }

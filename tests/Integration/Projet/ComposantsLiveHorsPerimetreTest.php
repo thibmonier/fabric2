@@ -39,7 +39,7 @@ final class ComposantsLiveHorsPerimetreTest extends WebTestCase
     {
         $this->rejouer('/projets/' . $this->projet, 'DeclarationRisque', 'declarer', ['libelle' => 'Intrus', 'gravite' => 'faible', 'action' => 'Agir', 'responsable' => 'Moi', 'echeance' => '29/01/2027'], 404);
 
-        self::assertSame(0, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM risque'));
+        self::assertSame(0, $this->connexion->fetchOne('SELECT COUNT(*) FROM risque'));
     }
 
     public function testLeComposantDeRisquesRerenduParUnAutreChefDeProjetRepond404SansAction(): void
@@ -51,7 +51,7 @@ final class ComposantsLiveHorsPerimetreTest extends WebTestCase
     {
         $this->rejouer('/projets/' . $this->projet, 'DeclarationRisque', 'declarer', ['libelle' => 'Intrus', 'gravite' => 'faible', 'action' => 'Agir', 'responsable' => 'Moi', 'echeance' => '29/01/2027'], 403, 'dominique-dp');
 
-        self::assertSame(0, (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM risque'));
+        self::assertSame(0, $this->connexion->fetchOne('SELECT COUNT(*) FROM risque'));
     }
 
     public function testLeComposantDeTempsRejoueParUnAutreChefDeProjetRepond404(): void
