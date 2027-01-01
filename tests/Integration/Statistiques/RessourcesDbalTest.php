@@ -9,10 +9,10 @@ use App\Statistiques\Domain\RessourcesLecture;
 use App\Statistiques\Domain\SeuilsOccupation;
 use App\Statistiques\Domain\StatutOccupation;
 use App\Statistiques\Infrastructure\Doctrine\DbalRessourcesLecture;
-use App\Tests\Support\BudgetDuree;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -82,6 +82,7 @@ final class RessourcesDbalTest extends KernelTestCase
         );
     }
 
+    #[Group('performance')]
     public function testLaLectureDeCentPersonnesSurCinquanteDeuxSemainesResteSousDeuxCentsMillisecondes(): void
     {
         $projet = $this->base->creerProjet();
@@ -106,7 +107,7 @@ final class RessourcesDbalTest extends KernelTestCase
         }
 
         self::assertCount(5200, $lignes);
-        self::assertLessThan(BudgetDuree::millisecondes(200), $duree, 'Budget du shortcut : pas de table de faits tant que la requête reste sous 200 ms.');
+        self::assertLessThan(200, $duree, 'Budget du shortcut : pas de table de faits tant que la requête reste sous 200 ms.');
     }
 
     private function lecture(): RessourcesLecture

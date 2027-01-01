@@ -8,9 +8,9 @@ use App\Statistiques\Domain\ChiffresBuLecture;
 use App\Statistiques\Domain\MoisChiffres;
 use App\Statistiques\Domain\Periode;
 use App\Statistiques\Infrastructure\Doctrine\DbalChiffresBuLecture;
-use App\Tests\Support\BudgetDuree;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Uuid;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -208,6 +208,7 @@ final class ChiffresBuLectureTest extends KernelTestCase
         self::assertNull($fraicheurs['absences']);
     }
 
+    #[Group('performance')]
     public function testLaLectureDesSixMoisResteSous200Millisecondes(): void
     {
         $this->decembre();
@@ -219,7 +220,7 @@ final class ChiffresBuLectureTest extends KernelTestCase
             $duree = min($duree, (microtime(true) - $debut) * 1000);
         }
 
-        self::assertLessThan(BudgetDuree::millisecondes(200), $duree, 'Budget du shortcut : pas de table de faits mensuels tant que la lecture reste sous 200 ms.');
+        self::assertLessThan(200, $duree, 'Budget du shortcut : pas de table de faits mensuels tant que la lecture reste sous 200 ms.');
     }
 
     /** Deux personnes facturables : 10 jours chacune en décembre sur le projet (lot de 200 jours), 5 jours de congés, 5 jours affectés, 12 000 € facturés. */

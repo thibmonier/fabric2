@@ -7,11 +7,11 @@ namespace App\Tests\Integration\Statistiques;
 use App\Statistiques\Domain\ActiviteLecture;
 use App\Statistiques\Domain\CategorieActivite;
 use App\Statistiques\Domain\SeuilsIntercontratRepository;
-use App\Tests\Support\BudgetDuree;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\ParameterType;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -114,6 +114,7 @@ final class ActiviteDbalTest extends KernelTestCase
         $this->connexion->update('seuil_intercontrat', ['pourcentage' => '101'], ['niveau' => 'rouge']);
     }
 
+    #[Group('performance')]
     public function testLaRequeteResteSous200MillisecondesPourTrenteDeuxPersonnesEtQuatreSemaines(): void
     {
         $projet = $this->base->creerProjet();
@@ -132,7 +133,7 @@ final class ActiviteDbalTest extends KernelTestCase
         }
 
         self::assertCount(128, $lignes);
-        self::assertLessThan(BudgetDuree::millisecondes(200), $duree, 'Budget du shortcut : pas de table de faits tant que la requête reste sous 200 ms.');
+        self::assertLessThan(200, $duree, 'Budget du shortcut : pas de table de faits tant que la requête reste sous 200 ms.');
     }
 
     private function lecture(): ActiviteLecture

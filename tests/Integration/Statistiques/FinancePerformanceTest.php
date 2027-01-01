@@ -7,10 +7,10 @@ namespace App\Tests\Integration\Statistiques;
 use App\Statistiques\Domain\FiltresFinance;
 use App\Statistiques\Domain\PeriodeFinance;
 use App\Statistiques\Infrastructure\Doctrine\DbalFinanceLecture;
-use App\Tests\Support\BudgetDuree;
 use App\Tests\Support\CompteurRequetes;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -42,6 +42,7 @@ final class FinancePerformanceTest extends KernelTestCase
         $connexion->executeStatement('ANALYZE');
     }
 
+    #[Group('performance')]
     public function testLaLectureDesDouzeMoisTientDeuxCentsMillisecondesEtSeptRequetes(): void
     {
         $lecture = new DbalFinanceLecture($this->connexion());
@@ -62,7 +63,7 @@ final class FinancePerformanceTest extends KernelTestCase
         self::assertGreaterThan(90000, $this->connexion()->fetchOne('SELECT COUNT(*) FROM temps'));
         self::assertCount(20, $donnees->projets);
         self::assertSame(7 * 5, $requetes, 'Sept requêtes par lecture (dont les factures à émettre et le poids des clients).');
-        self::assertLessThan(BudgetDuree::millisecondes(200), $duree, 'Budget de 200 ms sur 100 000 lignes de temps.');
+        self::assertLessThan(200, $duree, 'Budget de 200 ms sur 100 000 lignes de temps.');
     }
 
     private function connexion(): Connection

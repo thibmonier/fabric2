@@ -96,6 +96,10 @@ jobs:
       - name: PHPUnit parallèle avec couverture (seuil 80 %)
         run: docker compose run --rm web composer test:cov
 
+      # Budgets de durée des lectures (groupe performance), mesurés sans couverture : pcov fausse les durées.
+      - name: PHPUnit performance sans couverture
+        run: docker compose run --rm web composer test:perf
+
       # Les bases test:prepare sont déjà prêtes : Behat se répartit sur les mêmes quatre processus.
       - name: Behat parallèle
         run: docker compose run --rm web composer behat:run
