@@ -1,4 +1,4 @@
-{# Story: US-003, US-031 #}
+{# Story: US-003, US-031, US-051 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Projets · Pilotage de La Fabrique{% endblock %}
@@ -52,8 +52,8 @@
                                 <td data-label="Santé">{{ f.sante(ligne.sante, ligne.sansAnalyse) }}</td>
                                 <td class="nombre" data-label="Vendu" data-vendu>{{ f.jours(indicateurs.venduJours) }}</td>
                                 <td class="nombre" data-label="Consommé" data-consomme>{{ f.jours(indicateurs.consommeJours) }}</td>
-                                <td class="nombre" data-label="Reste" data-reste>{{ f.jours(indicateurs.resteAFaireJours, 'non saisi') }}</td>
-                                <td class="nombre" data-label="Atterrissage" data-atterrissage>{{ f.jours(indicateurs.atterrissage.valeur) }}</td>
+                                <td class="nombre" data-label="Reste" data-reste>{{ f.joursEntiers(indicateurs.resteAFaireJours, 'non saisi') }}</td>
+                                <td class="nombre" data-label="Atterrissage" data-atterrissage>{{ f.joursEntiers(indicateurs.atterrissage.valeur) }}</td>
                                 <td class="nombre" data-label="Dérive">{{ f.derive(indicateurs.derivePourcentage) }}</td>
                                 <td data-label="8 semaines">{{ f.tendance(ligne) }}</td>
                                 <td class="nombre" data-label="Marge finale">{{ f.marge(indicateurs) }}</td>

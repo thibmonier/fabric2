@@ -130,7 +130,7 @@ final class ProjetsHttpTest extends WebTestCase
         $noms = static fn(array $projets): array => array_values(array_map(static fn(mixed $projet): string => $projet instanceof ProjetConsomme ? $projet->nom : '', $projets));
 
         self::assertSame(['Refonte du portail'], $noms($lecture->lister(PerimetreProjets::tous(), ColonneTri::Nom, false, 'PORTAIL')));
-        self::assertSame(['Intranet RH', 'Refonte du portail'], $noms($lecture->lister(PerimetreProjets::tous(), ColonneTri::Nom, false, 'client alpha')));
+        self::assertSame(['API partenaires', 'Intranet RH', 'Refonte du portail'], $noms($lecture->lister(PerimetreProjets::tous(), ColonneTri::Nom, false, 'client alpha')), 'Client Alpha porte aussi PRJ-008 depuis US-053 (six clients sous contrat).');
         self::assertSame([], $lecture->lister(PerimetreProjets::tous(), ColonneTri::Nom, false, '%'));
         self::assertSame([], $lecture->lister(PerimetreProjets::tous(), ColonneTri::Nom, false, '_'));
         self::assertCount(12, $lecture->lister(PerimetreProjets::tous(), ColonneTri::Nom, false, ''));
