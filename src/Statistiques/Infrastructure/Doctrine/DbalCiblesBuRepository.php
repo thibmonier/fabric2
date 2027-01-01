@@ -6,10 +6,10 @@ declare(strict_types=1);
 
 namespace App\Statistiques\Infrastructure\Doctrine;
 
+use App\Shared\Domain\Horloge;
 use App\Statistiques\Domain\CiblesBu;
 use App\Statistiques\Domain\CiblesBuRepository;
 use App\Statistiques\Domain\Quantite;
-use App\Shared\Domain\Horloge;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
