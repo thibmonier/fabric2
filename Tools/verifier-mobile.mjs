@@ -4,10 +4,10 @@
 // Usage : node verifier-mobile.mjs <urlApplication> <dossierCaptures> [--forcer-defilement]
 //         node verifier-mobile.mjs <urlApplication> <dossierCaptures> --maquette [--ecran=<profil>:<chemin>=<maquette>]...
 // --maquette (TASK-310) : au lieu des mesures mobiles, compare chaque écran à sa maquette (design/maquettes, montée sur /maquettes)
-// à 1 470 px, en clair et en sombre : captures côte à côte et rapport rapport.md dans <dossierCaptures>/comparaison/.
+// à 1 470 px, en clair et en sombre : captures côte à côte et rapport rapport.md dans <dossierCaptures>/comparaison/[<lane>/] (--lane=<lane> --tete=<sha>, posés par verifier-mobile.sh).
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
-import { analyserEcran, comparerStructure, nomMaquette, rapportMarkdown } from './comparaison-maquette.mjs';
+import { analyserEcran, analyserLane, comparerStructure, dossierComparaison, nomMaquette, rapportMarkdown } from './comparaison-maquette.mjs';
 
 const [, , urlApp, dossier, ...options] = process.argv;
 const modeMaquette = options.includes('--maquette');
@@ -164,8 +164,9 @@ async function coteACote(navigateur, fichier, gauche, droite) {
 const TAILLE_COMPARAISON = { largeur: 1470, hauteur: 900 };
 
 async function comparerEcrans(navigateur) {
-  const dossierComparaison = `${dossier}/comparaison`;
-  mkdirSync(dossierComparaison, { recursive: true });
+  const { lane, tete } = analyserLane(options);
+  const dossierRapport = dossierComparaison(dossier, lane);
+  mkdirSync(dossierRapport, { recursive: true });
   const personnalises = options.filter((o) => o.startsWith('--ecran=')).map((o) => analyserEcran(o.slice('--ecran='.length)));
   const liste = personnalises.length ? personnalises : MAQUETTES;
   const entrees = [];
@@ -190,15 +191,15 @@ async function comparerEcrans(navigateur) {
       const [vueMaquette, vueApp] = [await pageMaquette.evaluate(extraire), await page.evaluate(extraire)];
       const nom = `${slug(profil)}__${slug(chemin)}__${theme}`;
       const [imgMaquette, imgApp] = [await pageMaquette.screenshot({ fullPage: true }), await page.screenshot({ fullPage: true })];
-      await coteACote(navigateur, `${dossierComparaison}/${nom}.png`, imgMaquette, imgApp);
+      await coteACote(navigateur, `${dossierRapport}/${nom}.png`, imgMaquette, imgApp);
       captures++;
       entrees.push({ ...base, diff: comparerStructure(vueMaquette, vueApp), image: `${nom}.png` });
     }
   }
-  writeFileSync(`${dossierComparaison}/rapport.md`, rapportMarkdown(entrees));
+  writeFileSync(`${dossierRapport}/rapport.md`, rapportMarkdown(entrees, tete));
   const ecarts = entrees.filter((e) => e.diff).length;
   for (const e of entrees.filter((x) => !x.diff)) console.log(`DEFAUT [non-compare] ${e.profil} ${e.ecran} (${e.theme}) : ${e.erreur}`);
-  console.log(`${captures} comparaison(s) côte à côte et rapport dans ${dossierComparaison}/ (${ecarts} comparée(s), ${entrees.length - ecarts} non comparée(s))`);
+  console.log(`${captures} comparaison(s) côte à côte et rapport dans ${dossierRapport}/ (${ecarts} comparée(s), ${entrees.length - ecarts} non comparée(s))`);
   return entrees.length - ecarts;
 }
 

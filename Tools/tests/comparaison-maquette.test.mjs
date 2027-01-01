@@ -1,6 +1,6 @@
 // Tests de Tools/comparaison-maquette.mjs (TASK-310) : node Tools/tests/comparaison-maquette.test.mjs
 import assert from 'node:assert/strict';
-import { analyserEcran, comparerStructure, aDesDifferences, rapportMarkdown, nomMaquette } from '../comparaison-maquette.mjs';
+import { analyserEcran, comparerStructure, aDesDifferences, rapportMarkdown, nomMaquette, dossierComparaison, analyserLane } from '../comparaison-maquette.mjs';
 
 let echecs = 0;
 const test = (nom, fn) => { try { fn(); console.log(`ok   ${nom}`); } catch (e) { echecs++; console.log(`ECHEC ${nom}\n${e.message}`); } };
@@ -62,3 +62,19 @@ test('rapportMarkdown : une section par écran avec ses différences et ses capt
 });
 
 process.exit(echecs ? 1 : 0);
+
+test('rapportMarkdown : la tête de la lane est consignée pour la porte de fusion (TASK-378)', () => {
+  assert.match(rapportMarkdown([], 'abc123'), /^# Comparaison écran \/ maquette\n\nTête de la lane : abc123\n/);
+  assert.doesNotMatch(rapportMarkdown([]), /Tête de la lane/);
+});
+
+test('dossierComparaison : un sous-dossier par lane, sans sortir du dossier des captures', () => {
+  assert.equal(dossierComparaison('/captures', undefined), '/captures/comparaison');
+  assert.equal(dossierComparaison('/captures', 'lane-a'), '/captures/comparaison/lane-a');
+  assert.throws(() => dossierComparaison('/captures', '../x'), /lane/);
+});
+
+test('analyserLane : --lane et --tete lus dans les options', () => {
+  assert.deepEqual(analyserLane(['--maquette', '--lane=lane-a', '--tete=0123abcd']), { lane: 'lane-a', tete: '0123abcd' });
+  assert.deepEqual(analyserLane(['--maquette']), { lane: undefined, tete: undefined });
+});
