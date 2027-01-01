@@ -6,14 +6,16 @@ declare(strict_types=1);
 
 namespace App\Statistiques\Application\ConsulterFinance;
 
+use App\Statistiques\Domain\FacturesAEmettre;
 use App\Statistiques\Domain\FiltresFinance;
 use App\Statistiques\Domain\MoisFinance;
 use App\Statistiques\Domain\NiveauCible;
+use App\Statistiques\Domain\PoidsClients;
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\RetardFacturation;
 
 /**
- * L'écran Finance du directeur : cinq tuiles, le CA produit et l'échéancier de chaque mois, le tableau par projet. Une valeur absente est nulle, jamais zéro.
+ * L'écran Finance du directeur : cinq tuiles, le CA produit et l'échéancier de chaque mois, le tableau par projet, les factures à émettre et le poids des clients. Une valeur absente est nulle, jamais zéro.
  * Quand les coûts sont masqués (`masque` donne le motif), la marge à terminaison, la marge vendue et la marge perdue sont nulles partout : tuiles, lignes et total.
  */
 final readonly class Finance
@@ -41,5 +43,7 @@ final readonly class Finance
         public ?Quantite $margePerdueTotale,
         public ColonneFinance $tri,
         public bool $descendant,
+        public FacturesAEmettre $aEmettre,
+        public PoidsClients $poids,
     ) {}
 }

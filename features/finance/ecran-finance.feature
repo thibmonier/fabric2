@@ -50,6 +50,18 @@ Fonctionnalité: Écran Finance du directeur
     Quand sur la finance, j'ouvre l'écran
     Alors sur la finance, le statut du premier projet commence par "●"
 
+  Scénario: Les factures à émettre signalent le retard et le poids des clients dit la part cumulée, comme l'API
+    Soit je suis connecté avec le profil "Dominique"
+    Et sur la finance, un projet de 100000 € a produit 20 jours le mois dernier et facturé 12000 €
+    Et sur la finance, une échéance de 14400 € non facturée était prévue il y a 8 jours
+    Et sur la finance, une échéance de 28350 € non facturée est prévue dans 20 jours
+    Quand sur la finance, j'ouvre l'écran
+    Alors sur la finance, le bloc "a-emettre" dit "8 jours de retard"
+    Et sur la finance, le bloc "a-emettre" dit "28 350 €"
+    Et sur la finance, le bloc "poids" dit "1 client fait 100 % de l’activité"
+    Quand sur la finance, j'appelle l'API
+    Alors sur la finance, l'API donne 2 échéances à émettre pour 42750 €
+
   Scénario: CA-3 Le tableau renvoie chaque ligne vers la fiche projet et donne la marge perdue totale
     Soit je suis connecté avec le profil "Dominique"
     Et sur la finance, un projet de 100000 € a produit 20 jours le mois dernier et facturé 12000 €

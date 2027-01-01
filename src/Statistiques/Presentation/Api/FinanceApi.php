@@ -14,12 +14,15 @@ use ApiPlatform\OpenApi\Model\Parameter;
 use ApiPlatform\OpenApi\Model\Response;
 use App\Statistiques\Application\ConsulterFinance\Finance;
 use App\Statistiques\Application\ConsulterFinance\LigneFinance;
+use App\Statistiques\Domain\EcheanceAEmettre;
 use App\Statistiques\Domain\MoisFinance;
+use App\Statistiques\Domain\PartClient;
 use App\Statistiques\Domain\Quantite;
 
 /**
  * Écran Finance du directeur : CA produit du mois face à sa cible, marge à terminaison et vendue, carnet, reste à facturer et facturation d'avance, retard de facturation,
- * CA produit et échéancier (facturé, à facturer) de chaque mois de la période, et le tableau par projet trié par marge perdue.
+ * CA produit et échéancier (facturé, à facturer) de chaque mois de la période, le tableau par projet trié par marge perdue, les factures à émettre (cinq premières échéances non facturées par date,
+ * nombre et total de toutes) et le poids des clients (cinq premiers par part du montant des contrats actifs). Ces deux blocs sont des montants de vente : ils ne sont pas masqués avec les coûts.
  * Mêmes handler et droit (BuVoter : directeur et administrateur) que l'écran. Coûts masqués : `masque` donne le motif et les marges, écarts et marges perdues sont nuls partout.
  * Une valeur sans donnée est nulle, jamais un zéro inventé. Montants en euros, marges en pourcentage, deux décimales.
  */
@@ -50,6 +53,8 @@ final readonly class FinanceApi
      * @param array{echeances: int, montant: ?string, projet: ?string, libelle: ?string, jours: int}                                  $retard
      * @param list<array{mois: string, caProduit: ?string, facture: ?string, aFacturer: ?string}>                                     $mois
      * @param list<array<string, ?string>>                                                                                              $projets
+     * @param array{nombre: int, total: ?string, echeances: list<array{projet: string, date: string, montant: string, joursRetard: int}>} $aEmettre
+     * @param array{nombre: int, partCumulee: int, clients: list<array{nom: string, montant: string, pourcent: int}>}                  $poidsClients
      */
     public function __construct(
         #[ApiProperty(identifier: true)]
@@ -71,6 +76,8 @@ final readonly class FinanceApi
         public array $mois,
         public array $projets,
         public ?string $margePerdueTotale,
+        public array $aEmettre,
+        public array $poidsClients,
     ) {}
 
     public static function depuis(Finance $f): self
@@ -96,6 +103,16 @@ final readonly class FinanceApi
             array_map(self::mois(...), $f->mois),
             array_map(self::projet(...), $f->lignes),
             $f->margePerdueTotale?->enTexte(),
+            [
+                'nombre' => $f->aEmettre->nombre,
+                'total' => $f->aEmettre->total?->enTexte(),
+                'echeances' => array_map(static fn(EcheanceAEmettre $e): array => ['projet' => $e->projet, 'date' => $e->date->format('Y-m-d'), 'montant' => $e->montant->enTexte(), 'joursRetard' => $e->joursRetard], $f->aEmettre->echeances),
+            ],
+            [
+                'nombre' => $f->poids->nombre,
+                'partCumulee' => $f->poids->partCumulee,
+                'clients' => array_map(static fn(PartClient $c): array => ['nom' => $c->nom, 'montant' => $c->montant->enTexte(), 'pourcent' => $c->pourcent], $f->poids->lignes),
+            ],
         );
     }
 

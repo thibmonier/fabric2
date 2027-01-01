@@ -807,8 +807,11 @@
                     "404": {
                         "description": "Projet inconnu : probl\u00e8me RFC 9457."
                     },
+                    "415": {
+                        "description": "Content-Type diff\u00e9rent de application/json : probl\u00e8me RFC 9457 ; rien n'est \u00e9crit."
+                    },
                     "422": {
-                        "description": "Un champ manquant ou invalide : probl\u00e8me RFC 9457 dont le d\u00e9tail nomme chaque champ ; rien n'est \u00e9crit.",
+                        "description": "Un champ manquant ou invalide, p\u00e9riode de plus de 2 ans ou finissant dans plus de 3 ans, 50 besoins d\u00e9j\u00e0 d\u00e9clar\u00e9s : probl\u00e8me RFC 9457 dont le d\u00e9tail nomme chaque champ ; rien n'est \u00e9crit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4137,7 +4140,7 @@
             },
             "Finance": {
                 "type": "object",
-                "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, et le tableau par projet tri\u00e9 par marge perdue.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales.",
+                "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, le tableau par projet tri\u00e9 par marge perdue, les factures \u00e0 \u00e9mettre (cinq premi\u00e8res \u00e9ch\u00e9ances non factur\u00e9es par date,\nnombre et total de toutes) et le poids des clients (cinq premiers par part du montant des contrats actifs). Ces deux blocs sont des montants de vente : ils ne sont pas masqu\u00e9s avec les co\u00fbts.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales.",
                 "properties": {
                     "id": {
                         "type": "string"
@@ -4235,6 +4238,14 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "aEmettre": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "poidsClients": {
+                        "type": "array",
+                        "items": {}
                     }
                 }
             },
@@ -4342,11 +4353,19 @@
                                     "string",
                                     "null"
                                 ]
+                            },
+                            "aEmettre": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "poidsClients": {
+                                "type": "array",
+                                "items": {}
                             }
                         }
                     }
                 ],
-                "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, et le tableau par projet tri\u00e9 par marge perdue.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales."
+                "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, le tableau par projet tri\u00e9 par marge perdue, les factures \u00e0 \u00e9mettre (cinq premi\u00e8res \u00e9ch\u00e9ances non factur\u00e9es par date,\nnombre et total de toutes) et le poids des clients (cinq premiers par part du montant des contrats actifs). Ces deux blocs sont des montants de vente : ils ne sont pas masqu\u00e9s avec les co\u00fbts.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales."
             },
             "FraicheurSource": {
                 "type": "object",
@@ -5792,7 +5811,7 @@
         },
         {
             "name": "Finance",
-            "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, et le tableau par projet tri\u00e9 par marge perdue.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales."
+            "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, le tableau par projet tri\u00e9 par marge perdue, les factures \u00e0 \u00e9mettre (cinq premi\u00e8res \u00e9ch\u00e9ances non factur\u00e9es par date,\nnombre et total de toutes) et le poids des clients (cinq premiers par part du montant des contrats actifs). Ces deux blocs sont des montants de vente : ils ne sont pas masqu\u00e9s avec les co\u00fbts.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales."
         },
         {
             "name": "StaffingBu",
