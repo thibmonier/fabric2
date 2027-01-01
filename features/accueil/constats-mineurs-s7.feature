@@ -41,3 +41,30 @@ Fonctionnalité: Constats mineurs des audits du sprint 7
     Soit je suis connecté avec le profil "Administrateur démo"
     Quand sur la finance, j'ouvre l'écran
     Alors sur les constats mineurs, l'écran Finance affiche « Aucune donnée à afficher »
+
+  # CA-5 (TASK-393, TASK-395) : en-tête replié. Le balisage porte le repli ; la mesure à 375 px est faite par Tools/verifier-mobile.sh --maquette.
+  @ecran
+  Scénario: CA-5 L'en-tête propose recherche et menu, repliés, sur l'accueil et les trois dashboards
+    Soit je suis connecté avec le profil "Dominique"
+    Quand sur l'en-tête mobile, j'ouvre "/accueil"
+    Alors sur l'en-tête mobile, la barre propose la recherche et le menu repliés
+    Et sur l'en-tête mobile, le thème, le profil et la fraîcheur sont dans le menu
+    Quand sur l'en-tête mobile, j'ouvre "/dashboard/projets"
+    Alors sur l'en-tête mobile, la barre propose la recherche et le menu repliés
+    Quand sur l'en-tête mobile, j'ouvre "/staffing"
+    Alors sur l'en-tête mobile, la barre propose la recherche et le menu repliés
+    Quand sur l'en-tête mobile, j'ouvre "/finance"
+    Alors sur l'en-tête mobile, la barre propose la recherche et le menu repliés
+
+  @ecran
+  Scénario: CA-5 bis Le champ de recherche est sous l'icône et le titre de la page suit la barre
+    Soit je suis connecté avec le profil "Dominique"
+    Quand sur l'en-tête mobile, j'ouvre "/dashboard/projets"
+    Alors sur l'en-tête mobile, le champ de recherche est dans la zone liée au bouton de recherche
+    Et sur l'en-tête mobile, le titre de la page est le premier titre après la barre
+
+  @ecran
+  Scénario: CA-5 ter Sans recherche (administrateur), seule l'icône du menu est proposée
+    Soit je suis connecté avec le profil "Administrateur démo"
+    Quand sur l'en-tête mobile, j'ouvre "/imports"
+    Alors sur l'en-tête mobile, la barre ne propose que le menu
