@@ -64,7 +64,7 @@ final class RisquesApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(422);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
-        self::assertStringContainsString('Trois risques majeurs au plus : clos ou modifie l\'un d\'eux', (string) $this->reponse()['detail']);
+        self::assertStringContainsString('Trois risques majeurs au plus : clos ou modifie l\'un d\'eux', $this->detail());
         self::assertSame(3, $this->nombre());
     }
 
@@ -108,7 +108,7 @@ final class RisquesApiTest extends WebTestCase
         $this->declarer($projet, [] === $corps ? [] : $corps + $this->corps());
 
         self::assertResponseStatusCodeSame(422);
-        $detail = (string) $this->reponse()['detail'];
+        $detail = $this->detail();
         foreach ($champs as $champ) {
             self::assertStringContainsString('« ' . $champ . ' »', $detail);
         }
@@ -250,6 +250,14 @@ final class RisquesApiTest extends WebTestCase
 
         /** @var array<string, mixed> $corps */
         return $corps;
+    }
+
+    private function detail(): string
+    {
+        $detail = $this->reponse()['detail'] ?? null;
+        self::assertIsString($detail);
+
+        return $detail;
     }
 
     /** @return list<array<string, mixed>> */

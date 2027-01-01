@@ -50,8 +50,9 @@ final class ConfronterStaffingHandlerTest extends TestCase
 
         $confrontation = $this->confronter();
 
-        self::assertSame('2027-01-11', $confrontation->fin?->semaine?->format('Y-m-d'));
-        self::assertTrue($confrontation->fin?->estCouverte());
+        self::assertNotNull($confrontation->fin);
+        self::assertSame('2027-01-11', $confrontation->fin->semaine?->format('Y-m-d'));
+        self::assertTrue($confrontation->fin->estCouverte());
     }
 
     public function testUnStaffingInsuffisantSurLHorizonEstNonCouvertSansDateInventee(): void
@@ -60,7 +61,8 @@ final class ConfronterStaffingHandlerTest extends TestCase
 
         $confrontation = $this->confronter();
 
-        self::assertFalse($confrontation->fin?->estCouverte());
+        self::assertNotNull($confrontation->fin);
+        self::assertFalse($confrontation->fin->estCouverte());
         self::assertNull($confrontation->fin->semaine);
         self::assertSame('26.00', $confrontation->fin->manqueTexte());
     }

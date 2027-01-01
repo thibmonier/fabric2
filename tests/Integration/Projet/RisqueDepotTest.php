@@ -76,7 +76,8 @@ final class RisqueDepotTest extends KernelTestCase
     // Deux déclarations simultanées : la seconde attend le verrou du projet au lieu de compter avant l'insertion de la première.
     public function testLeVerrouDuProjetEstPrisDansLaTransaction(): void
     {
-        $autre = DriverManager::getConnection($this->connexion->getParams());
+        // Seconde connexion, sur la même base : le verrou du projet est visible d'une autre session.
+        $autre = DriverManager::getConnection($this->connexion->getParams()); // @phpstan-ignore argument.type
         $this->connexion->beginTransaction();
         try {
             $this->depot->verrouillerProjet($this->projet);

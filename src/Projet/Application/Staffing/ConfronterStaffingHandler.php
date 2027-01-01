@@ -7,8 +7,8 @@ declare(strict_types=1);
 namespace App\Projet\Application\Staffing;
 
 use App\Projet\Domain\AffectationSemaine;
-use App\Projet\Domain\ChiffresProjet;
 use App\Projet\Domain\Centiemes;
+use App\Projet\Domain\ChiffresProjet;
 use App\Projet\Domain\EcartStaffing;
 use App\Projet\Domain\FinResultante;
 use App\Projet\Domain\NatureAffectation;

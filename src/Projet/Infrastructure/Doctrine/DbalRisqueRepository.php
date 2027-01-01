@@ -40,7 +40,9 @@ final readonly class DbalRisqueRepository implements RisqueRepository
             return 0;
         }
 
-        return (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM risque WHERE projet_id = :projet AND statut = :statut', ['projet' => $projetId, 'statut' => StatutRisque::Ouvert->value]);
+        $nombre = $this->connexion->fetchOne('SELECT COUNT(*) FROM risque WHERE projet_id = :projet AND statut = :statut', ['projet' => $projetId, 'statut' => StatutRisque::Ouvert->value]);
+
+        return \is_int($nombre) ? $nombre : throw new \UnexpectedValueException('Entier attendu.');
     }
 
     public function ajouter(Risque $risque): void

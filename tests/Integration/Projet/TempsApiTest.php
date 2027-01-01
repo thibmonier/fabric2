@@ -16,6 +16,9 @@ use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
 // US-062 : GET /api/v1/projets/{id}/temps?decoupage=&du=&au= (CA-1 à CA-5) sur PostgreSQL réel : mêmes handler et voter que l'écran, RFC 9457.
+/**
+ * @phpstan-type Detail array{decoupage: string, du: string, au: string, semaines: list<array{debut: string, numero: int, total?: string, signalements: int}>, lignes: list<array{libelle: string, semaines: list<array{jours?: string, nonSaisis?: string}>, total?: string}>, vide: bool, totalGeneral?: string}
+ */
 final class TempsApiTest extends WebTestCase
 {
     use Factories;
@@ -46,7 +49,7 @@ final class TempsApiTest extends WebTestCase
         self::assertSame(['personne', self::lundi(-8), self::dimanche(-1)], [$detail['decoupage'], $detail['du'], $detail['au']]);
         self::assertCount(8, $detail['semaines']);
         self::assertCount(2, $detail['lignes']);
-        self::assertSame('10.00', $detail['totalGeneral']);
+        self::assertSame('10.00', $detail['totalGeneral'] ?? null);
         $totaux = array_column($detail['lignes'], 'total');
         rsort($totaux);
         self::assertSame(['7.00', '3.00'], $totaux);
@@ -57,14 +60,14 @@ final class TempsApiTest extends WebTestCase
     {
         [$projet] = $this->projetAvecTemps();
         $this->ouvrirSession('camille-cp');
-        $consomme = $this->connexion->fetchOne('SELECT SUM(jours)::text FROM temps WHERE projet_id = :p', ['p' => $projet]);
+        $consomme = $this->connexion->fetchOne('SELECT SUM(jours)::numeric(8,2)::text FROM temps WHERE projet_id = :p', ['p' => $projet]);
 
-        $totaux = array_map(fn(string $d): mixed => $this->detail($projet, $d)['totalGeneral'], ['personne', 'profil', 'lot']);
+        $totaux = array_map(fn(string $d): mixed => $this->detail($projet, $d)['totalGeneral'] ?? null, ['personne', 'profil', 'lot']);
 
         self::assertSame(['10.00', '10.00', '10.00'], $totaux);
         $this->client->jsonRequest('GET', '/api/v1/projets/' . $projet);
         self::assertSame('10.00', $this->corps()['consomme'] ?? null);
-        self::assertSame(10.0, (float) $consomme);
+        self::assertSame('10.00', $consomme);
     }
 
     public function testUneSemainePasseeAffecteeFermeSansTempsPorteLeNonSaisi(): void
@@ -77,7 +80,7 @@ final class TempsApiTest extends WebTestCase
 
         $detail = $this->detail($projet, 'personne');
 
-        self::assertSame('3.00', $detail['lignes'][0]['semaines'][7]['nonSaisis']);
+        self::assertSame('3.00', $detail['lignes'][0]['semaines'][7]['nonSaisis'] ?? null);
         self::assertSame(1, $detail['semaines'][7]['signalements']);
         self::assertSame(0, $detail['semaines'][6]['signalements']);
         self::assertTrue($detail['vide']);
@@ -103,7 +106,7 @@ final class TempsApiTest extends WebTestCase
         $detail = $this->detail($projet, 'personne', '&du=' . self::lundi(-7) . '&au=' . self::dimanche(-7));
 
         self::assertCount(1, $detail['semaines']);
-        self::assertSame('3.00', $detail['totalGeneral']);
+        self::assertSame('3.00', $detail['totalGeneral'] ?? null);
     }
 
     /** @return iterable<string, array{string, list<string>}> */
@@ -127,7 +130,7 @@ final class TempsApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
         foreach ($champs as $champ) {
-            self::assertStringContainsString('« ' . $champ . ' »', (string) $this->corps()['detail']);
+            self::assertStringContainsString('« ' . $champ . ' »', \is_string($this->corps()['detail'] ?? null) ? $this->corps()['detail'] : '');
         }
     }
 
@@ -141,7 +144,7 @@ final class TempsApiTest extends WebTestCase
             self::assertResponseStatusCodeSame(403);
         }
         $this->ouvrirSession('dominique-dp');
-        self::assertSame('10.00', $this->detail($projet, 'personne')['totalGeneral']);
+        self::assertSame('10.00', $this->detail($projet, 'personne')['totalGeneral'] ?? null);
     }
 
     public function testUnProjetInconnuRepond404EtSansSessionRepond401(): void
@@ -180,12 +183,13 @@ final class TempsApiTest extends WebTestCase
         return [$projet, $lot];
     }
 
-    /** @return array<string, mixed> */
+    /** @return Detail */
     private function detail(string $projet, string $decoupage, string $periode = ''): array
     {
         $this->client->request('GET', '/api/v1/projets/' . $projet . '/temps?decoupage=' . $decoupage . $periode, server: ['HTTP_ACCEPT' => 'application/json']);
         self::assertResponseIsSuccessful();
 
+        /** @var Detail */
         return $this->corps();
     }
 
