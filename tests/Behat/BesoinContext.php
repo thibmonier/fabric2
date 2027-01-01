@@ -49,6 +49,14 @@ final class BesoinContext implements Context
         $this->base->ajouterBesoin($this->projet, $profil, $jours, self::date($du), self::date($au), $certitude);
     }
 
+    #[Given('sur le besoin, le projet porte déjà :nombre besoins')]
+    public function leProjetPorteDejaDesBesoins(int $nombre): void
+    {
+        foreach (range(1, $nombre) as $ignore) {
+            $this->base->ajouterBesoin($this->projet, 'dev_back', '2', '2027-02-01', '2027-02-26', 'probable');
+        }
+    }
+
     #[Given('sur le besoin, :nom de profil :profil est affectée :jours jours en :nature sur les semaines du :a et du :b')]
     public function estAffectee(string $nom, string $profil, string $jours, string $nature, string $a, string $b): void
     {
@@ -205,6 +213,20 @@ final class BesoinContext implements Context
         $noeud = $this->page()->filter('[data-besoin-confirmer]');
         Verifier::egal(1, \count($noeud), 'Confirmation affichée.');
         Verifier::vrai(str_contains($noeud->text(), $texte), 'La confirmation dit « ' . $texte . ' ».');
+    }
+
+    #[Then('sur le besoin, l\'écran refuse la déclaration en rappelant le plafond de :nombre besoins')]
+    public function lEcranRefuseLePlafond(int $nombre): void
+    {
+        $erreurs = $this->page()->filter('[data-besoin-erreurs]');
+        Verifier::egal(1, \count($erreurs), 'Résumé d\'erreurs.');
+        Verifier::vrai(str_contains($erreurs->text(), 'plus de ' . $nombre . ' besoins'), 'Le résumé rappelle le plafond : ' . $erreurs->text());
+    }
+
+    #[Then('sur le besoin, le projet compte toujours :nombre besoins')]
+    public function leProjetCompteToujours(int $nombre): void
+    {
+        Verifier::egal($nombre, $this->connexion->fetchOne('SELECT COUNT(*) FROM besoin'), 'Besoins du projet.');
     }
 
     #[Then('sur le besoin, le formulaire de déclaration n\'est pas proposé')]
