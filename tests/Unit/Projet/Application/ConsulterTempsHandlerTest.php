@@ -31,15 +31,15 @@ final class ConsulterTempsHandlerTest extends TestCase
         $this->lecture = new TempsDetailEnMemoire();
     }
 
-    public function testParDefautLeDetailCouvreHuitSemainesParPersonneJusquAuDimancheCourant(): void
+    public function testParDefautLeDetailCouvreLesHuitDernieresSemainesCompletesParPersonne(): void
     {
         $vue = $this->consulter(new ConsulterTemps(self::PROJET));
 
         self::assertSame(DecoupageTemps::Personne, $vue->detail->decoupage);
-        self::assertSame(['2026-11-09', '2026-12-27'], [$vue->du->format('Y-m-d'), $vue->au->format('Y-m-d')]);
+        self::assertSame(['2026-11-02', '2026-12-27'], [$vue->du->format('Y-m-d'), $vue->au->format('Y-m-d')]);
         self::assertCount(8, $vue->detail->semaines);
         self::assertSame('2026-12-21', $vue->detail->semaines[7]->format('Y-m-d'));
-        self::assertEquals([[new \DateTimeImmutable('2026-11-09'), new \DateTimeImmutable('2026-12-27')]], $this->lecture->appels);
+        self::assertEquals([[new \DateTimeImmutable('2026-11-02'), new \DateTimeImmutable('2026-12-27')]], $this->lecture->appels);
     }
 
     public function testLaPeriodeSeRamenePleinesSemainesDuLundiAuDimanche(): void

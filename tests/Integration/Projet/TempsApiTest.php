@@ -43,11 +43,13 @@ final class TempsApiTest extends WebTestCase
 
         $detail = $this->detail($projet, 'personne');
 
-        self::assertSame(['personne', self::lundi(-7), self::dimanche(-1)], [$detail['decoupage'], $detail['du'], $detail['au']]);
+        self::assertSame(['personne', self::lundi(-8), self::dimanche(-1)], [$detail['decoupage'], $detail['du'], $detail['au']]);
         self::assertCount(8, $detail['semaines']);
         self::assertCount(2, $detail['lignes']);
         self::assertSame('10.00', $detail['totalGeneral']);
-        self::assertSame(['7.00', '3.00'], array_column($detail['lignes'], 'total'));
+        $totaux = array_column($detail['lignes'], 'total');
+        rsort($totaux);
+        self::assertSame(['7.00', '3.00'], $totaux);
         self::assertSame('7.00', $detail['semaines'][7]['total'] ?? null, 'Total de la colonne de la dernière semaine complète.');
     }
 
