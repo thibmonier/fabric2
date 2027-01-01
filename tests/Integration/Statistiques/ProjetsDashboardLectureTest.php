@@ -91,7 +91,9 @@ final class ProjetsDashboardLectureTest extends KernelTestCase
         self::assertSame([$this->critique], $lire(FiltresProjets::depuis('critique', null, null, null)));
         self::assertSame([$this->sain], $lire(FiltresProjets::depuis(null, 'regie', null, null)));
         self::assertSame([$this->sain], $lire(FiltresProjets::depuis(null, null, null, 'alex-cp')));
-        self::assertSame([$this->sain], $lire(FiltresProjets::depuis(null, null, (string) $this->connexion()->fetchOne('SELECT id FROM client WHERE nom = ?', ['Banque du Littoral']), null)));
+        $littoral = $this->connexion()->fetchOne('SELECT id FROM client WHERE nom = ?', ['Banque du Littoral']);
+        \assert(\is_string($littoral));
+        self::assertSame([$this->sain], $lire(FiltresProjets::depuis(null, null, $littoral, null)));
         self::assertSame([], $lire(FiltresProjets::depuis('a_surveiller', null, null, null)));
     }
 

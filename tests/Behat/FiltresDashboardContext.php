@@ -97,7 +97,7 @@ final class FiltresDashboardContext implements Context
     #[Then('sur les filtres, les filtres actifs sont :puces')]
     public function lesFiltresActifsSont(string $puces): void
     {
-        Verifier::egal($puces, implode(', ', $this->textes('[data-filtres-actifs] li')), 'Puces de filtres actifs.');
+        Verifier::egal($puces, implode(', ', array_map(static fn(string $p): string => (string) preg_replace('/ ×$/u', '', $p), $this->textes('[data-filtres-actifs] li'))), 'Puces de filtres actifs.');
     }
 
     #[Then('sur les filtres, aucun filtre n\'est actif')]

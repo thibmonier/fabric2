@@ -17,6 +17,20 @@ final readonly class RessourcesVue
 
     public function __construct(public Ressources $ressources) {}
 
+    /** Résumé annoncé sous la barre de filtres (US-058) : personnes retenues et horizon. */
+    public function resume(): string
+    {
+        $nombre = $this->ressources->nombrePersonnes;
+
+        return \sprintf('%d personne%s · horizon de %s', $nombre, $nombre > 1 ? 's' : '', $this->ressources->horizon->libelle());
+    }
+
+    /** Un filtre de client ou de type qui ne retient aucune personne. */
+    public function aucunResultat(): bool
+    {
+        return null !== $this->ressources->filtre && $this->ressources->filtre->estActif() && 0 === $this->ressources->nombrePersonnes;
+    }
+
     public function titreGraphique(): string
     {
         $derniere = $this->ressources->semaines[\count($this->ressources->semaines) - 1];

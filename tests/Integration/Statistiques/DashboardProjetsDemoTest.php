@@ -28,7 +28,7 @@ final class DashboardProjetsDemoTest extends KernelTestCase
         $donnees = $this->chargerEtLire();
 
         self::assertCount(12, $donnees->projets);
-        $sante = array_count_values(array_map(static fn($p): string => $p->sante?->value ?? 'non_evalue', $donnees->projets));
+        $sante = array_count_values(array_map(static fn($p): string => $p->sante->value ?? 'non_evalue', $donnees->projets));
         foreach ([SanteProjet::Critique, SanteProjet::ASurveiller, SanteProjet::SousControle] as $niveau) {
             self::assertGreaterThanOrEqual(1, $sante[$niveau->value] ?? 0, $niveau->libelle());
         }

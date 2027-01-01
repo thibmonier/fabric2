@@ -13,23 +13,19 @@
         <twig:TitrePage titre="Staffing et ressources" sousTitre="Qui est disponible, où il manque du monde, et jusqu’où l’activité est couverte" />
         <twig:Fraicheur :sources="fraicheur_sources()" />
 
-        <form method="get" action="{{ path('staffing_ressources') }}" class="formulaire formulaire--ligne" aria-label="Filtrer l’écran" data-filtres data-turbo-action="advance">
-            <div class="champ champ--souple">
-                <label for="filtre-profil">Profil</label>
-                <select id="filtre-profil" name="profil">
-                    <option value="">Tous</option>
-                    {% for code in r.profils %}<option value="{{ code }}"{{ r.profil == code ? ' selected' }}>{{ code|libelle_profil }}</option>{% endfor %}
-                </select>
-            </div>
-            <div class="champ champ--souple">
-                <label for="filtre-horizon">Horizon</label>
-                <select id="filtre-horizon" name="horizon">
-                    {% for h in horizons %}<option value="{{ h.value }}"{{ r.horizon == h ? ' selected' }}>{{ h.libelle }}</option>{% endfor %}
-                </select>
-            </div>
-            <button class="bouton bouton--compact" type="submit">Filtrer</button>
-            {% if filtreActif %}<a class="lien-discret" href="{{ path('staffing_ressources') }}" data-reinitialiser>Réinitialiser</a>{% endif %}
-        </form>
+        {% set profils = {} %}
+        {% for code in r.profils %}{% set profils = profils|merge({(code): code|libelle_profil}) %}{% endfor %}
+        {% set optHorizons = {} %}
+        {% for h in horizons %}{% set optHorizons = optHorizons|merge({(h.value): h.libelle}) %}{% endfor %}
+        {% include 'dashboard/_barre_filtres.html.twig' with {
+            route: 'staffing_ressources', libelle: 'Filtres : Staffing et ressources', ordre: ['horizon', 'profil', 'client', 'type'], marqueur: 'ressources-filtres',
+            valeurs: {client: r.filtre.client|default(null), type: r.filtre.type|default(null)}, clients: r.clients, chefs: [], resume: vue.resume,
+            propres: {
+                horizon: {nom: 'horizon', libelle: 'Horizon', valeur: r.horizon.value, defaut: '12s', options: optHorizons},
+                profil: {nom: 'profil', libelle: 'Profil', valeur: r.profil, toutes: 'Tous', options: profils}
+            }
+        } only %}
+        {% if vue.aucunResultat %}{% include 'dashboard/_aucun_resultat.html.twig' with {route: 'staffing_ressources', detail: 'Aucune personne n’est affectée aux projets de ce filtre sur cet horizon.'} only %}{% endif %}
 
         <div class="page__kpis">
             <twig:CarteKpi data-tuile="intercontrat" :libelle="'Intercontrat, moyenne 4 semaines'" absence="Non disponible"

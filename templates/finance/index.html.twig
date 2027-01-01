@@ -10,30 +10,11 @@
         <twig:TitrePage titre="Finance" sousTitre="Ce que la BU produit, facture et gagne" />
         <twig:Fraicheur :sources="fraicheur_sources()" />
 
-        <form method="get" action="{{ path('finance') }}" class="formulaire formulaire--ligne" aria-label="Filtrer l’écran Finance" data-turbo-action="advance" data-finance-filtres>
-            <div class="champ champ--souple">
-                <label for="filtre-periode">Période</label>
-                <select id="filtre-periode" name="periode">
-                    {% for periode in enum_cases('App\\Statistiques\\Domain\\PeriodeFinance') %}<option value="{{ periode.value }}"{{ filtres.periode == periode ? ' selected' }}>{{ periode.libelle }}</option>{% endfor %}
-                </select>
-            </div>
-            <div class="champ champ--souple">
-                <label for="filtre-client">Client</label>
-                <select id="filtre-client" name="client">
-                    <option value="">Tous</option>
-                    {% for client in clients %}<option value="{{ client.id }}"{{ filtres.client == client.id ? ' selected' }}>{{ client.nom }}</option>{% endfor %}
-                </select>
-            </div>
-            <div class="champ champ--souple">
-                <label for="filtre-type">Type de projet</label>
-                <select id="filtre-type" name="type">
-                    <option value="">Tous</option>
-                    {% for code, libelle in types %}<option value="{{ code }}"{{ filtres.type == code ? ' selected' }}>{{ libelle }}</option>{% endfor %}
-                </select>
-            </div>
-            <button class="bouton bouton--compact" type="submit">Filtrer</button>
-            {% if vue.filtreActif %}<a class="lien-discret" href="{{ path('finance') }}" data-reinitialiser>Réinitialiser</a>{% endif %}
-        </form>
+        {% include 'dashboard/_barre_filtres.html.twig' with {
+            route: 'finance', libelle: 'Filtres : Finance', ordre: ['periode', 'client', 'type', 'chefProjet'], marqueur: 'finance-filtres',
+            valeurs: {client: filtres.client, type: filtres.type, chefProjet: filtres.chefProjet}, clients: clients, chefs: chefs, resume: vue.resume,
+            propres: {periode: {nom: 'periode', libelle: 'Période', valeur: filtres.periode.value, defaut: '12_mois', options: periodes}}
+        } only %}
 
         <div class="finance__tuiles">
             {% set vide = vue.estVide %}
@@ -66,7 +47,9 @@
                 :note="f.retard.projet ? f.retard.projet ~ ' · ' ~ f.retard.jours ~ (f.retard.jours > 1 ? ' jours' : ' jour') ~ (f.retard.echeances > 1 ? ' · ' ~ f.retard.echeances ~ ' échéances' : '') : null" />
         </div>
 
-        {% if vue.estVide %}
+        {% if vue.aucunResultat %}
+            <div data-finance-vide>{% include 'dashboard/_aucun_resultat.html.twig' with {route: 'finance', detail: 'Aucun projet sous contrat ne correspond à ces filtres.'} only %}</div>
+        {% elseif vue.estVide %}
             <twig:Carte titre="Aucune donnée à afficher" idTitre="titre-finance-vide" data-finance-vide>
                 <p class="etat-vide">Le CA produit s’affiche dès le premier import Everwin, le tableau dès l’import des projets : jamais zéro à la place d’une donnée absente.</p>
             </twig:Carte>

@@ -6,8 +6,8 @@ declare(strict_types=1);
 
 namespace App\Statistiques\Infrastructure\Doctrine;
 
-use App\Statistiques\Domain\FiltreAffectations;
 use App\Statistiques\Domain\BesoinsLecture;
+use App\Statistiques\Domain\FiltreAffectations;
 use App\Statistiques\Domain\LigneCouverture;
 use App\Statistiques\Domain\Quantite;
 use Doctrine\DBAL\Connection;

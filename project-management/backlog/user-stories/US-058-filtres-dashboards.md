@@ -28,6 +28,12 @@
 
 - Filtres par écran (réponse par défaut) : Projets = santé, type, client, chef de projet ; Staffing = horizon, profil (existants), client, type de projet ; Finance = période, client, type (existants), chef de projet. Le filtre « Site » reste hors périmètre (donnée absente).
 - Les filtres vivent dans l'adresse et ne sont pas mémorisés d'une visite à l'autre.
+- Composant : un composant Twig (formulaire GET, navigation Turbo) et non un Live Component : le filtre passe par l'adresse, un aller-retour serveur par changement suffit. shortcut: pas de mise à jour sans recharger, à reprendre si le PO veut un filtrage instantané.
+- Résumé : « 1 projet » au lieu de « 1 projet sur 12 » (le total non filtré exigerait une seconde lecture par écran) ; « 4 personnes » au lieu de « 4 personnes sur 31 ».
+- Types : seuls « Forfait » et « Régie » sont proposés (types connus de l'import) ; « Centre de services » et « Run / TMA » de la maquette n'existent pas dans les données.
+- Mobile : les filtres sont dans un bloc repliable (`details`), ouvert par défaut : le repli initial à 375 px de la maquette n'est pas reproduit sans JavaScript.
+- Staffing : le client et le type ne gardent que les personnes affectées à ces projets, avec la seule charge de ces projets ; l'intercontrat et le TACE de l'entité restent ceux de l'entité entière (comme pour le profil, voir `ConsulterRessourcesHandler`).
+- Décision du PO (01/01/2027) : « Site » reste hors périmètre ; aucune mémorisation du filtre.
 
 ## Critères d'Acceptation
 

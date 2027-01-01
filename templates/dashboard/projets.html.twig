@@ -10,11 +10,19 @@
         <twig:TitrePage titre="Dashboard projets" sousTitre="Quels projets dérivent, et ce qu’ils coûtent" />
         <twig:Fraicheur :sources="fraicheur_sources()" />
 
+        {% set f = d.filtres %}
+        {% include 'dashboard/_barre_filtres.html.twig' with {
+            route: 'dashboard_projets', libelle: 'Filtres : Dashboard projets', ordre: ['sante', 'type', 'client', 'chefProjet'],
+            valeurs: {sante: f.sante ? f.sante.code : null, type: f.type, client: f.client, chefProjet: f.chefProjet}, clients: clients, chefs: chefs,
+            resume: vue.resume
+        } only %}
+
+        {% set absenceTuile = vue.filtreActif ? 'Aucun résultat pour ce filtre' : 'Aucun projet actif' %}
         <div class="dashboard-projets__tuiles">
             {% if vide %}
-                <twig:CarteKpi data-dashboard-tuile="sante" libelle="Projets par santé" absence="Aucun projet actif" />
-                <twig:CarteKpi data-dashboard-tuile="atterrissage" libelle="Atterrissage total" absence="Aucun projet actif" :note="vue.noteAtterrissage" />
-                <twig:CarteKpi data-dashboard-tuile="marge" libelle="Marge à terminaison" :absence="d.masque ? 'Masquée' : 'Aucun projet actif'" />
+                <twig:CarteKpi data-dashboard-tuile="sante" libelle="Projets par santé" :absence="absenceTuile" />
+                <twig:CarteKpi data-dashboard-tuile="atterrissage" libelle="Atterrissage total" :absence="absenceTuile" :note="vue.noteAtterrissage" />
+                <twig:CarteKpi data-dashboard-tuile="marge" libelle="Marge à terminaison" :absence="d.masque ? 'Masquée' : absenceTuile" />
             {% else %}
                 <section class="kpi" data-dashboard-tuile="sante">
                     <p class="kpi__libelle">Projets par santé</p>
@@ -38,9 +46,15 @@
         </div>
 
         {% if vide %}
-            <twig:Carte titre="Aucun projet actif" idTitre="titre-dashboard-vide" data-dashboard-vide>
-                <p class="etat-vide">Aucun projet actif{{ vue.filtreActif ? ' pour ces filtres' : '' }} : la dérive et la marge s’affichent dès qu’un projet est importé. Jamais zéro à la place d’une donnée absente.</p>
-            </twig:Carte>
+            {% if vue.filtreActif %}
+                <div data-dashboard-vide>
+                    {% include 'dashboard/_aucun_resultat.html.twig' with {route: 'dashboard_projets', detail: 'Aucun projet actif ne correspond à ces filtres.'} only %}
+                </div>
+            {% else %}
+                <twig:Carte titre="Aucun projet actif" idTitre="titre-dashboard-vide" data-dashboard-vide>
+                    <p class="etat-vide">Aucun projet actif : la dérive et la marge s’affichent dès qu’un projet est importé. Jamais zéro à la place d’une donnée absente.</p>
+                </twig:Carte>
+            {% endif %}
         {% else %}
             <div class="dashboard-projets__graphiques">
                 <twig:Carte :titre="vue.titreDerive" :sousTitre="'Dérive : atterrissage rapporté au budget vendu' ~ (vue.sansDerive ? ' · ' ~ vue.sansDerive ~ (vue.sansDerive == 1 ? ' projet sans reste à faire n’y figure pas' : ' projets sans reste à faire n’y figurent pas') : '')" idTitre="titre-dashboard-derive" data-dashboard-graphique="derive">

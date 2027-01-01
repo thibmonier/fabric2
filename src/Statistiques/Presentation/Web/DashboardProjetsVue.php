@@ -28,6 +28,15 @@ final readonly class DashboardProjetsVue
         return $this->dashboard->filtres->estActif();
     }
 
+    /** Résumé annoncé sous la barre de filtres (US-058) : le nombre de projets retenus. */
+    public function resume(): string
+    {
+        $nombre = \count($this->dashboard->lignes);
+        $projets = \sprintf('%d projet%s', $nombre, $nombre > 1 ? 's' : '');
+
+        return $this->filtreActif() ? ($nombre > 0 ? $projets : $projets . ' · aucun ne correspond') : $projets . ' actifs';
+    }
+
     /** Jours entiers comme l'accueil : « 3 354 j ». */
     public function jours(?Quantite $q): ?string
     {

@@ -1596,7 +1596,7 @@
                         "description": "R\u00e9serv\u00e9 au directeur de projets et \u00e0 l'administrateur : probl\u00e8me RFC 9457."
                     },
                     "422": {
-                        "description": "P\u00e9riode, client ou type hors des valeurs admises : probl\u00e8me RFC 9457."
+                        "description": "P\u00e9riode, client, type ou chef de projet hors des valeurs admises : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Finance resource",
@@ -1675,6 +1675,18 @@
                                 "forfait",
                                 "regie"
                             ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "chefProjet",
+                        "in": "query",
+                        "description": "Code d'un chef de projet.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
                         },
                         "style": "form",
                         "explode": true
@@ -3528,7 +3540,7 @@
                         "description": "R\u00e9serv\u00e9 au directeur et \u00e0 l'administrateur : probl\u00e8me RFC 9457."
                     },
                     "422": {
-                        "description": "Horizon ou profil hors de leur liste : probl\u00e8me RFC 9457."
+                        "description": "Horizon, profil, client ou type hors de leur liste : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "StaffingBu resource",
@@ -3592,6 +3604,35 @@
                         "deprecated": false,
                         "schema": {
                             "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "client",
+                        "in": "query",
+                        "description": "Identifiant d'un client : ne garde que les affectations et les besoins de ses projets.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Type de projet : forfait ou regie.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "forfait",
+                                "regie"
+                            ]
                         },
                         "style": "form",
                         "explode": true
@@ -5111,6 +5152,12 @@
                             "null"
                         ]
                     },
+                    "chefProjet": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "masque": {
                         "type": [
                             "string",
@@ -5221,6 +5268,12 @@
                                 ]
                             },
                             "type": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "chefProjet": {
                                 "type": [
                                     "string",
                                     "null"
@@ -6671,6 +6724,18 @@
                             "null"
                         ]
                     },
+                    "client": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "debut": {
                         "type": "string"
                     },
@@ -6733,6 +6798,18 @@
                                 "type": "string"
                             },
                             "profil": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "client": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "type": {
                                 "type": [
                                     "string",
                                     "null"

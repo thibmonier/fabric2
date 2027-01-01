@@ -32,7 +32,7 @@ Fonctionnalité: Filtres des trois dashboards
     Quand sur les filtres, j'ouvre "/finance?periode=trimestre&client={client:Groupe Valmer}&chefProjet=alex-cp"
     Alors sur les filtres, la page répond 200
     Et sur les filtres, le tableau de Finance liste "Extranet prestataires"
-    Et sur les filtres, les filtres actifs sont "Client : Groupe Valmer, Chef de projet : Alex"
+    Et sur les filtres, les filtres actifs sont "Période : Trimestre, Client : Groupe Valmer, Chef de projet : Alex"
     Et sur les filtres, la période "trimestre" est sélectionnée
 
   Scénario: CA-3 Staffing par client ne garde que les personnes affectées à ses projets

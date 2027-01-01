@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Statistiques;
 
-use App\Statistiques\Domain\FiltreAffectations;
 use App\Statistiques\Domain\BesoinsLecture;
+use App\Statistiques\Domain\FiltreAffectations;
 use App\Statistiques\Infrastructure\Doctrine\DbalBesoinsLecture;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
