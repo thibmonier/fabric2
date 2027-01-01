@@ -18,7 +18,7 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 /**
  * @phpstan-type Mois array{mois: string, caProduit: ?string, facture: ?string, aFacturer: ?string}
  * @phpstan-type Projet array{id: string, nom: string, client: string, contrat: string, produit: ?string, facture: ?string, resteAFacturer: ?string, avance: ?string, margeVendue: ?string, margeATerminaison: ?string, ecartPoints: ?string, margePerdue: ?string, statut: ?string}
- * @phpstan-type Finance array{id: string, periode: string, client: ?string, type: ?string, masque: ?string, cible: ?array{min: ?string, max: ?string}, caProduit: ?string, niveauCa: ?string, margeATerminaison: ?string, margeVendue: ?string, carnet: ?string, joursSignes: ?string, resteAFacturer: ?string, avance: ?string, retard: array{echeances: int, montant: ?string, projet: ?string, libelle: ?string, jours: int}, aEmettre: array{nombre: int, total: ?string, echeances: list<array{projet: string, date: string, montant: string, joursRetard: int}>}, poidsClients: array{nombre: int, partCumulee: int, clients: list<array{nom: string, montant: string, pourcent: int}>}, mois: list<Mois>, projets: list<Projet>, margePerdueTotale: ?string}
+ * @phpstan-type Finance array{id: string, periode: string, client: ?string, type: ?string, chefProjet: ?string, masque: ?string, cible: ?array{min: ?string, max: ?string}, caProduit: ?string, niveauCa: ?string, margeATerminaison: ?string, margeVendue: ?string, carnet: ?string, joursSignes: ?string, resteAFacturer: ?string, avance: ?string, retard: array{echeances: int, montant: ?string, projet: ?string, libelle: ?string, jours: int}, aEmettre: array{nombre: int, total: ?string, echeances: list<array{projet: string, date: string, montant: string, joursRetard: int}>}, poidsClients: array{nombre: int, partCumulee: int, clients: list<array{nom: string, montant: string, pourcent: int}>}, mois: list<Mois>, projets: list<Projet>, margePerdueTotale: ?string}
  */
 final class FinanceApiTest extends WebTestCase
 {
@@ -111,6 +111,20 @@ final class FinanceApiTest extends WebTestCase
         self::assertNull($filtre['carnet']);
     }
 
+    // US-058 CA-2 : le chef de projet filtre l'API Finance et la réponse le rappelle.
+    public function testUS058LeChefDeProjetFiltreLAPIEtEstRappeleDansLaReponse(): void
+    {
+        $this->ouvrirSession('dominique-dp');
+
+        $chef = $this->finance('?chefProjet=alex-cp');
+        $sans = $this->finance('');
+
+        self::assertSame('alex-cp', $chef['chefProjet']);
+        self::assertSame([], $chef['projets']);
+        self::assertNull($sans['chefProjet']);
+        self::assertNotSame([], $sans['projets']);
+    }
+
     public function testCA5LesCoutsMasquesALAdministrateurSupprimentToutesLesMarges(): void
     {
         $this->ouvrirSession('admin');
@@ -171,7 +185,7 @@ final class FinanceApiTest extends WebTestCase
     {
         $this->ouvrirSession('dominique-dp');
 
-        foreach (['?periode=siecle', '?client=pas-un-identifiant', '?type=tma'] as $requete) {
+        foreach (['?periode=siecle', '?client=pas-un-identifiant', '?type=tma', "?chefProjet=x'y"] as $requete) {
             $this->client->request('GET', '/api/v1/bu/finance' . $requete, server: ['HTTP_ACCEPT' => 'application/json']);
             self::assertResponseStatusCodeSame(422, $requete);
             self::assertStringContainsString('application/problem+json', (string) $this->client->getResponse()->headers->get('content-type'));

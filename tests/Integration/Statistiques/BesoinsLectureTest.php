@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Statistiques;
 
+use App\Statistiques\Domain\FiltreAffectations;
 use App\Statistiques\Domain\BesoinsLecture;
 use App\Statistiques\Infrastructure\Doctrine\DbalBesoinsLecture;
 use App\Tests\Support\Projet\BaseProjets;
@@ -53,6 +54,24 @@ final class BesoinsLectureTest extends KernelTestCase
 
         self::assertCount(1, $lignes);
         self::assertSame(['2.50', '1.00', '0.50'], [$lignes[0]->ferme->enTexte(), $lignes[0]->provisoire->enTexte(), $lignes[0]->nonCouvert()->enTexte()], 'Ni le profil QA ni l\'autre projet ne comptent.');
+    }
+
+    // US-058 CA-3 : les besoins suivent le client et le type du projet.
+    public function testUS058LesBesoinsSuiventLeClientEtLeTypeDeLeurProjet(): void
+    {
+        $forfait = $this->base->creerProjet();
+        $autreClient = $this->base->creerClient('Banque du Littoral');
+        $regie = $this->base->creerProjet(clientId: $autreClient, type: 'regie');
+        $this->base->ajouterBesoin($forfait, 'dev_back', '2', '2027-01-18', '2027-01-24');
+        $this->base->ajouterBesoin($regie, 'qa', '1', '2027-01-18', '2027-01-24');
+        $lundi = new \DateTimeImmutable('2027-01-18');
+
+        $duClient = $this->lecture()->couvertures($lundi, $lundi, null, null, FiltreAffectations::depuis($autreClient, null));
+        $duType = $this->lecture()->couvertures($lundi, $lundi, null, null, FiltreAffectations::depuis(null, 'forfait'));
+
+        self::assertSame(['qa'], array_map(static fn($l): string => $l->profil, $duClient));
+        self::assertSame(['dev_back'], array_map(static fn($l): string => $l->profil, $duType));
+        self::assertCount(2, $this->lecture()->couvertures($lundi, $lundi));
     }
 
     public function testLesSemainesHorsDeLaPlageSontIgnoreesEtLeProfilFiltre(): void
