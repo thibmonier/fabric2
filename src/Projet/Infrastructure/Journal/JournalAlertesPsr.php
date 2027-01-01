@@ -15,6 +15,11 @@ final readonly class JournalAlertesPsr implements JournalAlertes
 {
     public function __construct(private LoggerInterface $logger) {}
 
+    public function santeNonEnregistree(string $projetId): void
+    {
+        $this->logger->warning('Santé calculée non enregistrée : aucun fait du jour.', ['projet' => $projetId]);
+    }
+
     public function evaluationEnEchec(string $projetId, string $exception): void
     {
         $this->logger->error('Évaluation des alertes en échec.', ['projet' => $projetId, 'exception' => $exception]);

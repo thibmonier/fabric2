@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Projet\Infrastructure\Doctrine;
 
+use App\Projet\Domain\JournalAlertes;
 use App\Projet\Domain\SanteProjets;
 use App\Projet\Domain\Statut;
 use Doctrine\DBAL\ArrayParameterType;
@@ -16,14 +17,18 @@ use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 #[AsAlias(SanteProjets::class)]
 final readonly class DbalSanteProjets implements SanteProjets
 {
-    public function __construct(private Connection $connexion) {}
+    public function __construct(private Connection $connexion, private JournalAlertes $journal) {}
 
     public function enregistrer(string $projetId, \DateTimeImmutable $jour, Statut $sante): void
     {
-        $this->connexion->executeStatement(
+        $modifiees = $this->connexion->executeStatement(
             'UPDATE fait_quotidien_projet SET sante_calculee = :sante WHERE projet_id = :projet AND jour = :jour',
             ['sante' => $sante->value, 'projet' => $projetId, 'jour' => $jour->format('Y-m-d')],
         );
+        // Journalisé plutôt que levé : un projet sans import n'a pas de fait du jour, et l'évaluation de ses alertes doit aller au bout.
+        if (1 !== $modifiees) {
+            $this->journal->santeNonEnregistree($projetId);
+        }
     }
 
     public function dernieres(array $projetIds): array
