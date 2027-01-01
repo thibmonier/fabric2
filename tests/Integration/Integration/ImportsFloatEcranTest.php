@@ -126,7 +126,7 @@ final class ImportsFloatEcranTest extends WebTestCase
         self::assertCount(1, $bouton);
         self::assertSame('En cours', trim($bouton->text()));
         self::assertSame('true', $bouton->attr('aria-busy'));
-        self::assertStringNotContainsString('se met à jour', (string) $this->client->getResponse()->getContent());
+        self::assertStringNotContainsString('rechargez la page', (string) $this->client->getResponse()->getContent());
     }
 
     // US-053 CA-3 : l'état de la carte se met à jour sans recharger la page (cadre Turbo rafraîchi tant que l'import tourne, aucun JavaScript maison).
