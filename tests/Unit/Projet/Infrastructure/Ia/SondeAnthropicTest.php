@@ -39,6 +39,44 @@ final class SondeAnthropicTest extends TestCase
         self::assertSame('refusé (401)', $resultat->libelle());
     }
 
+    public function testUnRefusDeFacturationEstDistingueSansReprendreLeMessage(): void
+    {
+        $transport = new TransportFactice(400, '{"type":"error","error":{"type":"billing_error","message":"credit balance is too low ' . self::CLE . '"}}');
+
+        $resultat = (new SondeAnthropic(self::CLE, 'claude-opus-5-6', $transport))->sonder();
+
+        self::assertSame(EtatSonde::RefuseFacturation, $resultat->etat);
+        self::assertSame(400, $resultat->codeHttp);
+        self::assertStringContainsString('refusé : facturation', $resultat->libelle());
+        self::assertStringNotContainsString(self::CLE, $resultat->libelle());
+        self::assertStringNotContainsString('credit balance', $resultat->libelle());
+        self::assertFalse($resultat->estSain());
+    }
+
+    // Cas réel observé sur demo le 01/01/2027 : HTTP 400 `invalid_request_error`, le solde est dans le message seulement.
+    public function testLeRefusReelDeDemoEstClasseFacturationSansReprendreLeMessage(): void
+    {
+        $transport = new TransportFactice(400, '{"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."}}');
+
+        $resultat = (new SondeAnthropic(self::CLE, 'claude-opus-5-6', $transport))->sonder();
+
+        self::assertSame(EtatSonde::RefuseFacturation, $resultat->etat);
+        self::assertSame(400, $resultat->codeHttp);
+        self::assertSame('refusé : facturation (400)', $resultat->libelle());
+        self::assertStringNotContainsString('credit balance', $resultat->libelle());
+        self::assertStringNotContainsString('Plans', $resultat->libelle());
+    }
+
+    public function testUneAutreErreur400ResteInjoignable(): void
+    {
+        $transport = new TransportFactice(400, '{"type":"error","error":{"type":"invalid_request_error","message":"max_tokens: field required"}}');
+
+        $resultat = (new SondeAnthropic(self::CLE, 'claude-opus-5-6', $transport))->sonder();
+
+        self::assertSame(EtatSonde::Injoignable, $resultat->etat);
+        self::assertSame('injoignable (400)', $resultat->libelle());
+    }
+
     public function testUneErreurDuServeurEstInjoignable(): void
     {
         $transport = new TransportFactice(529, '{"type":"error","error":{"type":"overloaded_error","message":"x"}}');

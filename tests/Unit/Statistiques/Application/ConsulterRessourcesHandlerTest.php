@@ -207,6 +207,36 @@ final class ConsulterRessourcesHandlerTest extends TestCase
         self::assertSame([], $actions[1]->libres, 'Aucun DevOps libre.');
     }
 
+    // US-051 CA-2 : « À traiter » et le tableau des profils parlent de la même fenêtre (S1 à S4) et ne se contredisent pas.
+    public function testUneActionGardeLesJoursLibresDuProfilQuandPersonneNEstEntierementLibre(): void
+    {
+        foreach (['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25'] as $lundi) {
+            $this->personne('Sam', 'dev_back', $lundi, ferme: '2.5');
+        }
+        $this->besoins->ligne('portail', 'dev_back', '2027-01-04', '3');
+
+        $ressources = $this->consulter();
+
+        self::assertSame([], $ressources->actions[0]->libres, 'Personne n\'est entièrement libre.');
+        self::assertSame('10.00', $ressources->actions[0]->joursLibresProfil->enTexte(), 'Les 10 j libres du tableau des profils restent dits.');
+        self::assertSame('10.00', $ressources->parProfil[0]->joursLibres->enTexte());
+    }
+
+    public function testLesPersonnesLibresDUneActionSontCellesDeLaFenetreDuBesoinSeulement(): void
+    {
+        foreach (['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25'] as $lundi) {
+            $this->personne('Tom', 'dev_back', $lundi, ferme: '5');
+        }
+        foreach (['2027-02-01', '2027-02-08'] as $lundi) {
+            $this->personne('Tom', 'dev_back', $lundi, ferme: '0');
+        }
+        $this->besoins->ligne('portail', 'dev_back', '2027-01-04', '3');
+
+        $actions = $this->consulter()->actions;
+
+        self::assertSame([], $actions[0]->libres, 'Tom est libre en S5 et S6, hors de la fenêtre S1 à S4 du besoin.');
+    }
+
     public function testLesAffectationsProvisoiresSontAConfirmer(): void
     {
         $this->personne('Julie', 'dev_back', '2027-01-04', ferme: '3');

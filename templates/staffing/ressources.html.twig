@@ -32,10 +32,10 @@
         </form>
 
         <div class="page__kpis">
-            <twig:CarteKpi data-tuile="intercontrat" :libelle="'Intercontrat, moyenne ' ~ vue.fenetreResume" absence="Non disponible"
+            <twig:CarteKpi data-tuile="intercontrat" :libelle="'Intercontrat, moyenne 4 semaines'" absence="Non disponible"
                 :valeur="connu and moyenne is not null ? a.pourcent(moyenne) : null"
                 :etat="moyenne is not null ? a.etat(moyenne.niveau(activite.seuils)) : null" :variation="moyenne is not null ? moyenne.niveau(activite.seuils).libelle : null"
-                :note="connu and moyenne is not null ? 'Moyenne ' ~ vue.fenetreResume ~ ' · critique à ' ~ activite.seuils.rouge.enTexte|number_format(0) ~ ' %' : (connu ? 'Aucune affectation de ce profil sur ' ~ vue.fenetreResume : 'Aucune affectation importée')" />
+                :note="connu and moyenne is not null ? 'Moyenne ' ~ vue.fenetreResume ~ ' · critique à ' ~ activite.seuils.rouge.enTexte|number_format(0) ~ ' % · définition : ADR-009' : (connu ? 'Aucune affectation de ce profil sur ' ~ vue.fenetreResume : 'Aucune affectation importée')" />
             {% set tace = r.tace %}
             <twig:CarteKpi data-tuile="tace" libelle="Taux d’activité (TACE)" absence="Non disponible"
                 :valeur="tace.valeur is not null ? tace.valeur.enTexte|number_format(0, ',', ' ') ~ ' %' : null"
@@ -130,7 +130,7 @@
                 {% endif %}
             </twig:Carte>
 
-            <twig:Carte titre="À traiter" idTitre="titre-actions" sousTitre="Lecture seule">
+            <twig:Carte titre="À traiter" idTitre="titre-actions" :sousTitre="'Lecture seule · ' ~ vue.fenetreResume">
                 <div data-ressources-actions>
                     {% if not connu %}
                         <p class="vide">Rien à traiter tant que les données manquent.</p>
@@ -142,8 +142,9 @@
                                 <li data-action-besoin>
                                     <strong>{{ action.projet }} : {{ action.jours.enTexte|number_format(2, ',', ' ')|replace({',00': ''}) }} {{ action.jours.enTexte == '1.00' ? 'jour' : 'jours' }} de {{ action.profil|libelle_profil }}</strong>
                                     <span class="ressources__detail">
-                                        {% if action.libres is empty %}Aucun profil « {{ action.profil|libelle_profil }} » libre
-                                        {% else %}{% for l in action.libres %}{{ l.nom }} est libre de S{{ l.premiereSemaine }} à S{{ l.derniereSemaine }}{{ loop.last ? '' : ', ' }}{% endfor %}
+                                        {% if action.libres is not empty %}{% for l in action.libres %}{{ l.nom }} est libre de S{{ l.premiereSemaine }} à S{{ l.derniereSemaine }}{{ loop.last ? '' : ', ' }}{% endfor %}
+                                        {% elseif action.joursLibresProfil.estNul %}Aucun profil « {{ action.profil|libelle_profil }} » libre sur {{ vue.fenetreResume }}
+                                        {% else %}Personne n’est entièrement libre sur {{ vue.fenetreResume }} ; {{ action.joursLibresProfil.enTexte|number_format(2, ',', ' ')|replace({',00': ''}) }} j libres se répartissent entre les « {{ action.profil|libelle_profil }} » (voir le tableau des profils)
                                         {% endif %}
                                     </span>
                                 </li>

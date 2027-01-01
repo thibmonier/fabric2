@@ -38,6 +38,20 @@ final class JeuFictifFixturesTest extends KernelTestCase
         }
     }
 
+    // US-053 : « Poids des clients » ne doit pas dire « 4 clients font 100 % » : six clients portent un contrat actif, sans doublon au rechargement.
+    public function testLeJeuFictifPorteDesContratsActifsChezSixClientsSansDoublonAuRechargement(): void
+    {
+        $this->charger();
+        $connexion = self::getContainer()->get(Connection::class);
+
+        self::assertSame(6, $connexion->fetchOne('SELECT COUNT(DISTINCT client_id) FROM projet WHERE montant_contrat IS NOT NULL'));
+
+        $this->charger(sources: false);
+
+        self::assertSame(6, $connexion->fetchOne('SELECT COUNT(*) FROM client'));
+        self::assertSame(12, $connexion->fetchOne('SELECT COUNT(*) FROM projet'));
+    }
+
     public function testRechargerLeJeuNeDuppliquePasLesRestesAFaire(): void
     {
         $this->charger();

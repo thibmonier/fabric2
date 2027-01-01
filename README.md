@@ -182,8 +182,9 @@ Le client réel n’est utilisé que si `FLOAT_API_TOKEN` est posé **et** `FLOA
 
 `php bin/console app:verifier-connecteurs` (exploitation : sur demo, `railway run php bin/console app:verifier-connecteurs`) fait **un seul** appel en
 lecture seule par connecteur : un GET d'une allocation chez Float (teste le jeton sans activer l'import, `FLOAT_ACTIF` n'est pas lu) et un appel
-Anthropic de 8 jetons sur un texte fictif (quelques centimes). Sortie : « joignable », « refusé (401) », « injoignable (503) » ou « non configuré »
-(aucun appel dans ce cas), avec la durée ; jamais le jeton, la clé ni le corps des réponses. Code retour non nul si un connecteur est refusé ou injoignable.
+Anthropic de 8 jetons sur un texte fictif (quelques centimes). Sortie : « joignable », « refusé (401) », « refusé : facturation (400) », « injoignable (503) » ou « non configuré »
+(aucun appel dans ce cas), avec la durée ; jamais le jeton, la clé ni le corps des réponses. Code retour non nul si un connecteur est refusé ou injoignable
+(1), et 2 pour un refus de facturation : dans ce cas le réseau est bon, il faut approvisionner le compte Anthropic (console, crédits) puis relancer la commande.
 
 ## Import de données (US-002)
 

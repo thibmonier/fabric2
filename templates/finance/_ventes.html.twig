@@ -1,4 +1,4 @@
-{# Story: US-048 — « Factures à émettre » et « N clients font X % de l’activité » (maquette dashboard-finance-sprint7) ; variable : vue. Montants de vente, jamais masqués avec les coûts. #}
+{# Story: US-048, US-051 — « Factures à émettre » et « N clients font X % de l’activité » (maquette dashboard-finance-sprint7) ; variable : vue. Montants de vente, jamais masqués avec les coûts. #}
 {% set a = vue.finance.aEmettre %}
 {% set poids = vue.finance.poids %}
 <div class="finance__blocs">
@@ -24,7 +24,7 @@
                 {% for c in poids.lignes %}
                     <li class="finance__poids" data-finance-poids-ligne>
                         <div class="finance__poids-texte"><span>{{ c.nom }}</span><strong>{{ c.pourcent }} %</strong></div>
-                        <progress class="barre finance__barre" max="{{ poids.lignes[0].pourcent }}" value="{{ c.pourcent }}" aria-hidden="true"></progress>
+                        <progress class="barre finance__barre" max="100" value="{{ c.pourcent }}" aria-hidden="true"></progress>
                     </li>
                 {% endfor %}
             </ul>

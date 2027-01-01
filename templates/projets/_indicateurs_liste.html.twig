@@ -1,7 +1,10 @@
-{# Story: US-031, US-035 — cellules d'indicateurs partagées par la liste des projets et les accueils (une mise en forme, un endroit). #}
+{# Story: US-031, US-035, US-051 — cellules d'indicateurs partagées par la liste des projets et les accueils (une mise en forme, un endroit). #}
 
 {# Des jours en français, ou le libellé de l'absence : jamais un zéro à la place d'une valeur inconnue. #}
 {% macro jours(valeur, absent = 'non calculé') %}{% if valeur is null %}{{ absent }}{% else %}{{ valeur|jours }} j{% endif %}{% endmacro %}
+
+{# Jours entiers, comme l'accueil : « 37,99 » se lit « 38 j » (reste et atterrissage ; la valeur exacte reste dans l'API et dans la fiche). #}
+{% macro joursEntiers(valeur, absent = 'non calculé') %}{% if valeur is null %}{{ absent }}{% else %}{{ valeur|jours_entiers }} j{% endif %}{% endmacro %}
 
 {# Dérive en % du budget : signe toujours dit (+ ou −), « non calculable » sans couleur ni signe. Aucune couleur sans seuil d'alerte (US-009). #}
 {% macro derive(pourcentage) %}

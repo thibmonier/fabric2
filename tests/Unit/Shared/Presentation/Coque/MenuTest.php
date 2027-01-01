@@ -51,8 +51,11 @@ final class MenuTest extends TestCase
 
     public function testLaFicheOuvreLeDernierProjetConsulteSinonLaListe(): void
     {
+        // US-051 CA-6 : sans projet consulté, « Fiche projet » ouvre le premier projet du périmètre, la liste seulement quand le périmètre est vide.
         $sans = $this->menu(['PROJETS_LISTER'], 'accueil')->entrees();
-        self::assertSame('projets', $sans[2]->route);
+        self::assertSame(['projet_voir', ['id' => 'abc-123']], [$sans[2]->route, $sans[2]->parametres]);
+        $vide = $this->menu(['PROJETS_LISTER'], 'accueil', null, null)->entrees();
+        self::assertSame('projets', $vide[2]->route);
 
         $avec = $this->menu(['PROJETS_LISTER'], 'accueil', 'abc-123')->entrees();
         self::assertSame('projet_voir', $avec[2]->route);
@@ -66,6 +69,34 @@ final class MenuTest extends TestCase
 
         self::assertSame(['Staffing', 'projet_staffing', ['id' => 'abc-123'], true], [$entrees[3]->libelle, $entrees[3]->route, $entrees[3]->parametres, $entrees[3]->active]);
         self::assertFalse($entrees[2]->active);
+    }
+
+    // US-051 CA-6 : « Staffing » sans projet consulté ouvre le premier projet du chef de projet, jamais la liste ; une seule recherche pour les trois entrées de projet.
+    public function testStaffingSansProjetConsulteOuvreLePremierProjetDuPerimetre(): void
+    {
+        $designe = new CompteurPointHebdo('premier-projet');
+
+        $entrees = $this->menu(['PROJETS_LISTER'], 'accueil', null, null, $designe)->entrees();
+
+        self::assertSame(['projet_staffing', ['id' => 'premier-projet']], [$entrees[3]->route, $entrees[3]->parametres]);
+        self::assertSame(1, $designe->appels, 'Fiche, Staffing et Point hebdomadaire partagent une seule recherche.');
+    }
+
+    public function testStaffingSansProjetNiPerimetreOuvreLaListeDesProjets(): void
+    {
+        $entrees = $this->menu(['PROJETS_LISTER'], 'accueil', null, null)->entrees();
+
+        self::assertSame('projets', $entrees[3]->route);
+    }
+
+    public function testStaffingAvecUnProjetConsulteNeCherchePasDeProjet(): void
+    {
+        $designe = new CompteurPointHebdo('xyz-789');
+
+        $entrees = $this->menu(['PROJETS_LISTER'], 'projet_point_hebdo', 'abc-123', null, $designe)->entrees();
+
+        self::assertSame(['id' => 'abc-123'], $entrees[3]->parametres);
+        self::assertSame(0, $designe->appels);
     }
 
     // US-042 CA-2 et CA-3 : le point hebdomadaire ouvre le projet que le service désigne, jamais la liste des projets.

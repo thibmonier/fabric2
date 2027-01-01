@@ -18,7 +18,7 @@
 ## Fichiers à créer ou modifier
 
 - `artifact R24xf4PKSbAeMUfLWfeaLj : project/*.dc.html`
-- `design/maquettes/dashboard-staffing-sombre.html`
+- `design/maquettes/dashboard-staffing-sprint7-sombre.html`
 - `design/maquettes/dashboard-staffing-mobile.html`
 - `design/maquettes/dashboard-staffing-mobile-sombre.html`
 - `project-management/backlog/user-stories/US-046-ecran-staffing-ressources.md`

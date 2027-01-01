@@ -76,6 +76,7 @@ Faite le 01/01/2027 sur demo (Railway, commit `c8451b8`, données fictives recha
 - **Camille (chef de projet)** : accueil avec les jours en entiers (« 100 j pour 90 j »), entrée « Staffing » du menu active sur le projet ; `/projets/{id}/staffing` : fil d'Ariane, bouton « Déclarer un besoin », besoin déclaré (développeur, 2 j par semaine du 11 au 29/01, probable, « Couvert ») puis supprimé après confirmation.
 - **Connecteurs** : `app:verifier-connecteurs` répond « non configuré » pour Float et Anthropic : `FLOAT_API_TOKEN` et `ANTHROPIC_API_KEY` sont vides sur demo (décision du PO : simulation tant que le jeton Float n'existe pas ; clé Anthropic posée plus tard). TASK-344 reste ouverte.
 - **Essai Anthropic (01/01/2027, après la pose de `ANTHROPIC_API_KEY`)** : la sonde répond « injoignable (400) ». Le diagnostic donne « credit balance is too low » : la clé est lue, mais le compte Anthropic n'a pas de crédit. Tant qu'il n'est pas approvisionné, la synthèse IA réelle échoue (la fiche garde la saisie manuelle). Écart relevé : la sonde classe ce refus de facturation en « injoignable » au lieu d'un état distinct.
+- **Essai Anthropic réussi (01/01/2027, après l'ajout de crédit)** : `app:verifier-connecteurs` répond « joignable » en 1 356 ms. Float reste « non configuré » ; TASK-344 reste ouverte. L'état « refusé : facturation » est livré au sprint 8 (US-052).
 
 Écarts relevés pendant la démonstration :
 

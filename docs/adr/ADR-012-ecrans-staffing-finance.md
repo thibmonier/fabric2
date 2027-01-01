@@ -66,6 +66,8 @@ Les deux écrans sont réservés au directeur et à l'administrateur (voteurs `B
 Hors sprint, consigné en écart admis des fiches : filtre « Site » (donnée absente), « affaires en vente » et pipeline, simulation de scénario, export CSV, boutons d'action « Proposer », « Chercher » et « Confirmer » (liste en lecture seule), impression (FR-060).
 Les cibles du CA produit restent celles de l'ADR-009 (240 à 320 k€) ; la maquette Finance du sprint affiche 150 à 200 k€ sur un jeu fictif, écart à trancher par la finance (D5).
 
+Fenêtres de l'écran « Staffing et ressources » (US-051, constat 2 de la démonstration du sprint 7) : les tuiles, « Jours libres et besoins par profil » et « À traiter » parlent des quatre premières semaines (S1 à S4, `fenetreResume`), chaque titre ou sous-titre les nomme ; « Personnes à traiter » couvre six semaines (`fenetrePersonnes`). Dans « À traiter », une personne n'est proposée que si elle est entièrement libre (aucune affectation) sur S1 à S4 ; quand personne ne l'est mais que le tableau des profils annonce des jours libres, le texte le dit (« Personne n'est entièrement libre… ; 15,5 j libres se répartissent… ») au lieu de contredire le tableau.
+
 ## Alternatives
 
 | Option | Raison du rejet |

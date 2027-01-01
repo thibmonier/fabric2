@@ -36,6 +36,15 @@ final class VerifierConnecteursCommandTest extends TestCase
         self::assertStringContainsString('refusé (401)', $sortie);
     }
 
+    public function testUnRefusDeFacturationAUnCodeDeSortiePropre(): void
+    {
+        [$code, $sortie] = $this->lancer([$this->sonde('Anthropic', new ResultatSonde(EtatSonde::RefuseFacturation, 400, 90))]);
+
+        self::assertSame(2, $code);
+        self::assertStringContainsString('refusé : facturation', $sortie);
+        self::assertStringNotContainsString('injoignable', $sortie);
+    }
+
     /**
      * @param list<SondeConnecteur> $sondes
      *

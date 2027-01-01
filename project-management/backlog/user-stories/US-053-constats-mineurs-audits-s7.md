@@ -90,3 +90,25 @@ THEN l'état « Aucune donnée à afficher » de la maquette s'affiche, comme po
 ## Notes techniques
 
 Audits du sprint 7 : `audit-securite-s7.md` (2), `audit-technique-s7.md` (6), `audit-ux-s7.md` (6, 12, 13) et la dette de `sprint-retro.md`. Le constat technique 5 (deux `match` de présentation) est consigné sans correction.
+
+## Décisions du PO et réalisation (sprint 8)
+
+- **Seuils** : quatre lectures à l'horloge injectée (paramètre `:maintenant`), plus aucun `now()` dans `src/`.
+- **Plafond de besoins** : le plafond passe de 50 (constante) à 20, lu dans `seuil` (migration `Version20270105040100`, règle `besoins_par_projet`, 20 par défaut sans ligne). Le constat sur `Marge.php` était déjà corrigé : aucune ligne n'y dépasse 120 caractères.
+- **Import Float** : cadre Turbo `source-float` rafraîchi par le contrôleur Stimulus `suivi-import` existant (aucun JavaScript nouveau) ; le message de lancement se déduit de l'état, il survit donc au rafraîchissement.
+- **Intercontrat** : trois libellés nommant leur fenêtre ; le libellé de la tuile de la BU (« Intercontrat, semaine en cours ») est aussi celui de l'API.
+- **Finance sans donnée pour l'administrateur** : le comportement était déjà correct (test ajouté) ; la carte unique « Aucune donnée à afficher » reste celle livrée au sprint 7 (la maquette montre une carte par bloc, écart à arbitrer).
+- **Jeu fictif** : PRJ-008 et PRJ-009 passent chez les clients Alpha et Delta (six clients sous contrat).
+- **En-tête à 375 px (CA-5, TASK-392 et TASK-393)** : non fait, la maquette attend la validation du PO.
+
+## Comparaison à la maquette
+
+Rapport : `var/mobile/comparaison/s8-a/rapport.md` (ignoré par git, produit par `Tools/verifier-mobile.sh --maquette --lane=s8-a` sur la tête de la lane, clair et sombre). axe-core (WCAG 2.2 AA, clair et sombre) : 0 violation sur /accueil, /staffing et /finance du directeur, /accueil et /projets du chef de projet, /imports et /finance de l'administrateur.
+
+Écarts constatés, tous liés aux données du jeu fictif ou à la maquette du sprint 7, aucun introduit par ces changements :
+- /accueil du directeur : la maquette porte « Projets » et « Finance » et pas « Chiffres de la BU » ni « Décisions à prendre » (blocs livrés aux sprints 6 et 7, maquette `accueil-directeur` non mise à jour) ; la mention de repli n'apparaît que le 1er du mois sans temps et n'a pas de maquette.
+- /staffing : titres et chiffres issus des données de la maquette (14 personnes, besoins non couverts) contre le jeu fictif (12 personnes, besoins couverts) ; mêmes écarts en sombre (maquette `dashboard-staffing-sprint7-sombre`, aucun écart propre au thème).
+- /finance : idem pour les chiffres (jeu fictif : 5 clients = 90 %, après TASK-394) ; la maquette montre 5 tuiles, l'application 4 (« Reste à facturer » regroupé) ; mêmes écarts en sombre (maquette `dashboard-finance-sprint7-sombre`).
+- /projets et /accueil du chef de projet : 3 projets dans le jeu fictif contre 4 dans la maquette, colonne « Prochain jalon » absente de l'application (écart du sprint 7).
+- /imports : la maquette `imports-float` montre le tableau « Fichiers CSV » ; l'application ajoute le dépôt et les recalculs en échec.
+- Non vérifié : la carte Float « En cours » n'a pas été capturée (aucun import en cours sur le jeu fictif) ; elle est couverte par `ImportsFloatEcranTest` et Behat.

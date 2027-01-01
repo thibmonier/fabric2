@@ -6,8 +6,8 @@ P004;PRJ-004;Entrepôt de données;K04;regie;alex-cp;;{S-14};{S+14};;
 P005;PRJ-005;Plateforme de réservation;K05;forfait;alex-cp;68000;{S-14};{S+16};44800;
 P006;PRJ-006;Outil de facturation;K06;forfait;alex-cp;63750;{S-13};{S+18};42000;
 P007;PRJ-007;Intranet RH;K01;regie;sasha-cp;;{S-13};{S+20};;
-P008;PRJ-008;API partenaires;K02;forfait;sasha-cp;72250;{S-12};{S+22};47600;
-P009;PRJ-009;Tableau de bord ventes;K03;forfait;sasha-cp;55250;{S-12};{S+24};36400;3000
+P008;PRJ-008;API partenaires;K01;forfait;sasha-cp;72250;{S-12};{S+22};47600;
+P009;PRJ-009;Tableau de bord ventes;K04;forfait;sasha-cp;55250;{S-12};{S+24};36400;3000
 P010;PRJ-010;Moteur de recherche;K04;regie;robin-cp;;{S-11};{S+26};;
 P011;PRJ-011;Espace client;K05;forfait;robin-cp;76500;{S-11};{S+28};50400;
 P012;PRJ-012;Industrialisation des tests;K06;forfait;robin-cp;85000;{S-10};{S+30};56000;

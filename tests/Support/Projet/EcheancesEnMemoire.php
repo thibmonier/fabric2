@@ -121,6 +121,11 @@ final class EcheancesEnMemoire implements EcheanceRepository, AlerteRepository, 
         return SeuilsAlertes::parDefaut();
     }
 
+    public function plafondBesoins(): int
+    {
+        return 20;
+    }
+
     public function ouvertes(PerimetreProjets $perimetre, FiltreAlertes $filtre, \DateTimeImmutable $maintenant, int $limite, int $decalage): array
     {
         return [];

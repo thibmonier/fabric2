@@ -9,13 +9,14 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
 // Barre latérale (maquettes accueil-chef-de-projet, accueil-directeur) : les entrées suivent les droits, pas le rôle.
+// US-051 : « Fiche projet » et « Staffing » ouvrent le premier projet du périmètre sans projet consulté.
 // Staffing et ressources (US-046) et Finance (US-048) : directeur et administrateur, chacun selon son droit.
 #[AsTwigComponent('Coque:Menu', template: 'components/Coque/Menu.html.twig')]
 final class Menu
 {
     /**
      * [libellé, route, icône, droit requis (null : tous), routes qui activent l'entrée, réservée au profil sans DECISIONS_VOIR (le chef de projet), route d'un projet].
-     * Une entrée « de projet » ouvre le dernier projet consulté, la liste des projets à défaut ; « Point hebdomadaire » ouvre le projet à faire
+     * Une entrée « de projet » ouvre le dernier projet consulté, à défaut le projet à faire (le premier du périmètre, comme « Point hebdomadaire »), la liste des projets seulement sans projet ; « Point hebdomadaire » ouvre le projet à faire
      * (US-042) ; sans aucun projet dans le périmètre, la liste des projets reste la seule page utile (état vide).
      */
     private const array PRINCIPALES = [
@@ -34,6 +35,9 @@ final class Menu
     ];
 
     public string $routeCourante = '';
+
+    private bool $projetCherche = false;
+    private ?string $projetDesigne = null;
 
     public function __construct(private readonly AuthorizationCheckerInterface $droits, private readonly DernierProjetConsulte $dernierProjet, private readonly PointHebdoAOuvrir $pointAOuvrir) {}
 
@@ -68,14 +72,28 @@ final class Menu
         return $entrees;
     }
 
-    /** Sur l'écran d'un point, l'entrée reste sur ce projet ; ailleurs le point à faire est cherché (aucune requête de plus quand il n'est pas affiché). */
+    /**
+     * Sur l'écran d'un point, l'entrée reste sur ce projet ; sans projet consulté, « Fiche projet », « Staffing » et « Point hebdomadaire » ouvrent
+     * le projet à faire (US-051 : jamais la liste des projets tant que le périmètre n'est pas vide). La recherche n'a lieu qu'une fois par affichage
+     * et jamais quand un projet a été consulté (aucune requête de plus hors menu complet).
+     */
     private function projetDe(string $route): ?string
     {
         $dernier = $this->dernierProjet->identifiant();
-        if ('projet_point_hebdo' !== $route || ('projet_point_hebdo' === $this->routeCourante && null !== $dernier)) {
-            return $dernier;
+        if ('projet_point_hebdo' !== $route) {
+            return $dernier ?? $this->projetAOuvrir();
         }
 
-        return $this->pointAOuvrir->projetId() ?? $dernier;
+        return 'projet_point_hebdo' === $this->routeCourante && null !== $dernier ? $dernier : ($this->projetAOuvrir() ?? $dernier);
+    }
+
+    private function projetAOuvrir(): ?string
+    {
+        if (!$this->projetCherche) {
+            $this->projetCherche = true;
+            $this->projetDesigne = $this->pointAOuvrir->projetId();
+        }
+
+        return $this->projetDesigne;
     }
 }

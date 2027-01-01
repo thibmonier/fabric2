@@ -91,7 +91,7 @@
                                 <th scope="row"><a href="{{ path('projet_voir', {id: ligne.projet.id}) }}">{{ ligne.projet.nom }}</a><br><span class="sous-ligne">{{ ligne.projet.client }}</span></th>
                                 <td data-label="Santé">{{ f.sante(ligne.sante, ligne.sansAnalyse) }}</td>
                                 <td class="nombre" data-label="Consommé / vendu">{{ f.consommeVendu(ligne.indicateurs) }}</td>
-                                <td class="nombre" data-label="Atterrissage">{{ f.jours(ligne.indicateurs.atterrissage.valeur) }}</td>
+                                <td class="nombre" data-label="Atterrissage">{{ f.joursEntiers(ligne.indicateurs.atterrissage.valeur) }}</td>
                                 <td class="nombre" data-label="Dérive">{{ f.derive(ligne.indicateurs.derivePourcentage) }}</td>
                                 <td data-label="8 semaines">{{ f.tendance(ligne) }}</td>
                                 <td data-label="Prochain jalon">{{ f.jalon(ligne.prochainJalon) }}</td>

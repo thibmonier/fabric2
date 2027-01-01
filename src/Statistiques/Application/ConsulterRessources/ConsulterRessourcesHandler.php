@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-046
+// Story: US-046, US-051
 
 namespace App\Statistiques\Application\ConsulterRessources;
 
@@ -58,6 +58,7 @@ final readonly class ConsulterRessourcesHandler
         $semainesPersonnes = \array_slice($lundis, 0, self::SEMAINES_PERSONNES);
         $aTraiter = $this->personnesATraiter($lignes, $semainesPersonnes, $seuils);
         $derniere = $premiers[\count($premiers) - 1];
+        $profilsLignes = self::parProfil($lignes, $couvertures, $derniere);
 
         return new Ressources(
             $periode,
@@ -71,8 +72,8 @@ final readonly class ConsulterRessourcesHandler
             $seuils,
             $semainesPersonnes,
             $aTraiter,
-            self::parProfil($lignes, $couvertures, $derniere),
-            self::actions($couvertures, $aTraiter, $derniere),
+            $profilsLignes,
+            self::actions($couvertures, $aTraiter, $derniere, $profilsLignes),
             self::provisoires($lignes, $derniere),
         );
     }
@@ -152,10 +153,11 @@ final readonly class ConsulterRessourcesHandler
     /**
      * @param list<LigneCouverture> $couvertures
      * @param list<PersonneATraiter> $personnes
+     * @param list<LigneProfil>      $profils
      *
      * @return list<ActionBesoin> les plus gros besoins d'abord
      */
-    private static function actions(array $couvertures, array $personnes, \DateTimeImmutable $derniere): array
+    private static function actions(array $couvertures, array $personnes, \DateTimeImmutable $derniere, array $profils): array
     {
         $groupes = [];
         foreach ($couvertures as $ligne) {
@@ -163,11 +165,13 @@ final readonly class ConsulterRessourcesHandler
                 $groupes[$ligne->projetId . '|' . $ligne->profil][] = $ligne;
             }
         }
+        $joursLibres = array_column(array_map(static fn(LigneProfil $p): array => ['profil' => $p->profil, 'jours' => $p->joursLibres], $profils), 'jours', 'profil');
         $actions = array_map(static fn(array $lignes): ActionBesoin => new ActionBesoin(
             $lignes[0]->projetNom,
             $lignes[0]->profil,
             array_reduce($lignes, static fn(Quantite $total, LigneCouverture $l): Quantite => $total->plus($l->nonCouvert()), Quantite::zero()),
-            self::libres($personnes, $lignes[0]->profil),
+            self::libres($personnes, $lignes[0]->profil, $derniere),
+            $joursLibres[$lignes[0]->profil] ?? Quantite::zero(),
         ), array_values($groupes));
         usort($actions, static fn(ActionBesoin $a, ActionBesoin $b): int => [$b->jours->centiemes(), $a->projet] <=> [$a->jours->centiemes(), $b->projet]);
 
@@ -179,11 +183,12 @@ final readonly class ConsulterRessourcesHandler
      *
      * @return list<PersonneLibre>
      */
-    private static function libres(array $personnes, string $profil): array
+    private static function libres(array $personnes, string $profil, \DateTimeImmutable $derniere): array
     {
         $libres = [];
         foreach ($personnes as $personne) {
-            $semaines = $personne->profil === $profil ? array_values(array_filter($personne->cellules, static fn(CelluleOccupation $c): bool => StatutOccupation::Libre === $c->statut)) : [];
+            // Même fenêtre que le besoin et le tableau des profils : une semaine libre au-delà de la dernière semaine du résumé n'est pas proposée.
+            $semaines = $personne->profil === $profil ? array_values(array_filter($personne->cellules, static fn(CelluleOccupation $c): bool => StatutOccupation::Libre === $c->statut && $c->semaine <= $derniere)) : [];
             if ([] !== $semaines) {
                 $libres[] = new PersonneLibre($personne->nom, (int) $semaines[0]->semaine->format('W'), (int) $semaines[\count($semaines) - 1]->semaine->format('W'));
             }

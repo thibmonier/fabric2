@@ -3,6 +3,7 @@
 {% set bloc = this %}
 {% set sources = fraicheur_sources() %}
 <twig:Carte titre="Chiffres de la BU" :sousTitre="bloc.sousTitre" idTitre="titre-chiffres-bu" data-chiffres-bu>
+    {% if bloc.repli %}<twig:Bandeau etat="attention" data-chiffres-bu-repli>{{ bloc.repli }}.</twig:Bandeau>{% endif %}
     <p class="chiffres-bu__sources"><span class="sr-only">Sources : </span><twig:Fraicheur :sources="sources" /></p>
     <div class="chiffres-bu__grille">
         {% for vue in bloc.tuiles %}

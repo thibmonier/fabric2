@@ -136,6 +136,22 @@ final class FinanceEcranTest extends WebTestCase
         }
     }
 
+    // US-051 CA-5 : « les coûts sont réservés au directeur » ne s'écrit que sous la marge ; le CA produit, qui n'est pas un coût, a son propre motif.
+    public function testLeMotifDesCoutsNeSEcritPasSousLeCaProduit(): void
+    {
+        $this->peupler();
+        $this->ouvrir('admin');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertSelectorTextContains('[data-finance-tuile="marge"]', 'les coûts sont réservés au directeur');
+        foreach (['[data-finance-tuile="ca_produit"]', '[data-finance-tuile="a_facturer"]', '[data-finance-graphique="ca"]'] as $bloc) {
+            self::assertSelectorExists($bloc);
+            self::assertStringNotContainsString('les coûts sont réservés', $this->client->getCrawler()->filter($bloc)->text(), $bloc);
+            self::assertStringContainsString('le CA produit est réservé au directeur', $this->client->getCrawler()->filter($bloc)->text(), $bloc);
+        }
+    }
+
     public function testLeDirecteurVoitLeCaProduitLaCibleEtLeResteAFacturer(): void
     {
         $this->peupler();
@@ -173,6 +189,19 @@ final class FinanceEcranTest extends WebTestCase
         self::assertSelectorExists('[data-finance-vide]');
     }
 
+    // US-053 CA-6 : l'administrateur (coûts masqués) voit, comme le directeur, l'état « Aucune donnée à afficher » quand la période est vide.
+    public function testSansDonneeL_administrateurVoitAussiLEtatVide(): void
+    {
+        $this->ouvrir('admin');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-finance-vide]');
+        self::assertSelectorTextContains('[data-finance-vide]', 'Aucune donnée à afficher');
+        self::assertSelectorNotExists('[data-finance-graphique]');
+    }
+
     public function testLesFacturesAEmettreMontrentLeProjetLaDateLeMontantEtLeRetardEnToutesLettres(): void
     {
         $this->peupler();
@@ -205,6 +234,21 @@ final class FinanceEcranTest extends WebTestCase
         self::assertCount(2, $lignes);
         self::assertStringContainsString('50 %', $lignes->eq(0)->text());
         self::assertSelectorExists('[data-finance-poids-ligne] progress.barre[value="50"]');
+    }
+
+    // US-051 CA-4 : les barres sont à l'échelle de 100 % de l'activité (la première occupe sa part), plus relatives à la première.
+    public function testLesBarresDuPoidsDesClientsSontALEchelleDeCentPourCent(): void
+    {
+        foreach ([['Alpha', '42000'], ['Bêta', '30000'], ['Gamma', '18000'], ['Delta', '10000']] as [$nom, $montant]) {
+            $this->base->creerProjet(montantContrat: $montant, clientId: $this->base->creerClient($nom));
+        }
+        $this->ouvrir('dominique-dp');
+
+        $crawler = $this->client->request('GET', '/finance');
+
+        $barres = $crawler->filter('[data-finance-poids-ligne] progress.barre');
+        self::assertSame(['100', '100', '100', '100'], $barres->each(static fn($b): string => (string) $b->attr('max')));
+        self::assertSame(['42', '30', '18', '10'], $barres->each(static fn($b): string => (string) $b->attr('value')));
     }
 
     public function testSansEcheanceNiContratActifLesDeuxBlocsDisentLeurEtatVide(): void

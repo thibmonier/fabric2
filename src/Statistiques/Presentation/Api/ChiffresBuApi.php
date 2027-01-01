@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-020
+// Story: US-020, US-051
 
 namespace App\Statistiques\Presentation\Api;
 
@@ -23,6 +23,7 @@ use App\Statistiques\Application\ChiffresBu\PointChiffre;
  * Mêmes handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqués selon le masquage des coûts (valeur nulle et motif).
  * `sousLigne` (facturation du mois, intercontrat) donne la phrase affichée sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (facturé ÷ prévu), ou `personnesSansMission` ;
  * nulle quand la donnée manque (aucune échéance prévue : texte « Aucune échéance prévue » et mesures nulles). Jamais un zéro inventé.
+ * `repli` (AAAA-MM) n'est renseigné que sans paramètre `mois`, quand le mois courant n'a encore aucun temps saisi : `mois` donne alors le dernier mois qui en a, et `repli` le mois courant sans temps.
  * Un chiffre sans donnée importée a une valeur nulle et `disponible` faux : jamais un zéro inventé. Montants en euros, taux en pourcentage, deux décimales.
  */
 #[ApiResource(
@@ -53,11 +54,12 @@ final readonly class ChiffresBuApi
         public int $joursOuvresDuMois,
         public int $effectif,
         public array $chiffres,
+        public ?string $repli = null,
     ) {}
 
     public static function depuis(ChiffresBu $chiffres): self
     {
-        return new self('chiffres-bu', $chiffres->mois, $chiffres->fin->format('Y-m-d'), $chiffres->joursOuvresEcoules, $chiffres->joursOuvresDuMois, $chiffres->effectif, array_map(self::chiffre(...), $chiffres->chiffres));
+        return new self('chiffres-bu', $chiffres->mois, $chiffres->fin->format('Y-m-d'), $chiffres->joursOuvresEcoules, $chiffres->joursOuvresDuMois, $chiffres->effectif, array_map(self::chiffre(...), $chiffres->chiffres), $chiffres->repli);
     }
 
     /** @return array<string, mixed> */

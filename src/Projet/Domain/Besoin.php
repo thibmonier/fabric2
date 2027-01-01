@@ -15,7 +15,8 @@ final readonly class Besoin
     /** Bornes de la période (audit sécurité S7 n° 2) : sans elles, un besoin « jusqu'en 9999 » fausserait les écrans de staffing. */
     public const string DUREE_MAX = '+2 years';
     public const string HORIZON_MAX = '+3 years';
-    public const int PLAFOND_PAR_PROJET = 50;
+    /** Plafond de repli si la règle `besoins_par_projet` a disparu de la table `seuil`. */
+    public const int PLAFOND_PAR_DEFAUT = 20;
     public const string MESSAGE_JOURS = 'Saisissez un nombre de jours par semaine, de 0,5 à 5.';
 
     public function __construct(

@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Statistiques;
 
 use App\Statistiques\Domain\SeuilsOccupationRepository;
 use App\Statistiques\Infrastructure\Doctrine\DbalSeuilsOccupationRepository;
+use App\Tests\Support\HorlogeFigee;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -50,7 +51,7 @@ final class SeuilsOccupationTest extends KernelTestCase
 
     private function repertoire(): SeuilsOccupationRepository
     {
-        return new DbalSeuilsOccupationRepository($this->connexion());
+        return new DbalSeuilsOccupationRepository($this->connexion(), new HorlogeFigee());
     }
 
     private function poser(string $regle, string $valeur, string $depuis): void

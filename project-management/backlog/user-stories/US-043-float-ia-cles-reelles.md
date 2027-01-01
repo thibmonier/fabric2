@@ -99,4 +99,6 @@ Relue le 31/12 sans navigateur : jeton `Bearer` et `User-Agent` avec contact con
 2. Recharger le jeu fictif : `railway run php bin/console doctrine:fixtures:load --group=jeu-fictif --append --no-interaction`, puis relancer l'import Float par le bouton (simulé tant que `FLOAT_ACTIF` n'est pas posé) : une seule anomalie attendue, `identifiant_inconnu` (clé `99999`).
 3. Consigner ici et dans l'ADR-010 : résultat de la sonde (« joignable », « refusé (401) », « injoignable (code) »), sans secret.
 
-Résultat de la sonde : _à renseigner_.
+Résultat de la sonde : _à renseigner pour Float_.
+
+- **Anthropic (TASK-387)** : Essai réel Anthropic sur demo, le 01/01/2027 après l'ajout de crédit par le PO : `app:verifier-connecteurs` répond « joignable » (1 356 ms), sans secret en sortie. Float reste « non configuré » (jeton invalide, `FLOAT_ACTIF` non posé) : TASK-344 reste ouverte, bloquée tant que le PO n'a pas de jeton Float valide.
