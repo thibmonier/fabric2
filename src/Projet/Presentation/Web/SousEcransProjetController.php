@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-040
+// Story: US-040, US-061
 
 namespace App\Projet\Presentation\Web;
 
@@ -10,6 +10,7 @@ use App\Projet\Application\ResteAFaire\HistoriqueResteAFaireHandler;
 use App\Projet\Application\ResteAFaire\LignesHistorique;
 use App\Projet\Application\ResteAFaire\LotsDuProjetHandler;
 use App\Projet\Application\SanteProjet\SanteDuProjetHandler;
+use App\Projet\Application\Staffing\ConfronterStaffingHandler;
 use App\Projet\Application\Staffing\ConsulterStaffingHandler;
 use App\Projet\Application\VoirProjet\VoirProjetHandler;
 use App\Projet\Domain\ProjetConsomme;
@@ -38,6 +39,7 @@ final readonly class SousEcransProjetController
         private HistoriqueResteAFaireHandler $historique,
         private EcheancierProjet $echeancier,
         private ConsulterStaffingHandler $staffing,
+        private ConfronterStaffingHandler $confrontation,
     ) {}
 
     #[Route('/projets/{id}/reste-a-faire', name: 'projet_reste_a_faire', methods: ['GET'])]
@@ -72,7 +74,7 @@ final readonly class SousEcransProjetController
     {
         $projet = $this->projet($id);
 
-        return $this->rendre('staffing', 'Staffing', $projet, ['staffing' => ($this->staffing)($projet->id)]);
+        return $this->rendre('staffing', 'Staffing', $projet, ['staffing' => ($this->staffing)($projet->id), 'confrontation' => ($this->confrontation)($projet->id)]);
     }
 
     #[Route('/projets/{id}/arbitrage', name: 'projet_arbitrage', methods: ['GET'])]

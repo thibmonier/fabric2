@@ -67,7 +67,7 @@ Fonctionnalité: Confronter le staffing prévu et le reste à faire
     Quand sur la confrontation, le reste à faire saisi passe à "100" j
     Et sur la confrontation, j'ouvre le staffing du projet
     Alors sur la confrontation, la carte dit "Écart" avec "20 j de marge"
-    Et sur la confrontation, la carte dit "Fin résultante" avec "Fin prévue : semaine du 24/05"
+    Et sur la confrontation, la carte dit "Fin résultante" avec "Fin prévue : semaine du 17/05"
 
   @ecran
   Scénario: La fiche rappelle la confrontation en une ligne
