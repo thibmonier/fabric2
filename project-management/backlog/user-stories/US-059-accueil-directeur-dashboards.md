@@ -26,7 +26,10 @@
 
 ## Écarts admis avec la maquette
 
-- Aucun écart visuel attendu : l'accueil garde sa maquette ; chaque tuile gagne un lien vers son dashboard.
+- Aucun écart visuel attendu : l'accueil garde sa maquette ; les tuiles « Marge perdue » et « Intercontrat » gagnent un lien (« Voir la finance », « Voir le staffing ») ; la tuile « Facturation en retard » garde son lien vers l'échéancier du projet le plus en retard.
+- Fait : la facturation en retard de l'accueil est lue par `FinanceLecture::retard`, la même lecture que l'écran Finance (`FacturationEnRetardHandler`, niveau orange puis rouge selon les seuils d'échéance) ; `EcheanceRepository::enRetardAvecAlerte` et `EcheanceEnRetard` sont supprimés (code mort). La santé du dashboard Projets est le dernier calcul de santé, comme l'accueil.
+- Non fait (décision du PO attendue) : la « Marge perdue » de l'accueil compte les seuls projets critiques, celle de Finance tous les projets sous leur marge vendue ; les aligner change le chiffre affiché à l'accueil. `MargePerdueHandler` est conservé. Les chiffres « Intercontrat » de l'accueil et du staffing viennent déjà du même handler (`ConsulterActiviteHandler`), sur deux fenêtres nommées (US-053).
+- La santé des projets de l'accueil (`SyntheseProjetsHandler`) n'est pas remplacée par `ConsulterDashboardProjetsHandler` : la liste porte aussi les indicateurs de la fiche ; leur cohérence est testée (projets critiques identiques).
 - Le test de cohérence compare, pour chaque chiffre de l'accueil, la valeur lue sur le dashboard correspondant avec le même filtre par défaut (règle de l'ADR-012).
 
 ## Critères d'Acceptation

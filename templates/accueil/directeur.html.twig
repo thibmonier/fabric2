@@ -23,10 +23,10 @@
             {# « Marge perdue » est un coût : elle n'existe que pour qui a le droit de voir les coûts (US-008). Dérive et marge du portefeuille ne sont plus des cartes : la maquette n'en garde que quatre. #}
             {% if coutsVisibles %}
                 {% if margePerdue.euros is null %}
-                    <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue à terminaison" absence="Non calculée" :note="margePerdue.exclus > 0 ? margePerdue.exclus ~ (margePerdue.exclus == 1 ? ' projet critique sans marge calculable' : ' projets critiques sans marge calculable') : 'Aucun projet critique'" />
+                    <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue à terminaison" absence="Non calculée" :lien="path('finance')" libelleLien="Voir la finance" :note="margePerdue.exclus > 0 ? margePerdue.exclus ~ (margePerdue.exclus == 1 ? ' projet critique sans marge calculable' : ' projets critiques sans marge calculable') : 'Aucun projet critique'" />
                 {% else %}
                     {% set k = margePerdue.euros / 1000 %}
-                    <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue à terminaison" :valeur="margePerdue.euros|number_format(0) < 1000 ? (margePerdue.euros|jours) ~ ' €' : (k|number_format(1, ',', ' ') ~ ' k€')"
+                    <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue à terminaison" :lien="path('finance')" libelleLien="Voir la finance" :valeur="margePerdue.euros|number_format(0) < 1000 ? (margePerdue.euros|jours) ~ ' €' : (k|number_format(1, ',', ' ') ~ ' k€')"
                         :note="'Cumul ' ~ (margePerdue.projets == 1 ? 'du projet critique' : 'des ' ~ margePerdue.projets ~ ' projets critiques') ~ (margePerdue.exclus > 0 ? ' · ' ~ margePerdue.exclus ~ ' exclu' ~ (margePerdue.exclus == 1 ? '' : 's') : '')" />
                 {% endif %}
             {% endif %}

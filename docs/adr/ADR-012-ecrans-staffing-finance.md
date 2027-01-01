@@ -98,13 +98,15 @@ Un chiffre de l'accueil du directeur n'a jamais son propre calcul : l'accueil ap
 
 | Chiffre de l'accueil | Dashboard | Handler | Filtre par défaut |
 |---|---|---|---|
-| Projets critiques, à surveiller, sous contrôle | Projets | `ConsulterDashboardProjetsHandler` | aucun |
+| Projets critiques, à surveiller, sous contrôle | Projets | `ConsulterDashboardProjetsHandler` | aucun ; la santé est le dernier calcul de santé (`sante_calculee` non nul), comme la liste |
 | Marge perdue à terminaison | Finance | `ConsulterFinanceHandler` (`margePerdueTotale`) | période 12 mois, aucun filtre |
-| Facturation en retard | Finance | `ConsulterFinanceHandler` (`retard`) | idem |
+| Facturation en retard | Finance | `FinanceLecture::retard`, lu par `ConsulterFinanceHandler` et par `FacturationEnRetardHandler` (accueil) | idem |
 | Intercontrat (semaine la plus exposée) | Staffing et ressources | `ConsulterRessourcesHandler` | horizon par défaut |
 | Chiffres de la BU (huit tuiles) | chiffres de la BU (ADR-009) | `ChiffresBuHandler` | — (déjà une source) |
 
 Les coûts masqués le sont sur les deux : ce qui est absent d'un dashboard l'est de l'accueil.
+
+Écart connu : la tuile « Marge perdue » de l'accueil garde sa définition (projets critiques seulement, `MargePerdueHandler`) alors que `margePerdueTotale` de Finance cumule tous les projets sous leur marge vendue. `CoherenceAccueilDashboardsTest` compare les deux sur un jeu où seuls les projets critiques perdent de la marge ; aligner la définition est une décision du PO (voir la fiche US-059).
 
 ### Seuils et droits
 
