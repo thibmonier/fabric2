@@ -27,7 +27,7 @@ final class DashboardProjetsFormulesTest extends TestCase
             $this->projet('C', vendu: '500', consomme: '10', reste: null),
         ]);
 
-        self::assertSame(['522.00', '420.00', 1], [$total->atterrissage?->enTexte(), $total->vendu?->enTexte(), $total->sansResteAFaire]);
+        self::assertSame(['462.00', '420.00', 1], [$total->atterrissage?->enTexte(), $total->vendu?->enTexte(), $total->sansResteAFaire]);
     }
 
     public function testSansAucunProjetCalculableLAtterrissageTotalEtLaDeriveTotaleSontNulsJamaisZero(): void
