@@ -10,9 +10,9 @@ use App\Projet\Application\EvaluerRegles\EvaluerReglesProjetHandler;
 use App\Projet\Domain\ControleAlertes;
 use App\Projet\Domain\ControlesAlertesRepository;
 use App\Projet\Domain\IdentifiantsProjets;
+use App\Projet\Domain\JournalAlertes;
 use App\Projet\Domain\ResultatControle;
 use App\Shared\Domain\Horloge;
-use Psr\Log\LoggerInterface;
 
 /** Évalue tous les projets un à un (l'évaluation d'un projet est atomique) et enregistre le contrôle ; l'échec d'un projet n'arrête pas les autres. */
 final readonly class ControlerAlertesHandler
@@ -22,7 +22,7 @@ final readonly class ControlerAlertesHandler
         private IdentifiantsProjets $projets,
         private EvaluerReglesProjetHandler $evaluer,
         private Horloge $horloge,
-        private LoggerInterface $logger,
+        private JournalAlertes $journal,
     ) {}
 
     public function __invoke(): ControleAlertes
@@ -47,7 +47,7 @@ final readonly class ControlerAlertesHandler
             return true;
         } catch (\Throwable $erreur) {
             // Toute erreur d'un projet est comptée : le contrôle doit aller au bout. Ni message ni trace dans le journal (la cause peut contenir des données).
-            $this->logger->error('Évaluation des alertes en échec.', ['projet' => $projetId, 'exception' => $erreur::class]);
+            $this->journal->evaluationEnEchec($projetId, $erreur::class);
 
             return false;
         }

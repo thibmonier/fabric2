@@ -91,11 +91,8 @@ final class ControlerAlertesHandlerTest extends TestCase
     {
         $this->controler($this->chiffresEnEchecPour(self::B));
 
-        self::assertCount(1, $this->journal->lignes);
-        [$niveau, $message, $contexte] = $this->journal->lignes[0];
-        self::assertSame('error', $niveau);
-        self::assertSame(['projet' => self::B, 'exception' => \RuntimeException::class], $contexte);
-        self::assertStringNotContainsString('secret', $message);
+        // Seuls le projet et la classe de l'exception sortent : le message (« données de Camille ») ne traverse pas le port.
+        self::assertSame([[self::B, \RuntimeException::class]], $this->journal->echecs);
     }
 
     public function testUnDernierControleReussiIlYA25HeuresEstEnRetardEtJournalise(): void
@@ -106,7 +103,7 @@ final class ControlerAlertesHandlerTest extends TestCase
 
         self::assertTrue($etat->enRetard);
         self::assertSame(25, $etat->heuresDeRetard);
-        self::assertSame([['critical', 'Aucun contrôle des alertes réussi depuis 25 h.', ['heures' => 25]]], $this->journal->lignes);
+        self::assertSame([25], $this->journal->retards);
     }
 
     public function testUnDernierControleReussiIlYA2HeuresEstAJourSansJournal(): void
@@ -116,7 +113,7 @@ final class ControlerAlertesHandlerTest extends TestCase
         $etat = $this->etat();
 
         self::assertFalse($etat->enRetard);
-        self::assertSame([], $this->journal->lignes);
+        self::assertSame([], $this->journal->retards);
         self::assertSame('2027-01-05T08:00:00+01:00', $etat->dernier?->termineLe->format(\DATE_ATOM));
     }
 
@@ -138,6 +135,7 @@ final class ControlerAlertesHandlerTest extends TestCase
         self::assertTrue($etat->enRetard);
         self::assertNull($etat->dernier);
         self::assertNull($etat->heuresDeRetard);
+        self::assertSame([null], $this->journal->retards);
     }
 
     private function controler(ChiffresProjet $chiffres): ControleAlertes

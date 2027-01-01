@@ -4,16 +4,23 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Projet;
 
-use Psr\Log\AbstractLogger;
+use App\Projet\Domain\JournalAlertes;
 
-/** Journal PSR-3 en mémoire : niveau, message et contexte de chaque ligne. */
-final class JournalEnMemoire extends AbstractLogger
+/** Journal du contrôle des alertes en mémoire : échecs d'évaluation (projet, classe de l'exception) et retards constatés (heures). */
+final class JournalEnMemoire implements JournalAlertes
 {
-    /** @var list<array{string, string, array<mixed>}> */
-    public array $lignes = [];
+    /** @var list<array{string, string}> */
+    public array $echecs = [];
+    /** @var list<?int> */
+    public array $retards = [];
 
-    public function log(mixed $level, string|\Stringable $message, array $context = []): void
+    public function evaluationEnEchec(string $projetId, string $exception): void
     {
-        $this->lignes[] = [\is_string($level) ? $level : '', (string) $message, $context];
+        $this->echecs[] = [$projetId, $exception];
+    }
+
+    public function controleEnRetard(?int $heures): void
+    {
+        $this->retards[] = $heures;
     }
 }
