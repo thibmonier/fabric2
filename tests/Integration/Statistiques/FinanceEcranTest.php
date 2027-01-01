@@ -148,7 +148,7 @@ final class FinanceEcranTest extends WebTestCase
         foreach (['[data-finance-tuile="ca_produit"]', '[data-finance-tuile="a_facturer"]', '[data-finance-graphique="ca"]'] as $bloc) {
             self::assertSelectorExists($bloc);
             self::assertStringNotContainsString('les coûts sont réservés', $this->client->getCrawler()->filter($bloc)->text(), $bloc);
-            self::assertStringContainsString('Le CA produit est réservé au directeur', $this->client->getCrawler()->filter($bloc)->text(), $bloc);
+            self::assertStringContainsString('le CA produit est réservé au directeur', $this->client->getCrawler()->filter($bloc)->text(), $bloc);
         }
     }
 

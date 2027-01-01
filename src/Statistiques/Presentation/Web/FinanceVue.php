@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-048
+// Story: US-048, US-051
 
 namespace App\Statistiques\Presentation\Web;
 
@@ -24,6 +24,15 @@ final readonly class FinanceVue
     public function estVide(): bool
     {
         return [] === $this->finance->lignes && null === $this->finance->caProduit && null === $this->finance->carnet && null === $this->finance->retard->montant;
+    }
+
+    /**
+     * Motif du masquage du CA produit et du reste à facturer : ce ne sont pas des coûts, le texte des coûts (`finance.masque`) reste sous la marge.
+     * Le CA produit reste masqué à l'administrateur par décision du PO du 01/01/2027.
+     */
+    public function motifCaProduit(): ?string
+    {
+        return null === $this->finance->masque ? null : 'Masqué : le CA produit est réservé au directeur de projets.';
     }
 
     /** « 143 k€ » (tuiles) : sans décimale au-dessus de 100 k€, une en dessous. */
