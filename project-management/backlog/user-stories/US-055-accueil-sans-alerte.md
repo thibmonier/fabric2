@@ -29,6 +29,11 @@
 - La maquette de l'accueil n'a pas d'état « aucune alerte » avec les échéances : produit en TASK UX, à valider par le PO.
 - Réponse par défaut : les cinq prochaines échéances des 30 jours (jalons, échéances de facturation, actions à échéance, point hebdomadaire), tous projets du périmètre confondus.
 
+## Décisions appliquées (partie sans écran)
+
+- Le point hebdomadaire manquant est une échéance datée du jeudi de la semaine (jour où l'alerte se déclenche), ou d'aujourd'hui si le jeudi est passé ; le directeur ne voit que jalons et facturations du portefeuille (CA-5).
+- « Dernier contrôle » : le plus récent, quel que soit son résultat ; absent = `null`, jamais une date inventée (CA-4).
+
 ## Critères d'Acceptation
 
 ### CA-1 (nominal) : Prochaines échéances

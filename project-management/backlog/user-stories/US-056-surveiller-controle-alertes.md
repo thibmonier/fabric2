@@ -29,6 +29,11 @@
 - Le bandeau n'existe pas sur la maquette de l'accueil de l'administrateur : produit avec l'état « aucune alerte » (TASK UX de l'US-055).
 - Aujourd'hui les alertes ne sont recalculées qu'à l'import ou à une saisie : un contrôle périodique (toutes les heures) est ajouté ; sans lui, la surveillance à 24 h n'aurait pas de sens.
 
+## Décisions appliquées (partie sans écran, ADR-013)
+
+- Contrôle toutes les heures dans le planning `default` (regroupé par `PlanningDefaut`, un seul fournisseur par planning) ; worker : `php bin/console messenger:consume async scheduler_default --time-limit=3600 --memory-limit=256M`. À vérifier sur demo.
+- Retard : dernier contrôle `reussi` âgé de 24 h ou plus (23 h 59 = à jour) ; un contrôle `partiel` ou `echec` ne compte pas ; journal `critical` à chaque lecture de l'état en retard. Droit `CONTROLE_ALERTES_VOIR` : directeur et administrateur.
+
 ## Critères d'Acceptation
 
 ### CA-1 (nominal) : Contrôle périodique enregistré
