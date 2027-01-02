@@ -45,6 +45,20 @@ final class PseudonymiseurTest extends TestCase
         self::assertStringContainsString('[nombre]', $texte);
     }
 
+    // Audit sécurité s9 : une coordonnée ou un lien saisi dans une note ne part jamais chez le fournisseur.
+    public function testLesAdressesEmailLesUrlEtLesTelephonesSontMasques(): void
+    {
+        $texte = $this->pseudonymiseur->appliquer('Écrire à jean.dupont+x@client.example, voir https://wiki.client.example/p?id=7 ou www.client.example, tél. 06 12 34 56 78 ou +33 1 23 45 67 89');
+
+        self::assertStringNotContainsString('@', $texte);
+        self::assertStringNotContainsString('client.example', $texte);
+        self::assertStringNotContainsString('http', $texte);
+        self::assertSame(0, preg_match('/\d/', $texte));
+        self::assertSame(1, substr_count($texte, '[e-mail]'));
+        self::assertSame(2, substr_count($texte, '[lien]'));
+        self::assertSame(2, substr_count($texte, '[téléphone]'));
+    }
+
     public function testSansPersonneConnueSeulsLesChiffresSontMasques(): void
     {
         self::assertSame('Livraison [nombre] jours', (new Pseudonymiseur([]))->appliquer('Livraison 3 jours'));
