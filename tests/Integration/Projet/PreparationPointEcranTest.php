@@ -65,11 +65,12 @@ final class PreparationPointEcranTest extends WebTestCase
         self::assertSelectorExists('nav[aria-label="Sections du projet"]');
     }
 
-    public function testLeChefDeProjetResponsableEtUnAutreReçoiventUn404(): void
+    /** US-065 : 404 hors périmètre ; 403 pour qui voit le projet sans pouvoir préparer (le chef de projet responsable, l'administrateur). */
+    public function testHorsPerimetre404EtProjetVisibleSansDroit403(): void
     {
-        foreach (['camille-cp', 'alex-cp', 'admin'] as $profil) {
+        foreach (['alex-cp' => 404, 'camille-cp' => 403, 'admin' => 403] as $profil => $statut) {
             $this->ouvrir($profil);
-            self::assertResponseStatusCodeSame(404, $profil);
+            self::assertResponseStatusCodeSame($statut, $profil);
         }
     }
 

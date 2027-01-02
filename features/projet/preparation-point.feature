@@ -78,13 +78,13 @@ Fonctionnalité: Préparer le point CP / DP avec l'IA
     Et sur la préparation du point, aucun appel d'IA n'est journalisé
 
   @ecran @api
-  Scénario: CA-6 Le chef de projet, même responsable, et l'administrateur reçoivent 404
+  Scénario: CA-6 Le chef de projet responsable et l'administrateur voient le projet sans pouvoir préparer : 403
     Soit je suis connecté avec le profil "Camille"
     Quand sur la préparation du point, j'ouvre l'écran du projet "Alpha"
-    Alors la réponse a le statut 404
+    Alors la réponse a le statut 403
     Quand sur la préparation du point, je demande la préparation par l'API pour le projet "Alpha"
-    Alors la réponse a le statut 404
+    Alors la réponse a le statut 403
     Soit je suis connecté avec le profil "Administrateur démo"
     Quand sur la préparation du point, je demande la préparation par l'API pour le projet "Alpha"
-    Alors la réponse a le statut 404
+    Alors la réponse a le statut 403
     Et sur la préparation du point, aucun appel d'IA n'est journalisé

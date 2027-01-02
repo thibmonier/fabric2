@@ -153,8 +153,8 @@ final class RoutesProjetHorsPerimetreTest extends WebTestCase
         [$methode] = self::cas()[$nom];
         $statut = $this->appeler($nom, $this->projet, $this->lot)['statut'];
 
-        // Les formulaires de saisie du chef de projet (point hebdomadaire) sont, comme pour le directeur, refusés à qui voit le projet sans pouvoir saisir.
-        $attendu = 'GET' === $methode && !\in_array($nom, ['projet_point_hebdo', '_api_/projets/{id}/points-hebdo/nouveau_get'], true) ? 200 : 403;
+        // Les formulaires de saisie du chef de projet (point hebdomadaire) et l'écran de préparation du point du directeur sont refusés à qui voit le projet sans pouvoir agir.
+        $attendu = 'GET' === $methode && !\in_array($nom, ['projet_point_hebdo', '_api_/projets/{id}/points-hebdo/nouveau_get', 'projet_preparation_point'], true) ? 200 : 403;
         self::assertSame($attendu, $statut, $nom);
     }
 

@@ -68,9 +68,9 @@ final class ComposantsLiveHorsPerimetreTest extends WebTestCase
         self::assertNull($this->connexion->fetchOne('SELECT reportee_jusqu_au FROM alerte WHERE id = :id', ['id' => $alerte]));
     }
 
-    public function testLeComposantDePreparationRejoueParUnChefDeProjetRepond404SansAppelDIa(): void
+    public function testLeComposantDePreparationRejoueParUnChefDeProjetHorsPerimetreRepond404SansAppelDIa(): void
     {
-        $this->rejouer('/projets/' . $this->projet . '/preparation-point', 'PreparationPoint', 'preparer', [], 404, 'camille-cp', 'dominique-dp');
+        $this->rejouer('/projets/' . $this->projet . '/preparation-point', 'PreparationPoint', 'preparer', [], 404, 'alex-cp', 'dominique-dp');
 
         self::assertSame(0, $this->connexion->fetchOne('SELECT COUNT(*) FROM appel_ia'));
     }
