@@ -122,7 +122,8 @@ final class FloatPeopleContext implements Context
     public function desImportsEnAttente(int $nombre): void
     {
         Verifier::egal($nombre, \count($this->messages), 'Messages en file.');
-        Verifier::egal(['affectations', 'absences'], $this->connexion->fetchFirstColumn('SELECT type_objet FROM import ORDER BY type_objet'), 'Types des imports reçus.');
+        $types = array_map(fn(ImporterLot $m): mixed => $this->connexion->fetchOne('SELECT type_objet FROM import WHERE id = :id', ['id' => $m->importId]), $this->messages);
+        Verifier::egal(['affectations', 'absences'], $types, 'Types des imports, dans l\'ordre de la file.');
     }
 
     #[Then('sur l\'import CSV Float, :affectations affectations et :absences absences sont enregistrées')]
