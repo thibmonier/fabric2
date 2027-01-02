@@ -121,6 +121,13 @@ Faite le 02/01/2027 sur demo, après le merge de la PR #30 (`44283eb`, déploiem
 4. **404 sur les autres écrans projet** : aligner fiche, reste à faire, notes, échéancier, staffing, arbitrage sur les écrans neufs ?
 5. Quand le jeton Float sera-t-il posé pour essayer Float (US-043) ?
 
+## Décisions du PO après la revue (02/01/2027)
+
+1. **Marge perdue (US-059)** : une seule règle de calcul de la marge perdue d'un projet, partagée par l'accueil et Finance. L'accueil du directeur garde le cumul des projets critiques, avec un lien vers la liste de tous les projets ; Finance montre la liste des projets sous leur marge vendue. Les deux chiffres portent le libellé de leur périmètre.
+2. **Staffing du projet (US-061)** : faire la confrontation par profil de la maquette (graphique, tableau, encadré « Comment lire »), ce qui suppose un reste à faire ventilé par profil.
+3. **Fiche projet** : passer aux onglets de la maquette (Synthèse, Staffing, Temps, Point hebdomadaire, Échéancier).
+4. **Hors périmètre** : la fiche projet, le reste à faire, les notes, l'échéancier, le staffing et l'arbitrage répondent 404, comme les alertes, les risques et les temps.
+
 ## Impact sur le backlog
 
 | Action | US | Description |
