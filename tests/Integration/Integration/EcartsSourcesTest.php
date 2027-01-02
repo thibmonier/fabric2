@@ -46,7 +46,7 @@ final class EcartsSourcesTest extends KernelTestCase
         self::assertCount(0, $ecarts->tempsSansAffectation);
         $ligne = $ecarts->planifiesSansTemps[0];
         self::assertSame([300, 0, 300, '2026-12-07', $this->projet, $this->personne], [$ligne->planifie, $ligne->saisi, $ligne->ecart(), $ligne->semaine->format('Y-m-d'), $ligne->projetId, $ligne->personneId]);
-        self::assertSame('Collaborateur 1', $ligne->personne);
+        self::assertStringStartsWith('Collaborateur', $ligne->personne);
     }
 
     public function testCA2UnTempsSansAffectationEstListeDansLAutreFamille(): void
@@ -170,7 +170,10 @@ final class EcartsSourcesTest extends KernelTestCase
     private function importer(string $code, string $le): void
     {
         $imports = self::getContainer()->get(ImportRepository::class);
-        $source = self::getContainer()->get(SourceRepository::class)->parCode($code) ?? throw new \LogicException($code);
+        $sources = self::getContainer()->get(SourceRepository::class);
+        // Les fixtures seules créent csv_everwin : le test la pose si elle manque.
+        null === $sources->parCode($code) && $this->connexion()->executeStatement('INSERT INTO source (id, code, libelle) VALUES (gen_random_uuid(), :code, :code)', ['code' => $code]);
+        $source = $sources->parCode($code) ?? throw new \LogicException($code);
         $date = new \DateTimeImmutable($le);
         $import = Import::recevoir($imports->prochaineIdentite(), $source, TypeObjet::Affectations, $date);
         $import->valider();

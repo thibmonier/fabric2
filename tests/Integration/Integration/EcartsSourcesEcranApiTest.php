@@ -93,7 +93,7 @@ final class EcartsSourcesEcranApiTest extends WebTestCase
         self::assertSelectorNotExists('[data-ecart]');
         self::assertSelectorTextContains('[data-ecarts-vide]', 'Aucun écart entre les sources');
         self::assertSelectorTextContains('[data-ecarts-vide]', 'Sur les 8 dernières semaines');
-        self::assertSelectorTextContains('[data-ecarts-vide]', 'Aucun import Float appliqué');
+        self::assertSelectorTextContains('[data-ecarts-vide]', 'Float : aucun import appliqué');
     }
 
     public function testLesFiltresSontDansLAdresseEtUnFiltreInconnuDonne422SurLApi(): void
