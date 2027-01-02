@@ -6,8 +6,11 @@ declare(strict_types=1);
 
 namespace App\Projet\Presentation\Web;
 
+use App\Projet\Application\AjouterNote\AjouterNote;
+use App\Projet\Application\AjouterNote\AjouterNoteHandler;
 use App\Projet\Application\FilNotes\FilNotes;
 use App\Projet\Application\FilNotes\FilNotesHandler;
+use App\Projet\Application\PreparerPoint\OrdreDuJour;
 use App\Projet\Application\PreparerPoint\PreparerPointCpDp;
 use App\Projet\Application\PreparerPoint\PreparerPointCpDpHandler;
 use App\Projet\Application\Risques\ListerRisquesHandler;
@@ -25,6 +28,7 @@ use App\Projet\Domain\ProjetConsomme;
 use App\Projet\Domain\ProjetInconnu;
 use App\Projet\Presentation\AuteurConnecte;
 use App\Projet\Presentation\DroitProjets;
+use App\Shared\Application\NomsAffichage;
 use App\Shared\Domain\Horloge;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
@@ -35,10 +39,9 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 /**
  * Préparation du point CP / DP par l'IA : même handler, même droit (PROJET_PREPARER_POINT) et même plafond que l'API.
  * Le projet est une propriété non écrivable ; chaque rendu et chaque action revérifient le droit (404 sinon). La proposition
- * n'est jamais enregistrée : le directeur retient, corrige puis valide.
- *
- * shortcut: la sélection validée reste à l'écran, sans être enregistrée, tant que le PO n'a pas dit où elle atterrit ;
- * à persister (point ou compte rendu) quand il le décide.
+ * n'est jamais enregistrée : le directeur retient, corrige puis valide. Décision du PO (02/01/2027) : la sélection validée
+ * est publiée comme une note du fil du projet (mêmes handler et droit PROJET_NOTER que le fil) ; un texte trop long pour
+ * une note est refusé, jamais tronqué ; valider deux fois le même résultat réutilise la note déjà publiée.
  *
  * @phpstan-type ElementVue array{type: string, texte: string, sourceType: string, sourceId: string, sourceDate: string, sourceAuteur: string, sourceLibelle: string}
  */
@@ -84,6 +87,13 @@ final class PreparationPoint
     #[LiveProp]
     public bool $selectionVide = false;
 
+    /** Longueur de l'ordre du jour quand elle dépasse la limite d'une note, 0 sinon. */
+    #[LiveProp]
+    public int $ordreTropLong = 0;
+
+    #[LiveProp]
+    public string $noteId = '';
+
     private ?ProjetConsomme $projet = null;
 
     public function __construct(
@@ -92,6 +102,8 @@ final class PreparationPoint
         private readonly VoirProjetHandler $voir,
         private readonly PreparerPointCpDpHandler $preparer,
         private readonly FilNotesHandler $notes,
+        private readonly AjouterNoteHandler $ajouter,
+        private readonly NomsAffichage $noms,
         private readonly ListerRisquesHandler $risques,
         private readonly ConfigurationIa $configuration,
         private readonly JournalAppelsIa $journal,
@@ -108,6 +120,8 @@ final class PreparationPoint
     {
         $this->projet();
         $this->selectionVide = false;
+        $this->ordreTropLong = 0;
+        $this->noteId = '';
         $this->validees = [];
         if (!$this->disponible()) {
             return;
@@ -141,9 +155,17 @@ final class PreparationPoint
             $retenus[] = ['texte' => '' === $texte ? $element['texte'] : $texte] + $element;
         }
         $this->selectionVide = [] === $retenus;
+        $this->ordreTropLong = 0;
         if ($this->selectionVide) {
             return;
         }
+        $texte = OrdreDuJour::texte(array_map($this->avecNomDeLAuteur(...), $retenus));
+        if (mb_strlen($texte) > AjouterNoteHandler::CONTENU_MAX) {
+            $this->ordreTropLong = mb_strlen($texte);
+
+            return;
+        }
+        $this->noteId = $this->publier($texte);
         $this->validees = $retenus;
         $this->etat = self::VALIDEE;
     }
@@ -211,6 +233,30 @@ final class PreparationPoint
         return $this->lundi()->modify('+4 days');
     }
 
+    /** Publie la note, sauf si le même ordre du jour du même auteur est déjà dans le fil (double validation). */
+    private function publier(string $texte): string
+    {
+        $auteur = $this->auteur->code();
+        $this->droit->exigerNoter($this->projet());
+        foreach (($this->notes)(new FilNotes($this->projetId))->notes as $vue) {
+            if ($vue->note->contenu === $texte && $vue->note->auteur === $auteur) {
+                return $vue->note->id;
+            }
+        }
+
+        return ($this->ajouter)(new AjouterNote($this->projetId, 'note', $texte, $auteur))->id;
+    }
+
+    /**
+     * @param ElementVue $element
+     *
+     * @return ElementVue
+     */
+    private function avecNomDeLAuteur(array $element): array
+    {
+        return '' === $element['sourceAuteur'] ? $element : ['sourceAuteur' => $this->noms->nom($element['sourceAuteur'])] + $element;
+    }
+
     private function estRetenu(string $rang): bool
     {
         $valeur = $this->retenus[$rang] ?? true;
@@ -237,6 +283,8 @@ final class PreparationPoint
         $this->textes = [];
         $this->ecartes = 0;
         $this->selectionVide = false;
+        $this->ordreTropLong = 0;
+        $this->noteId = '';
     }
 
     /**

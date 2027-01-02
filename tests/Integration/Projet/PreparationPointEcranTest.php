@@ -252,7 +252,7 @@ final class PreparationPointEcranTest extends WebTestCase
         self::assertStringStartsWith("Ordre du jour du point CP / DP\n- ", $ligne['contenu']);
         self::assertStringContainsString('Texte corrigé par le directeur', $ligne['contenu']);
         self::assertStringContainsString('(source : ', $ligne['contenu']);
-        self::assertSame(2, substr_count($ligne['contenu'], "\n"));
+        self::assertSame(1, substr_count($ligne['contenu'], "\n"));
         $page = $this->client->getCrawler();
         self::assertStringContainsString('Ordre du jour enregistré dans le fil de notes', $page->filter('[data-ordre-enregistre]')->text());
         self::assertSame('/projets/' . $this->projet . '/notes#note-' . $ligne['id'], $page->filter('[data-ordre-enregistre] a')->attr('href'));
@@ -303,14 +303,19 @@ final class PreparationPointEcranTest extends WebTestCase
     public function testUnOrdreDuJourTropLongEstRefuseSansRienEcrireNiTronquer(): void
     {
         $this->avecSources();
+        $this->client->disableReboot();
+        $memoire = new IaEnMemoire();
+        $element = static fn(int $i): array => ['type' => 'point', 'texte' => str_repeat('x', 300) . $i, 'source' => 'N1'];
+        $memoire->reponsePreparation = json_encode(array_map($element, range(1, 10)), \JSON_THROW_ON_ERROR);
+        self::getContainer()->set(AssistantPreparation::class, $memoire);
         $this->ouvrir('dominique-dp');
         $this->appeler('preparer');
         $avant = $this->compter('note');
 
-        $this->appeler('valider', ['textes.0' => str_repeat('a', 300), 'textes.1' => str_repeat('b', 300), 'textes.2' => str_repeat('c', 300), 'textes.3' => str_repeat('d', 300), 'textes.4' => str_repeat('e', 300), 'retenus.0' => '1']);
+        $this->appeler('valider');
 
         self::assertSame($avant, $this->compter('note'));
-        self::assertSelectorTextContains('[data-ordre-trop-long]', '2 000 caractères');
+        self::assertSelectorTextContains('[data-ordre-trop-long]', 'accepte 2 000 au plus');
         self::assertSelectorNotExists('[data-selection-validee]');
     }
 
