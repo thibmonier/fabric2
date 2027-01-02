@@ -59,6 +59,14 @@ final class ConfrontationAfficheeTest extends TestCase
         self::assertSame(['−12 j · non couvert', '+4 j · couvert', 'reste à faire non saisi', 'couvert juste'], $graphique['annotations']);
     }
 
+    // À 375 px, « reste à faire non saisi » déborde sur la barre voisine : le graphique écrit ces versions courtes, le tableau dessous garde le texte entier.
+    public function testLeGraphiqueOffreUneAnnotationCourteParProfilPourLesEcransEtroits(): void
+    {
+        $graphique = $this->maquette()->graphique();
+
+        self::assertSame(['−12 j', '+4 j', 'non saisi', 'juste'], $graphique['annotationsCourtes']);
+    }
+
     public function testSansAucunResteAFaireNiAffectationRienNEstAConfronter(): void
     {
         $vue = ConfrontationAffichee::depuis(ConfrontationParProfil::calculer(ResteAFaireParProfil::depuis([]), []));
