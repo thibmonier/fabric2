@@ -43,6 +43,15 @@ final class BuVoterTest extends TestCase
         self::assertSame(VoterInterface::ACCESS_DENIED, (new BuVoter())->vote(new NullToken(), null, ['BU_VOIR_FINANCE']));
     }
 
+    // US-057 : le dashboard Projets est celui du directeur et de l'administrateur ; le chef de projet est refusé (CA-6).
+    public function testLeDirecteurEtLAdministrateurVoientLeDashboardProjetsEtLeChefDeProjetEstRefuse(): void
+    {
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $this->voter(Role::Directeur, 'BU_VOIR_PROJETS'));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $this->voter(Role::Administrateur, 'BU_VOIR_PROJETS'));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->voter(Role::ChefDeProjet, 'BU_VOIR_PROJETS'));
+        self::assertSame(VoterInterface::ACCESS_DENIED, (new BuVoter())->vote(new NullToken(), null, ['BU_VOIR_PROJETS']));
+    }
+
     public function testSansSessionLAccesEstRefuse(): void
     {
         self::assertSame(VoterInterface::ACCESS_DENIED, (new BuVoter())->vote(new NullToken(), null, ['BU_VOIR_CHIFFRES']));

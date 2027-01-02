@@ -9,7 +9,41 @@
         <nav aria-label="Fil d’Ariane" class="fil-ariane"><a href="{{ path('accueil') }}">Accueil</a><span aria-hidden="true">›</span><span aria-current="page">Alertes</span></nav>
         <twig:TitrePage :titre="n == 0 ? 'Aucune alerte ouverte' : (n == 1 ? '1 alerte ouverte' : n ~ ' alertes ouvertes')" :sousTitre="alertes.closes|length == 0 ? 'Aucune alerte close pour le moment' : (alertes.closes|length == 1 ? '1 alerte close récemment' : alertes.closes|length ~ ' alertes closes récemment')" />
 
-        <twig:Carte titre="Alertes ouvertes" sousTitre="Classées par gravité, puis par ancienneté" idTitre="titre-alertes-ouvertes">
+        {% include 'alertes/_confirmation.html.twig' %}
+        {% if onglets %}
+            <nav class="onglets" aria-label="États des alertes">
+                <a href="{{ path('alertes') }}" data-onglet="ouvertes"{{ onglet == 'ouvertes' ? ' aria-current="page"' }}>Ouvertes<span class="onglets__compte">({{ n }})</span></a>
+                <a href="{{ path('alertes_reportees') }}" data-onglet="reportees"{{ onglet == 'reportees' ? ' aria-current="page"' }}>Reportées<span class="onglets__compte">({{ alertes.reportees|length }})</span></a>
+                <a href="{{ path('alertes') }}#titre-alertes-closes" data-onglet="closes">Closes<span class="onglets__compte">({{ alertes.closes|length }})</span></a>
+            </nav>
+        {% endif %}
+
+        {% if onglet == 'reportees' %}
+        <twig:Carte titre="Alertes reportées" sousTitre="Classées par date de retour · une alerte reportée n'est pas supprimée : le directeur la voit toujours" idTitre="titre-alertes-reportees">
+            {% if alertes.reportees is empty %}
+                <p class="etat-vide" data-reportees-vide>Aucune alerte reportée : reportez une alerte depuis son détail pour la retrouver ici.</p>
+            {% else %}
+                {% import 'alertes/_alerte.html.twig' as m %}
+                <twig:Tableau legende="Alertes reportées, classées par date de retour" class="table-donnees--cartes" data-alertes-reportees>
+                    {% import 'alertes/_alerte.html.twig' as m %}
+                    <thead>
+                        <tr>
+                            <th scope="col">Projet</th>
+                            <th scope="col">Gravité</th>
+                            <th scope="col">Règle</th>
+                            <th scope="col">Reportée jusqu’au</th>
+                            <th scope="col">Revient</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in alertes.reportees %}{{ m.rangee_reportee(e) }}{% endfor %}
+                    </tbody>
+                </twig:Tableau>
+            {% endif %}
+        </twig:Carte>
+        {% else %}
+        <twig:Carte titre="Alertes ouvertes" sousTitre="Classées par gravité, puis par ancienneté · une alerte accusée reste visible et comptée" idTitre="titre-alertes-ouvertes">
             <form method="get" action="{{ path('alertes') }}" class="formulaire formulaire--ligne" aria-label="Filtrer les alertes" data-turbo-action="advance">
                 <div class="champ champ--souple">
                     <label for="filtre-gravite">Gravité</label>
@@ -51,7 +85,8 @@
                             <th scope="col">Valeur constatée</th>
                             <th scope="col">Seuil</th>
                             <th scope="col">Ouverte depuis</th>
-                            <th scope="col"><span class="sr-only">Détail</span></th>
+                            <th scope="col">État</th>
+                            <th scope="col">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -93,5 +128,6 @@
                 </twig:Tableau>
             {% endif %}
         </twig:Carte>
+        {% endif %}
     </div>
 {% endblock %}

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-010
+// Story: US-010, US-061
 
 namespace App\Projet\Infrastructure\Doctrine;
 
@@ -71,6 +71,16 @@ final readonly class DbalStaffingLecture implements StaffingLecture
         );
 
         return array_map(static fn(array $l): AbsenceSemaine => new AbsenceSemaine(self::texte($l['collaborateur_id']), new \DateTimeImmutable(self::texte($l['semaine'])), self::texte($l['jours'])), $lignes);
+    }
+
+    public function finPrevue(string $projetId): ?\DateTimeImmutable
+    {
+        if (!Uuid::isValid($projetId)) {
+            return null;
+        }
+        $fin = $this->connexion->fetchOne('SELECT fin_prevue FROM projet WHERE id = :projet', ['projet' => $projetId]);
+
+        return \is_string($fin) ? new \DateTimeImmutable($fin) : null;
     }
 
     private static function texte(mixed $valeur): string

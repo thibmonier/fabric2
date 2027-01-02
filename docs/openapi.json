@@ -183,9 +183,25 @@
                         }
                     }
                 },
-                "summary": "Alertes ouvertes de mes projets, class\u00e9es par gravit\u00e9 puis par anciennet\u00e9, chacune avec sa r\u00e8gle, sa valeur, son seuil et l'action propos\u00e9e",
-                "description": "Alertes ouvertes de mes projets, class\u00e9es par gravit\u00e9 puis par anciennet\u00e9, chacune avec sa r\u00e8gle, sa valeur, son seuil et l'action propos\u00e9e",
-                "parameters": []
+                "summary": "Alertes ouvertes de mes projets, class\u00e9es par gravit\u00e9 puis par anciennet\u00e9 (non accus\u00e9es avant accus\u00e9es), chacune avec sa r\u00e8gle, sa valeur, son seuil et l'action propos\u00e9e",
+                "description": "Les alertes dont le report court encore sont masqu\u00e9es pour le chef de projet (`reportees=1` les liste) ; le directeur voit tout.",
+                "parameters": [
+                    {
+                        "name": "reportees",
+                        "in": "query",
+                        "description": "Mettre \u00e0 1 pour ne lister que les alertes report\u00e9es (onglet \u00ab Report\u00e9es \u00bb), celles qui reviennent le plus t\u00f4t d'abord.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "1"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
             }
         },
         "/api/v1/alertes/{id}": {
@@ -198,11 +214,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
-                    "403": {
-                        "description": "Alerte d'un projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Alerte inconnue : probl\u00e8me RFC 9457."
+                        "description": "Alerte inconnue ou d'un projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse, pour ne pas r\u00e9v\u00e9ler son existence) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Alerte resource",
@@ -222,6 +235,249 @@
                 },
                 "summary": "Une alerte, ouverte ou close, expliqu\u00e9e",
                 "description": "Une alerte, ouverte ou close, expliqu\u00e9e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Alerte identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
+        "/api/v1/alertes/{id}/accuse-reception": {
+            "post": {
+                "operationId": "api_alertes_idaccuse-reception_post",
+                "tags": [
+                    "Alerte"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Alerte visible mais non modifiable par la personne connect\u00e9e (le directeur) : probl\u00e8me RFC 9457, rien n'est \u00e9crit."
+                    },
+                    "404": {
+                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet, administrateur) : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Alerte resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Alerte"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Alerte.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Accuse r\u00e9ception d'une alerte : elle reste dans la liste et dans le compte, marqu\u00e9e accus\u00e9e (idempotent, le premier accus\u00e9 est conserv\u00e9)",
+                "description": "Accuse r\u00e9ception d'une alerte : elle reste dans la liste et dans le compte, marqu\u00e9e accus\u00e9e (idempotent, le premier accus\u00e9 est conserv\u00e9)",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Alerte identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Alerte resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Alerte"
+                            }
+                        },
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Alerte"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/v1/alertes/{id}/report": {
+            "post": {
+                "operationId": "api_alertes_idreport_post",
+                "tags": [
+                    "Alerte"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Alerte visible mais non modifiable par la personne connect\u00e9e (le directeur) : probl\u00e8me RFC 9457, rien n'est \u00e9crit."
+                    },
+                    "404": {
+                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet, administrateur) : probl\u00e8me RFC 9457."
+                    },
+                    "415": {
+                        "description": "Content-Type application/json exig\u00e9 : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Date absente, illisible, pass\u00e9e, du jour ou \u00e0 plus de 30 jours : probl\u00e8me RFC 9457 qui d\u00e9signe le champ `jusquAu`.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "200": {
+                        "description": "Alerte resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Alerte"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Alerte.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Reporte une alerte jusqu'\u00e0 une date (de demain \u00e0 30 jours) : elle dispara\u00eet de la liste et de l'accueil, revient \u00e0 la date ou d\u00e8s que son niveau d\u00e9passe celui du jour du report",
+                "description": "Reporte une alerte jusqu'\u00e0 une date (de demain \u00e0 30 jours) : elle dispara\u00eet de la liste et de l'accueil, revient \u00e0 la date ou d\u00e8s que son niveau d\u00e9passe celui du jour du report",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Alerte identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Alerte resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "jusquAu"
+                                ],
+                                "properties": {
+                                    "jusquAu": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2027-01-12",
+                                        "description": "Jour de retour (Europe/Paris), entre demain et dans 30 jours."
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            },
+            "delete": {
+                "operationId": "api_alertes_idreport_delete",
+                "tags": [
+                    "Alerte"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Alerte visible mais non modifiable par la personne connect\u00e9e (le directeur) : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet, administrateur) : probl\u00e8me RFC 9457."
+                    },
+                    "204": {
+                        "description": "Alerte resource deleted"
+                    }
+                },
+                "summary": "L\u00e8ve le report d'une alerte : elle revient dans la liste (l'accus\u00e9 est conserv\u00e9)",
+                "description": "L\u00e8ve le report d'une alerte : elle revient dans la liste (l'accus\u00e9 est conserv\u00e9)",
                 "parameters": [
                     {
                         "name": "id",
@@ -1045,6 +1301,56 @@
                 ]
             }
         },
+        "/api/v1/alertes/controle": {
+            "get": {
+                "operationId": "api_alertescontrole_get",
+                "tags": [
+                    "ControleAlertes"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "Chef de projet : seuls le directeur et l'administrateur lisent cet \u00e9tat (probl\u00e8me RFC 9457)."
+                    },
+                    "200": {
+                        "description": "ControleAlertes resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ControleAlertes"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ControleAlertes.jsonld"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Dernier contr\u00f4le des alertes et retard : `enRetard` quand aucun contr\u00f4le r\u00e9ussi n'a eu lieu depuis 24 h (ou jamais) ; `heuresDeRetard` est nul sans contr\u00f4le r\u00e9ussi",
+                "description": "Dernier contr\u00f4le des alertes et retard : `enRetard` quand aucun contr\u00f4le r\u00e9ussi n'a eu lieu depuis 24 h (ou jamais) ; `heuresDeRetard` est nul sans contr\u00f4le r\u00e9ussi",
+                "parameters": []
+            }
+        },
         "/api/v1/correspondances": {
             "get": {
                 "operationId": "api_correspondances_get_collection",
@@ -1287,7 +1593,7 @@
                         "description": "R\u00e9serv\u00e9 au directeur de projets et \u00e0 l'administrateur : probl\u00e8me RFC 9457."
                     },
                     "422": {
-                        "description": "P\u00e9riode, client ou type hors des valeurs admises : probl\u00e8me RFC 9457."
+                        "description": "P\u00e9riode, client, type ou chef de projet hors des valeurs admises : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Finance resource",
@@ -1366,6 +1672,18 @@
                                 "forfait",
                                 "regie"
                             ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "chefProjet",
+                        "in": "query",
+                        "description": "Code d'un chef de projet.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
                         },
                         "style": "form",
                         "explode": true
@@ -2494,6 +2812,118 @@
                 ]
             }
         },
+        "/api/v1/bu/projets": {
+            "get": {
+                "operationId": "api_buprojets_get",
+                "tags": [
+                    "ProjetsBu"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "403": {
+                        "description": "R\u00e9serv\u00e9 au directeur de projets et \u00e0 l'administrateur : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Sant\u00e9, type, client ou chef de projet hors des valeurs admises : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "ProjetsBu resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjetsBu"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjetsBu.jsonld"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Dashboard Projets : sant\u00e9, d\u00e9rive, marge selon la d\u00e9rive et projets actifs",
+                "description": "Dashboard Projets : sant\u00e9, d\u00e9rive, marge selon la d\u00e9rive et projets actifs",
+                "parameters": [
+                    {
+                        "name": "sante",
+                        "in": "query",
+                        "description": "Sant\u00e9 d'un projet : critique, a_surveiller ou sous_controle.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "critique",
+                                "a_surveiller",
+                                "sous_controle"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Type de projet : forfait ou regie.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "forfait",
+                                "regie"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "client",
+                        "in": "query",
+                        "description": "Identifiant d'un client.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "chefProjet",
+                        "in": "query",
+                        "description": "Code d'un chef de projet.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            }
+        },
         "/api/v1/lots/{lotId}/restes-a-faire": {
             "get": {
                 "operationId": "api_lots_lotIdrestes-a-faire_get_collection",
@@ -2673,6 +3103,307 @@
                 }
             }
         },
+        "/api/v1/projets/{projetId}/risques": {
+            "get": {
+                "operationId": "api_projets_projetIdrisques_get_collection",
+                "tags": [
+                    "Risque"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "404": {
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "Risque collection",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Risque"
+                                    }
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Risque.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Risque.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Risques ouverts du projet, \u00e9ch\u00e9ance la plus proche d'abord, avec les jours de retard de leur action",
+                "description": "Risques ouverts du projet, \u00e9ch\u00e9ance la plus proche d'abord, avec les jours de retard de leur action",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "Risque identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_projets_projetIdrisques_post",
+                "tags": [
+                    "Risque"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Projet visible mais non g\u00e9rable par la personne connect\u00e9e (le directeur) : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre (autre chef de projet, administrateur) : probl\u00e8me RFC 9457."
+                    },
+                    "415": {
+                        "description": "Content-Type diff\u00e9rent de application/json : probl\u00e8me RFC 9457 ; rien n'est \u00e9crit."
+                    },
+                    "422": {
+                        "description": "Un champ manquant ou invalide, ou trois risques d\u00e9j\u00e0 ouverts (\u00ab Trois risques majeurs au plus : clos ou modifie l'un d'eux \u00bb) : probl\u00e8me RFC 9457 dont le d\u00e9tail nomme chaque champ ; rien n'est \u00e9crit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "201": {
+                        "description": "Risque resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Risque"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Risque.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "D\u00e9clare un risque majeur (chef de projet du projet seulement)",
+                "description": "Au plus trois risques ouverts par projet : un risque clos ne compte plus.",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "Risque identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Risque resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "libelle",
+                                    "gravite",
+                                    "action",
+                                    "responsable",
+                                    "echeance"
+                                ],
+                                "properties": {
+                                    "libelle": {
+                                        "type": "string",
+                                        "maxLength": 200,
+                                        "example": "D\u00e9pendance \u00e0 un prestataire unique"
+                                    },
+                                    "gravite": {
+                                        "type": "string",
+                                        "enum": [
+                                            "faible",
+                                            "moyenne",
+                                            "elevee"
+                                        ]
+                                    },
+                                    "action": {
+                                        "type": "string",
+                                        "maxLength": 500,
+                                        "example": "S\u00e9curiser un second prestataire"
+                                    },
+                                    "responsable": {
+                                        "type": "string",
+                                        "maxLength": 100,
+                                        "example": "Camille"
+                                    },
+                                    "echeance": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2027-01-29"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                }
+            }
+        },
+        "/api/v1/projets/{projetId}/risques/{risqueId}/cloture": {
+            "post": {
+                "operationId": "api_projets_projetIdrisques_risqueIdcloture_post",
+                "tags": [
+                    "Risque"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Projet visible mais non g\u00e9rable par la personne connect\u00e9e (le directeur) : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet hors du p\u00e9rim\u00e8tre, ou projet ou risque inconnu (un risque d'un autre projet est inconnu) : probl\u00e8me RFC 9457."
+                    },
+                    "204": {
+                        "description": "Risque resource created",
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Cl\u00f4t un risque : il sort de la liste, ne compte plus dans les trois et n'appara\u00eet plus en t\u00eate du point hebdomadaire",
+                "description": "Cl\u00f4t un risque : il sort de la liste, ne compte plus dans les trois et n'appara\u00eet plus en t\u00eate du point hebdomadaire",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "Risque identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "risqueId",
+                        "in": "path",
+                        "description": "Risque identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Risque resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Risque"
+                            }
+                        },
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Risque"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/v1/session": {
             "post": {
                 "operationId": "api_session_post",
@@ -2803,7 +3534,7 @@
                         "description": "R\u00e9serv\u00e9 au directeur et \u00e0 l'administrateur : probl\u00e8me RFC 9457."
                     },
                     "422": {
-                        "description": "Horizon ou profil hors de leur liste : probl\u00e8me RFC 9457."
+                        "description": "Horizon, profil, client ou type hors de leur liste : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "StaffingBu resource",
@@ -2867,6 +3598,35 @@
                         "deprecated": false,
                         "schema": {
                             "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "client",
+                        "in": "query",
+                        "description": "Identifiant d'un client : ne garde que les affectations et les besoins de ses projets.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Type de projet : forfait ou regie.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "forfait",
+                                "regie"
+                            ]
                         },
                         "style": "form",
                         "explode": true
@@ -3107,6 +3867,100 @@
                     "required": false
                 }
             }
+        },
+        "/api/v1/projets/{id}/temps": {
+            "get": {
+                "operationId": "api_projets_idtemps_get",
+                "tags": [
+                    "TempsProjet"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "404": {
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "D\u00e9coupage hors liste, date illisible, fin avant d\u00e9but ou p\u00e9riode de plus de 52 semaines : probl\u00e8me RFC 9457 dont le d\u00e9tail nomme chaque champ."
+                    },
+                    "200": {
+                        "description": "TempsProjet resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TempsProjet"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TempsProjet.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "D\u00e9tail des temps d'un projet par semaine, par personne, profil ou lot",
+                "description": "D\u00e9tail des temps d'un projet par semaine, par personne, profil ou lot",
+                "parameters": [
+                    {
+                        "name": "decoupage",
+                        "in": "query",
+                        "description": "Regroupement des lignes : personne (par d\u00e9faut), profil ou lot.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "personne",
+                                "profil",
+                                "lot"
+                            ],
+                            "default": "personne"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "du",
+                        "in": "query",
+                        "description": "Premier jour de la p\u00e9riode (aaaa-mm-jj), ramen\u00e9 au lundi ; par d\u00e9faut le lundi d'il y a huit semaines.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "au",
+                        "in": "query",
+                        "description": "Dernier jour de la p\u00e9riode (aaaa-mm-jj), ramen\u00e9 au dimanche ; par d\u00e9faut le dernier dimanche.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "TempsProjet identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -3161,6 +4015,17 @@
                                 "type": "null"
                             }
                         ]
+                    },
+                    "prochainesEcheances": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "dernierControle": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
                     }
                 }
             },
@@ -3218,6 +4083,17 @@
                                         "type": "null"
                                     }
                                 ]
+                            },
+                            "prochainesEcheances": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "dernierControle": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
                             }
                         }
                     }
@@ -3397,6 +4273,28 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "accusee": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "reporteeJusquAu": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "etatReport": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "aggravee": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -3480,6 +4378,28 @@
                                     "string",
                                     "null"
                                 ]
+                            },
+                            "accusee": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "reporteeJusquAu": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "etatReport": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "aggravee": {
+                                "type": "boolean"
                             }
                         }
                     }
@@ -3787,7 +4707,7 @@
             },
             "ChiffresBu": {
                 "type": "object",
-                "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\n`sousLigne` (facturation du mois, intercontrat) donne la phrase affich\u00e9e sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (factur\u00e9 \u00f7 pr\u00e9vu), ou `personnesSansMission` ;\nnulle quand la donn\u00e9e manque (aucune \u00e9ch\u00e9ance pr\u00e9vue : texte \u00ab Aucune \u00e9ch\u00e9ance pr\u00e9vue \u00bb et mesures nulles). Jamais un z\u00e9ro invent\u00e9.\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales.",
+                "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\n`sousLigne` (facturation du mois, intercontrat) donne la phrase affich\u00e9e sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (factur\u00e9 \u00f7 pr\u00e9vu), ou `personnesSansMission` ;\nnulle quand la donn\u00e9e manque (aucune \u00e9ch\u00e9ance pr\u00e9vue : texte \u00ab Aucune \u00e9ch\u00e9ance pr\u00e9vue \u00bb et mesures nulles). Jamais un z\u00e9ro invent\u00e9.\n`repli` (AAAA-MM) n'est renseign\u00e9 que sans param\u00e8tre `mois`, quand le mois courant n'a encore aucun temps saisi : `mois` donne alors le dernier mois qui en a, et `repli` le mois courant sans temps.\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales.",
                 "properties": {
                     "id": {
                         "type": "string"
@@ -3810,6 +4730,12 @@
                     "chiffres": {
                         "type": "array",
                         "items": {}
+                    },
+                    "repli": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -3842,11 +4768,17 @@
                             "chiffres": {
                                 "type": "array",
                                 "items": {}
+                            },
+                            "repli": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             }
                         }
                     }
                 ],
-                "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\n`sousLigne` (facturation du mois, intercontrat) donne la phrase affich\u00e9e sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (factur\u00e9 \u00f7 pr\u00e9vu), ou `personnesSansMission` ;\nnulle quand la donn\u00e9e manque (aucune \u00e9ch\u00e9ance pr\u00e9vue : texte \u00ab Aucune \u00e9ch\u00e9ance pr\u00e9vue \u00bb et mesures nulles). Jamais un z\u00e9ro invent\u00e9.\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales."
+                "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\n`sousLigne` (facturation du mois, intercontrat) donne la phrase affich\u00e9e sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (factur\u00e9 \u00f7 pr\u00e9vu), ou `personnesSansMission` ;\nnulle quand la donn\u00e9e manque (aucune \u00e9ch\u00e9ance pr\u00e9vue : texte \u00ab Aucune \u00e9ch\u00e9ance pr\u00e9vue \u00bb et mesures nulles). Jamais un z\u00e9ro invent\u00e9.\n`repli` (AAAA-MM) n'est renseign\u00e9 que sans param\u00e8tre `mois`, quand le mois courant n'a encore aucun temps saisi : `mois` donne alors le dernier mois qui en a, et `repli` le mois courant sans temps.\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales."
             },
             "ConstraintViolation": {
                 "type": "object",
@@ -3912,6 +4844,57 @@
                         ]
                     }
                 }
+            },
+            "ControleAlertes": {
+                "type": "object",
+                "description": "\u00c9tat du contr\u00f4le p\u00e9riodique des alertes : le dernier contr\u00f4le (tout r\u00e9sultat) et la surveillance de 24 h. M\u00eame handler que le bandeau de l'administrateur.",
+                "properties": {
+                    "dernier": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "enRetard": {
+                        "type": "boolean"
+                    },
+                    "heuresDeRetard": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "ControleAlertes.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "dernier": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "enRetard": {
+                                "type": "boolean"
+                            },
+                            "heuresDeRetard": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "\u00c9tat du contr\u00f4le p\u00e9riodique des alertes : le dernier contr\u00f4le (tout r\u00e9sultat) et la surveillance de 24 h. M\u00eame handler que le bandeau de l'administrateur."
             },
             "Correspondance": {
                 "type": "object",
@@ -4160,6 +5143,12 @@
                             "null"
                         ]
                     },
+                    "chefProjet": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "masque": {
                         "type": [
                             "string",
@@ -4270,6 +5259,12 @@
                                 ]
                             },
                             "type": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "chefProjet": {
                                 "type": [
                                     "string",
                                     "null"
@@ -5123,6 +6118,10 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "risquesEchus": {
+                        "type": "array",
+                        "items": {}
                     }
                 }
             },
@@ -5183,6 +6182,10 @@
                                     "string",
                                     "null"
                                 ]
+                            },
+                            "risquesEchus": {
+                                "type": "array",
+                                "items": {}
                             }
                         }
                     }
@@ -5317,6 +6320,155 @@
                 ],
                 "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran."
             },
+            "ProjetsBu": {
+                "type": "object",
+                "description": "Dashboard Projets du directeur : projets par sant\u00e9, atterrissage total face au vendu et d\u00e9rive totale, marges agr\u00e9g\u00e9es face \u00e0 la marge vendue, seuil de d\u00e9rive,\nles projets actifs (vendu, consomm\u00e9, reste, atterrissage, d\u00e9rive, marge finale, prochain jalon) tri\u00e9s par d\u00e9rive d\u00e9croissante et le nuage marge selon d\u00e9rive.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif ; marges, marge finale et nuage sont nuls ou vides, la d\u00e9rive reste.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Jours \u00e0 deux d\u00e9cimales, marges et d\u00e9rives en pourcentage \u00e0 deux d\u00e9cimales.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "sante": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "client": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "chefProjet": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "masque": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "repartition": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "atterrissage": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "margeATerminaison": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "margeVendue": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "seuilsDerive": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "projets": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "nuage": {
+                        "type": "array",
+                        "items": {}
+                    }
+                }
+            },
+            "ProjetsBu.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "sante": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "type": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "client": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "chefProjet": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "masque": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "repartition": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "atterrissage": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "margeATerminaison": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "margeVendue": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "seuilsDerive": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "projets": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "nuage": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        }
+                    }
+                ],
+                "description": "Dashboard Projets du directeur : projets par sant\u00e9, atterrissage total face au vendu et d\u00e9rive totale, marges agr\u00e9g\u00e9es face \u00e0 la marge vendue, seuil de d\u00e9rive,\nles projets actifs (vendu, consomm\u00e9, reste, atterrissage, d\u00e9rive, marge finale, prochain jalon) tri\u00e9s par d\u00e9rive d\u00e9croissante et le nuage marge selon d\u00e9rive.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif ; marges, marge finale et nuage sont nuls ou vides, la d\u00e9rive reste.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Jours \u00e0 deux d\u00e9cimales, marges et d\u00e9rives en pourcentage \u00e0 deux d\u00e9cimales."
+            },
             "ResteAFaire": {
                 "type": "object",
                 "description": "Reste \u00e0 faire d'un lot, en jours : historique en ajout seul (la derni\u00e8re saisie fait foi). M\u00eames handlers et m\u00eames droits\n(ProjetVoter) que le composant SaisieResteAFaire de la fiche projet. Saisie r\u00e9serv\u00e9e au chef de projet du projet.",
@@ -5379,6 +6531,105 @@
                     }
                 ],
                 "description": "Reste \u00e0 faire d'un lot, en jours : historique en ajout seul (la derni\u00e8re saisie fait foi). M\u00eames handlers et m\u00eames droits\n(ProjetVoter) que le composant SaisieResteAFaire de la fiche projet. Saisie r\u00e9serv\u00e9e au chef de projet du projet."
+            },
+            "Risque": {
+                "type": "object",
+                "description": "Risque majeur d'un projet (au plus trois ouverts) : libell\u00e9, gravit\u00e9, une action, son responsable, son \u00e9ch\u00e9ance.\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : le chef de projet du projet g\u00e8re, le directeur lit.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "projetId": {
+                        "type": "string"
+                    },
+                    "libelle": {
+                        "type": "string"
+                    },
+                    "gravite": {
+                        "type": "string"
+                    },
+                    "action": {
+                        "type": "string"
+                    },
+                    "responsable": {
+                        "type": "string"
+                    },
+                    "echeance": {
+                        "type": "string"
+                    },
+                    "statut": {
+                        "type": "string"
+                    },
+                    "creePar": {
+                        "type": "string"
+                    },
+                    "creeLe": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "actionEchue": {
+                        "type": "boolean"
+                    },
+                    "joursDeRetard": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "Risque.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "projetId": {
+                                "type": "string"
+                            },
+                            "libelle": {
+                                "type": "string"
+                            },
+                            "gravite": {
+                                "type": "string"
+                            },
+                            "action": {
+                                "type": "string"
+                            },
+                            "responsable": {
+                                "type": "string"
+                            },
+                            "echeance": {
+                                "type": "string"
+                            },
+                            "statut": {
+                                "type": "string"
+                            },
+                            "creePar": {
+                                "type": "string"
+                            },
+                            "creeLe": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "actionEchue": {
+                                "type": "boolean"
+                            },
+                            "joursDeRetard": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "Risque majeur d'un projet (au plus trois ouverts) : libell\u00e9, gravit\u00e9, une action, son responsable, son \u00e9ch\u00e9ance.\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : le chef de projet du projet g\u00e8re, le directeur lit."
             },
             "Session.Moi": {
                 "type": "object",
@@ -5464,6 +6715,18 @@
                             "null"
                         ]
                     },
+                    "client": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "debut": {
                         "type": "string"
                     },
@@ -5531,6 +6794,18 @@
                                     "null"
                                 ]
                             },
+                            "client": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "type": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
                             "debut": {
                                 "type": "string"
                             },
@@ -5583,7 +6858,7 @@
             },
             "StaffingProjet": {
                 "type": "object",
-                "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.",
+                "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e.",
                 "properties": {
                     "id": {
                         "type": "string"
@@ -5605,6 +6880,19 @@
                     "profils": {
                         "type": "array",
                         "items": {}
+                    },
+                    "ecartResteAFaire": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "dateFinResultante": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -5636,11 +6924,24 @@
                             "profils": {
                                 "type": "array",
                                 "items": {}
+                            },
+                            "ecartResteAFaire": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
+                            },
+                            "dateFinResultante": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             }
                         }
                     }
                 ],
-                "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi."
+                "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e."
             },
             "SuiviSemaineApi": {
                 "type": "object",
@@ -5710,6 +7011,97 @@
                     }
                 ],
                 "description": "Proposition de synth\u00e8se du point en cours de saisie. Le point n'existe pas encore avant sa publication et ne se modifie plus ensuite :\nla route est donc celle de la collection, pas celle d'un point. Rien n'est enregistr\u00e9 ; le chef de projet relit, modifie et publie.\nM\u00eames handler et m\u00eame droit (PROJET_SAISIR_POINT_HEBDO) que l'\u00e9cran."
+            },
+            "TempsProjet": {
+                "type": "object",
+                "description": "D\u00e9tail des temps d'un projet par semaine et par personne, profil ou lot (`decoupage`), sur une p\u00e9riode de 52 semaines au plus (`du`, `au`) :\nles huit derni\u00e8res semaines compl\u00e8tes par d\u00e9faut. M\u00eames handler et m\u00eames droits (ProjetVoter) que l'\u00e9cran \u00ab Temps \u00bb. Aucun co\u00fbt n'est expos\u00e9.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une valeur absente est omise, jamais un z\u00e9ro. `nonSaisis` : jours d'affectation ferme sans temps sur une semaine pass\u00e9e.\nLes temps \u00ab non valid\u00e9s \u00bb ne sont pas expos\u00e9s : la source n'a aucun statut de validation.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "decoupage": {
+                        "type": "string"
+                    },
+                    "du": {
+                        "type": "string"
+                    },
+                    "au": {
+                        "type": "string"
+                    },
+                    "semaines": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "lignes": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "vide": {
+                        "type": "boolean"
+                    },
+                    "totalGeneral": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "fraicheur": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                }
+            },
+            "TempsProjet.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "decoupage": {
+                                "type": "string"
+                            },
+                            "du": {
+                                "type": "string"
+                            },
+                            "au": {
+                                "type": "string"
+                            },
+                            "semaines": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "lignes": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "vide": {
+                                "type": "boolean"
+                            },
+                            "totalGeneral": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "fraicheur": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                ],
+                "description": "D\u00e9tail des temps d'un projet par semaine et par personne, profil ou lot (`decoupage`), sur une p\u00e9riode de 52 semaines au plus (`du`, `au`) :\nles huit derni\u00e8res semaines compl\u00e8tes par d\u00e9faut. M\u00eames handler et m\u00eames droits (ProjetVoter) que l'\u00e9cran \u00ab Temps \u00bb. Aucun co\u00fbt n'est expos\u00e9.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une valeur absente est omise, jamais un z\u00e9ro. `nonSaisis` : jours d'affectation ferme sans temps sur une semaine pass\u00e9e.\nLes temps \u00ab non valid\u00e9s \u00bb ne sont pas expos\u00e9s : la source n'a aucun statut de validation."
             }
         },
         "responses": {},
@@ -5766,6 +7158,10 @@
             "description": "Besoin de staffing d\u00e9clar\u00e9 par le chef de projet (profil, jours par semaine, p\u00e9riode, certitude) et sa couverture.\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que le composant DeclarationBesoin de l'\u00e9cran Staffing du projet."
         },
         {
+            "name": "ControleAlertes",
+            "description": "\u00c9tat du contr\u00f4le p\u00e9riodique des alertes : le dernier contr\u00f4le (tout r\u00e9sultat) et la surveillance de 24 h. M\u00eame handler que le bandeau de l'administrateur."
+        },
+        {
             "name": "Echeancier",
             "description": "\u00c9ch\u00e9ancier de facturation d'un projet (date, montant, statut, retard) et alerte \u00ab \u00e9ch\u00e9ance non factur\u00e9e \u00bb la plus grave :\n\u00e0 surveiller \u00e0 5 jours de retard, critique \u00e0 15. M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc de la fiche projet.\nLes montants sont d\u00e9cimaux en texte ; masqu\u00e9s (`null`, avec `raisonMasquage`) quand la marge du projet l'est (US-008)."
         },
@@ -5794,12 +7190,20 @@
             "description": "Reste \u00e0 faire d'un lot, en jours : historique en ajout seul (la derni\u00e8re saisie fait foi). M\u00eames handlers et m\u00eames droits\n(ProjetVoter) que le composant SaisieResteAFaire de la fiche projet. Saisie r\u00e9serv\u00e9e au chef de projet du projet."
         },
         {
+            "name": "Risque",
+            "description": "Risque majeur d'un projet (au plus trois ouverts) : libell\u00e9, gravit\u00e9, une action, son responsable, son \u00e9ch\u00e9ance.\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : le chef de projet du projet g\u00e8re, le directeur lit."
+        },
+        {
             "name": "StaffingProjet",
-            "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi."
+            "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e."
         },
         {
             "name": "SyntheseProposee",
             "description": "Proposition de synth\u00e8se du point en cours de saisie. Le point n'existe pas encore avant sa publication et ne se modifie plus ensuite :\nla route est donc celle de la collection, pas celle d'un point. Rien n'est enregistr\u00e9 ; le chef de projet relit, modifie et publie.\nM\u00eames handler et m\u00eame droit (PROJET_SAISIR_POINT_HEBDO) que l'\u00e9cran."
+        },
+        {
+            "name": "TempsProjet",
+            "description": "D\u00e9tail des temps d'un projet par semaine et par personne, profil ou lot (`decoupage`), sur une p\u00e9riode de 52 semaines au plus (`du`, `au`) :\nles huit derni\u00e8res semaines compl\u00e8tes par d\u00e9faut. M\u00eames handler et m\u00eames droits (ProjetVoter) que l'\u00e9cran \u00ab Temps \u00bb. Aucun co\u00fbt n'est expos\u00e9.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une valeur absente est omise, jamais un z\u00e9ro. `nonSaisis` : jours d'affectation ferme sans temps sur une semaine pass\u00e9e.\nLes temps \u00ab non valid\u00e9s \u00bb ne sont pas expos\u00e9s : la source n'a aucun statut de validation."
         },
         {
             "name": "ActiviteBu",
@@ -5807,11 +7211,15 @@
         },
         {
             "name": "ChiffresBu",
-            "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\n`sousLigne` (facturation du mois, intercontrat) donne la phrase affich\u00e9e sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (factur\u00e9 \u00f7 pr\u00e9vu), ou `personnesSansMission` ;\nnulle quand la donn\u00e9e manque (aucune \u00e9ch\u00e9ance pr\u00e9vue : texte \u00ab Aucune \u00e9ch\u00e9ance pr\u00e9vue \u00bb et mesures nulles). Jamais un z\u00e9ro invent\u00e9.\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales."
+            "description": "Chiffres de pilotage de la BU d'un mois (mois en cours \u00ab \u00e0 date \u00bb par d\u00e9faut) : TACE, intercontrat, cong\u00e9s, CA produit, marge, TJM r\u00e9alis\u00e9, carnet et facturation,\nchacun avec sa formule, sa cible (quand elle existe), son niveau face \u00e0 la cible, la fra\u00eecheur de sa source et sa tendance sur six mois.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que le bloc de l'accueil. Marge et CA produit sont masqu\u00e9s selon le masquage des co\u00fbts (valeur nulle et motif).\n`sousLigne` (facturation du mois, intercontrat) donne la phrase affich\u00e9e sous la valeur et ses mesures : `prevuDuMois` et `pourcentageADate` (factur\u00e9 \u00f7 pr\u00e9vu), ou `personnesSansMission` ;\nnulle quand la donn\u00e9e manque (aucune \u00e9ch\u00e9ance pr\u00e9vue : texte \u00ab Aucune \u00e9ch\u00e9ance pr\u00e9vue \u00bb et mesures nulles). Jamais un z\u00e9ro invent\u00e9.\n`repli` (AAAA-MM) n'est renseign\u00e9 que sans param\u00e8tre `mois`, quand le mois courant n'a encore aucun temps saisi : `mois` donne alors le dernier mois qui en a, et `repli` le mois courant sans temps.\nUn chiffre sans donn\u00e9e import\u00e9e a une valeur nulle et `disponible` faux : jamais un z\u00e9ro invent\u00e9. Montants en euros, taux en pourcentage, deux d\u00e9cimales."
         },
         {
             "name": "Finance",
             "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, le tableau par projet tri\u00e9 par marge perdue, les factures \u00e0 \u00e9mettre (cinq premi\u00e8res \u00e9ch\u00e9ances non factur\u00e9es par date,\nnombre et total de toutes) et le poids des clients (cinq premiers par part du montant des contrats actifs). Ces deux blocs sont des montants de vente : ils ne sont pas masqu\u00e9s avec les co\u00fbts.\nCo\u00fbts masqu\u00e9s : le CA produit l'est aussi (`caProduit`, `niveauCa`, `cible`, `resteAFacturer`, `avance`, `mois[].caProduit`, `projets[].produit|resteAFacturer|avance`), nuls avec le motif `masque`.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales."
+        },
+        {
+            "name": "ProjetsBu",
+            "description": "Dashboard Projets du directeur : projets par sant\u00e9, atterrissage total face au vendu et d\u00e9rive totale, marges agr\u00e9g\u00e9es face \u00e0 la marge vendue, seuil de d\u00e9rive,\nles projets actifs (vendu, consomm\u00e9, reste, atterrissage, d\u00e9rive, marge finale, prochain jalon) tri\u00e9s par d\u00e9rive d\u00e9croissante et le nuage marge selon d\u00e9rive.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif ; marges, marge finale et nuage sont nuls ou vides, la d\u00e9rive reste.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Jours \u00e0 deux d\u00e9cimales, marges et d\u00e9rives en pourcentage \u00e0 deux d\u00e9cimales."
         },
         {
             "name": "StaffingBu",

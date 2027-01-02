@@ -157,6 +157,20 @@ final class FinanceLectureTest extends KernelTestCase
         self::assertSame(1, $donnees->personnes);
     }
 
+    // US-058 CA-2 : le chef de projet filtre les trois familles comme le client et le type.
+    public function testUS058LeFiltreChefDeProjetNeGardeQueSesProjetsEtSesPersonnes(): void
+    {
+        $projetAlex = $this->base->creerProjet(chefProjetCode: 'alex-cp', montantContrat: '30000');
+        $this->base->ajouterTempsDe($this->base->creerCollaborateur('dev'), $projetAlex, $this->base->creerLot($projetAlex, '100'), '2026-12-08', '4');
+
+        $donnees = $this->lire(FiltresFinance::depuis(null, null, null, 'alex-cp'));
+
+        self::assertSame([$projetAlex], array_map(static fn($p): string => $p->id, $donnees->projets));
+        self::assertSame(1, $donnees->personnes);
+        self::assertSame(['alex-cp', 'camille-cp'], $this->lecture()->chefsDeProjet());
+        self::assertCount(2, $this->lire(FiltresFinance::depuis(null, null, null, 'camille-cp'))->projets);
+    }
+
     public function testCA4LeFiltreTypeNeGardeQueLesProjetsDeCeType(): void
     {
         $donnees = $this->lire(new FiltresFinance(PeriodeFinance::DouzeMois, null, 'forfait'));

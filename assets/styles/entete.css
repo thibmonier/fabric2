@@ -180,3 +180,119 @@
 .coque__menu-item:hover {
   background: var(--color-surface-alt);
 }
+
+/* En-tête replié sous 600 px (US-053, maquette coque-mobile) : barre de marque + icônes ; recherche, thème, profil et fraîcheur dans des zones commandées.
+   Le repli n'est actif qu'une fois le contrôleur connecté (.coque--repliable) : sans JavaScript, tout reste visible. */
+.coque__barre-mobile {
+  display: none;
+}
+
+.coque__zone-recherche {
+  display: contents;
+}
+
+@media (max-width: 600px) {
+  /* Le bandeau passe avant la navigation, puis le contenu : l'en-tête est le premier bloc, le titre le suit. */
+  .coque {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .coque__colonne {
+    display: contents;
+  }
+
+  .coque__entete {
+    order: 0;
+    padding: 8px 16px;
+  }
+
+  .coque__nav {
+    order: 1;
+    flex: none;
+  }
+
+  #contenu {
+    order: 2;
+  }
+
+  .coque__barre-mobile {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .coque__marque-mobile strong {
+    display: block;
+    font-size: 16px;
+  }
+
+  .coque__marque-mobile span {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: 12px;
+  }
+
+  .coque__boutons-mobile {
+    display: flex;
+    gap: 8px;
+  }
+
+  .coque__bouton-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--target-min);
+    height: var(--target-min);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .coque__zone-recherche {
+    display: block;
+    flex: 1 0 100%;
+  }
+
+  .coque__recherche {
+    max-width: none;
+  }
+
+  .coque__droite {
+    flex: 1 0 100%;
+    margin-left: 0;
+  }
+
+  .coque__menu {
+    position: static;
+    width: auto;
+    margin-top: 8px;
+  }
+
+  /* Repli : la navigation, la recherche et le panneau thème / profil / fraîcheur n'apparaissent qu'à l'ouverture. */
+  .coque--repliable .coque__nav,
+  .coque--repliable .coque__droite,
+  .coque--repliable .coque__zone-recherche {
+    display: none;
+  }
+
+  .coque--repliable.coque--menu-ouvert .coque__nav {
+    display: flex;
+  }
+
+  .coque--repliable.coque--menu-ouvert .coque__droite {
+    display: flex;
+  }
+
+  .coque--repliable.coque--recherche-ouverte .coque__zone-recherche {
+    display: block;
+  }
+
+  .coque--repliable .coque__nav .coque__marque {
+    display: none;
+  }
+}

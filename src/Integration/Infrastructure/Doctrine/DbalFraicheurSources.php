@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-023
+// Story: US-023, US-053
 
 namespace App\Integration\Infrastructure\Doctrine;
 
@@ -40,7 +40,8 @@ final readonly class DbalFraicheurSources implements FraicheurSources
     private function seuilEnJours(): float
     {
         $valeur = $this->connexion->fetchOne(
-            "SELECT valeur FROM seuil WHERE regle = 'source_ancienne' AND niveau = 'orange' AND valide_depuis <= now() ORDER BY valide_depuis DESC LIMIT 1",
+            "SELECT valeur FROM seuil WHERE regle = 'source_ancienne' AND niveau = 'orange' AND valide_depuis <= CAST(:maintenant AS timestamptz) ORDER BY valide_depuis DESC LIMIT 1",
+            ['maintenant' => $this->horloge->maintenant()->format(\DATE_ATOM)],
         );
 
         return \is_string($valeur) ? (float) $valeur : self::SEUIL_PAR_DEFAUT_JOURS;

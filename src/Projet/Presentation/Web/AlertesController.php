@@ -38,13 +38,19 @@ final readonly class AlertesController
     ) {}
 
     #[Route('/alertes', name: 'alertes', methods: ['GET'])]
-    public function liste(Request $requete): Response
+    public function liste(Request $requete, string $onglet = 'ouvertes'): Response
     {
         $this->droit->exigerListe();
         $filtre = $this->filtre($requete);
         $alertes = ($this->lister)($filtre);
 
+        // Le directeur voit tout, reportées comprises : l'onglet « Reportées » est celui du chef de projet (ADR-013).
+        // shortcut: le directeur est reconnu à son droit de décision (seul profil au périmètre « tous »), à remplacer par un droit dédié s'il en existe un autre.
+        $onglets = !$this->droit->peutVoirDecisions();
+
         return new Response($this->twig->render('alertes/index.html.twig', [
+            'onglets' => $onglets,
+            'onglet' => $onglets ? $onglet : 'ouvertes',
             'alertes' => $alertes,
             'filtre' => $filtre,
             'anciennetes' => self::ANCIENNETES,
@@ -53,17 +59,24 @@ final readonly class AlertesController
         ]));
     }
 
-    #[Route('/alertes/{id}', name: 'alerte_voir', methods: ['GET'])]
-    public function voir(string $id): Response
+    /** Onglet « Reportées » du chef de projet ; le directeur, qui voit tout dans la liste, retombe sur les ouvertes. */
+    #[Route('/alertes/reportees', name: 'alertes_reportees', methods: ['GET'])]
+    public function reportees(Request $requete): Response
+    {
+        return $this->liste($requete, 'reportees');
+    }
+
+    #[Route('/alertes/{id}', name: 'alerte_voir', requirements: ['id' => '(?!reportees$)[^/]+'], methods: ['GET'])]
+    public function voir(string $id, Request $requete): Response
     {
         try {
             $alerte = ($this->detail)($id);
         } catch (AlerteInconnue $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $this->droit->exigerVoir($alerte->alerte);
+        $this->droit->exigerVoirOuIgnorer($alerte->alerte);
 
-        return new Response($this->twig->render('alertes/voir.html.twig', ['alerte' => $alerte, 'maintenant' => $this->horloge->maintenant()]));
+        return new Response($this->twig->render('alertes/voir.html.twig', ['alerte' => $alerte, 'maintenant' => $this->horloge->maintenant(), 'ouvrirReport' => $requete->query->getBoolean('reporter')]));
     }
 
     /** Une valeur de filtre inconnue est ignorée : la liste complète s'affiche, jamais une erreur. */

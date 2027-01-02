@@ -1,0 +1,7 @@
+{# Story: US-058 CA-4 — un filtre qui ne retient rien le dit et propose de le retirer : jamais zéro à la place des données. Variables : route, detail. #}
+<twig:Carte titre="Aucun résultat pour ce filtre" idTitre="titre-filtres-aucun-resultat" data-filtres-aucun-resultat>
+    <p class="etat-vide">{{ detail }} Les chiffres et les graphiques sont masqués plutôt que d’afficher des zéros trompeurs.</p>
+    <div class="filtres-aucun-resultat__actions">
+        <a class="bouton bouton--compact" href="{{ path(route) }}" data-reinitialiser>Réinitialiser les filtres</a>
+    </div>
+</twig:Carte>

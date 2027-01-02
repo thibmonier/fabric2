@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Support;
 
 use App\Shared\Domain\Horloge;
+use App\Shared\Domain\JourCivilDeParis;
 
 /**
  * Horloge de l'environnement `test` : figée (règle 07, jamais de test dépendant du jour réel).
@@ -15,6 +16,8 @@ use App\Shared\Domain\Horloge;
  */
 final class HorlogeFigee implements Horloge
 {
+    use JourCivilDeParis;
+
     public const string PAR_DEFAUT = '2026-12-16T10:00:00+01:00';
 
     private static ?string $force = null;
@@ -48,7 +51,7 @@ final class HorlogeFigee implements Horloge
     /** « -8 days », « +60 days » : jour civil (Europe/Paris) décalé par rapport au jour de l'horloge, au format Y-m-d. */
     public static function jour(string $decalage = ''): string
     {
-        $jour = self::aujourdhui(new \DateTimeZone('Europe/Paris'));
+        $jour = self::jourDe(new \DateTimeZone('Europe/Paris'));
 
         return ('' === $decalage ? $jour : $jour->modify($decalage))->format('Y-m-d');
     }
@@ -56,10 +59,10 @@ final class HorlogeFigee implements Horloge
     /** Lundi de la semaine de l'horloge, décalé de `$semaines` semaines. */
     public static function lundi(int $semaines = 0): \DateTimeImmutable
     {
-        return self::aujourdhui(new \DateTimeZone('Europe/Paris'))->modify('monday this week')->modify(\sprintf('%+d weeks', $semaines));
+        return self::jourDe(new \DateTimeZone('Europe/Paris'))->modify('monday this week')->modify(\sprintf('%+d weeks', $semaines));
     }
 
-    private static function aujourdhui(\DateTimeZone $fuseau): \DateTimeImmutable
+    private static function jourDe(\DateTimeZone $fuseau): \DateTimeImmutable
     {
         return new \DateTimeImmutable(self::instant()->setTimezone($fuseau)->format('Y-m-d'), $fuseau);
     }

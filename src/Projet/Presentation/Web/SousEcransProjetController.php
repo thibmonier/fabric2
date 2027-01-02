@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-040
+// Story: US-040, US-061, US-062
 
 namespace App\Projet\Presentation\Web;
 
@@ -10,6 +10,7 @@ use App\Projet\Application\ResteAFaire\HistoriqueResteAFaireHandler;
 use App\Projet\Application\ResteAFaire\LignesHistorique;
 use App\Projet\Application\ResteAFaire\LotsDuProjetHandler;
 use App\Projet\Application\SanteProjet\SanteDuProjetHandler;
+use App\Projet\Application\Staffing\ConfronterStaffingHandler;
 use App\Projet\Application\Staffing\ConsulterStaffingHandler;
 use App\Projet\Application\VoirProjet\VoirProjetHandler;
 use App\Projet\Domain\ProjetConsomme;
@@ -23,7 +24,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
 
 /**
- * Les cinq sous-écrans de la fiche projet : mêmes handlers et même droit (ProjetVoter) que la fiche et l'API, 403 hors périmètre,
+ * Les six sous-écrans de la fiche projet : mêmes handlers et même droit (ProjetVoter) que la fiche et l'API, 403 hors périmètre,
  * 404 pour un projet inconnu. Les actions (saisie, notes, arbitrage) restent des composants qui revérifient leurs droits.
  */
 #[AsController]
@@ -38,6 +39,7 @@ final readonly class SousEcransProjetController
         private HistoriqueResteAFaireHandler $historique,
         private EcheancierProjet $echeancier,
         private ConsulterStaffingHandler $staffing,
+        private ConfronterStaffingHandler $confrontation,
     ) {}
 
     #[Route('/projets/{id}/reste-a-faire', name: 'projet_reste_a_faire', methods: ['GET'])]
@@ -72,7 +74,14 @@ final readonly class SousEcransProjetController
     {
         $projet = $this->projet($id);
 
-        return $this->rendre('staffing', 'Staffing', $projet, ['staffing' => ($this->staffing)($projet->id)]);
+        return $this->rendre('staffing', 'Staffing', $projet, ['staffing' => ($this->staffing)($projet->id), 'confrontation' => ($this->confrontation)($projet->id)]);
+    }
+
+    /** Détail des temps (US-062) : le composant lit le découpage et la période dans l'adresse et revérifie le droit à chaque rendu. */
+    #[Route('/projets/{id}/temps', name: 'projet_temps', methods: ['GET'])]
+    public function temps(string $id): Response
+    {
+        return $this->rendre('temps', 'Temps', $this->projet($id, true));
     }
 
     #[Route('/projets/{id}/arbitrage', name: 'projet_arbitrage', methods: ['GET'])]
@@ -91,14 +100,15 @@ final readonly class SousEcransProjetController
         ]));
     }
 
-    private function projet(string $id): ProjetConsomme
+    /** @param bool $introuvableHorsPerimetre 404 plutôt que 403 hors périmètre (ressource désignée par son identifiant, audit sécurité du sprint 8) ; les autres sous-écrans gardent le 403 historique */
+    private function projet(string $id, bool $introuvableHorsPerimetre = false): ProjetConsomme
     {
         try {
             $projet = ($this->voir)($id);
         } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $this->droit->exigerVoir($projet);
+        $introuvableHorsPerimetre ? $this->droit->exigerVoirOuIgnorer($projet) : $this->droit->exigerVoir($projet);
 
         return $projet;
     }

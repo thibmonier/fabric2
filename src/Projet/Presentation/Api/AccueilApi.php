@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-017, US-018
+// Story: US-017, US-018, US-055
 
 namespace App\Projet\Presentation\Api;
 
@@ -32,8 +32,10 @@ final readonly class AccueilApi
      * @param array{total: int, alertes: list<AlerteApi>} $alertes
      * @param ?DecisionsApi                                $decisions bloc réservé au directeur (droit DECISIONS_VOIR) : nul pour le chef de projet
      * @param ?MargePerdueApi                              $margePerdue marge perdue à terminaison des projets critiques : directeur seul (droit de voir les coûts)
+     * @param list<array{type: string, typeLibelle: string, date: string, projetId: string, projetNom: string, libelle: string}> $prochainesEcheances cinq au plus sur 30 jours, la plus proche d'abord ; le directeur n'a que jalons et facturations
+     * @param ?array{termineLe: string, id?: string, demarreLe?: string, projetsEvalues?: int, echecs?: int, resultat?: string} $dernierControle dernier contrôle des alertes ; nul si aucun n'a jamais eu lieu ; le détail (projets évalués, échecs) seulement pour le directeur et l'administrateur
      * @param ?SuiviSemaineApi                             $suivi     facturé sur contrat et temps saisis du chef de projet : nul pour le directeur
      * @param ?ActionsSemaineApi                           $aFaire    « À faire cette semaine » du chef de projet : nul pour le directeur
      */
-    public function __construct(public int $projets, public array $alertes, public ?DecisionsApi $decisions = null, public ?ActionsSemaineApi $aFaire = null, public ?SuiviSemaineApi $suivi = null, public ?MargePerdueApi $margePerdue = null) {}
+    public function __construct(public int $projets, public array $alertes, public ?DecisionsApi $decisions = null, public ?ActionsSemaineApi $aFaire = null, public ?SuiviSemaineApi $suivi = null, public ?MargePerdueApi $margePerdue = null, public array $prochainesEcheances = [], public ?array $dernierControle = null) {}
 }

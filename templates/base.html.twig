@@ -12,7 +12,7 @@
 </head>
 <body{% block body_attr %}{% endblock %}>
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
-<div class="coque">
+<div class="coque" data-controller="entete-mobile" data-action="keydown->entete-mobile#toucheEnfoncee turbo:before-cache@document->entete-mobile#replier">
     {% if app.user %}
         <twig:Coque:Menu :routeCourante="app.request.attributes.get('_route') ?? ''" />
     {% endif %}

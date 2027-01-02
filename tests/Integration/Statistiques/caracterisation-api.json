@@ -64,7 +64,7 @@
             },
             {
                 "code": "intercontrat",
-                "libelle": "Intercontrat",
+                "libelle": "Intercontrat, semaine en cours",
                 "unite": "pct",
                 "formule": "max(0, jours disponibles − jours affectés en ferme ou en provisoire) ÷ jours disponibles",
                 "valeur": null,
@@ -487,7 +487,7 @@
             },
             {
                 "code": "intercontrat",
-                "libelle": "Intercontrat",
+                "libelle": "Intercontrat, semaine en cours",
                 "unite": "pct",
                 "formule": "max(0, jours disponibles − jours affectés en ferme ou en provisoire) ÷ jours disponibles",
                 "valeur": null,
@@ -882,7 +882,7 @@
             },
             {
                 "code": "intercontrat",
-                "libelle": "Intercontrat",
+                "libelle": "Intercontrat, semaine en cours",
                 "unite": "pct",
                 "formule": "max(0, jours disponibles − jours affectés en ferme ou en provisoire) ÷ jours disponibles",
                 "valeur": null,

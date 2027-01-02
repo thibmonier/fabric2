@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-// Story: US-009, US-016
+// Story: US-009, US-016, US-053
 
 namespace App\Projet\Infrastructure\Doctrine;
 
+use App\Projet\Domain\Besoin;
 use App\Projet\Domain\Centiemes;
 use App\Projet\Domain\NiveauAlerte;
 use App\Projet\Domain\RegleEcheanceNonFacturee;
@@ -13,6 +14,7 @@ use App\Projet\Domain\SeuilsAlertes;
 use App\Projet\Domain\SeuilsEcheance;
 use App\Projet\Domain\SeuilsRegle;
 use App\Projet\Domain\SeuilsRepository;
+use App\Shared\Domain\Horloge;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
@@ -22,7 +24,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag('app.table_dbal', ['table' => 'seuil'])]
 final readonly class DbalSeuilsRepository implements SeuilsRepository
 {
-    public function __construct(private Connection $connexion) {}
+    private const string REGLE_PLAFOND_BESOINS = 'besoins_par_projet';
+
+    public function __construct(private Connection $connexion, private Horloge $horloge) {}
 
     public function echeanceNonFacturee(): SeuilsEcheance
     {
@@ -42,11 +46,17 @@ final readonly class DbalSeuilsRepository implements SeuilsRepository
         return new SeuilsAlertes($reglages);
     }
 
+    public function plafondBesoins(): int
+    {
+        return intdiv($this->enVigueur()[self::REGLE_PLAFOND_BESOINS]['cible'] ?? Besoin::PLAFOND_PAR_DEFAUT * 100, 100);
+    }
+
     /** @return array<string, array<string, int>> centièmes par règle puis niveau */
     private function enVigueur(): array
     {
         $lignes = $this->connexion->fetchAllAssociative(
-            'SELECT DISTINCT ON (regle, niveau) regle, niveau, valeur FROM seuil WHERE valide_depuis <= now() ORDER BY regle, niveau, valide_depuis DESC',
+            'SELECT DISTINCT ON (regle, niveau) regle, niveau, valeur FROM seuil WHERE valide_depuis <= CAST(:maintenant AS timestamptz) ORDER BY regle, niveau, valide_depuis DESC',
+            ['maintenant' => $this->horloge->maintenant()->format(\DATE_ATOM)],
         );
         $seuils = [];
         foreach ($lignes as $ligne) {

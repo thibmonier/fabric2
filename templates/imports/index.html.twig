@@ -12,9 +12,13 @@
         {% set applique = float.dernierApplique %}
         <div class="page__rangee">
         <twig:Carte titre="Float" idTitre="titre-float" data-source-float>
-            {% for idImport in app.flashes('import_float') %}
-                <twig:Bandeau data-flash-float>Import Float lancé : il est traité en arrière-plan. <a href="{{ path('imports_suivi', {id: idImport}) }}">Suivre cet import</a></twig:Bandeau>
-            {% endfor %}
+            {# US-053 : tant que l'import tourne, le cadre se recharge seul (contrôleur suivi-import) ; le message de lancement se déduit de l'état, il survit donc au rafraîchissement. #}
+            <turbo-frame id="source-float"{% if float.enCours %} data-controller="suivi-import" data-suivi-import-url-value="{{ path('imports') }}"{% endif %}>
+            <span data-suivi-termine="{{ float.enCours ? 'non' : 'oui' }}" hidden></span>
+            {% set lance = app.flashes('import_float')|first %}
+            {% if lance or float.enCours %}
+                <twig:Bandeau data-flash-float>Import Float lancé : il est traité en arrière-plan. <a href="{{ path('imports_suivi', {id: lance ?: dernier.id}) }}" data-turbo-frame="_top">Suivre cet import</a></twig:Bandeau>
+            {% endif %}
             <p class="source__etat">
                 {% if dernier is null %}
                     <twig:Badge etat="neutre" libelle="Aucun import" />
@@ -51,16 +55,17 @@
                 <div><dt>Import planifié</dt><dd>Chaque jour à 06:00 (Europe/Paris) · prochain : {{ float.prochain|date('d/m \\à H:i', 'Europe/Paris') }}</dd></div>
                 <div><dt>Accès à Float</dt><dd>Lecture seule : l’application n’écrit jamais dans Float. Jeton conservé sur le serveur, jamais affiché.</dd></div>
             </dl>
-            <form method="post" action="{{ path('imports_float') }}" class="source__action">
+            <form method="post" action="{{ path('imports_float') }}" class="source__action" data-turbo-frame="_top">
                 <input type="hidden" name="_csrf_token" value="{{ jetonFloat }}">
                 {% if float.enCours %}
                     {# aria-disabled et type="button" : le bouton reste atteignable au clavier et annonce pourquoi il ne fait rien. #}
-                    <button class="bouton bouton--principal bouton--icone" type="button" aria-disabled="true" aria-describedby="aide-float"><twig:IconeTeleverser :taille="16" />Import en cours…</button>
+                    <button class="bouton bouton--principal bouton--icone" type="button" aria-disabled="true" aria-busy="true" aria-describedby="aide-float"><twig:IconeTeleverser :taille="16" />En cours</button>
                 {% else %}
                     <button class="bouton bouton--principal bouton--icone" type="submit" aria-describedby="aide-float"><twig:IconeTeleverser :taille="16" />{{ float.rejete ? 'Relancer l’import Float' : 'Lancer l’import Float' }}</button>
                 {% endif %}
-                <span class="aide" id="aide-float">Réservé à l’administrateur · l’import est lancé en arrière-plan ; rechargez la page pour voir son résultat.</span>
+                <span class="aide" id="aide-float">Réservé à l’administrateur · l’import est lancé en arrière-plan ; l’état se met à jour tout seul.</span>
             </form>
+            </turbo-frame>
         </twig:Carte>
 
         <twig:Carte titre="Déposer un fichier" sousTitre="Un fichier CSV par import. Un fichier déjà appliqué est reconnu et ignoré." idTitre="titre-depot">

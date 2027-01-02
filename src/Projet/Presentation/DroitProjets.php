@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-007, US-011, US-014, US-015, US-018
+// Story: US-003, US-007, US-011, US-014, US-015, US-018, US-054, US-056, US-060
 
 namespace App\Projet\Presentation;
 
@@ -28,6 +28,20 @@ final readonly class DroitProjets
     public function peutVoirDecisions(): bool
     {
         return $this->autorisations->isGranted('DECISIONS_VOIR');
+    }
+
+    /** État du contrôle périodique des alertes (US-056) : directeur et administrateur. @throws AccessDeniedException */
+    public function exigerVoirControleAlertes(): void
+    {
+        if (!$this->peutVoirControleAlertes()) {
+            throw new AccessDeniedException();
+        }
+    }
+
+    /** Sans lever d'exception : le bandeau de l'accueil n'est pour qui peut lire l'état du contrôle. */
+    public function peutVoirControleAlertes(): bool
+    {
+        return $this->autorisations->isGranted('CONTROLE_ALERTES_VOIR');
     }
 
     /** @throws AccessDeniedException */
@@ -135,5 +149,45 @@ final readonly class DroitProjets
     public function peutDeclarerBesoin(ProjetAvecResponsable $projet): bool
     {
         return $this->autorisations->isGranted('PROJET_DECLARER_BESOIN', $projet);
+    }
+
+    /**
+     * Hors périmètre : 404 (le projet « n'existe pas ») ; 403 seulement pour qui le voit sans pouvoir le gérer (le directeur).
+     *
+     * @throws AccessDeniedException
+     * @throws NotFoundHttpException
+     */
+    public function exigerGererRisques(ProjetAvecResponsable $projet): void
+    {
+        $this->exigerVoirOuIgnorer($projet);
+        if (!$this->peutGererRisques($projet)) {
+            throw new AccessDeniedException();
+        }
+    }
+
+    /** Aussi le droit de modifier et de clore un risque ; le directeur les lit seulement. */
+    public function peutGererRisques(ProjetAvecResponsable $projet): bool
+    {
+        return $this->autorisations->isGranted('PROJET_GERER_RISQUES', $projet);
+    }
+
+    /**
+     * Hors périmètre : 404 ; 403 seulement pour qui voit l'alerte sans pouvoir la traiter (le directeur).
+     *
+     * @throws AccessDeniedException
+     * @throws NotFoundHttpException
+     */
+    public function exigerTraiterAlerte(ProjetAvecResponsable $projet): void
+    {
+        $this->exigerVoirOuIgnorer($projet);
+        if (!$this->peutTraiterAlerte($projet)) {
+            throw new AccessDeniedException();
+        }
+    }
+
+    /** Accuser, reporter ou lever un report : le chef de projet responsable seulement (le directeur lit). */
+    public function peutTraiterAlerte(ProjetAvecResponsable $projet): bool
+    {
+        return $this->autorisations->isGranted('ALERTE_TRAITER', $projet);
     }
 }

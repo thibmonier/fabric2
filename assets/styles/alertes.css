@@ -145,3 +145,88 @@
     min-height: var(--target-min);
   }
 }
+
+/* Onglets des états d'alertes (US-054) : Ouvertes, Reportées, Closes. L'onglet courant se lit par le soulignement ET par le gras. */
+.onglets {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.onglets a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: var(--target-min);
+  padding: 0 14px;
+  border-bottom: 3px solid transparent;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.onglets a[aria-current='page'] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.onglets__compte {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+/* Mentions d'état d'une alerte : toujours du texte, la couleur n'est qu'un renfort. */
+.alerte-etat {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.alerte-etat__mention {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.alerte-etat__mention--revenue {
+  border-color: var(--color-accent);
+}
+
+.alerte-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.alerte-actions__formulaire {
+  margin: 0;
+}
+
+/* Formulaire de report du détail. */
+.report {
+  margin-top: 14px;
+}
+
+.report__formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 460px;
+}
+
+.report__choix,
+.report__validation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}

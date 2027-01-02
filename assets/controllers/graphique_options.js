@@ -1,9 +1,17 @@
 // Options ECharts d'un graphique en lignes (US-022) ou en barres empilées horizontales (US-019), construites à partir des données du serveur et des couleurs des jetons CSS (US-022).
 // Fonction pure, sans ECharts ni DOM : testée par node --test tests/Js. Une valeur absente (null) reste un trou, jamais un zéro.
 
+import { construireOptionsDerive, construireOptionsNuage } from './graphique_options_projets.js';
+
 const SYMBOLES = ['circle', 'diamond', 'rect', 'triangle'];
 
 export function construireOptions(donnees, couleurs) {
+  if ('derive' === donnees.type) {
+    return construireOptionsDerive(donnees, couleurs);
+  }
+  if ('nuage' === donnees.type) {
+    return construireOptionsNuage(donnees, couleurs);
+  }
   if ('barres' === donnees.type) {
     return construireOptionsBarres(donnees, couleurs);
   }

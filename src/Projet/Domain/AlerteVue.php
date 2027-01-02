@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-017
+// Story: US-017, US-054
 
 namespace App\Projet\Domain;
 
@@ -25,7 +25,15 @@ final readonly class AlerteVue implements ProjetAvecResponsable
         public ?string $detail,
         public \DateTimeImmutable $ouverteLe,
         public ?\DateTimeImmutable $closeLe,
+        public ?AccuseAlerte $accuse = null,
+        public ?ReportAlerte $report = null,
     ) {}
+
+    /** Nul pour une alerte jamais reportée. */
+    public function etatReport(\DateTimeImmutable $maintenant): ?EtatReport
+    {
+        return $this->report?->etatA($maintenant, $this->niveau);
+    }
 
     public function chefProjetCode(): string
     {

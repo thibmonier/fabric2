@@ -188,6 +188,60 @@ final class ChiffresBuHandlerTest extends TestCase
         self::assertSame(['2026-12-28', '2026-11-30'], [$periodes[0]->fin->format('Y-m-d'), $periodes[1]->fin->format('Y-m-d')]);
     }
 
+    // US-051 CA-1 : le 1er du mois, sans temps saisi dans le mois, les tuiles montrent le dernier mois qui en a, jamais « Non disponible » partout.
+    public function testLe1erDuMoisSansTempsLesChiffresSontCeuxDuDernierMoisAvecTemps(): void
+    {
+        $this->lecture->declarer('2026-12', $this->decembre());
+
+        $chiffres = $this->handlerAu('2027-01-01')();
+
+        self::assertSame('2026-12', $chiffres->mois);
+        self::assertSame('2027-01', $chiffres->repli);
+        self::assertSame('82.00', $this->chiffre($chiffres, 'tace')->valeur?->enTexte());
+        self::assertSame('85.00', $this->chiffre($chiffres, 'tace')->cibleMin?->enTexte(), 'Les tuiles gardent leurs cibles.');
+        self::assertSame('2026-07', $this->chiffre($chiffres, 'tace')->tendance[0]->mois, 'La tendance se termine au mois présenté.');
+    }
+
+    public function testLeRepliCoûteUneSeuleLectureDeChiffresDePlusEtSeulementQuandLeMoisCourantEstSansTemps(): void
+    {
+        $this->lecture->declarer('2026-12', $this->decembre());
+        $this->handlerAu('2027-01-01')();
+        self::assertCount(2, $this->lecture->appels);
+
+        $avant = $this->nombreDeLectures();
+        $this->lecture->declarer('2027-01', $this->decembre(mois: '2027-01'));
+        $courant = $this->handlerAu('2027-01-01')();
+
+        self::assertNull($courant->repli);
+        self::assertSame('2027-01', $courant->mois);
+        self::assertSame($avant + 1, $this->nombreDeLectures());
+    }
+
+    private function nombreDeLectures(): int
+    {
+        return \count($this->lecture->appels);
+    }
+
+    public function testAucunMoisAvecTempsLaValeurResteAbsenteSansRepli(): void
+    {
+        $chiffres = $this->handlerAu('2027-01-01')();
+
+        self::assertSame('2027-01', $chiffres->mois);
+        self::assertNull($chiffres->repli);
+        self::assertNull($this->chiffre($chiffres, 'tace')->valeur);
+    }
+
+    public function testUnMoisDemandeExplicitementNeSubstituePasUnAutreMois(): void
+    {
+        $this->lecture->declarer('2026-12', $this->decembre());
+
+        $chiffres = $this->handlerAu('2027-01-01')('2027-01');
+
+        self::assertSame('2027-01', $chiffres->mois);
+        self::assertNull($chiffres->repli);
+        self::assertNull($this->chiffre($chiffres, 'tace')->valeur);
+    }
+
     private function chiffre(ChiffresBu $chiffres, string $code): ChiffreBu
     {
         foreach ($chiffres->chiffres as $chiffre) {
@@ -202,6 +256,11 @@ final class ChiffresBuHandlerTest extends TestCase
     private function handler(Role $role = Role::Directeur): ChiffresBuHandler
     {
         return new ChiffresBuHandler($this->lecture, CiblesBuEnMemoire::parDefaut(), new MasquageEnMemoire($role), new HorlogeFixe(), IndicateursStandard::registre());
+    }
+
+    private function handlerAu(string $jour): ChiffresBuHandler
+    {
+        return new ChiffresBuHandler($this->lecture, CiblesBuEnMemoire::parDefaut(), new MasquageEnMemoire(Role::Directeur), new HorlogeFixe(new \DateTimeImmutable($jour . 'T10:00:00+01:00')), IndicateursStandard::registre());
     }
 
     private function decembre(string $joursFacturables = '164', string $disponible = '200', string $mois = '2026-12'): MoisChiffres

@@ -35,7 +35,7 @@ final readonly class ActionsDeLaSemaineHandler
         $maintenant = $this->horloge->maintenant();
         $avecPoint = array_flip($this->points->projetsAvecPoint($ids, PointHebdo::lundiDe($maintenant)));
         $parId = array_column(array_map(static fn(ProjetConsomme $p): array => [$p->id, $p], $projets), 1, 0);
-        $aujourdhui = new \DateTimeImmutable($maintenant->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
+        $aujourdhui = $this->horloge->aujourdhui();
 
         return new ActionsDeLaSemaine(
             array_values(array_filter($projets, static fn(ProjetConsomme $p): bool => !isset($avecPoint[$p->id]))),

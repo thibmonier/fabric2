@@ -73,3 +73,11 @@ Fonctionnalité: Déclarer un besoin de staffing sur un projet
     Alors sur le besoin, le formulaire de déclaration n'est pas proposé
     Et sur le besoin, l'API refuse la déclaration avec 403
     Et sur le besoin, aucun besoin n'est enregistré
+
+  @ecran @api
+  Scénario: US-053 CA-2 Au-delà de 20 besoins, la déclaration est refusée par l'écran comme par l'API (422)
+    Soit sur le besoin, le projet porte déjà 20 besoins
+    Quand sur le besoin, je déclare à l'écran "qa" à "2" jours du "01/02/2027" au "26/02/2027" en "probable"
+    Alors sur le besoin, l'écran refuse la déclaration en rappelant le plafond de 20 besoins
+    Et sur le besoin, l'API refuse la déclaration avec 422
+    Et sur le besoin, le projet compte toujours 20 besoins

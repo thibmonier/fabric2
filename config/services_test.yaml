@@ -41,6 +41,8 @@ services:
         alias: App\Projet\Domain\AlerteRepository
     test.App\Projet\Domain\SeuilsRepository:
         alias: App\Projet\Domain\SeuilsRepository
+    test.App\Projet\Domain\ProchainesEcheancesRepository:
+        alias: App\Projet\Domain\ProchainesEcheancesRepository
     test.App\Acces\Domain\PreferenceRepository:
         alias: App\Acces\Domain\PreferenceRepository
 

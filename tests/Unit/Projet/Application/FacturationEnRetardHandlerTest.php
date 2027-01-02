@@ -5,73 +5,80 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Projet\Application;
 
 use App\Projet\Application\FacturationEnRetard\FacturationEnRetardHandler;
-use App\Projet\Domain\Alerte;
-use App\Projet\Domain\Echeance;
 use App\Projet\Domain\NiveauAlerte;
-use App\Projet\Domain\StatutEcheance;
+use App\Projet\Domain\SeuilsAlertes;
+use App\Projet\Domain\SeuilsEcheance;
+use App\Projet\Domain\SeuilsRepository;
+use App\Statistiques\Domain\DonneesFinance;
+use App\Statistiques\Domain\Quantite;
+use App\Statistiques\Domain\RetardFacturation;
 use App\Tests\Support\Integration\HorlogeFixe;
-use App\Tests\Support\Projet\EcheancesEnMemoire;
+use App\Tests\Support\Statistiques\FinanceEnMemoire;
 use PHPUnit\Framework\TestCase;
 
-// US-039 : facturation en retard de l'accueil du directeur (CA-1 à CA-3), horloge injectée.
+// US-039, US-059 : la facturation en retard de l'accueil est celle du dashboard Finance (même lecture), son niveau vient des seuils d'échéance.
 final class FacturationEnRetardHandlerTest extends TestCase
 {
-    private EcheancesEnMemoire $base;
-    private FacturationEnRetardHandler $handler;
-
-    protected function setUp(): void
+    public function testLAccueilReprendLeRetardDeFinanceSansLeRecalculer(): void
     {
-        $this->base = new EcheancesEnMemoire();
-        $this->handler = new FacturationEnRetardHandler($this->base, new HorlogeFixe(new \DateTimeImmutable('2027-01-18T09:00:00+01:00')));
-    }
-
-    public function testLeMontantCumuleLesEcheancesEnAlerteEtLaPlusAncienneDitSonRetard(): void
-    {
-        $this->base->noms = ['p1' => 'Refonte portail', 'p2' => 'TMA catalogue'];
-        $this->enAlerte('e1', 'p1', '2027-01-08', '9600.50', StatutEcheance::AFacturer);
-        $this->enAlerte('e2', 'p2', '2027-01-10', '14400', StatutEcheance::AFacturer);
-
-        $vue = ($this->handler)();
+        $vue = $this->handler(new RetardFacturation(2, Quantite::depuis('24000.50'), 'Refonte portail', 'Jalon 1', 10, 'p1'))();
 
         self::assertSame(2, $vue->nombre);
         self::assertSame('24000.50', $vue->montant);
         self::assertSame('p1', $vue->plusAncienne?->projetId);
         self::assertSame('Refonte portail', $vue->plusAncienne->projetNom);
+        self::assertSame('Jalon 1', $vue->plusAncienne->libelle);
         self::assertSame(10, $vue->plusAncienne->retardJours);
     }
 
-    public function testSansAlerteRienNEstEnRetard(): void
+    public function testSansRetardRienNEstEnRetard(): void
     {
-        $this->base->avec($this->echeance('e1', 'p1', '2027-01-08', '9600', StatutEcheance::AFacturer));
-
-        $vue = ($this->handler)();
+        $vue = $this->handler(new RetardFacturation(0, null, null, null, 0))();
 
         self::assertSame(0, $vue->nombre);
         self::assertNull($vue->montant);
         self::assertNull($vue->plusAncienne);
     }
 
-    public function testUneEcheanceFactureeNEstPlusCompteeMemeSiSonAlerteNEstPasEncoreClose(): void
+    public function testLeNiveauEstRougeAuSeuilRougeEtOrangeEnDessous(): void
     {
-        $this->enAlerte('e1', 'p1', '2027-01-08', '9600', StatutEcheance::Facturee, '2027-01-17');
-        $this->enAlerte('e2', 'p1', '2027-01-10', '14400', StatutEcheance::AFacturer);
-
-        $vue = ($this->handler)();
-
-        self::assertSame(1, $vue->nombre);
-        self::assertSame('14400.00', $vue->montant);
-        self::assertSame(8, $vue->plusAncienne?->retardJours);
+        self::assertSame(NiveauAlerte::Orange, $this->handler(new RetardFacturation(1, Quantite::depuis('100'), 'P', 'J', 14, 'p1'))()->plusAncienne?->niveau);
+        self::assertSame(NiveauAlerte::Rouge, $this->handler(new RetardFacturation(1, Quantite::depuis('100'), 'P', 'J', 15, 'p1'))()->plusAncienne?->niveau);
     }
 
-    private function enAlerte(string $id, string $projet, string $date, string $montant, StatutEcheance $statut, ?string $facturee = null): void
+    public function testLaLectureEstCelleDeFinanceAuJourDeLHorlogeSansFiltre(): void
     {
-        $echeance = $this->echeance($id, $projet, $date, $montant, $statut, $facturee);
-        $this->base->avec($echeance);
-        $this->base->ouvrir(new Alerte('a-' . $id, $projet, $id, 'echeance_non_facturee', NiveauAlerte::Orange, new \DateTimeImmutable('2027-01-15T08:00:00+01:00')));
+        $lecture = new FinanceEnMemoire(new DonneesFinance([], [], new RetardFacturation(0, null, null, null, 0), 0));
+        $handler = new FacturationEnRetardHandler($lecture, $this->seuils(), new HorlogeFixe(new \DateTimeImmutable('2027-01-18T23:30:00+00:00')));
+
+        $handler();
+
+        self::assertSame('2027-01-19', $lecture->dernierJour?->format('Y-m-d'), 'Jour métier à Paris.');
+        self::assertFalse($lecture->derniersFiltres?->estActif());
     }
 
-    private function echeance(string $id, string $projet, string $date, string $montant, StatutEcheance $statut, ?string $facturee = null): Echeance
+    private function handler(RetardFacturation $retard): FacturationEnRetardHandler
     {
-        return new Echeance($id, $projet, 'Libellé ' . $id, new \DateTimeImmutable($date), $montant, $statut, null === $facturee ? null : new \DateTimeImmutable($facturee));
+        return new FacturationEnRetardHandler(new FinanceEnMemoire(new DonneesFinance([], [], $retard, 0)), $this->seuils(), new HorlogeFixe(new \DateTimeImmutable('2027-01-18T09:00:00+01:00')));
+    }
+
+    private function seuils(): SeuilsRepository
+    {
+        return new class implements SeuilsRepository {
+            public function echeanceNonFacturee(): SeuilsEcheance
+            {
+                return new SeuilsEcheance(5, 15);
+            }
+
+            public function alertes(): SeuilsAlertes
+            {
+                throw new \LogicException('Non utilisé.');
+            }
+
+            public function plafondBesoins(): int
+            {
+                return 20;
+            }
+        };
     }
 }

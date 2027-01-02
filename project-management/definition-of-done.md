@@ -23,6 +23,7 @@ API Platform, Doctrine / PostgreSQL, Twig + Live Components (voir [tech-spec.md]
 - [ ] Phrases Behat préfixées par l'écran (« Sur la fiche projet, … », « sur le point hebdomadaire, … ») pour éviter les `Ambiguous step` entre contextes ; `composer etapes-behat` (dans `composer quality`) échoue si deux définitions ont la même phrase
 - [ ] Écran : comparé à sa maquette (clair et sombre) sur l'aperçu HTTP du worker (`Tools/lancer-apercu.sh <projet> <port>`, voir README) ; les écarts observés sont listés dans la fiche, section « Écarts admis avec la maquette »
 - [ ] Écran : `Tools/verifier-mobile.sh --maquette --ecran=<profil>:<chemin>=<maquette>` lancé (README, « Comparaison écran / maquette ») et `var/mobile/comparaison/rapport.md` joint à la fin de la lane ; différences voulues consignées dans « Écarts admis avec la maquette »
+- [ ] Écran : rapport `var/mobile/comparaison/<lane>/rapport.md` (`Tools/verifier-mobile.sh --maquette --lane=<lane> --ecran=…`, clair et sombre, produit sur la tête de la lane). `Tools/fusionner-lane.sh` **refuse** toute lane qui modifie `templates/`, `assets/styles/` ou `src/**/Presentation/Web` sans lui ; seul contournement : `--sans-rapport=<motif>` avec la note du PO dans la fiche, journalisé dans `var/fusions.log` (TASK-378)
 - [ ] Écran : `Tools/verifier-mobile.sh` lancé sur l'écran à 375 px en clair et en sombre (README, « Vérification mobile ») : aucun défilement horizontal, aucun débordement, cibles tactiles ≥ 44 px
 
 ## Critères par couche
@@ -44,6 +45,8 @@ API Platform, Doctrine / PostgreSQL, Twig + Live Components (voir [tech-spec.md]
 
 - [ ] Tech-spec, ERD ou api.md mis à jour si la story les change ; ADR si une décision d'architecture est prise
 - [ ] Fusion de lane (orchestrateur) : `Tools/fusionner-lane.sh <branche>` (fusion puis `Tools/verifier-avant-push.sh`, journal `var/fusions.log`, README « Lanes parallèles ») ; la lane suivante n'est fusionnée qu'après un « OK » ; échec : arrêt, jamais de défaite automatique (`--defaire-si-echec` sur demande)
+- [ ] Base de lane : worktree créé par `Tools/creer-worktree-lane.sh` (base consignée dans `var/lanes.log`) ; `Tools/fusionner-lane.sh` refuse une lane absente du journal ou dont la base enregistrée n'est pas dans son historique ni dans celui du sprint, avec le message pour la recréer ; seul contournement : `--outrepasser-base=<motif>`, journalisé (TASK-377)
+- [ ] Audits de pré-clôture (sécurité, technique) : rapport selon `Tools/modele-rapport-audit.md` écrit, même partiel, **avant le premier tiers du budget de tours** puis complété ; un audit qui s'arrête sans rapport est relancé sur le périmètre restant (« Non vérifié ») (TASK-379)
 - [ ] CHANGELOG : un fragment `changelog.d/US-0NN.md` (Keep a Changelog, format dans `changelog.d/README.md`) ; ne jamais modifier `CHANGELOG.md` en lane, `Tools/assembler-changelog.sh <version>` l'assemble en fin de sprint
 
 ## Déploiement et validation

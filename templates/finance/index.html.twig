@@ -1,4 +1,4 @@
-{# Story: US-048 — écran Finance du directeur, maquette dashboard-finance-sprint7 (clair, sombre, mobile, marge masquée, aucune donnée). #}
+{# Story: US-048, US-051 — écran Finance du directeur, maquette dashboard-finance-sprint7 (clair, sombre, mobile, marge masquée, aucune donnée). #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Finance · Pilotage de La Fabrique{% endblock %}
@@ -9,37 +9,19 @@
     <div class="finance" data-finance>
         <twig:TitrePage titre="Finance" sousTitre="Ce que la BU produit, facture et gagne" />
         <twig:Fraicheur :sources="fraicheur_sources()" />
+        {% if erreurFiltre|default(null) %}{% include 'dashboard/_filtre_inconnu.html.twig' with {route: 'finance', message: erreurFiltre} only %}{% endif %}
 
-        <form method="get" action="{{ path('finance') }}" class="formulaire formulaire--ligne" aria-label="Filtrer l’écran Finance" data-turbo-action="advance" data-finance-filtres>
-            <div class="champ champ--souple">
-                <label for="filtre-periode">Période</label>
-                <select id="filtre-periode" name="periode">
-                    {% for periode in enum_cases('App\\Statistiques\\Domain\\PeriodeFinance') %}<option value="{{ periode.value }}"{{ filtres.periode == periode ? ' selected' }}>{{ periode.libelle }}</option>{% endfor %}
-                </select>
-            </div>
-            <div class="champ champ--souple">
-                <label for="filtre-client">Client</label>
-                <select id="filtre-client" name="client">
-                    <option value="">Tous</option>
-                    {% for client in clients %}<option value="{{ client.id }}"{{ filtres.client == client.id ? ' selected' }}>{{ client.nom }}</option>{% endfor %}
-                </select>
-            </div>
-            <div class="champ champ--souple">
-                <label for="filtre-type">Type de projet</label>
-                <select id="filtre-type" name="type">
-                    <option value="">Tous</option>
-                    {% for code, libelle in types %}<option value="{{ code }}"{{ filtres.type == code ? ' selected' }}>{{ libelle }}</option>{% endfor %}
-                </select>
-            </div>
-            <button class="bouton bouton--compact" type="submit">Filtrer</button>
-            {% if vue.filtreActif %}<a class="lien-discret" href="{{ path('finance') }}" data-reinitialiser>Réinitialiser</a>{% endif %}
-        </form>
+        {% include 'dashboard/_barre_filtres.html.twig' with {
+            route: 'finance', libelle: 'Filtres : Finance', ordre: ['periode', 'client', 'type', 'chefProjet'], marqueur: 'finance-filtres',
+            valeurs: {client: filtres.client, type: filtres.type, chefProjet: filtres.chefProjet}, clients: clients, chefs: chefs, resume: vue.resume,
+            propres: {periode: {nom: 'periode', libelle: 'Période', valeur: filtres.periode.value, defaut: '12_mois', options: periodes}}
+        } only %}
 
         <div class="finance__tuiles">
             {% set vide = vue.estVide %}
             {% set absence = vide ? 'Non disponible' : 'Non calculé' %}
             {% if f.masque %}
-                <twig:CarteKpi data-finance-tuile="ca_produit" libelle="CA produit" absence="Masqué" variation="Droits" etat="neutre" :note="f.masque ~ ' Aucun CA produit n’est affiché ni déduit.'" data-finance-masque />
+                <twig:CarteKpi data-finance-tuile="ca_produit" libelle="CA produit" absence="Masqué" variation="Droits" etat="neutre" :note="vue.motifCaProduit ~ ' Aucun CA produit n’est affiché ni déduit.'" data-finance-masque />
             {% else %}
                 <twig:CarteKpi data-finance-tuile="ca_produit" libelle="CA produit" :valeur="vue.tuileKEuros(f.caProduit)" :absence="absence"
                     :variation="f.niveauCa ? f.niveauCa.libelle : null" :etat="f.niveauCa ? vue.etatNiveau : null"
@@ -56,7 +38,7 @@
             <twig:CarteKpi data-finance-tuile="carnet" libelle="Carnet de commandes" :valeur="vue.tuileKEuros(f.carnet)" :absence="absence"
                 :note="f.joursSignes ? f.joursSignes.enTexte|number_format(0, ',', ' ') ~ ' jours signés' : (vide ? 'Aucun contrat importé' : null)" />
             {% if f.masque %}
-                <twig:CarteKpi data-finance-tuile="a_facturer" libelle="Produit, reste à facturer" absence="Masqué" variation="Droits" etat="neutre" :note="f.masque ~ ' Aucun CA produit n’est affiché ni déduit.'" data-finance-masque />
+                <twig:CarteKpi data-finance-tuile="a_facturer" libelle="Produit, reste à facturer" absence="Masqué" variation="Droits" etat="neutre" :note="vue.motifCaProduit ~ ' Aucun CA produit n’est affiché ni déduit.'" data-finance-masque />
             {% else %}
                 <twig:CarteKpi data-finance-tuile="a_facturer" libelle="Produit, reste à facturer" :valeur="vue.tuileKEuros(f.resteAFacturer)" :absence="absence"
                     :note="f.avance and not f.avance.estNul ? 'Et ' ~ vue.kEuros(f.avance) ~ ' facturés d’avance (avance de facturation)' : (vide ? 'Aucune échéance importée' : null)" />
@@ -66,7 +48,9 @@
                 :note="f.retard.projet ? f.retard.projet ~ ' · ' ~ f.retard.jours ~ (f.retard.jours > 1 ? ' jours' : ' jour') ~ (f.retard.echeances > 1 ? ' · ' ~ f.retard.echeances ~ ' échéances' : '') : null" />
         </div>
 
-        {% if vue.estVide %}
+        {% if vue.aucunResultat %}
+            <div data-finance-vide>{% include 'dashboard/_aucun_resultat.html.twig' with {route: 'finance', detail: 'Aucun projet sous contrat ne correspond à ces filtres.'} only %}</div>
+        {% elseif vue.estVide %}
             <twig:Carte titre="Aucune donnée à afficher" idTitre="titre-finance-vide" data-finance-vide>
                 <p class="etat-vide">Le CA produit s’affiche dès le premier import Everwin, le tableau dès l’import des projets : jamais zéro à la place d’une donnée absente.</p>
             </twig:Carte>
@@ -74,7 +58,7 @@
             <div class="finance__graphiques">
                 {% if f.masque %}
                     <twig:Carte titre="CA produit par mois" sousTitre="Masqué pour votre profil" idTitre="titre-finance-ca" data-finance-graphique="ca">
-                        <p class="aide" data-finance-motif-ca>{{ f.masque }} Aucun CA produit n’est affiché ni déduit.</p>
+                        <p class="aide" data-finance-motif-ca>{{ vue.motifCaProduit }} Aucun CA produit n’est affiché ni déduit.</p>
                     </twig:Carte>
                 {% else %}
                     <twig:Carte :titre="vue.moisDansLaCible ?? 'CA produit par mois'" :sousTitre="(vue.totalProduit ? vue.totalProduit ~ ' produits sur la période · ' : '') ~ 'en milliers d’euros par mois'" idTitre="titre-finance-ca" data-finance-graphique="ca">

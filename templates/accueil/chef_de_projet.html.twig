@@ -12,10 +12,14 @@
         <twig:TitrePage :titre="n == 0 ? 'Aucun projet' : titreAlertes ~ (n == 1 ? ' sur votre projet' : ' sur vos ' ~ n ~ ' projets')" :sousTitre="date_du_jour()" />
         <twig:Fraicheur :sources="fraicheur_sources()" />
 
+        {% include 'alertes/_confirmation.html.twig' %}
+
         <div class="accueil__colonnes">
             <twig:Carte titre="Alertes" sousTitre="Classées par gravité, puis par ancienneté" idTitre="titre-alertes" data-alertes>
                 {% if alertes.alertes is empty %}
                     <p class="etat-vide">Aucune alerte : vos projets respectent leurs seuils.</p>
+                    <p class="alertes-controle" data-dernier-controle>{{ libelle_dernier_controle(dernierControle, controleDetaille) }}</p>
+                    <p class="alertes-pied"><a href="{{ path('alertes') }}#titre-alertes-closes">Voir les alertes closes</a></p>
                 {% else %}
                     {% import 'alertes/_alerte.html.twig' as m %}
                     <ul class="alertes-liste">
@@ -52,6 +56,11 @@
                 {% endif %}
             </twig:Carte>
         </div>
+
+        {# Sans alerte, la carte des échéances prend la place que les alertes laissent vide (US-055). #}
+        {% if alertes.alertes is empty %}
+            {% include 'accueil/_echeances.html.twig' with {echeances: prochainesEcheances, portee: n == 1 ? 'votre projet' : 'vos ' ~ n ~ ' projets'} only %}
+        {% endif %}
 
         <div class="accueil__kpis">
             {% include 'accueil/_kpi_derive_marge.html.twig' with {agregats: agregats, libelleDerive: 'Dérive de mes projets'} only %}
@@ -91,7 +100,7 @@
                                 <th scope="row"><a href="{{ path('projet_voir', {id: ligne.projet.id}) }}">{{ ligne.projet.nom }}</a><br><span class="sous-ligne">{{ ligne.projet.client }}</span></th>
                                 <td data-label="Santé">{{ f.sante(ligne.sante, ligne.sansAnalyse) }}</td>
                                 <td class="nombre" data-label="Consommé / vendu">{{ f.consommeVendu(ligne.indicateurs) }}</td>
-                                <td class="nombre" data-label="Atterrissage">{{ f.jours(ligne.indicateurs.atterrissage.valeur) }}</td>
+                                <td class="nombre" data-label="Atterrissage">{{ f.joursEntiers(ligne.indicateurs.atterrissage.valeur) }}</td>
                                 <td class="nombre" data-label="Dérive">{{ f.derive(ligne.indicateurs.derivePourcentage) }}</td>
                                 <td data-label="8 semaines">{{ f.tendance(ligne) }}</td>
                                 <td data-label="Prochain jalon">{{ f.jalon(ligne.prochainJalon) }}</td>

@@ -17,6 +17,7 @@ framework:
             'App\Integration\Application\LancerImportFloat': async
             # Recalcul des alertes d'un projet : 3 réessais puis file « failed », visible sur l'écran Imports (US-016).
             'App\Projet\Application\EvaluerRegles\RecalculerProjetMessage': async
+            'App\Projet\Application\ControlerAlertes\ControlerAlertes': async
 
 when@test:
     framework:

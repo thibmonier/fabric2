@@ -121,3 +121,23 @@
   flex-direction: column;
   gap: 8px;
 }
+
+/* Confrontation du staffing prévu et du reste à faire (US-061) : les valeurs qui sont des phrases (écart, fin résultante) restent lisibles sans la taille d'un chiffre. */
+.confrontation .fiche__kpis {
+  align-items: stretch;
+}
+
+.confrontation__texte .kpi__valeur {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+/* Colonnes de semaines égales : une pastille d'absence n'élargit pas sa colonne ; la zone défile sur mobile. */
+.staffing .table-donnees {
+  table-layout: fixed;
+  min-width: 720px;
+}
+
+.staffing .table-donnees th:first-child {
+  width: 180px;
+}

@@ -38,7 +38,7 @@ final readonly class HistoriqueAtterrissageHandler
     private function points(string $projetId): array
     {
         $premier = $this->source->premierJourDeTemps($projetId);
-        $aujourdhui = new \DateTimeImmutable($this->horloge->maintenant()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
+        $aujourdhui = $this->horloge->aujourdhui();
         if (null === $premier || $premier > $aujourdhui) {
             return [];
         }

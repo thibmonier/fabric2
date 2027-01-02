@@ -52,7 +52,7 @@ final class JeuDemoRealisteTest extends KernelTestCase
 
     public function testLesChiffresDeLaBuMontrentUnChiffreSousLaCibleEtUnChiffreNonDisponible(): void
     {
-        $chiffres = (new ChiffresBuHandler(new DbalChiffresBuLecture($this->connexion), new DbalCiblesBuRepository($this->connexion), new MasquageEnMemoire(Role::Directeur), new HorlogeFixe(HorlogeFigee::instant()), IndicateursStandard::registre()))();
+        $chiffres = (new ChiffresBuHandler(new DbalChiffresBuLecture($this->connexion), new DbalCiblesBuRepository($this->connexion, new HorlogeFixe(HorlogeFigee::instant())), new MasquageEnMemoire(Role::Directeur), new HorlogeFixe(HorlogeFigee::instant()), IndicateursStandard::registre()))();
         $parCode = array_column(array_map(static fn($c): array => ['code' => $c->code, 'chiffre' => $c], $chiffres->chiffres), 'chiffre', 'code');
 
         self::assertSame(NiveauCible::SousLaCible, $parCode['tace']->niveau, 'Le TACE du mois est sous la cible de 85 %.');

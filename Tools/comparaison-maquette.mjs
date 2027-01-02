@@ -49,7 +49,19 @@ function lignesDifferences(d) {
   return lignes;
 }
 
-export function rapportMarkdown(entrees) {
+// Dossier du rapport : un sous-dossier par lane, lu par Tools/fusionner-lane.sh (TASK-378).
+export function dossierComparaison(dossier, lane) {
+  if (lane === undefined) return `${dossier}/comparaison`;
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(lane) || lane.includes('..')) throw new Error(`nom de lane invalide « ${lane} »`);
+  return `${dossier}/comparaison/${lane}`;
+}
+
+export function analyserLane(options) {
+  const valeur = (nom) => options.find((o) => o.startsWith(`--${nom}=`))?.slice(nom.length + 3);
+  return { lane: valeur('lane'), tete: valeur('tete') };
+}
+
+export function rapportMarkdown(entrees, tete) {
   const comparees = entrees.filter((e) => e.diff);
   const avec = comparees.filter((e) => aDesDifferences(e.diff)).length;
   const non = entrees.length - comparees.length;
@@ -60,5 +72,6 @@ export function rapportMarkdown(entrees) {
     return `${titre}\n\n${corps}\n\n![${e.image}](${e.image})\n`;
   });
   const bilan = `${entrees.length} comparaison(s), ${comparees.length - avec} sans différence, ${avec} avec différences, ${non} non comparée(s)`;
-  return `# Comparaison écran / maquette\n\nCôte à côte : maquette à gauche, application à droite. Différences de structure (titres, colonnes, tuiles) : informatives, à consigner dans « Écarts admis avec la maquette » si elles sont voulues.\n\n${bilan}\n\n${sections.join('\n')}`;
+  const teteLane = tete ? `Tête de la lane : ${tete}\n\n` : '';
+  return `# Comparaison écran / maquette\n\n${teteLane}Côte à côte : maquette à gauche, application à droite. Différences de structure (titres, colonnes, tuiles) : informatives, à consigner dans « Écarts admis avec la maquette » si elles sont voulues.\n\n${bilan}\n\n${sections.join('\n')}`;
 }

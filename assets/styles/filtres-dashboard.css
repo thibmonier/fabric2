@@ -1,0 +1,72 @@
+/* Barre de filtres des dashboards (US-058) : selects, puces de filtres actifs retirables, résumé annoncé. Tokens de theme.css uniquement. */
+.filtres-dashboard {
+  display: grid;
+  gap: 12px;
+  margin-block: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.filtres-dashboard__resume-repli {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filtres-dashboard__champs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.filtres-dashboard__actifs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filtres-dashboard__etiquette {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.filtres-dashboard__puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filtres-dashboard__puce {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-chip);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.filtres-dashboard__statut {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.filtres-aucun-resultat__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}

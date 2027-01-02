@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-006, US-007, US-009, US-010, US-011, US-013, US-031, US-033, US-034
+// Story: US-003, US-006, US-007, US-009, US-010, US-011, US-013, US-031, US-033, US-034, US-061
 
 namespace App\Projet\Presentation\Web;
 
@@ -16,6 +16,7 @@ use App\Projet\Application\ResteAFaire\HistoriqueResteAFaireHandler;
 use App\Projet\Application\ResteAFaire\LignesHistorique;
 use App\Projet\Application\ResteAFaire\LotsDuProjetHandler;
 use App\Projet\Application\SanteProjet\SanteDuProjetHandler;
+use App\Projet\Application\Staffing\ConfronterStaffingHandler;
 use App\Projet\Application\Staffing\ConsulterStaffingHandler;
 use App\Projet\Application\VoirProjet\VoirProjetHandler;
 use App\Projet\Domain\ColonneTri;
@@ -48,6 +49,7 @@ final readonly class ProjetsController
         private SanteDuProjetHandler $sante,
         private FilNotesHandler $notes,
         private ArbitragesDuProjetHandler $arbitrages,
+        private ConfronterStaffingHandler $confrontation,
     ) {}
 
     #[Route('/projets', name: 'projets', methods: ['GET'])]
@@ -78,6 +80,7 @@ final readonly class ProjetsController
             'peutRemplirPoint' => $this->droit->peutSaisirPointHebdo($projet),
             'echeancier' => ($this->echeancier)($projet),
             'staffing' => ($this->staffing)($projet->id),
+            'confrontation' => ($this->confrontation)($projet->id),
             'prochainJalon' => ($this->prochainJalon)($projet->id),
             'sante' => ($this->sante)($projet->id),
             'dernieresNotes' => \array_slice(($this->notes)(new FilNotes($projet->id))->notes, 0, 3),

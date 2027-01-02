@@ -50,7 +50,9 @@ final class RessourcesEcranTest extends WebTestCase
         self::assertSelectorExists('[data-ressources-profils] tbody tr');
         self::assertStringContainsString('7 j', $this->texte('[data-tuile=besoins]'));
         // Audit UX S7 n° 6 : la tuile dit la fenêtre qu'elle moyenne.
-        self::assertMatchesRegularExpression('/Intercontrat, moyenne S\d+ à S\d+/', $this->texte('[data-tuile=intercontrat]'));
+        self::assertStringContainsString('Intercontrat, moyenne 4 semaines', $this->texte('[data-tuile=intercontrat]'));
+        self::assertMatchesRegularExpression('/S\d+ à S\d+/', $this->texte('[data-tuile=intercontrat]'));
+        self::assertStringContainsString('ADR-009', $this->texte('[data-tuile=intercontrat]'));
     }
 
     public function testCA2LesPersonnesATraiterMontrentLibreLePourcentageEtLesConges(): void
@@ -81,13 +83,14 @@ final class RessourcesEcranTest extends WebTestCase
         self::assertCount(0, $this->client->getCrawler()->filter('[data-ressources-personnes] tbody tr:contains("Léa Libre")'), 'Léa n\'est pas QA.');
     }
 
-    public function testCA3UnProfilOuUnHorizonInconnusDonnentUne404(): void
+    public function testCA3UnProfilOuUnHorizonInconnusAfficheLaPageAvecUnMessage(): void
     {
         $this->jeu();
 
         foreach (['/staffing?profil=inconnu', '/staffing?horizon=7s'] as $adresse) {
             $this->ouvrir('dominique-dp', $adresse);
-            self::assertResponseStatusCodeSame(404, $adresse);
+            self::assertResponseIsSuccessful($adresse);
+            self::assertSelectorExists('[data-filtre-inconnu][role=alert] a[data-reinitialiser][href="/staffing"]');
         }
     }
 

@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-// Story: US-043
+// Story: US-043, US-052
 
 namespace App\Projet\Infrastructure\Ia;
 
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\Exceptions\APIStatusException;
+use Anthropic\ErrorType;
 use App\Shared\Domain\EtatSonde;
 use App\Shared\Domain\ResultatSonde;
 use App\Shared\Domain\SondeConnecteur;
@@ -49,14 +50,25 @@ final readonly class SondeAnthropic implements SondeConnecteur
         try {
             $this->client()->messages->create(maxTokens: self::MAX_TOKENS, messages: [['role' => 'user', 'content' => 'Réponds seulement : OK.']], model: $this->modele);
         } catch (APIStatusException $erreur) {
-            $statut = $erreur->status;
-
-            return new ResultatSonde(\in_array($statut, [401, 403], true) ? EtatSonde::Refuse : EtatSonde::Injoignable, $statut, self::duree($debut));
+            return new ResultatSonde(self::classer($erreur), $erreur->status, self::duree($debut));
         } catch (AnthropicException|ClientExceptionInterface) {
             return new ResultatSonde(EtatSonde::Injoignable, null, self::duree($debut));
         }
 
         return new ResultatSonde(EtatSonde::Joignable, null, self::duree($debut));
+    }
+
+    /**
+     * Le type structuré `billing_error` suffit ; l'API renvoie pourtant aussi le solde trop bas en 400 `invalid_request_error` (constaté sur demo
+     * le 01/01/2027), seulement reconnaissable à son message. Le message est lu en mémoire pour classer, jamais repris dans le résultat.
+     */
+    private static function classer(APIStatusException $erreur): EtatSonde
+    {
+        if (ErrorType::BILLING_ERROR->value === $erreur->getType() || (400 === $erreur->status && str_contains(strtolower($erreur->getMessage()), 'credit balance'))) {
+            return EtatSonde::RefuseFacturation;
+        }
+
+        return \in_array($erreur->status, [401, 403], true) ? EtatSonde::Refuse : EtatSonde::Injoignable;
     }
 
     private function client(): Client

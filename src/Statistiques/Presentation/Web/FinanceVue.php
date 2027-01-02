@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-048
+// Story: US-048, US-051
 
 namespace App\Statistiques\Presentation\Web;
 
@@ -21,9 +21,32 @@ final readonly class FinanceVue
 
     public function __construct(public Finance $finance) {}
 
+    /** Résumé annoncé sous la barre de filtres (US-058) : projets sous contrat retenus et période. */
+    public function resume(): string
+    {
+        $nombre = \count($this->finance->lignes);
+
+        return \sprintf('%d projet%s · %s', $nombre, $nombre > 1 ? 's' : '', $this->finance->filtres->periode->libelle());
+    }
+
+    /** Un filtre de client, de type ou de chef de projet qui ne retient aucun projet (la période seule ne cache rien). */
+    public function aucunResultat(): bool
+    {
+        return $this->finance->filtres->estActif() && $this->estVide();
+    }
+
     public function estVide(): bool
     {
         return [] === $this->finance->lignes && null === $this->finance->caProduit && null === $this->finance->carnet && null === $this->finance->retard->montant;
+    }
+
+    /**
+     * Motif du masquage du CA produit et du reste à facturer : ce ne sont pas des coûts, le texte des coûts (`finance.masque`) reste sous la marge.
+     * Le CA produit reste masqué à l'administrateur par décision du PO du 01/01/2027.
+     */
+    public function motifCaProduit(): ?string
+    {
+        return null === $this->finance->masque ? null : 'Masqué : le CA produit est réservé au directeur de projets.';
     }
 
     /** « 143 k€ » (tuiles) : sans décimale au-dessus de 100 k€, une en dessous. */
@@ -147,7 +170,7 @@ final readonly class FinanceVue
     {
         $filtres = $this->finance->filtres;
 
-        return PeriodeFinance::DouzeMois !== $filtres->periode || null !== $filtres->client || null !== $filtres->type;
+        return PeriodeFinance::DouzeMois !== $filtres->periode || $filtres->estActif();
     }
 
     public function libelleCible(): ?string

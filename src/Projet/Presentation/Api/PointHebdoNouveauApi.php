@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-011, US-012, US-013
+// Story: US-011, US-012, US-013, US-060
 
 namespace App\Projet\Presentation\Api;
 
@@ -13,6 +13,7 @@ use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\Response;
 use App\Projet\Application\PointHebdoNouveau\PointHebdoPreRempli;
 use App\Projet\Domain\Cotation;
+use App\Projet\Domain\RisqueSuivi;
 use App\Projet\Domain\Statut;
 
 /**
@@ -45,6 +46,7 @@ final readonly class PointHebdoNouveauApi
      * @param ?string                                                                                        $statutImpose `rouge` quand le seuil critique est franchi : le statut affiché sera rouge quoi qu'il soit saisi
      * @param ?array{id: string, libelle: string, datePrevue: string, datePrecedente: ?string} $jalon prochain jalon (absent : pas de jalon à venir)
      * @param ?string $confianceMotif pourquoi la confiance est désactivée (absent quand elle est active)
+     * @param list<array{id: string, libelle: string, gravite: string, action: string, responsable: string, echeance: string, joursDeRetard: int}> $risquesEchus risques ouverts dont l'action est échue, les plus anciens d'abord (bandeau en tête du point)
      */
     public function __construct(
         #[ApiProperty(identifier: true)]
@@ -58,6 +60,7 @@ final readonly class PointHebdoNouveauApi
         public ?array $jalon,
         public bool $confianceActive,
         public ?string $confianceMotif,
+        public array $risquesEchus = [],
     ) {}
 
     public static function depuis(PointHebdoPreRempli $nouveau): self
@@ -82,6 +85,7 @@ final readonly class PointHebdoNouveauApi
             null === $nouveau->jalon ? null : ['id' => $nouveau->jalon->id, 'libelle' => $nouveau->jalon->libelle, 'datePrevue' => $nouveau->jalon->datePrevue->format('Y-m-d'), 'datePrecedente' => $nouveau->jalon->datePrecedente?->format('Y-m-d')],
             null !== $nouveau->jalon,
             null === $nouveau->jalon ? 'aucun jalon à venir' : null,
+            array_map(static fn(RisqueSuivi $s): array => ['id' => $s->risque->id, 'libelle' => $s->risque->libelle, 'gravite' => $s->risque->gravite->value, 'action' => $s->risque->action, 'responsable' => $s->risque->responsable, 'echeance' => $s->risque->echeance->format('Y-m-d'), 'joursDeRetard' => $s->joursDeRetard ?? 0], $nouveau->risquesEchus),
         );
     }
 }

@@ -12,7 +12,6 @@ use App\Statistiques\Presentation\DroitStaffingBu;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
 
@@ -29,13 +28,19 @@ final readonly class RessourcesController
         // Le formulaire envoie « Tous » comme une valeur vide : ni horizon ni profil imposés.
         $horizon = $requete->query->getString('horizon');
         $profil = $requete->query->getString('profil');
+        $client = $requete->query->getString('client');
+        $type = $requete->query->getString('type');
 
+        $erreurFiltre = null;
         try {
-            $ressources = ($this->ressources)('' === $horizon ? null : $horizon, '' === $profil ? null : $profil);
+            $ressources = ($this->ressources)('' === $horizon ? null : $horizon, '' === $profil ? null : $profil, '' === $client ? null : $client, '' === $type ? null : $type);
         } catch (\InvalidArgumentException $erreur) {
-            throw new NotFoundHttpException($erreur->getMessage(), $erreur);
+            // Un lien enregistré peut viser un profil disparu : la page s'affiche sans filtre et le dit (l'API garde sa 422).
+            $erreurFiltre = $erreur->getMessage();
+            $ressources = ($this->ressources)(null, null, null, null);
+            [$horizon, $profil, $client, $type] = ['', '', '', ''];
         }
 
-        return new Response($this->twig->render('staffing/ressources.html.twig', ['vue' => new RessourcesVue($ressources), 'horizons' => HorizonRessources::cases(), 'filtreActif' => '' !== $horizon || '' !== $profil]));
+        return new Response($this->twig->render('staffing/ressources.html.twig', ['vue' => new RessourcesVue($ressources), 'horizons' => HorizonRessources::cases(), 'filtreActif' => '' !== $horizon || '' !== $profil || '' !== $client || '' !== $type, 'erreurFiltre' => $erreurFiltre]));
     }
 }

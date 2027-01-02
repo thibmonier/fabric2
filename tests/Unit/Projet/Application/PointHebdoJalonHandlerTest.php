@@ -144,7 +144,7 @@ final class PointHebdoJalonHandlerTest extends TestCase
 
     private function nouveau(string $jour): \App\Projet\Application\PointHebdoNouveau\PointHebdoPreRempli
     {
-        return (new PointHebdoNouveauHandler($this->points, new ChiffresFixes(), new HorlogeFixe(new \DateTimeImmutable($jour . 'T10:00:00+01:00')), $this->jalons, new \App\Tests\Support\Projet\StatutCalculeDepuisChiffres(new ChiffresFixes())))(new PointHebdoNouveau(self::PROJET));
+        return (new PointHebdoNouveauHandler($this->points, new ChiffresFixes(), new HorlogeFixe(new \DateTimeImmutable($jour . 'T10:00:00+01:00')), $this->jalons, new \App\Tests\Support\Projet\StatutCalculeDepuisChiffres(new ChiffresFixes()), new \App\Tests\Support\Projet\RisquesEnMemoire()))(new PointHebdoNouveau(self::PROJET));
     }
 
     private function enregistrer(string $jour, ?int $confiance, ?string $dateJalon = null): PointHebdo

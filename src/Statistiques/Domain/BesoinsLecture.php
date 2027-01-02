@@ -14,5 +14,5 @@ interface BesoinsLecture
      *
      * @return list<LigneCouverture>
      */
-    public function couvertures(\DateTimeImmutable $debut, \DateTimeImmutable $fin, ?string $profil = null, ?string $projetId = null): array;
+    public function couvertures(\DateTimeImmutable $debut, \DateTimeImmutable $fin, ?string $profil = null, ?string $projetId = null, ?FiltreAffectations $affectations = null): array;
 }

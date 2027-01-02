@@ -6,6 +6,9 @@ namespace App\Tests\Integration\Integration;
 
 use App\Integration\Infrastructure\Fixtures\JeuFictifFixtures;
 use App\Integration\Infrastructure\Fixtures\SourcesFixtures;
+use App\Projet\Application\ConsulterTemps\ConsulterTemps;
+use App\Projet\Application\ConsulterTemps\ConsulterTempsHandler;
+use App\Projet\Application\Staffing\ConfronterStaffingHandler;
 use App\Statistiques\Application\ConsulterRessources\ConsulterRessourcesHandler;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -33,6 +36,20 @@ final class JeuFictifFixturesTest extends KernelTestCase
         foreach (['01-clients', '02-collaborateurs', '03-projets', '04-lots', '05-temps', '06-couts-profil', '07-echeances', '08-affectations', '09-absences'] as $fichier) {
             self::assertFileExists(\dirname(__DIR__, 3) . '/fixtures/csv/' . $fichier . '.csv');
         }
+    }
+
+    // US-053 : « Poids des clients » ne doit pas dire « 4 clients font 100 % » : six clients portent un contrat actif, sans doublon au rechargement.
+    public function testLeJeuFictifPorteDesContratsActifsChezSixClientsSansDoublonAuRechargement(): void
+    {
+        $this->charger();
+        $connexion = self::getContainer()->get(Connection::class);
+
+        self::assertSame(6, $connexion->fetchOne('SELECT COUNT(DISTINCT client_id) FROM projet WHERE montant_contrat IS NOT NULL'));
+
+        $this->charger(sources: false);
+
+        self::assertSame(6, $connexion->fetchOne('SELECT COUNT(*) FROM client'));
+        self::assertSame(12, $connexion->fetchOne('SELECT COUNT(*) FROM projet'));
     }
 
     public function testRechargerLeJeuNeDuppliquePasLesRestesAFaire(): void
@@ -87,6 +104,57 @@ final class JeuFictifFixturesTest extends KernelTestCase
         self::assertGreaterThan(0, $ressources->provisoires->nombre);
         self::assertTrue($ressources->besoins->declare);
         self::assertGreaterThan(0, \count($ressources->actions));
+    }
+
+    // US-061 : la carte « Staffing prévu et reste à faire » a un projet couvert et un insuffisamment couvert à montrer. Le troisième état (reste à faire non saisi)
+    // n'est pas dans le jeu : les douze projets ont un reste à faire (JeuDemoRealisteTest) et en retirer un changerait l'atterrissage et les montants d'accueil.
+    public function testLeJeuFictifDonneUnProjetCouvertEtUnProjetInsuffisammentCouvert(): void
+    {
+        $this->charger();
+        $connexion = self::getContainer()->get(Connection::class);
+        $confronter = self::getContainer()->get(ConfronterStaffingHandler::class);
+
+        $etats = [];
+        foreach ($connexion->fetchFirstColumn('SELECT id FROM projet') as $projet) {
+            $confrontation = $confronter(\is_string($projet) ? $projet : '');
+            $etats[] = match (true) {
+                null === $confrontation->ecart => 'sans_reste_a_faire',
+                $confrontation->ecart->estCouvert() => 'couvert',
+                default => 'insuffisant',
+            };
+        }
+
+        foreach (['couvert', 'insuffisant'] as $attendu) {
+            self::assertContains($attendu, $etats, $attendu);
+        }
+    }
+
+    // US-062 : le détail des temps de PRJ-001 a huit semaines de temps de plusieurs personnes et profils, et une semaine d'affectation ferme sans temps.
+    public function testLeJeuFictifDonneDesTempsSurHuitSemainesEtUneSemaineNonSaisie(): void
+    {
+        $this->charger();
+        $connexion = self::getContainer()->get(Connection::class);
+        $projet = $connexion->fetchOne("SELECT id FROM projet WHERE code = 'PRJ-001'");
+
+        $vue = self::getContainer()->get(ConsulterTempsHandler::class)(new ConsulterTemps(\is_string($projet) ? $projet : '', 'personne'));
+        $parProfil = self::getContainer()->get(ConsulterTempsHandler::class)(new ConsulterTemps(\is_string($projet) ? $projet : '', 'profil'));
+
+        self::assertCount(8, $vue->detail->semaines);
+        self::assertGreaterThanOrEqual(2, \count($vue->detail->lignes));
+        self::assertGreaterThanOrEqual(2, \count($parProfil->detail->lignes));
+        self::assertSame(1, array_sum($vue->detail->signalements), 'Une seule semaine non saisie est visible à la démonstration.');
+        self::assertSame($vue->detail->totalGeneral, $parProfil->detail->totalGeneral);
+    }
+
+    public function testRechargerLeJeuNeDuppliquePasLesAffectationsPassees(): void
+    {
+        $this->charger();
+        $connexion = self::getContainer()->get(Connection::class);
+        $avant = $connexion->fetchOne('SELECT COUNT(*) FROM affectation');
+
+        $this->charger(sources: false);
+
+        self::assertSame($avant, $connexion->fetchOne('SELECT COUNT(*) FROM affectation'));
     }
 
     private function charger(bool $sources = true): void

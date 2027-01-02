@@ -164,14 +164,27 @@ Le domaine est du PHP pur : Deptrac l'impose (`deptrac.yaml`).
 Import quotidien des affectations depuis Float, **en lecture seule** ([ADR-010](docs/adr/ADR-010-connecteur-float.md)) : chaque jour à 06:00
 (Europe/Paris) par le Scheduler, ou à la demande par `php bin/console app:importer-float`, `POST /api/v1/imports/float` ou le bouton de
 l'écran Imports. Le worker doit consommer `scheduler_default` en plus de `async` (`messenger:consume scheduler_default async`).
+
+### Contrôle périodique des alertes (US-056)
+
+Toutes les heures, le même planning (`default`) déclenche le contrôle de tous les projets ([ADR-013](docs/adr/ADR-013-controle-alertes.md)) ; il s'enregistre dans `controle_alertes`
+et `GET /api/v1/alertes/controle` (directeur et administrateur) dit s'il est en retard (aucun contrôle réussi depuis 24 h). Sans worker, ni l'import ni le contrôle ne tournent.
+Commande exacte à superviser sur demo et en exploitation (le service `worker` de `compose.yaml` la lance déjà en développement) :
+
+```bash
+php bin/console messenger:consume async scheduler_default --time-limit=3600 --memory-limit=256M
+```
+
+Vérifier sur demo : `php bin/console debug:scheduler` liste deux déclencheurs (`every 1 day`, `every 1 hour`) et `SELECT termine_le, resultat FROM controle_alertes ORDER BY termine_le DESC LIMIT 3` montre une ligne par heure.
 Le client réel n’est utilisé que si `FLOAT_API_TOKEN` est posé **et** `FLOAT_ACTIF=1` (comme `IA_ACTIVE`). Sinon, un adaptateur simulé (`fixtures/float/affectations.json`) répond en dev, test et demo : aucun appel réel, même si un jeton est posé ; l’écran Imports indique « Float simulé » ou « Float réel ». Dans tout autre environnement (prod), l’import est rejeté et journalisé.
 
 ### Vérifier les connecteurs réels (US-043)
 
 `php bin/console app:verifier-connecteurs` (exploitation : sur demo, `railway run php bin/console app:verifier-connecteurs`) fait **un seul** appel en
 lecture seule par connecteur : un GET d'une allocation chez Float (teste le jeton sans activer l'import, `FLOAT_ACTIF` n'est pas lu) et un appel
-Anthropic de 8 jetons sur un texte fictif (quelques centimes). Sortie : « joignable », « refusé (401) », « injoignable (503) » ou « non configuré »
-(aucun appel dans ce cas), avec la durée ; jamais le jeton, la clé ni le corps des réponses. Code retour non nul si un connecteur est refusé ou injoignable.
+Anthropic de 8 jetons sur un texte fictif (quelques centimes). Sortie : « joignable », « refusé (401) », « refusé : facturation (400) », « injoignable (503) » ou « non configuré »
+(aucun appel dans ce cas), avec la durée ; jamais le jeton, la clé ni le corps des réponses. Code retour non nul si un connecteur est refusé ou injoignable
+(1), et 2 pour un refus de facturation : dans ce cas le réseau est bon, il faut approvisionner le compte Anthropic (console, crédits) puis relancer la commande.
 
 ## Import de données (US-002)
 

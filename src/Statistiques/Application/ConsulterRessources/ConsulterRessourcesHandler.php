@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-046
+// Story: US-046, US-051
 
 namespace App\Statistiques\Application\ConsulterRessources;
 
@@ -12,6 +12,7 @@ use App\Statistiques\Application\ChiffresBu\ChiffreBu;
 use App\Statistiques\Application\ChiffresBu\ChiffresBuHandler;
 use App\Statistiques\Application\ChiffresBu\Indicateurs\Tace;
 use App\Statistiques\Domain\BesoinsLecture;
+use App\Statistiques\Domain\FiltreAffectations;
 use App\Statistiques\Domain\LigneCouverture;
 use App\Statistiques\Domain\OccupationPersonneSemaine;
 use App\Statistiques\Domain\Quantite;
@@ -41,29 +42,31 @@ final readonly class ConsulterRessourcesHandler
         private Horloge $horloge,
     ) {}
 
-    /** @throws \InvalidArgumentException horizon ou profil hors de leur liste */
-    public function __invoke(?string $horizon = null, ?string $profil = null): Ressources
+    /** @throws \InvalidArgumentException horizon, profil, client ou type hors de leur liste */
+    public function __invoke(?string $horizon = null, ?string $profil = null, ?string $client = null, ?string $type = null): Ressources
     {
         $periode = null === $horizon ? HorizonRessources::DouzeSemaines : (HorizonRessources::tryFrom($horizon) ?? throw new \InvalidArgumentException('Horizon inconnu : 12s, 4s, 6m ou 12m attendu.'));
         $profils = $this->lecture->profils();
         if (null !== $profil && !\in_array($profil, $profils, true)) {
             throw new \InvalidArgumentException('Profil inconnu.');
         }
+        $filtre = FiltreAffectations::depuis($client, $type);
         $lundis = $this->lundis($periode->semaines());
-        $lignes = $this->lecture->personnes($lundis[0], $lundis[\count($lundis) - 1], $profil);
+        $lignes = $this->lecture->personnes($lundis[0], $lundis[\count($lundis) - 1], $profil, $filtre);
         $seuils = $this->seuils->seuils();
-        $couvertures = $this->besoins->couvertures($lundis[0], $lundis[\count($lundis) - 1], $profil);
+        $couvertures = $this->besoins->couvertures($lundis[0], $lundis[\count($lundis) - 1], $profil, null, $filtre);
         /** @var non-empty-list<\DateTimeImmutable> $premiers */
         $premiers = \array_slice($lundis, 0, self::SEMAINES_RESUME);
         $semainesPersonnes = \array_slice($lundis, 0, self::SEMAINES_PERSONNES);
         $aTraiter = $this->personnesATraiter($lignes, $semainesPersonnes, $seuils);
         $derniere = $premiers[\count($premiers) - 1];
+        $profilsLignes = self::parProfil($lignes, $couvertures, $derniere);
 
         return new Ressources(
             $periode,
             $profil,
             $profils,
-            $this->lecture->affectationsConnues($lundis[0], $lundis[\count($lundis) - 1]),
+            $this->lecture->affectationsConnues($lundis[0], $lundis[\count($lundis) - 1], $filtre),
             array_map(fn(\DateTimeImmutable $lundi): SemaineRessources => self::semaine($lundi, $lignes), $lundis),
             ($this->activite)(self::SEMAINES_RESUME, $profil),
             $this->tace(),
@@ -71,16 +74,19 @@ final readonly class ConsulterRessourcesHandler
             $seuils,
             $semainesPersonnes,
             $aTraiter,
-            self::parProfil($lignes, $couvertures, $derniere),
-            self::actions($couvertures, $aTraiter, $derniere),
+            $profilsLignes,
+            self::actions($couvertures, $aTraiter, $derniere, $profilsLignes),
             self::provisoires($lignes, $derniere),
+            $filtre,
+            $this->lecture->clients(),
+            \count(array_unique(array_map(static fn(OccupationPersonneSemaine $l): string => $l->personneId, $lignes))),
         );
     }
 
     /** @return non-empty-list<\DateTimeImmutable> */
     private function lundis(int $semaines): array
     {
-        $aujourdhui = new \DateTimeImmutable($this->horloge->maintenant()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d'));
+        $aujourdhui = $this->horloge->aujourdhui();
         $suivant = $aujourdhui->modify('monday this week')->modify('+1 week');
 
         return array_map(static fn(int $rang): \DateTimeImmutable => $suivant->modify(\sprintf('+%d weeks', $rang)), range(0, $semaines - 1));
@@ -152,10 +158,11 @@ final readonly class ConsulterRessourcesHandler
     /**
      * @param list<LigneCouverture> $couvertures
      * @param list<PersonneATraiter> $personnes
+     * @param list<LigneProfil>      $profils
      *
      * @return list<ActionBesoin> les plus gros besoins d'abord
      */
-    private static function actions(array $couvertures, array $personnes, \DateTimeImmutable $derniere): array
+    private static function actions(array $couvertures, array $personnes, \DateTimeImmutable $derniere, array $profils): array
     {
         $groupes = [];
         foreach ($couvertures as $ligne) {
@@ -163,11 +170,13 @@ final readonly class ConsulterRessourcesHandler
                 $groupes[$ligne->projetId . '|' . $ligne->profil][] = $ligne;
             }
         }
+        $joursLibres = array_column(array_map(static fn(LigneProfil $p): array => ['profil' => $p->profil, 'jours' => $p->joursLibres], $profils), 'jours', 'profil');
         $actions = array_map(static fn(array $lignes): ActionBesoin => new ActionBesoin(
             $lignes[0]->projetNom,
             $lignes[0]->profil,
             array_reduce($lignes, static fn(Quantite $total, LigneCouverture $l): Quantite => $total->plus($l->nonCouvert()), Quantite::zero()),
-            self::libres($personnes, $lignes[0]->profil),
+            self::libres($personnes, $lignes[0]->profil, $derniere),
+            $joursLibres[$lignes[0]->profil] ?? Quantite::zero(),
         ), array_values($groupes));
         usort($actions, static fn(ActionBesoin $a, ActionBesoin $b): int => [$b->jours->centiemes(), $a->projet] <=> [$a->jours->centiemes(), $b->projet]);
 
@@ -179,11 +188,12 @@ final readonly class ConsulterRessourcesHandler
      *
      * @return list<PersonneLibre>
      */
-    private static function libres(array $personnes, string $profil): array
+    private static function libres(array $personnes, string $profil, \DateTimeImmutable $derniere): array
     {
         $libres = [];
         foreach ($personnes as $personne) {
-            $semaines = $personne->profil === $profil ? array_values(array_filter($personne->cellules, static fn(CelluleOccupation $c): bool => StatutOccupation::Libre === $c->statut)) : [];
+            // Même fenêtre que le besoin et le tableau des profils : une semaine libre au-delà de la dernière semaine du résumé n'est pas proposée.
+            $semaines = $personne->profil === $profil ? array_values(array_filter($personne->cellules, static fn(CelluleOccupation $c): bool => StatutOccupation::Libre === $c->statut && $c->semaine <= $derniere)) : [];
             if ([] !== $semaines) {
                 $libres[] = new PersonneLibre($personne->nom, (int) $semaines[0]->semaine->format('W'), (int) $semaines[\count($semaines) - 1]->semaine->format('W'));
             }

@@ -114,3 +114,25 @@ Fonctionnalité: Import Float en lecture seule
     Quand sur la sonde des connecteurs, je lance la vérification sans aucune clé
     Alors sur la sonde des connecteurs, la sortie indique "non configuré"
     Et sur la sonde des connecteurs, aucun appel réseau n'a été fait
+
+  Scénario: US-052 CA-1 Un refus de facturation est distingué d'un service injoignable
+    Quand sur la sonde des connecteurs, je lance la vérification avec Float qui répond 200 et Anthropic qui refuse la facturation en citant la clé
+    Alors sur la sonde des connecteurs, la sortie indique "refusé : facturation"
+    Et sur la sonde des connecteurs, la sortie n'indique pas "injoignable"
+    Et sur la sonde des connecteurs, aucun jeton ni aucune clé n'apparaît en sortie
+
+  Scénario: US-052 CA-2 Une autre erreur 400 reste injoignable
+    Quand sur la sonde des connecteurs, je lance la vérification avec Float qui répond 200 et Anthropic qui répond une erreur 400 sans rapport
+    Alors sur la sonde des connecteurs, la sortie indique "injoignable (400)"
+
+  @ecran
+  Scénario: US-053 CA-3 La carte Float passe à « En cours » et se met à jour sans recharger la page
+    Soit je suis connecté avec le profil "Administrateur démo"
+    Et sur l'import Float, Float répond 3 allocations d'une semaine pour la personne "C1" sur le projet "P1"
+    Quand sur l'import Float, je lance l'import depuis l'écran Imports
+    Alors sur l'import Float, l'écran annonce que l'import est lancé
+    Quand sur les constats mineurs, j'ouvre l'écran Imports
+    Alors sur les constats mineurs, le bouton de la carte Float indique « En cours » et la carte se rafraîchit seule
+    Quand sur l'import Float, le worker traite l'import
+    Et sur les constats mineurs, j'ouvre l'écran Imports
+    Alors sur les constats mineurs, la carte Float ne se rafraîchit plus et le bouton est de nouveau actif

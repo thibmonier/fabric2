@@ -1,0 +1,19 @@
+{# Story: US-062 — sous-écran « Temps » de la fiche projet : détail des temps par personne, profil ou lot et par semaine (maquette fiche-projet-temps). #}
+{% extends 'projets/sous_ecran.html.twig' %}
+
+{% block entete %}
+    <nav aria-label="Fil d’Ariane" class="fil-ariane">
+        <a href="{{ path('projets') }}">Projets</a> › <a href="{{ path('projet_voir', {id: projet.id}) }}" data-retour-fiche>{{ projet.nom }}</a> › <span aria-current="page">Temps</span>
+    </nav>
+    <twig:TitrePage :titre="'Temps — ' ~ projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type|capitalize ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code" :data-projet="projet.id">
+        <twig:block name="badge">
+            {% if sante %}
+                <twig:Badge :etat="{rouge: 'critique', orange: 'a_surveiller', vert: 'sous_controle'}[sante.statut.value]" :data-sante="sante.statut.value" />
+            {% endif %}
+        </twig:block>
+    </twig:TitrePage>
+{% endblock %}
+
+{% block corps %}
+    {{ component('DetailTempsLive', {projetId: projet.id}) }}
+{% endblock %}

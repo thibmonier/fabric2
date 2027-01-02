@@ -89,3 +89,23 @@ THEN il arrive sur le staffing de son premier projet, jamais sur la liste des pr
 ## Notes techniques
 
 Les six écarts de `sprint-7-staffing_finance/sprint-review.md` (Démonstration). Aucun changement de schéma.
+
+## Décisions du PO et réalisation (sprint 8)
+
+- **Le 1er du mois** : décision du PO (planification du 01/01/2027), le dernier mois qui a des temps est affiché avec le mois nommé. Réalisé : repli sur les six derniers mois cherchés dans la lecture déjà faite ; une seule lecture de plus, et seulement quand le mois courant est vide. L'API donne `mois` (présenté) et `repli` (mois courant sans temps) ; un `mois` demandé explicitement n'est jamais remplacé.
+- **« À traiter »** : règle consignée dans l'ADR-012 (fenêtre S1 à S4 nommée dans chaque bloc ; personne entièrement libre, sinon les jours libres du tableau).
+- **Jours entiers** : reste et atterrissage de la liste des projets et de l'accueil du chef de projet ; consommé et vendu gardent leurs décimales.
+- **Texte de masquage** : motif propre au CA produit (« Masqué : le CA produit est réservé au directeur de projets »), le texte des coûts reste sous la marge.
+- **Menu** : « Staffing » et « Fiche projet » ouvrent le projet désigné par la règle du « Point hebdomadaire » (une seule recherche par affichage, aucune quand un projet a été consulté).
+
+## Comparaison à la maquette
+
+Rapport : `var/mobile/comparaison/s8-a/rapport.md` (ignoré par git, produit par `Tools/verifier-mobile.sh --maquette --lane=s8-a` sur la tête de la lane, clair et sombre). axe-core (WCAG 2.2 AA, clair et sombre) : 0 violation sur /accueil, /staffing et /finance du directeur, /accueil et /projets du chef de projet, /imports et /finance de l'administrateur.
+
+Écarts constatés, tous liés aux données du jeu fictif ou à la maquette du sprint 7, aucun introduit par ces changements :
+- /accueil du directeur : la maquette porte « Projets » et « Finance » et pas « Chiffres de la BU » ni « Décisions à prendre » (blocs livrés aux sprints 6 et 7, maquette `accueil-directeur` non mise à jour) ; la mention de repli n'apparaît que le 1er du mois sans temps et n'a pas de maquette.
+- /staffing : titres et chiffres issus des données de la maquette (14 personnes, besoins non couverts) contre le jeu fictif (12 personnes, besoins couverts) ; mêmes écarts en sombre (maquette `dashboard-staffing-sprint7-sombre`, aucun écart propre au thème).
+- /finance : idem pour les chiffres (jeu fictif : 5 clients = 90 %, après TASK-394) ; la maquette montre 5 tuiles, l'application 4 (« Reste à facturer » regroupé) ; mêmes écarts en sombre (maquette `dashboard-finance-sprint7-sombre`).
+- /projets et /accueil du chef de projet : 3 projets dans le jeu fictif contre 4 dans la maquette, colonne « Prochain jalon » absente de l'application (écart du sprint 7).
+- /imports : la maquette `imports-float` montre le tableau « Fichiers CSV » ; l'application ajoute le dépôt et les recalculs en échec.
+- Non vérifié : la carte Float « En cours » n'a pas été capturée (aucun import en cours sur le jeu fictif) ; elle est couverte par `ImportsFloatEcranTest` et Behat.

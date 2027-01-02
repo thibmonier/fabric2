@@ -1,0 +1,41 @@
+{# Story: US-058 — barre de filtres commune à Projets, Staffing et Finance (maquette filtres-dashboards). Formulaire GET : l'adresse porte le filtre, rien n'est mémorisé.
+   champs : liste de {nom, libelle, valeur, options: {valeur: libellé}, toutes: 'Tous'|'Toutes' (absent sans choix « aucun »), defaut: valeur qui n'est pas un filtre (12 semaines, 12 mois)}.
+   marqueur : suffixe d'un attribut data-* propre à l'écran, conservé pour les tests (data-finance-filtres). #}
+{% props route, libelle, champs, resume = null, marqueur = null %}
+{% set params = {} %}
+{% set actifs = [] %}
+{% for c in champs %}
+    {% if c.valeur is not null and c.valeur != '' and c.valeur != c.defaut|default(null) %}
+        {% set params = params|merge({(c.nom): c.valeur}) %}
+        {% set actifs = actifs|merge([c]) %}
+    {% endif %}
+{% endfor %}
+<form {{ attributes.defaults({class: 'filtres-dashboard', method: 'get', action: path(route), 'aria-label': libelle, 'data-turbo-action': 'advance', 'data-filtres': ''}) }}{% if marqueur %} {{ ('data-' ~ marqueur)|e('html_attr') }}{% endif %}>
+    <details class="filtres-dashboard__repli" open>
+        <summary class="filtres-dashboard__resume-repli">Filtres{% if actifs|length %} · {{ actifs|length }} {{ actifs|length > 1 ? 'actifs' : 'actif' }}{% endif %}</summary>
+        <div class="filtres-dashboard__champs">
+            {% for c in champs %}
+                <div class="champ champ--souple">
+                    <label for="filtre-{{ c.nom }}">{{ c.libelle }}</label>
+                    <select id="filtre-{{ c.nom }}" name="{{ c.nom }}">
+                        {% if c.toutes is defined and c.toutes %}<option value="">{{ c.toutes }}</option>{% endif %}
+                        {% for valeur, texte in c.options %}<option value="{{ valeur }}"{{ c.valeur is not null and c.valeur == valeur ? ' selected' }}>{{ texte }}</option>{% endfor %}
+                    </select>
+                </div>
+            {% endfor %}
+            <button class="bouton bouton--compact" type="submit">Filtrer</button>
+        </div>
+    </details>
+    {% if actifs|length %}
+        <div class="filtres-dashboard__actifs">
+            <span class="filtres-dashboard__etiquette" id="filtres-actifs-{{ route }}">Filtres actifs</span>
+            <ul class="filtres-dashboard__puces" aria-labelledby="filtres-actifs-{{ route }}" data-filtres-actifs>
+                {% for c in actifs %}
+                    <li><a class="filtres-dashboard__puce" href="{{ path(route, params|filter((v, k) => k != c.nom)) }}" aria-label="Retirer le filtre {{ c.libelle }} : {{ c.options[c.valeur]|default(c.valeur) }}">{{ c.libelle }} : {{ c.options[c.valeur]|default(c.valeur) }}<span aria-hidden="true"> ×</span></a></li>
+                {% endfor %}
+            </ul>
+            <a class="lien-discret" href="{{ path(route) }}" data-reinitialiser>Réinitialiser les filtres</a>
+        </div>
+    {% endif %}
+    {% if resume %}<p class="filtres-dashboard__statut" role="status" data-filtres-resume>{{ resume }}</p>{% endif %}
+</form>

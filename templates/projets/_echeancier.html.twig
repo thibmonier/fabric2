@@ -7,7 +7,7 @@
     <div class="echeancier" data-echeancier>
         {% set alerte = echeancier.alerte %}
         {% if alerte is not null %}
-            <section class="alerte-echeance alerte-echeance--{{ alerte.niveau.value }}" role="alert" data-alerte-echeance data-niveau="{{ alerte.niveau.value }}">
+            <section class="alerte-echeance alerte-echeance--{{ alerte.niveau.value }}" role="status" data-alerte-echeance data-niveau="{{ alerte.niveau.value }}">
                 <div class="alerte-echeance__texte">
                     <p class="alerte-echeance__badge"><twig:Badge :etat="alerte.niveau.value == 'rouge' ? 'critique' : 'a_surveiller'" /></p>
                     <p class="alerte-echeance__message">{{ alerte.message }}</p>
