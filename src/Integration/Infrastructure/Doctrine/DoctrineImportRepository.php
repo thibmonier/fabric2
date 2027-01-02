@@ -66,6 +66,18 @@ final readonly class DoctrineImportRepository implements ImportRepository
         return $this->entityManager->getRepository(Import::class)->findBy([], ['recuLe' => 'DESC'], $nombre);
     }
 
+    public function avecFichierRecuAvant(\DateTimeImmutable $limite): array
+    {
+        /** @var list<Import> $imports */
+        $imports = $this->entityManager->getRepository(Import::class)->createQueryBuilder('i')
+            ->where('i.emplacement IS NOT NULL AND i.recuLe < :limite AND i.statut IN (:termines)')
+            ->setParameter('limite', $limite)
+            ->setParameter('termines', array_map(static fn(StatutImport $s): string => $s->value, array_filter(StatutImport::cases(), static fn(StatutImport $s): bool => $s->estTermine())))
+            ->getQuery()->getResult();
+
+        return $imports;
+    }
+
     public function dernierDeLaSource(string $code, bool $appliqueSeulement = false): ?Import
     {
         $requete = $this->entityManager->createQueryBuilder()

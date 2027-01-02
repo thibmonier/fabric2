@@ -9,6 +9,10 @@ namespace App\Integration\Domain;
 /** Suivi d'un dépôt de fichier : reçu, validé, appliqué ou rejeté. */
 final class Import
 {
+    /** Durée de conservation du fichier brut après le dépôt (audit sécurité du sprint 9) ; dite telle quelle à l'utilisateur. */
+    public const string CONSERVATION = '+7 days';
+    public const int CONSERVATION_JOURS = 7;
+
     public private(set) StatutImport $statut = StatutImport::Recu;
     public private(set) int $lignes = 0;
     public private(set) ?\DateTimeImmutable $appliqueLe = null;
@@ -92,6 +96,12 @@ final class Import
     public function conserverFichier(string $emplacement): void
     {
         $this->emplacement = $emplacement;
+    }
+
+    /** Le fichier brut (notes, motifs d'absence) n'est gardé pour le rejeu que {@see self::CONSERVATION} après le dépôt ; un import en cours garde le sien. */
+    public function fichierPerime(\DateTimeImmutable $maintenant): bool
+    {
+        return null !== $this->emplacement && $this->statut->estTermine() && $this->recuLe->modify(self::CONSERVATION) <= $maintenant;
     }
 
     public function oublierFichier(): void
