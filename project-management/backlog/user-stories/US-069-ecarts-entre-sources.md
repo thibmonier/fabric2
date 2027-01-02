@@ -103,6 +103,7 @@ Comparaison (lane H, sprint 9) : `ecarts-sources` (clair, sombre, mobile, aucun 
 
 | Élément de la maquette | Livré | Écart admis et raison |
 |---|---|---|
+| Jeu fictif de l'écran (5 planifiés sans temps, 3 temps sans affectation) | Oui : affectations passées alignées sur les temps, cinq et trois écarts volontaires | Décision du PO du 02/01/2027 : l'écran listait plus de 280 « temps sans affectation » ; libellé « plus qu’Everwin » corrigé |
 | Fil d'Ariane Administration › Imports › Écarts entre sources | Oui | Pour le directeur (sans droit d'import), « Accueil » remplace « Administration » et « Imports » n'est pas un lien |
 | Titre et pastille « Tolérance : 0,5 j » | Oui, lue dans `seuil` | Aucun |
 | Bandeau « Deux sortes d'écart, au-delà de 0,5 j » | Oui | Bandeau d'attention (jaune) : le composant Bandeau n'a pas de variante neutre |

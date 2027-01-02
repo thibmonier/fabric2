@@ -89,12 +89,13 @@ Comparaison (lane H, sprint 9) : `accueil-directeur-marge-perdue`, `dashboard-fi
 | Accueil : note « Cumul des 3 projets critiques : marge vendue moins marge à terminaison » | Oui, avec le décompte des projets exclus | Note allongée des projets exclus (marge masquée ou non calculable) : information que la règle impose |
 | Accueil : lien « Voir tous les projets sous leur marge vendue » | Oui, vers `/finance#titre-projets-sous-marge` | Aucun |
 | Accueil : carte « Projets par santé » et « Atterrissage total » | Non livré | L'accueil garde sa maquette du sprint 6 (quatre tuiles) ; la maquette ne montre que la tuile « Marge perdue » (décision du PO) |
-| Accueil : tableau « Projets critiques » (marge vendue, à terminaison, marge perdue par projet) | Non livré | Les projets critiques restent dans « Décisions à prendre » ; le détail par projet de la marge perdue est sur Finance. À faire si le PO le demande |
+| Accueil : tableau « Projets critiques » (marge vendue, à terminaison, marge perdue par projet, total) | Oui, sous les tuiles, du plus grand montant perdu au plus petit ; cartes à 375 px | Décision du PO du 02/01/2027. Marges affichées à une décimale ; les projets exclus (marge masquée ou non calculable) n'y figurent pas, la tuile les compte |
+| Accueil : coûts masqués | La tuile « Marge perdue » reste avec « Masquée · Coûts masqués », sans montant ni lien | Décision du PO du 02/01/2027 (comme Finance) ; le tableau « Projets critiques » est absent |
 | Finance : tuile « Marge perdue » (44,9 k€, « Sous la vendue ») | Oui, « Aucune perte » quand la liste est vide | Aucun |
 | Finance : tuile « Projets sous leur marge vendue » (9 sur 12) | Oui | Aucun |
-| Finance : tuile « Dont projets critiques » | Non livré | La santé d'un projet vient du module Projet, absente de la lecture Finance ; la tuile de l'accueil donne déjà ce cumul. À faire avec une lecture de santé dans Finance |
+| Finance : tuile « Dont projets critiques » | Oui (35,4 k€ · « 3 projets · montant repris sur l’accueil du directeur »), « Masquée » sans les coûts | Décision du PO du 02/01/2027. La santé vient du même fait quotidien que le dashboard Projets (lecture Statistiques, aucun nouveau port ni dépendance Deptrac) |
 | Finance : tableau trié par montant perdu (projet, vendue, à terminaison, écart, montant perdu) | Oui, lignes vers la fiche projet, cartes à 375 px | Aucun |
-| Finance : colonne « Santé » | Remplacée par « Statut » | Le statut de marge de l'écran Finance (Conforme, Vigilance, Critique selon l'écart en points) ; pas la santé du projet (même raison que ci-dessus) |
+| Finance : colonne « Santé » | Remplacée par « Marge » | Décision du PO du 02/01/2027 : états propres à la marge (« Conforme », « Sous la marge vendue » dès 2 points d'écart, « Très sous la marge vendue » dès 6) ; « Critique » reste réservé à la santé du projet. Valeurs de l'API inchangées |
 | Finance : lien « Voir les projets critiques » | Oui, vers l'accueil | Lien simple (style des liens d'action), sans bouton à bordure |
 | Finance : placement en tête de page | Non | Les tuiles et la liste suivent les graphiques existants de l'écran Finance (la maquette isole l'extrait) |
 | Finance : état « Aucun projet sous sa marge vendue » | Oui | Aucun |

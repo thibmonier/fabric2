@@ -97,6 +97,7 @@ Rapport : `var/mobile/comparaison/s9-l/rapport.md` (clair et sombre, 1 470 px) ;
 
 | Élément de la maquette | Livré | Écart admis et raison |
 |------------------------|-------|-----------------------|
+| Message « Filtre ignoré » (dashboards et écarts entre sources) | Un seul gabarit (`dashboard/_filtre_inconnu.html.twig`) : titre, cause, « Tous les résultats sont affichés », lien « Réinitialiser les filtres » | Pré-clôture du sprint 9 : l'écran des écarts avait sa propre formulation |
 | Dashboard Projets : filtres, tuiles, dérive, nuage, tableau | Livré, clair, sombre | Légende « 8 projets sur 12 placés dans le nuage » et liste des absents sous le nuage : absents de la maquette, demandés par le PO (écart 2) |
 | Tableau : colonne « Marge finale » (marge, puis « vendue … » dessous) | Livré sur deux lignes voulues | Aucun |
 | Temps : choix « Par personne / Par profil / Par lot » | Livré sur une rangée | La maquette présente des onglets ; l'application garde des pastilles radio (composant Live existant) |
