@@ -42,7 +42,7 @@ final class AdministrateurLitLesProjetsTest extends WebTestCase
 
         $this->client->request('GET', '/projets');
         self::assertResponseStatusCodeSame(200);
-        self::assertSelectorTextContains('body', 'Projet 1');
+        self::assertSelectorExists('a[href="/projets/' . $projet . '"]');
 
         $this->client->request('GET', '/api/v1/projets', server: ['HTTP_ACCEPT' => 'application/json']);
         self::assertResponseStatusCodeSame(200);
@@ -59,7 +59,7 @@ final class AdministrateurLitLesProjetsTest extends WebTestCase
         self::assertSelectorNotExists('[data-action-point-hebdomadaire]');
         self::assertSelectorNotExists('[data-risque-ajouter]');
         self::assertSelectorNotExists('main form');
-        self::assertSelectorTextContains('body', 'Voir l\'arbitrage');
+        self::assertSelectorTextContains('body', 'Voir les demandes');
     }
 
     public function testLesNotesLeStaffingEtLArbitrageSontEnLectureSeule(): void
@@ -83,12 +83,13 @@ final class AdministrateurLitLesProjetsTest extends WebTestCase
         $indicateurs = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($indicateurs);
         self::assertIsArray($indicateurs['marges']);
-        foreach (['vendue', 'aTerminaison'] as $marge) {
-            self::assertIsArray($indicateurs['marges'][$marge]);
-            self::assertSame('masque', $indicateurs['marges'][$marge]['statut']);
-            self::assertNull($indicateurs['marges'][$marge]['pourcentage']);
-            self::assertSame(self::RAISON, $indicateurs['marges'][$marge]['raison']);
-        }
+        // La marge vendue (contrat moins coût prévu) ne dépend d'aucun coût individuel : elle reste visible pour tous les profils.
+        self::assertIsArray($indicateurs['marges']['aTerminaison']);
+        self::assertSame('masque', $indicateurs['marges']['aTerminaison']['statut']);
+        self::assertNull($indicateurs['marges']['aTerminaison']['pourcentage']);
+        self::assertSame(self::RAISON, $indicateurs['marges']['aTerminaison']['raison']);
+        self::assertIsArray($indicateurs['marges']['ecart']);
+        self::assertSame('masque', $indicateurs['marges']['ecart']['statut']);
     }
 
     public function testLesMontantsDeLEcheancierSontMasques(): void

@@ -28,7 +28,6 @@ use App\Projet\Domain\ProjetConsomme;
                 summary: 'Mes projets avec leur consommé, avec leurs indicateurs, triés par dérive décroissante (non calculable en dernier ; projets terminés compris)',
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457 (application/problem+json).'),
-                    '403' => new Response('Profil sans accès aux projets (administrateur) : problème RFC 9457.'),
                 ],
             ),
         ),

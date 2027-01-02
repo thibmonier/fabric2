@@ -21,7 +21,7 @@ use ApiPlatform\OpenApi\Model\Response;
             summary: 'Accueil : nombre de projets, alertes prioritaires du périmètre et, selon le profil, décisions à prendre (directeur) ou actions de la semaine (chef de projet)',
             responses: [
                 '401' => new Response('Aucune session : problème RFC 9457 (application/problem+json).'),
-                '403' => new Response('Profil sans accès aux projets (administrateur) : problème RFC 9457.'),
+                '403' => new Response('Profil sans accueil de projets (administrateur : son accueil est un écran à part) : problème RFC 9457.'),
             ],
         ),
     )],

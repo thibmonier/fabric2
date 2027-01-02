@@ -33,7 +33,7 @@ use App\Projet\Domain\EtatReport;
                 parameters: [new Parameter('reportees', 'query', 'Mettre à 1 pour ne lister que les alertes reportées (onglet « Reportées »), celles qui reviennent le plus tôt d\'abord.', false, schema: ['type' => 'string', 'enum' => ['1']])],
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457 (application/problem+json).'),
-                    '403' => new Response('Profil sans accès aux projets (administrateur) : problème RFC 9457.'),
+                    '403' => new Response('Profil sans accès à la liste des alertes (administrateur : il lit les projets, pas le pilotage) : problème RFC 9457.'),
                 ],
             ),
         ),
@@ -61,8 +61,8 @@ use App\Projet\Domain\EtatReport;
                 summary: 'Accuse réception d\'une alerte : elle reste dans la liste et dans le compte, marquée accusée (idempotent, le premier accusé est conservé)',
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
-                    '403' => new Response('Alerte visible mais non modifiable par la personne connectée (le directeur) : problème RFC 9457, rien n\'est écrit.'),
-                    '404' => new Response('Alerte inconnue, close ou d\'un projet hors du périmètre (autre chef de projet, administrateur) : problème RFC 9457.'),
+                    '403' => new Response('Alerte visible mais non modifiable par la personne connectée (le directeur, l\'administrateur) : problème RFC 9457, rien n\'est écrit.'),
+                    '404' => new Response('Alerte inconnue, close ou d\'un projet hors du périmètre (autre chef de projet) : problème RFC 9457.'),
                 ],
             ),
         ),
@@ -83,7 +83,7 @@ use App\Projet\Domain\EtatReport;
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
                     '403' => new Response('Alerte visible mais non modifiable par la personne connectée (le directeur) : problème RFC 9457, rien n\'est écrit.'),
-                    '404' => new Response('Alerte inconnue, close ou d\'un projet hors du périmètre (autre chef de projet, administrateur) : problème RFC 9457.'),
+                    '404' => new Response('Alerte inconnue, close ou d\'un projet hors du périmètre (autre chef de projet) : problème RFC 9457.'),
                     '415' => new Response('Content-Type application/json exigé : problème RFC 9457.'),
                     '422' => new Response('Date absente, illisible, passée, du jour ou à plus de 30 jours : problème RFC 9457 qui désigne le champ `jusquAu`.'),
                 ],
@@ -101,7 +101,7 @@ use App\Projet\Domain\EtatReport;
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
                     '403' => new Response('Alerte visible mais non modifiable par la personne connectée (le directeur) : problème RFC 9457.'),
-                    '404' => new Response('Alerte inconnue, close ou d\'un projet hors du périmètre (autre chef de projet, administrateur) : problème RFC 9457.'),
+                    '404' => new Response('Alerte inconnue, close ou d\'un projet hors du périmètre (autre chef de projet) : problème RFC 9457.'),
                 ],
             ),
         ),

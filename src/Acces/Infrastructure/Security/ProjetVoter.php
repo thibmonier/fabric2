@@ -19,10 +19,13 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  * PROJET_DECLARER_BESOIN (déclarer ou supprimer un besoin de staffing, US-047) : le chef de projet sur ses projets seulement ;
  * PROJET_GERER_RISQUES (déclarer, modifier ou clore un risque majeur, US-060) : le chef de projet sur ses projets seulement, le directeur les lit (PROJET_VOIR) ;
  * ALERTE_TRAITER (accuser ou reporter une alerte, US-054) : le chef de projet sur ses projets seulement, le directeur lit sans traiter ;
- * PROJET_NOTER (fil de notes partagé) : même périmètre que PROJET_VOIR, le directeur écrit donc sur tous les projets ;
- * PROJET_PREPARER_POINT (préparation du point CP / DP par l'IA, US-070) : le directeur ou l'administrateur, sur les projets de leur périmètre (l'administrateur n'en a aucun) ;
+ * PROJET_NOTER (fil de notes partagé) : le chef de projet sur ses projets, le directeur sur tous ; jamais l'administrateur ;
+ * PROJET_PREPARER_POINT (préparation du point CP / DP par l'IA, US-070, appels facturés) : le directeur seul, sur tous les projets ;
+ * PROJETS_PILOTER (accueil des projets, liste des alertes, entrées « de projet » du menu) : le chef de projet et le directeur ;
  * DECISIONS_VOIR (bloc « Décisions à prendre » de l'accueil, écran et API) : le directeur seul.
- * Périmètre : CP sur ses projets, DP sur tous, administrateur aucun. Refus par défaut : sans profil reconnu, tout est refusé.
+ * Périmètre : CP sur ses projets, DP et administrateur sur tous. Décision du PO du 02/01/2027 (US-065) : l'administrateur LIT tous les projets
+ * (PROJET_VOIR, PROJETS_LISTER) et n'écrit jamais ; son accueil et ses règles de masquage des coûts (US-008) ne changent pas.
+ * Refus par défaut : sans profil reconnu, tout est refusé.
  *
  * @extends Voter<string, ProjetAvecResponsable|null>
  */
@@ -41,10 +44,11 @@ final class ProjetVoter extends Voter
     public const string DECISIONS = 'DECISIONS_VOIR';
     public const string SAISIR_POINT_HEBDO = 'PROJET_SAISIR_POINT_HEBDO';
     public const string PREPARER_POINT = 'PROJET_PREPARER_POINT';
+    public const string PILOTER = 'PROJETS_PILOTER';
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return self::LISTER === $attribute || self::DECISIONS === $attribute || (\in_array($attribute, [self::VOIR, self::NOTER, self::SAISIR_RESTE_A_FAIRE, self::DEMANDER_ARBITRAGE, self::REPONDRE_ARBITRAGE, self::SAISIR_POINT_HEBDO, self::DECLARER_BESOIN, self::GERER_RISQUES, self::TRAITER_ALERTE, self::PREPARER_POINT], true) && $subject instanceof ProjetAvecResponsable);
+        return \in_array($attribute, [self::LISTER, self::DECISIONS, self::PILOTER], true) || (\in_array($attribute, [self::VOIR, self::NOTER, self::SAISIR_RESTE_A_FAIRE, self::DEMANDER_ARBITRAGE, self::REPONDRE_ARBITRAGE, self::SAISIR_POINT_HEBDO, self::DECLARER_BESOIN, self::GERER_RISQUES, self::TRAITER_ALERTE, self::PREPARER_POINT], true) && $subject instanceof ProjetAvecResponsable);
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
@@ -55,13 +59,13 @@ final class ProjetVoter extends Voter
         }
         $roleRequis = match ($attribute) {
             self::SAISIR_RESTE_A_FAIRE, self::SAISIR_POINT_HEBDO, self::DEMANDER_ARBITRAGE, self::DECLARER_BESOIN, self::GERER_RISQUES, self::TRAITER_ALERTE => Role::ChefDeProjet,
-            self::REPONDRE_ARBITRAGE, self::DECISIONS => Role::Directeur,
+            self::REPONDRE_ARBITRAGE, self::DECISIONS, self::PREPARER_POINT => Role::Directeur,
             default => null,
         };
         if (null !== $roleRequis && $roleRequis !== $utilisateur->utilisateur->role) {
             return false;
         }
-        if (self::PREPARER_POINT === $attribute && !\in_array($utilisateur->utilisateur->role, [Role::Directeur, Role::Administrateur], true)) {
+        if (Role::Administrateur === $utilisateur->utilisateur->role && \in_array($attribute, [self::NOTER, self::PILOTER], true)) {
             return false;
         }
         $perimetre = $utilisateur->utilisateur->perimetreProjets();

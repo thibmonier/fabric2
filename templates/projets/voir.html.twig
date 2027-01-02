@@ -18,7 +18,7 @@
             <twig:block name="actions">
                 {% if peutRemplirPoint %}
                     <a class="bouton bouton--principal bouton--lien" href="{{ path('projet_point_hebdo', {id: projet.id}) }}" data-action-point-hebdomadaire>Remplir le point hebdomadaire</a>
-                {% else %}
+                {% elseif is_granted('PROJETS_PILOTER') %}
                     <button class="bouton bouton--principal" type="button" aria-disabled="true" aria-describedby="aide-point-hebdomadaire" data-action-point-hebdomadaire>Remplir le point hebdomadaire</button>
                     <span class="sr-only" id="aide-point-hebdomadaire">Indisponible : seul le chef de projet du projet remplit son point hebdomadaire.</span>
                 {% endif %}

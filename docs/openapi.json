@@ -23,7 +23,7 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
                     "403": {
-                        "description": "Profil sans acc\u00e8s aux projets (administrateur) : probl\u00e8me RFC 9457."
+                        "description": "Profil sans accueil de projets (administrateur : son accueil est un \u00e9cran \u00e0 part) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Accueil resource",
@@ -142,7 +142,7 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
                     "403": {
-                        "description": "Profil sans acc\u00e8s aux projets (administrateur) : probl\u00e8me RFC 9457."
+                        "description": "Profil sans acc\u00e8s \u00e0 la liste des alertes (administrateur : il lit les projets, pas le pilotage) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Alerte collection",
@@ -262,10 +262,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Alerte visible mais non modifiable par la personne connect\u00e9e (le directeur) : probl\u00e8me RFC 9457, rien n'est \u00e9crit."
+                        "description": "Alerte visible mais non modifiable par la personne connect\u00e9e (le directeur, l'administrateur) : probl\u00e8me RFC 9457, rien n'est \u00e9crit."
                     },
                     "404": {
-                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet, administrateur) : probl\u00e8me RFC 9457."
+                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Alerte resource created",
@@ -364,7 +364,7 @@
                         "description": "Alerte visible mais non modifiable par la personne connect\u00e9e (le directeur) : probl\u00e8me RFC 9457, rien n'est \u00e9crit."
                     },
                     "404": {
-                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet, administrateur) : probl\u00e8me RFC 9457."
+                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet) : probl\u00e8me RFC 9457."
                     },
                     "415": {
                         "description": "Content-Type application/json exig\u00e9 : probl\u00e8me RFC 9457."
@@ -470,7 +470,7 @@
                         "description": "Alerte visible mais non modifiable par la personne connect\u00e9e (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet, administrateur) : probl\u00e8me RFC 9457."
+                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet) : probl\u00e8me RFC 9457."
                     },
                     "204": {
                         "description": "Alerte resource deleted"
@@ -2777,6 +2777,9 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
+                    "403": {
+                        "description": "Projet visible mais pr\u00e9paration non permise (administrateur : il lit sans \u00e9crire ni d\u00e9clencher d'appel IA) : probl\u00e8me RFC 9457, aucun appel."
+                    },
                     "404": {
                         "description": "Projet inconnu, hors du p\u00e9rim\u00e8tre ou profil sans droit de pr\u00e9paration (chef de projet compris) : m\u00eame r\u00e9ponse, probl\u00e8me RFC 9457."
                     },
@@ -2868,9 +2871,6 @@
                 "responses": {
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
-                    },
-                    "403": {
-                        "description": "Profil sans acc\u00e8s aux projets (administrateur) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Projet collection",
@@ -3338,7 +3338,7 @@
                         "description": "Projet visible mais non g\u00e9rable par la personne connect\u00e9e (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre (autre chef de projet, administrateur) : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre (autre chef de projet) : probl\u00e8me RFC 9457."
                     },
                     "415": {
                         "description": "Content-Type diff\u00e9rent de application/json : probl\u00e8me RFC 9457 ; rien n'est \u00e9crit."

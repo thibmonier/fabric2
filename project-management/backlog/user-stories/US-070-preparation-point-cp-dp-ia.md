@@ -106,7 +106,7 @@ Suite de la synthèse du point hebdomadaire (FR-030). Les notes sont des donnée
 Livré : TASK-547 (ADR-011 complété), 548 (domaine `PreparationPoint`, `ElementPreparation`, `ConsignePreparationPoint`, règle de validation des sources), 549 (`PreparerPointCpDpHandler`), 550 (port `AssistantPreparation`, adaptateurs simulé et réel, garde « aucun appel réel » en test), 551 (API `POST /api/v1/projets/{projetId}/preparation-point`, `docs/openapi.json`). CA-1 à CA-7 couverts côté domaine, application et API.
 
 Décisions d'implémentation (réponses par défaut du PO, 02/01/2027) :
-- Droit `PROJET_PREPARER_POINT` : directeur et administrateur dans leur périmètre ; le chef de projet, même responsable, reçoit 404 (CA-6). L'administrateur n'a aucun périmètre : 404 aussi.
+- Droit `PROJET_PREPARER_POINT` : le directeur seul (décision du PO du 02/01/2027, US-065 : l'administrateur lit les projets sans déclencher d'appel IA facturé, il reçoit 403) ; le chef de projet, même responsable, reçoit 404 (CA-6).
 - Au plus 10 éléments, types `decision`, `action`, `risque`, `arbitrage`, `point` (ce dernier pour une simple note) ; un élément sans source valide est écarté et compté (`ecartes`).
 - Le nom du projet et celui du client sont pseudonymisés (`PROJET`, `CLIENT`) en plus des collaborateurs ; ni auteur, ni responsable, ni date, ni coût ne partent.
 - Sans note ni risque sur 4 semaines : réponse vide, aucun appel, aucun décompte du plafond.

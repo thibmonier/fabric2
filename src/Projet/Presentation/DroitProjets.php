@@ -24,6 +24,19 @@ final readonly class DroitProjets
         }
     }
 
+    /**
+     * Accueil des projets et liste des alertes : outils de pilotage du chef de projet et du directeur. L'administrateur lit les projets
+     * (`exigerListe`, US-065) sans piloter : son accueil est à part et la liste des alertes lui reste fermée (décision au plus sûr).
+     *
+     * @throws AccessDeniedException
+     */
+    public function exigerPiloter(): void
+    {
+        if (!$this->autorisations->isGranted('PROJETS_PILOTER')) {
+            throw new AccessDeniedException();
+        }
+    }
+
     /** Le bloc « Décisions à prendre » : le directeur seul, à l'écran comme dans l'API. */
     public function peutVoirDecisions(): bool
     {
@@ -198,16 +211,23 @@ final readonly class DroitProjets
     }
 
     /**
-     * Préparer le point CP / DP : le directeur et l'administrateur, dans leur périmètre. Pour tout autre cas, dont le chef de projet
-     * responsable, le projet « n'existe pas » (404) : la préparation est un outil du directeur, sa route ne se devine pas.
+     * Préparer le point CP / DP : le directeur seul (appels IA facturés). L'administrateur, qui voit le projet, reçoit 403 ; pour tout autre
+     * cas, dont le chef de projet responsable, le projet « n'existe pas » (404) : la préparation est un outil du directeur, sa route ne se devine pas.
      *
+     * @throws AccessDeniedException
      * @throws NotFoundHttpException
      */
     public function exigerPreparerPoint(ProjetAvecResponsable $projet): void
     {
-        if (!$this->peutPreparerPoint($projet)) {
-            throw new NotFoundHttpException('Ressource introuvable.');
+        if ($this->peutPreparerPoint($projet)) {
+            return;
         }
+        // Voit le projet sans pouvoir y saisir le point : seul l'administrateur (le directeur prépare, le chef responsable saisit).
+        if ($this->autorisations->isGranted('PROJET_VOIR', $projet) && !$this->autorisations->isGranted('PROJET_SAISIR_POINT_HEBDO', $projet)) {
+            throw new AccessDeniedException();
+        }
+
+        throw new NotFoundHttpException('Ressource introuvable.');
     }
 
     /** Sans lever d'exception : l'écran n'affiche le bouton « Préparer le point » qu'à qui peut le demander. */
