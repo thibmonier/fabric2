@@ -1,0 +1,78 @@
+{# Story: US-067 — maquettes imports-float-csv* : dépôt de l'export « people » de Float, lecture du fichier, refus, rejeu. Variables : exportFloat, dernierExportFloat, erreurCsv, jetonFloatCsv. #}
+<twig:Carte titre="Float (export CSV)" sousTitre="Dépôt de l’export « people » : l’application ne se connecte plus à Float" idTitre="titre-float-csv" data-float-csv>
+    <p class="source__etat"><span class="puce-neutre"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>Lecture seule</span></p>
+
+    {% if erreurCsv %}
+        <twig:Bandeau etat="erreur" role="alert" id="erreur-float-csv" data-refus-float-csv><strong>Fichier refusé : aucune donnée importée.</strong> {{ erreurCsv }}{% if dernierExportFloat %} Corrigez l’export dans Float, puis déposez-le à nouveau. Les données déjà importées ({{ (dernierExportFloat.donneesAu ?? dernierExportFloat.recuLe)|date('d/m/Y à H:i', 'Europe/Paris') }}) restent inchangées.{% else %} Corrigez l’export dans Float, puis déposez-le à nouveau.{% endif %}</twig:Bandeau>
+    {% endif %}
+
+    <form method="post" action="{{ path('imports_float_csv') }}" enctype="multipart/form-data" class="formulaire formulaire--ligne" data-turbo-frame="_top">
+        <input type="hidden" name="_csrf_token" value="{{ jetonFloatCsv }}">
+        <div class="champ champ--large" data-controller="fichier">
+            <span class="champ__etiquette" id="etiquette-float-csv">Export « people » de Float (CSV)</span>
+            <label class="fichier" for="champ-float-csv">
+                <twig:IconeTeleverser />
+                <span class="fichier__nom" data-fichier-target="nom">Aucun fichier choisi</span>
+                <span class="fichier__parcourir">Parcourir</span>
+                <input id="champ-float-csv" class="sr-only" type="file" name="fichier" accept=".csv,text/csv" required data-fichier-target="entree" data-action="change->fichier#choisir" aria-labelledby="etiquette-float-csv" aria-describedby="aide-float-csv{% if erreurCsv %} erreur-float-csv{% endif %}">
+            </label>
+        </div>
+        <button class="bouton bouton--principal bouton--icone" type="submit"><twig:IconeTeleverser :taille="16" />Déposer l’export</button>
+    </form>
+    <ul class="aide-liste" id="aide-float-csv">
+        <li>Export « people » de Float, au format CSV, 12 semaines au plus ; taille maximale 10 Mo.</li>
+        <li>8 heures comptent pour 1 jour ; les semaines commencent le lundi ; toute affectation est importée comme ferme.</li>
+        <li>La colonne « Task » est ignorée ; « SCHEDULED » est comparée aux lignes lues et « CAPACITY » n’est pas importée.</li>
+        <li>Un même dépôt lance deux imports, affectations puis absences. Le fichier est supprimé du serveur après l’import ; les notes d’absence ne sont pas lues.</li>
+    </ul>
+
+    {% if dernierExportFloat %}
+        <p class="source__note" data-dernier-export-float>Dernier export importé : {{ (dernierExportFloat.donneesAu ?? dernierExportFloat.recuLe)|date('d/m/Y à H:i', 'Europe/Paris') }}{% if dernierExportFloat.nomFichier %} · {{ dernierExportFloat.nomFichier }}{% endif %}.</p>
+    {% else %}
+        <p class="source__note" data-dernier-export-float>Aucun export de Float importé pour le moment.</p>
+    {% endif %}
+
+    {% if exportFloat %}
+        {% set resume = exportFloat.resume %}
+        {# Tant que les imports tournent, le cadre se recharge seul (contrôleur suivi-import, comme la carte Float de l'API). #}
+        <turbo-frame id="float-csv-resume"{% if not exportFloat.termine %} data-controller="suivi-import" data-suivi-import-url-value="{{ path('imports') }}"{% endif %}>
+            <span data-suivi-termine="{{ exportFloat.termine ? 'oui' : 'non' }}" hidden></span>
+            <div class="source__entete">
+                <div>
+                    <h3 class="source__titre">Lecture du fichier</h3>
+                    <p class="source__note">{% if exportFloat.estUnRejeu %}Ce fichier était déjà connu.{% else %}Les affectations et les absences sont importées en arrière-plan.{% endif %}</p>
+                </div>
+                <twig:Badge etat="sous_controle" libelle="Fichier lisible" />
+            </div>
+
+            {% if exportFloat.estUnRejeu %}
+                <twig:Bandeau titre="Rejeu sans changement" data-rejeu>Ce fichier est identique à l’import du {{ exportFloat.affectations.recuLe|date('d/m à H:i', 'Europe/Paris') }} : {{ exportFloat.affectations.lignes }} affectations déjà connues. Rien n’est modifié.</twig:Bandeau>
+            {% endif %}
+
+            <dl class="source__details">
+                <div data-ligne="organisation"><dt>Organisation</dt><dd>{{ resume.organisation }}</dd></div>
+                <div data-ligne="date-export"><dt>Date de l’export</dt><dd>{{ resume.exporteLe|date('d/m/Y à H:i', 'Europe/Paris') }}<br><span class="source__note">lue dans le fichier · devient la date de fraîcheur de Float</span></dd></div>
+                <div data-ligne="periode"><dt>Période</dt><dd>{{ resume.semaines }} semaine{{ resume.semaines > 1 ? 's' }} · du lundi {{ resume.premiereSemaine|date('d/m/Y') }} au dimanche {{ resume.derniereSemaine|date_modify('+6 days')|date('d/m/Y') }}</dd></div>
+                <div data-ligne="personnes"><dt>Personnes</dt><dd>{{ resume.personnes }}</dd></div>
+                <div data-ligne="affectations"><dt>Affectations</dt><dd>{{ resume.affectations }} lignes</dd></div>
+                <div data-ligne="absences"><dt>Absences</dt><dd>{{ resume.absences }} lignes · sans motif</dd></div>
+                <div data-ligne="statut"><dt>Import</dt><dd data-statut-float-csv>{{ exportFloat.libelleStatut }}
+                    {%- if exportFloat.termine and not exportFloat.estUnRejeu %} · <a href="{{ path('imports_suivi', {id: exportFloat.affectations.id}) }}" data-turbo-frame="_top">Suivre les affectations</a> · <a href="{{ path('imports_suivi', {id: exportFloat.absences.id}) }}" data-turbo-frame="_top">Suivre les absences</a>{% endif %}</dd></div>
+                {% if exportFloat.termine %}
+                    <div data-ligne="anomalies"><dt>Anomalies</dt><dd>
+                        {% if exportFloat.nombreAnomalies == 0 %}
+                            <twig:Badge etat="sous_controle" libelle="Aucune anomalie" />
+                        {% else %}
+                            <twig:Badge etat="a_surveiller" :libelle="exportFloat.nombreAnomalies ~ ' anomalie' ~ (exportFloat.nombreAnomalies > 1 ? 's' : '')" />
+                            {% if exportFloat.aRattacher > 0 %}<br>{{ exportFloat.aRattacher }} à rattacher · <a href="{{ path('correspondances') }}" data-turbo-frame="_top">visibles dans Correspondances</a>{% endif %}
+                        {% endif %}
+                    </dd></div>
+                {% endif %}
+            </dl>
+
+            {% for controle in exportFloat.controlesDeCharge %}
+                <twig:Bandeau etat="attention" titre="Contrôle de la charge :" data-controle-charge>{{ controle }}</twig:Bandeau>
+            {% endfor %}
+        </turbo-frame>
+    {% endif %}
+</twig:Carte>

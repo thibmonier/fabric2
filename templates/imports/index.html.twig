@@ -1,4 +1,4 @@
-{# Story: US-002, US-016, US-024, US-036 — maquette imports : dépôt en ligne et tableau de suivi (statut icône + texte). #}
+{# Story: US-002, US-016, US-024, US-036, US-067 — maquette imports : dépôt en ligne et tableau de suivi (statut icône + texte). #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Imports · Pilotage de La Fabrique{% endblock %}
@@ -6,6 +6,9 @@
 {% block contenu %}
     <div class="page">
         <twig:TitrePage titre="Imports" sousTitre="Déposez un fichier CSV ou lancez l’import de Float, puis suivez son traitement" />
+
+        {# Export « people » de Float (US-067, maquettes imports-float-csv*) : dépôt, lecture, refus et rejeu. #}
+        {% include 'imports/_carte_float_csv.html.twig' %}
 
         {# Source Float (US-024, maquettes imports-float*) : lecture seule ; le dernier import appliqué reste celui des chiffres tant qu'un import échoue. #}
         {% set dernier = float.dernier %}
