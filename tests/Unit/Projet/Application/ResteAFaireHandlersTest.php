@@ -17,6 +17,7 @@ use App\Shared\Domain\PerimetreProjets;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Projet\ProjetsModifiesEnMemoire;
 use App\Tests\Support\Projet\ResteAFaireEnMemoire;
+use App\Tests\Support\Statistiques\RessourcesEnMemoire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -29,9 +30,11 @@ final class ResteAFaireHandlersTest extends TestCase
     private ResteAFaireEnMemoire $base;
     private HorlogeFixe $horloge;
     private ProjetsModifiesEnMemoire $modifies;
+    private RessourcesEnMemoire $ressources;
 
     protected function setUp(): void
     {
+        $this->ressources = (new RessourcesEnMemoire())->personne('Julie', 'qa', '2026-12-28')->personne('Marc', 'ux', '2026-12-28');
         $this->base = (new ResteAFaireEnMemoire())->avecLot(self::LOT, self::PROJET);
         $this->horloge = new HorlogeFixe();
         $this->modifies = new ProjetsModifiesEnMemoire();
@@ -132,7 +135,7 @@ final class ResteAFaireHandlersTest extends TestCase
     {
         $this->expectException(LotInconnu::class);
 
-        (new SaisirResteAFaireHandler($this->base, $this->base, $this->horloge, $this->modifies))(new SaisirResteAFaire('0194f1c2-0002-7000-8000-0000000000ff', '1', null, 'camille-cp'));
+        (new SaisirResteAFaireHandler($this->base, $this->base, $this->horloge, $this->modifies, $this->ressources))(new SaisirResteAFaire('0194f1c2-0002-7000-8000-0000000000ff', '1', null, 'camille-cp'));
     }
 
     public function testLeProjetDuLotEstLeProjetLu(): void
@@ -174,8 +177,46 @@ final class ResteAFaireHandlersTest extends TestCase
         (new ProjetDuLotHandler($this->base, $lecture))('0194f1c2-0002-7000-8000-0000000000ff');
     }
 
-    private function saisir(string $jours, string $auteur = 'camille-cp', ?string $commentaire = null): \App\Projet\Domain\ResteAFaire
+    // US-063 CA-1 : une saisie par profil du référentiel s'historise avec son profil.
+    public function testUneSaisieParProfilEstHistoriseeAvecSonProfil(): void
     {
-        return (new SaisirResteAFaireHandler($this->base, $this->base, $this->horloge, $this->modifies))(new SaisirResteAFaire(self::LOT, $jours, $commentaire, $auteur));
+        $qa = $this->saisir('24', commentaire: 'Recette', profil: 'qa');
+        $ux = $this->saisir('16', profil: ' ux ');
+
+        self::assertSame(['qa', 'ux'], [$qa->profilCode, $ux->profilCode]);
+        self::assertSame(['16.00', '24.00'], array_map(static fn($s): string => $s->jours, $this->base->historique(self::LOT)));
+    }
+
+    public function testUnProfilVideEquivautASansProfil(): void
+    {
+        self::assertNull($this->saisir('5', profil: '  ')->profilCode);
+    }
+
+    // US-063 CA-7 : profil hors référentiel refusé sur le champ « profil », rien n'est écrit.
+    public function testUnProfilHorsReferentielEstRefuseSurLeChampProfil(): void
+    {
+        try {
+            $this->saisir('5', profil: 'astronaute');
+            self::fail('Un profil inconnu doit être refusé.');
+        } catch (ResteAFaireInvalide $erreur) {
+            self::assertSame('profil', $erreur->champ);
+        }
+
+        self::assertSame([], $this->base->saisies);
+    }
+
+    public function testDesJoursNegatifsAvecUnProfilValideSontRefusesSurLeChampJours(): void
+    {
+        try {
+            $this->saisir('-2', profil: 'qa');
+            self::fail('Des jours négatifs doivent être refusés.');
+        } catch (ResteAFaireInvalide $erreur) {
+            self::assertSame('jours', $erreur->champ);
+        }
+    }
+
+    private function saisir(string $jours, string $auteur = 'camille-cp', ?string $commentaire = null, ?string $profil = null): \App\Projet\Domain\ResteAFaire
+    {
+        return (new SaisirResteAFaireHandler($this->base, $this->base, $this->horloge, $this->modifies, $this->ressources))(new SaisirResteAFaire(self::LOT, $jours, $commentaire, $auteur, $profil));
     }
 }

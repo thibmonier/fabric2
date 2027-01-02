@@ -129,6 +129,28 @@ final class JeuFictifFixturesTest extends KernelTestCase
         }
     }
 
+    // US-063 : le projet PRJ-001 de Camille a un reste à faire par profil (dont des profils non couverts), les autres un reste « non ventilé » ; le total ne change pas.
+    public function testLeJeuFictifVentileLeResteAFaireDeUnProjetParProfil(): void
+    {
+        $this->charger();
+        $connexion = self::getContainer()->get(Connection::class);
+        $confronter = self::getContainer()->get(ConfronterStaffingHandler::class);
+        $projet = $connexion->fetchOne("SELECT id FROM projet WHERE code = 'PRJ-001'");
+        $autre = $connexion->fetchOne("SELECT id FROM projet WHERE code = 'PRJ-002'");
+
+        $parProfil = $confronter(\is_string($projet) ? $projet : '')->parProfil;
+        $global = $confronter(\is_string($projet) ? $projet : '');
+
+        self::assertGreaterThanOrEqual(3, \count($parProfil->lignesAvecResteAFaire()));
+        self::assertSame(0, $parProfil->nonVentile);
+        self::assertSame($global->ecart?->resteAFaireTexte(), $parProfil->total?->ecart?->resteAFaireTexte(), 'La ventilation ne change pas le reste à faire du projet.');
+        $etats = array_map(static fn($l): bool => $l->fin?->estCouverte() ?? true, $parProfil->lignesAvecResteAFaire());
+        self::assertContains(false, $etats, 'Au moins un profil est non couvert.');
+        $nonVentile = $confronter(\is_string($autre) ? $autre : '')->parProfil;
+        self::assertGreaterThan(0, $nonVentile->nonVentile);
+        self::assertSame([], $nonVentile->lignesAvecResteAFaire());
+    }
+
     // US-062 : le détail des temps de PRJ-001 a huit semaines de temps de plusieurs personnes et profils, et une semaine d'affectation ferme sans temps.
     public function testLeJeuFictifDonneDesTempsSurHuitSemainesEtUneSemaineNonSaisie(): void
     {

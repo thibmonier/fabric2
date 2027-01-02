@@ -99,3 +99,20 @@ THEN la saisie est refusée avec un message sur le champ, par l'écran comme par
 ## Notes techniques
 
 Retro du sprint 8, cause racine : la porte vérifie les écrans livrés, pas la couverture de tous les écrans de la maquette. La fiche porte donc dès le premier jour le tableau « maquette → livré / écart admis » (action 2). Réutilise `ConfronterStaffingHandler` (26 semaines), `ResteAFaire` et `SaisieResteAFaire`. Conflit probable avec la lane des onglets sur `templates/projets/staffing.html.twig` : le BE et la saisie partent d'abord, la carte attend les onglets.
+
+## Réalisation sans écran (lane B, sprint 9)
+
+Livré (back-end, sans écran) :
+
+| Tâche | Livré |
+|-------|-------|
+| TASK-522 | `docs/adr/ADR-014-reste-a-faire-par-profil.md` (statut accepté, règles validées par le PO le 02/01/2027) |
+| TASK-524 | migration `Version20270110020000` : index `(lot_id, profil_code, saisi_le DESC)`, aucune colonne ; `EXPLAIN` à 100 000 lignes non joint |
+| TASK-525 | `ResteAFaireParProfil`, `ConfrontationParProfil`, `LigneConfrontation`, `SemaineAffectee::depuis` (domaine, tests unitaires aux bornes) |
+| TASK-526 | `ResteAFaireRepository::dernieresDuProjet` (une requête `DISTINCT ON`) ; les affectations par profil viennent de `StaffingLecture::affectations` existante (profil déjà lu sur `collaborateur.profil_code`), donc deux lectures au total, `StaffingLecture` n'a pas été étendue |
+| TASK-527 | `SaisirResteAFaire::profil` (422 sur le champ `profil` hors référentiel, 422 sur `jours` négatifs), `ConfrontationStaffing::parProfil`, `GET …/staffing` → `confrontationParProfil`, `POST …/restes-a-faire` accepte `profil` ; `docs/openapi.json` régénéré |
+| TASK-529 | jeu fictif : PRJ-001 (Camille) ventilé en dev, chef de projet, architecte, testeur (total inchangé, architecte et testeur non couverts) ; les onze autres projets restent « non ventilés » |
+
+Règles retenues : la saisie par profil remplace la saisie sans profil du lot partout (indicateurs, faits quotidiens, confrontation) ; « Non ventilé » à 0 j n'est pas affiché ; le total du projet exclut les profils sans reste à faire ; sans profil saisi, le total confronte toutes les affectations.
+
+En attente (écrans, après la maquette TASK-523 et les onglets de la lane A) : TASK-523 (maquette), TASK-528 (saisie par lot et profil, Live Component `SaisieResteAFaire` à étendre : il enregistre aujourd'hui sans profil), TASK-530 (carte de confrontation par profil, graphique, tableau, encadré « Comment lire »), TASK-531 (Behat d'écran), TASK-532 (revue et comparaison maquette). Tableau « maquette → livré / écart admis » à remplir avec ces écrans.

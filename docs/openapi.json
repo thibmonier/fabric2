@@ -3012,7 +3012,7 @@
                         "description": "Lot inconnu : probl\u00e8me RFC 9457."
                     },
                     "422": {
-                        "description": "Valeur n\u00e9gative ou non num\u00e9rique, commentaire trop long ou corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe le champ, rien n'est \u00e9crit.",
+                        "description": "Valeur n\u00e9gative ou non num\u00e9rique, profil hors r\u00e9f\u00e9rentiel, commentaire trop long ou corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe le champ, rien n'est \u00e9crit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3094,6 +3094,11 @@
                                     "commentaire": {
                                         "type": "string",
                                         "maxLength": 500
+                                    },
+                                    "profil": {
+                                        "type": "string",
+                                        "example": "qa",
+                                        "description": "Code d'un profil du r\u00e9f\u00e9rentiel (ADR-014) : le reste \u00e0 faire est saisi par lot et profil, la derni\u00e8re saisie de chaque couple fait foi. Sans profil, la saisie reste \u00ab non ventil\u00e9e \u00bb et n'est plus compt\u00e9e d\u00e8s que le lot a une saisie par profil."
                                     }
                                 }
                             }
@@ -6508,6 +6513,12 @@
                     "saisiLe": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "profil": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -6540,6 +6551,12 @@
                             "saisiLe": {
                                 "type": "string",
                                 "format": "date-time"
+                            },
+                            "profil": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             }
                         }
                     }
@@ -6872,7 +6889,7 @@
             },
             "StaffingProjet": {
                 "type": "object",
-                "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e.",
+                "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`confrontationParProfil` (ADR-014, US-063) porte la m\u00eame confrontation profil par profil que l'\u00e9cran : `profils[]` (reste \u00e0 faire, ferme, provisoire, \u00e9carts, date de fin), `nonVentile` et `total` ;\nun profil sans reste \u00e0 faire saisi a `resteAFaire` nul et aucun \u00e9cart, et n'entre pas dans le total.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e.",
                 "properties": {
                     "id": {
                         "type": "string"
@@ -6907,6 +6924,13 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "confrontationParProfil": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
                     }
                 }
             },
@@ -6951,11 +6975,18 @@
                                     "string",
                                     "null"
                                 ]
+                            },
+                            "confrontationParProfil": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
                             }
                         }
                     }
                 ],
-                "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e."
+                "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`confrontationParProfil` (ADR-014, US-063) porte la m\u00eame confrontation profil par profil que l'\u00e9cran : `profils[]` (reste \u00e0 faire, ferme, provisoire, \u00e9carts, date de fin), `nonVentile` et `total` ;\nun profil sans reste \u00e0 faire saisi a `resteAFaire` nul et aucun \u00e9cart, et n'entre pas dans le total.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e."
             },
             "SuiviSemaineApi": {
                 "type": "object",
@@ -7209,7 +7240,7 @@
         },
         {
             "name": "StaffingProjet",
-            "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e."
+            "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`confrontationParProfil` (ADR-014, US-063) porte la m\u00eame confrontation profil par profil que l'\u00e9cran : `profils[]` (reste \u00e0 faire, ferme, provisoire, \u00e9carts, date de fin), `nonVentile` et `total` ;\nun profil sans reste \u00e0 faire saisi a `resteAFaire` nul et aucun \u00e9cart, et n'entre pas dans le total.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e."
         },
         {
             "name": "SyntheseProposee",

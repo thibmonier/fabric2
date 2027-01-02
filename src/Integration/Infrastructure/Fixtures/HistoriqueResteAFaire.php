@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-022
+// Story: US-022, US-063
 
 namespace App\Integration\Infrastructure\Fixtures;
 
@@ -18,6 +18,10 @@ use Symfony\Component\Uid\Uuid;
 final readonly class HistoriqueResteAFaire
 {
     private const int SEMAINES = 10;
+    /** US-063 : le projet de Camille dont le dernier reste à faire est ventilé par profil ; les onze autres gardent un reste « non ventilé ». */
+    private const string PROJET_PAR_PROFIL = 'PRJ-001';
+    /** @var array<string, int> profil => part du reste à faire en % (le dernier profil reçoit le solde) ; dev est affecté, architecte et testeur ne le sont pas */
+    private const array PARTS = ['dev' => 55, 'chef-de-projet' => 15, 'architecte' => 20, 'testeur' => 10];
     /** @var array<string, array{int, int, int}> code projet => dérive du début, dérive finale (centièmes de %), dernière semaine saisie */
     private const array PLAN = [
         'PRJ-001' => [-300, -170, 9], 'PRJ-002' => [100, 640, 9], 'PRJ-003' => [-200, 1110, 9],
@@ -35,7 +39,38 @@ final readonly class HistoriqueResteAFaire
             $projet = $this->connexion->fetchNumeric('SELECT id, chef_projet_code FROM projet WHERE code = :code', ['code' => $code]);
             if (false !== $projet && \is_string($projet[0]) && \is_string($projet[1])) {
                 $this->projet($projet[0], $projet[1], $lundi, $plan);
+                self::PROJET_PAR_PROFIL === $code && $this->ventiler($projet[0], $projet[1]);
             }
+        }
+    }
+
+    /**
+     * Ventile le dernier reste à faire du lot Réalisation par profil, une minute plus tard : la somme est inchangée (la saisie par profil remplace la saisie sans profil, ADR-014),
+     * donc les totaux du projet, de l'accueil et des indicateurs ne bougent pas.
+     */
+    private function ventiler(string $projet, string $saisiPar): void
+    {
+        $derniere = $this->connexion->fetchAssociative(
+            "SELECT r.lot_id, r.jours::text AS jours, r.saisi_le FROM reste_a_faire r JOIN lot l ON l.id = r.lot_id WHERE l.projet_id = :p AND l.libelle = 'Réalisation' ORDER BY r.saisi_le DESC, r.id DESC LIMIT 1",
+            ['p' => $projet],
+        );
+        if (false === $derniere || !\is_string($derniere['jours']) || !\is_string($derniere['saisi_le'])) {
+            return;
+        }
+        $total = (int) round((float) $derniere['jours'] * 100);
+        $reste = $total;
+        foreach (self::PARTS as $profil => $part) {
+            $jours = array_key_last(self::PARTS) === $profil ? $reste : intdiv($total * $part, 100);
+            $reste -= $jours;
+            $this->connexion->insert('reste_a_faire', [
+                'id' => Uuid::v7()->toRfc4122(),
+                'lot_id' => $derniere['lot_id'],
+                'profil_code' => $profil,
+                'jours' => number_format($jours / 100, 2, '.', ''),
+                'commentaire' => 'Reste à faire de démonstration par profil',
+                'saisi_par' => $saisiPar,
+                'saisi_le' => (new \DateTimeImmutable($derniere['saisi_le']))->modify('+1 minute')->format('Y-m-d H:i:sP'),
+            ]);
         }
     }
 

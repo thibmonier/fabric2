@@ -37,7 +37,7 @@ final readonly class SaisirResteAFaireProcessor implements ProcessorInterface
             $this->droit->exigerSaisirResteAFaire(($this->projetDuLot)($lotId));
             $corps = $this->corps($context['request'] ?? null);
 
-            return ResteAFaireApi::depuis(($this->saisir)(new SaisirResteAFaire($lotId, $corps['jours'], $corps['commentaire'], $this->auteur->code())));
+            return ResteAFaireApi::depuis(($this->saisir)(new SaisirResteAFaire($lotId, $corps['jours'], $corps['commentaire'], $this->auteur->code(), $corps['profil'])));
         } catch (LotInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         } catch (ResteAFaireInvalide $erreur) {
@@ -45,7 +45,7 @@ final readonly class SaisirResteAFaireProcessor implements ProcessorInterface
         }
     }
 
-    /** @return array{jours: string, commentaire: ?string} */
+    /** @return array{jours: string, commentaire: ?string, profil: ?string} */
     private function corps(mixed $requete): array
     {
         if (!$requete instanceof Request) {
@@ -65,6 +65,11 @@ final readonly class SaisirResteAFaireProcessor implements ProcessorInterface
             throw new UnprocessableEntityHttpException('Champ « commentaire » : texte attendu.');
         }
 
-        return ['jours' => (string) $jours, 'commentaire' => $commentaire];
+        $profil = $donnees['profil'] ?? null;
+        if (null !== $profil && !\is_string($profil)) {
+            throw new UnprocessableEntityHttpException('Champ « profil » : code de profil attendu.');
+        }
+
+        return ['jours' => (string) $jours, 'commentaire' => $commentaire, 'profil' => $profil];
     }
 }

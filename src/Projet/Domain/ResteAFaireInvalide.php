@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace App\Projet\Domain;
 
-/** Saisie refusée : `champ` désigne le champ fautif (« jours », « commentaire ») pour que l'écran et l'API l'affichent dessus. */
+/** Saisie refusée : `champ` désigne le champ fautif (« jours », « commentaire », « profil ») pour que l'écran et l'API l'affichent dessus. */
 final class ResteAFaireInvalide extends \DomainException
 {
     private function __construct(public readonly string $champ, string $message, ?\Throwable $precedent = null)
@@ -17,6 +17,11 @@ final class ResteAFaireInvalide extends \DomainException
     public static function jours(string $message, \Throwable $precedent): self
     {
         return new self('jours', $message, $precedent);
+    }
+
+    public static function profilInconnu(): self
+    {
+        return new self('profil', 'Choisissez un profil dans la liste.');
     }
 
     public static function commentaireTropLong(int $max): self
