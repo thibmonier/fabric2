@@ -24,6 +24,7 @@ Fonctionnalité: Barre latérale conforme aux maquettes
     Quand je choisis le profil "Administrateur démo" sur la page de connexion
     Et j'ouvre l'écran "/accueil"
     Alors la section d'administration de la barre latérale propose "Imports, Correspondances"
+    Et la barre latérale propose les entrées "Accueil, Projets"
     Quand je me déconnecte
     Et je choisis le profil "Camille" sur la page de connexion
     Et j'ouvre l'écran "/accueil"

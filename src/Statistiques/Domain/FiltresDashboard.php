@@ -29,7 +29,7 @@ final class FiltresDashboard
     {
         $valeur = self::ou($valeur);
         if (null !== $valeur && !isset(self::TYPES[$valeur])) {
-            throw new \InvalidArgumentException('Type de projet inconnu : forfait ou regie attendu.');
+            throw new FiltreInconnu('Type de projet inconnu : forfait ou regie attendu.', 'Type de projet inconnu : ' . implode(' ou ', self::TYPES) . ' attendu.');
         }
 
         return $valeur;

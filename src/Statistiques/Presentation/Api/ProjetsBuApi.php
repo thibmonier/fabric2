@@ -14,6 +14,7 @@ use ApiPlatform\OpenApi\Model\Parameter;
 use ApiPlatform\OpenApi\Model\Response;
 use App\Statistiques\Application\ConsulterDashboardProjets\DashboardProjets;
 use App\Statistiques\Application\ConsulterDashboardProjets\LigneProjets;
+use App\Statistiques\Domain\HorsNuage;
 use App\Statistiques\Domain\PointMargeDerive;
 use App\Statistiques\Domain\Quantite;
 
@@ -52,6 +53,7 @@ final readonly class ProjetsBuApi
      * @param array{orange: string, rouge: string}                                                              $seuilsDerive
      * @param list<array<string, ?string>>                                                                      $projets
      * @param list<array{id: string, nom: string, derive: string, marge: string}>                                $nuage
+     * @param list<array{id: string, nom: string, raison: string}>                                               $horsNuage
      */
     public function __construct(
         #[ApiProperty(identifier: true)]
@@ -68,6 +70,7 @@ final readonly class ProjetsBuApi
         public array $seuilsDerive,
         public array $projets,
         public array $nuage,
+        public array $horsNuage,
     ) {}
 
     public static function depuis(DashboardProjets $d): self
@@ -88,6 +91,7 @@ final readonly class ProjetsBuApi
             ['orange' => $d->seuils->orange->enTexte(), 'rouge' => $d->seuils->rouge->enTexte()],
             array_map(self::projet(...), $d->lignes),
             array_map(static fn(PointMargeDerive $p): array => ['id' => $p->id, 'nom' => $p->nom, 'derive' => $p->derive, 'marge' => $p->marge->enTexte()], $d->nuage),
+            array_map(static fn(HorsNuage $h): array => ['id' => $h->id, 'nom' => $h->nom, 'raison' => $h->raison], $d->horsNuage),
         );
     }
 

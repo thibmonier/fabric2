@@ -1,0 +1,26 @@
+{# Story: US-069 — tableau d'une famille d'écart (cartes à 375 px) ; variables : famille {titre, lignes}, ecarts. #}
+<twig:Tableau :legende="famille.titre" class="table-donnees--cartes">
+    {% import 'imports/_ecarts_formats.html.twig' as m %}
+    <thead>
+        <tr>
+            <th scope="col">Personne</th>
+            <th scope="col">Projet</th>
+            <th scope="col">Semaine</th>
+            <th scope="col" class="table-donnees__entete--droite">Float · planifié</th>
+            <th scope="col" class="table-donnees__entete--droite">Everwin · temps passé</th>
+            <th scope="col">Écart</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for l in famille.lignes %}
+            <tr data-ecart data-ecart-projet="{{ l.projetId }}">
+                <th scope="row">{{ l.personne }}</th>
+                <td data-label="Projet">{{ l.projet }}</td>
+                <td data-label="Semaine">{{ m.semaine(l.semaine) }}</td>
+                <td class="nombre" data-label="Float, planifié"><strong>{{ m.jours(l.planifie) }}</strong><br><span class="sous-ligne">{{ m.date_source(ecarts.floatLe) }}</span></td>
+                <td class="nombre" data-label="Everwin, temps"><strong>{{ m.jours(l.saisi) }}</strong><br><span class="sous-ligne">{{ m.date_source(ecarts.everwinLe) }}</span></td>
+                <td data-label="Écart"><twig:Badge etat="a_surveiller" :libelle="'Écart ' ~ (l.ecart / 100)|jours ~ ' j'" /></td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</twig:Tableau>

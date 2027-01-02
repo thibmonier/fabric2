@@ -4,6 +4,71 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+## [Sprint 9] - 2027-01-02
+
+### Added
+
+- TASK-480 : les migrations en retard sont appliquées au démarrage du service web de développement (`MIGRATIONS_AUTO=0` pour désactiver, jamais sur demo ni en production).
+- TASK-481 : tableau « Comparaison à la maquette » (écrans non livrés compris) dans la fiche de chaque story d'écran ; `Tools/fusionner-lane.sh` refuse une lane d'écran dont la fiche n'a pas le tableau complet.
+- TASK-482 : `Tools/releve-arret-web.sh` relève chaque arrêt du conteneur web de développement (code de sortie, OOM) dans `var/arrets-web.log` ; essai de `ZEND_DONT_UNLOAD_MODULES=1` via `compose.diagnostic-139.yaml`.
+- US-059 : le tableau « Projets critiques » de l'accueil du directeur (marge vendue, à terminaison et marge perdue par projet, total) et la tuile « Dont projets critiques » de Finance, avec la même règle de marge perdue restreinte aux projets de santé critique.
+- US-067 : une purge horaire supprime le fichier CSV brut conservé pour le rejeu 7 jours après son dépôt (il contient le champ Notes et les motifs d'absence de Float) ; au-delà, le rejeu demande un nouveau dépôt avec un message qui le dit.
+- US-059 : `GET /api/v1/bu/finance` expose `projetsSousMarge`, la liste des projets sous leur marge vendue triée par montant perdu décroissant (absente quand les coûts sont masqués).
+- US-059 : l'écran Finance liste les projets sous leur marge vendue, triés par montant perdu (tuiles « Marge perdue » et « Projets sous leur marge vendue », états « aucun projet » et « liste masquée »).
+- US-063 : la saisie du reste à faire se fait par lot et par profil (un formulaire par lot, une ligne par profil du référentiel, un seul enregistrement tout ou rien, résumé d'erreurs) ; la saisie sans profil s'affiche « Non ventilé » et est remplacée par la saisie par profil, jamais répartie.
+- US-063 : l'onglet Staffing porte la confrontation par profil : trois tuiles, encadré « Comment lire la date de fin », graphique par profil (ferme, provisoire, non couvert, repère du reste à faire) et tableau « Confrontation par profil » (non couvert, couvert, reste à faire non saisi, non ventilé).
+- US-067 : import de l'export CSV « people » de Float (source `float-people`), sans jeton : affectations fermes en jours, absences sans motif, contrôle du total planifié, rejeu sans doublon, fraîcheur lue dans le fichier (ADR-015).
+- US-067 : carte « Float (export CSV) » sur l'écran Imports : un seul dépôt lance les deux imports (affectations puis absences), résumé lu dans le fichier (organisation, date d'export, semaines, personnes, affectations, absences, anomalies), refus avec la première ligne fautive nommée, rejeu sans changement.
+- US-068 : règle « source disponible » (FR-055) : une source est indisponible quand son dernier import a échoué ou qu'aucun import n'a été appliqué depuis 48 heures ouvrées (seuil `source_indisponible` de la table `seuil`, heure de Paris, week-ends exclus). Les écrans gardent la dernière valeur connue, jamais recalculée.
+- US-068 : bandeau commun de la coque « Valeurs au 14/01 à 06:00 : la source Float est indisponible » (un seul, ou un par cas : source indisponible, source sans donnée avec renvoi vers Imports), mention « Source indisponible » dans la fraîcheur de chaque source.
+- US-068 : `GET /api/v1/sources/fraicheur` expose `disponible`, `derniereValeurConnue` et `raison` (`import_en_echec`, `aucun_import_recent`, `aucune_donnee`).
+- US-069 : écran « Écarts entre sources » (`/imports/ecarts`) et `GET /api/v1/integration/ecarts` : le planifié ferme de Float sans temps saisi et le temps saisi sans affectation, sur les 8 dernières semaines, au-delà d'une tolérance de 0,5 j (table `seuil`). Directeur et administrateur ; 404 pour le chef de projet.
+- US-070 : préparation du point CP / DP par l'IA, côté serveur : `POST /api/v1/projets/{projetId}/preparation-point` rend au plus dix éléments, chacun rattaché à une note ou à un risque du projet (les autres sont écartés et comptés), marqués « Proposition de l'IA, non validée ». Réservée au directeur ; adaptateur simulé par défaut, plafond et pseudonymisation partagés avec la synthèse du point hebdomadaire ; aucun appel réel dans les tests.
+- US-070 : écran « Préparer le point CP / DP » (`/projets/{id}/preparation-point`, sous l'onglet Point hebdomadaire de la fiche) : éléments sourcés avec lien vers leur note ou leur risque, mentions « Proposition de l'IA, non validée » et « Simulation », éléments écartés comptés, validation de la sélection avec correction du texte, états fonction coupée, plafond atteint, aucune matière et erreur. Le directeur y accède par « Préparer le point CP / DP » sur la fiche.
+
+### Changed
+
+- US-059 : coûts masqués, la tuile « Marge perdue » de l'accueil du directeur reste à sa place avec la mention « Masquée », sans montant, comme sur Finance.
+- US-059 : la colonne « Statut » de la liste Finance devient « Marge » avec des états propres à la marge (« Conforme », « Sous la marge vendue », « Très sous la marge vendue ») ; « Critique » reste réservé à la santé du projet.
+- US-069 : le jeu fictif aligne les affectations passées sur les temps saisis ; l'écran des écarts ne montre plus que cinq planifiés sans temps et trois temps sans affectation volontaires.
+- US-066 : un seul message « Filtre ignoré » (titre, cause, lien « Réinitialiser les filtres ») pour les dashboards et les écarts entre sources.
+- US-063 : à moins de 600 px, les étiquettes du graphique de confrontation par profil sont abrégées (« non saisi », « −12 j ») et ne se chevauchent plus.
+- US-030 : un bandeau d'information ou d'attention présent au chargement n'est plus annoncé aux lecteurs d'écran (`role="status"` réservé aux confirmations et aux messages qui apparaissent).
+- US-070 : la zone cliquable de chaque élément de la préparation du point fait au moins 44 px (le libellé porte la case).
+- US-070 : la fiche de la story renvoie aux maquettes `preparation-point*.html` et consigne la mesure à 375 px.
+- US-059 : une seule règle de marge perdue d'un projet (`MargePerduProjet`), partagée par l'accueil du directeur (cumul des projets critiques) et l'écran Finance (tous les projets sous leur marge vendue).
+- US-059 : la tuile « Marge perdue » de l'accueil du directeur est nommée « Projets critiques » et renvoie vers la liste de tous les projets sous leur marge vendue.
+- US-063 : l'historique du reste à faire indique le profil de chaque saisie ; une saisie ne « remplace » que la précédente du même profil.
+- US-063 : la carte à quatre tuiles de l'US-061 est remplacée ; l'écart à la fin contractuelle n'y figure plus (toujours dans l'API).
+- US-064 : la fiche projet passe aux onglets de la maquette (Synthèse, Staffing, Temps, Point hebdomadaire, Échéancier), une page par onglet, navigation étiquetée « Sections du projet » avec `aria-current`, flèches au clavier et défilement horizontal à 375 px ; le fil d'Ariane nomme l'onglet.
+- US-064 : le bouton « Voir le détail des temps » quitte la synthèse ; l'onglet Point hebdomadaire n'apparaît que pour qui peut le saisir.
+- US-065 : l'administrateur ouvre les fiches projet en lecture (liste des projets, fiche, sous-écrans et API de lecture), comme le directeur ; son menu propose « Projets ». Son accueil, la liste des alertes et ses règles de masquage des coûts ne changent pas.
+- US-043 : close côté Float, remplacée par l'import CSV ; l'import quotidien de l'API n'est plus lancé en production sans jeton.
+- US-067 : un import en cours est désormais limité à un par source et par type d'objet (migration `Version20270110080000`) ; un export Float peut ainsi lancer ses deux imports à la suite.
+- US-068 : une source dont le dernier import est rejeté affiche « Source indisponible » en plus de « ancienne (N jours) ».
+- US-070 : « Valider la sélection » enregistre l'ordre du jour du point CP / DP comme une note du fil du projet (titre, éléments retenus tels que corrigés, source de chacun), avec confirmation et lien vers la note ; une seconde validation ne crée pas de doublon, les éléments écartés ne sont jamais enregistrés et un texte de plus de 2 000 caractères est refusé sans être tronqué.
+
+### Fixed
+
+- US-067 : « affectation déjà connue » s'accorde au singulier dans le message de rejeu.
+- US-069 : « plus qu'Everwin ne montre » (élision).
+- README : la migration automatique locale n'a lieu qu'au démarrage du conteneur web ; relancer `docker compose up -d web` après une mise à jour du code.
+- US-070 : la préparation du point et la synthèse du point hebdomadaire (US-025) restituent les vrais noms à l'écran, dans l'API et dans la note publiée, au lieu des codes envoyés à l'IA (COL1, PROJET, CLIENT).
+- US-065 : la fiche d'un projet et ses API répondaient 404 à l'administrateur alors que la décision du PO du 02/01/2027 lui en donne la lecture.
+- US-066 : le message « Filtre ignoré » des trois dashboards cite les libellés (« À surveiller », « Sous contrôle », « Forfait », « Régie », « 12 semaines »…) et non leurs codes ; la 422 de l'API est inchangée.
+- US-066 : le nuage du dashboard Projets dit « 8 projets sur 12 » et liste sous le nuage les projets absents avec la raison ; `GET /api/v1/bu/projets` expose `horsNuage` (vide quand les coûts sont masqués) ; `docs/openapi.json` régénéré.
+- US-066 : la cellule « Marge finale » ne se coupe plus sur trois lignes ; à l'écran Temps, « Par personne », « Par profil » et « Par lot » restent sur une seule rangée, à 1 470 px comme à 375 px.
+- US-066 : une action échue de « À faire cette semaine » ouvre le fil de notes à la note d'origine (`#note-{id}`) et affiche « Action issue d'une note du 12/01 » ; `GET /api/v1/accueil` ajoute `creeLe` aux actions échues.
+- US-067 : les lignes de pied de page d'un export (après le dernier bloc de personne, sans heures) sont ignorées sans anomalie ; une ligne orpheline sans heures suivie d'une autre personne est signalée.
+
+### Security
+
+- US-070 : chaque source envoyée à l'IA est délimitée par une balise et déclarée comme donnée, jamais comme instruction ; les chevrons saisis sont neutralisés.
+- US-025 : les adresses e-mail, les liens et les numéros de téléphone sont masqués avant l'envoi à l'IA, comme les noms et les chiffres (ADR-011).
+- US-002 : les saisies reprises dans les messages « type inconnu » et « source inconnue » sont bornées à 50 caractères ; l'organisation du préambule Float est bornée à 200.
+- US-065 : l'administrateur n'écrit jamais (403 sur toute écriture de projet) ; les notes et la préparation du point par l'IA (appels facturés) lui sont désormais refusées explicitement (`PROJET_NOTER`, `PROJET_PREPARER_POINT`). Nouveau droit `PROJETS_PILOTER` (chef de projet et directeur) pour l'accueil des projets et la liste des alertes.
+- US-065 : la fiche projet, le reste à faire, les notes, l'échéancier, le staffing, l'arbitrage, le point hebdomadaire et leurs API répondent 404 (et non plus 403) à un chef de projet qui n'est pas responsable du projet, en lecture comme en écriture ; le 403 reste réservé à qui voit le projet sans pouvoir agir (le directeur en écriture).
+
 ## [Sprint 8] - 2027-01-02
 
 ### Added

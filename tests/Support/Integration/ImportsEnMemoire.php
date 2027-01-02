@@ -9,6 +9,7 @@ use App\Integration\Domain\Import;
 use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\Source;
 use App\Integration\Domain\StatutImport;
+use App\Integration\Domain\TypeObjet;
 
 final class ImportsEnMemoire implements ImportRepository
 {
@@ -44,10 +45,10 @@ final class ImportsEnMemoire implements ImportRepository
         return null;
     }
 
-    public function enCoursPour(Source $source): bool
+    public function enCoursPour(Source $source, ?TypeObjet $type = null): bool
     {
         foreach ($this->imports as $import) {
-            if ($import->source->id === $source->id && !$import->statut->estTermine()) {
+            if ($import->source->id === $source->id && (null === $type || $import->typeObjet === $type) && !$import->statut->estTermine()) {
                 return true;
             }
         }
@@ -69,6 +70,11 @@ final class ImportsEnMemoire implements ImportRepository
         }
 
         return null;
+    }
+
+    public function avecFichierRecuAvant(\DateTimeImmutable $limite): array
+    {
+        return array_values(array_filter($this->imports, static fn(Import $i): bool => null !== $i->emplacement && $i->statut->estTermine() && $i->recuLe < $limite));
     }
 
     public function ajouterAnomalies(Import $import, array $problemes): void

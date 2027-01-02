@@ -17,14 +17,17 @@ interface ImportRepository
     /** Le lot déjà reçu pour cette source (même empreinte), quel que soit son statut. */
     public function parEmpreinte(Source $source, string $empreinte): ?Import;
 
-    /** Un import « reçu » ou « validé » existe pour cette source : un second est refusé (409). */
-    public function enCoursPour(Source $source): bool;
+    /** Un import « reçu » ou « validé » existe pour cette source (et ce type, s'il est donné) : un second est refusé (409). */
+    public function enCoursPour(Source $source, ?TypeObjet $type = null): bool;
 
     /** @return list<Import> les plus récents d'abord */
     public function derniers(int $nombre): array;
 
     /** Le plus récent import de la source (par code), ou seulement le dernier appliqué : la carte Float de l'écran Imports. */
     public function dernierDeLaSource(string $code, bool $appliqueSeulement = false): ?Import;
+
+    /** @return list<Import> les imports terminés dont le fichier brut est encore conservé et dont le dépôt remonte à avant la limite */
+    public function avecFichierRecuAvant(\DateTimeImmutable $limite): array;
 
     /** @param list<ProblemeLigne> $problemes */
     public function ajouterAnomalies(Import $import, array $problemes): void;

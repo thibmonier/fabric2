@@ -54,6 +54,19 @@ final class MargePerdueHandlerTest extends TestCase
         self::assertSame('0.00', (new MargePerdueHandler())([$this->ligne('a', Statut::Rouge, '100000.00', '30.00', '40.00')])->euros);
     }
 
+    public function testLesProjetsCritiquesChiffresSontListesDuPlusGrandMontantAuPlusPetit(): void
+    {
+        $perdue = (new MargePerdueHandler())([
+            $this->ligne('a', Statut::Rouge, '100000.00', '35.00', '25.00'),
+            $this->ligne('b', Statut::Rouge, '200000.00', '30.00', '28.50'),
+            $this->ligne('c', Statut::Rouge, '100000.00', '35.00', null),
+            $this->ligne('d', Statut::Vert, '100000.00', '30.00', '10.00'),
+        ]);
+
+        self::assertSame(['a', 'b'], array_map(static fn($l): string => $l->id, $perdue->lignes));
+        self::assertSame(['Projet a', 'Client', '35.00', '25.00', '10000.00'], [$perdue->lignes[0]->nom, $perdue->lignes[0]->client, $perdue->lignes[0]->margeVendue, $perdue->lignes[0]->margeATerminaison, $perdue->lignes[0]->euros]);
+    }
+
     private function ligne(string $id, Statut $sante, ?string $montant, ?string $vendue, ?string $terminaison): ProjetListe
     {
         $indicateurs = new IndicateursProjet(

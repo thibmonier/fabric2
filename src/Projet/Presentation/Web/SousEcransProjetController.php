@@ -73,15 +73,16 @@ final readonly class SousEcransProjetController
     public function staffing(string $id): Response
     {
         $projet = $this->projet($id);
+        $confrontation = ($this->confrontation)($projet->id);
 
-        return $this->rendre('staffing', 'Staffing', $projet, ['staffing' => ($this->staffing)($projet->id), 'confrontation' => ($this->confrontation)($projet->id)]);
+        return $this->rendre('staffing', 'Staffing', $projet, ['staffing' => ($this->staffing)($projet->id), 'confrontation' => $confrontation, 'vue' => ConfrontationAffichee::depuis($confrontation->parProfil)]);
     }
 
     /** Détail des temps (US-062) : le composant lit le découpage et la période dans l'adresse et revérifie le droit à chaque rendu. */
     #[Route('/projets/{id}/temps', name: 'projet_temps', methods: ['GET'])]
     public function temps(string $id): Response
     {
-        return $this->rendre('temps', 'Temps', $this->projet($id, true));
+        return $this->rendre('temps', 'Temps', $this->projet($id));
     }
 
     #[Route('/projets/{id}/arbitrage', name: 'projet_arbitrage', methods: ['GET'])]
@@ -100,15 +101,14 @@ final readonly class SousEcransProjetController
         ]));
     }
 
-    /** @param bool $introuvableHorsPerimetre 404 plutôt que 403 hors périmètre (ressource désignée par son identifiant, audit sécurité du sprint 8) ; les autres sous-écrans gardent le 403 historique */
-    private function projet(string $id, bool $introuvableHorsPerimetre = false): ProjetConsomme
+    private function projet(string $id): ProjetConsomme
     {
         try {
             $projet = ($this->voir)($id);
         } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $introuvableHorsPerimetre ? $this->droit->exigerVoirOuIgnorer($projet) : $this->droit->exigerVoir($projet);
+        $this->droit->exigerVoirOuIgnorer($projet);
 
         return $projet;
     }

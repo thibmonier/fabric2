@@ -220,3 +220,10 @@
   background: var(--color-accent-soft);
   color: var(--color-accent-text);
 }
+
+/* Note visée par un lien (action échue de l'accueil) : cadre marqué, jamais la couleur seule puisque le lien annonce « Action issue d'une note ». */
+.fil-notes [data-note]:target {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 4px;
+  scroll-margin-top: 16px;
+}

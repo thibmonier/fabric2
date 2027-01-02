@@ -1,11 +1,15 @@
-{# Story: US-030 — bandeau de confirmation, annoncé par role="status". etat : succes | attention | erreur. #}
+{# Story: US-030, US-063 — bandeau. etat : succes | attention | erreur | info (lecture, neutre). Seule une confirmation (succes) est annoncée par role="status" : un bandeau présent au chargement de la page ne l'est pas à chaque navigation (décision du PO du 02/01/2027).
+   Un message qui apparaît après une action et n'est pas un succès le demande : role="status" (ou "alert" pour une erreur). #}
 {% props titre = null, etat = 'succes' %}
 {% set icones = {
     succes: '<circle cx="10" cy="10" r="7"/><path d="m6.8 10.2 2.2 2.2 4.2-4.6"/>',
     attention: '<path d="M10 3.5 17.5 16.5h-15z"/><path d="M10 8.5v3.5M10 14.2h.01"/>',
     erreur: '<circle cx="10" cy="10" r="7"/><path d="M10 6.5v4M10 13.5h.01"/>',
+    info: '<circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6.5h.01"/>',
 } %}
-<div {{ attributes.defaults({class: 'bandeau bandeau--' ~ etat, role: 'status'}) }}>
+{% set defauts = {class: 'bandeau bandeau--' ~ etat} %}
+{% if etat == 'succes' %}{% set defauts = defauts|merge({role: 'status'}) %}{% endif %}
+<div {{ attributes.defaults(defauts) }}>
     <span class="bandeau__icone"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{{ icones[etat]|raw }}</svg></span>
     <div class="bandeau__texte">{% if titre %}<strong>{{ titre }}</strong> {% endif %}{% block content %}{% endblock %}</div>
 </div>

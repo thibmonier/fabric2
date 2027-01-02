@@ -210,6 +210,43 @@ final class ImporterLotHandlerTest extends TestCase
         self::assertNull($this->import->emplacement);
     }
 
+    // US-067 : un constat de l'adaptateur (total incohérent…) devient une anomalie sans être validé ni écrit ; les autres lignes continuent.
+    public function testUnConstatDeLAdaptateurDevientUneAnomalieSansEtreEcrit(): void
+    {
+        $constat = new ProblemeLigne(7, TypeAnomalie::TotalIncoherent, 'Total planifié incohérent');
+        $this->adaptateur->lignes = [...$this->clients(2), new LigneImport(7, [], $constat)];
+
+        $this->traiter();
+
+        self::assertCount(2, $this->ecriture->paquets[0]);
+        self::assertCount(1, $this->imports->anomalies['imp-9']);
+        self::assertSame(TypeAnomalie::TotalIncoherent, $this->imports->anomalies['imp-9'][0]->type);
+        self::assertSame(7, $this->imports->anomalies['imp-9'][0]->ligne);
+        self::assertSame(StatutImport::Applique, $this->import->statut);
+        self::assertSame(3, $this->import->lignes);
+    }
+
+    // US-067 : la fraîcheur d'une source à fichier est la date de ses données, pas celle du dépôt.
+    public function testLaDateDesDonneesDuLotEstConserveeSurLImport(): void
+    {
+        $this->adaptateur->lignes = $this->clients(1);
+        $this->adaptateur->donneesAu = new \DateTimeImmutable('2027-01-02T10:21:00+01:00');
+
+        $this->traiter();
+
+        self::assertEquals(new \DateTimeImmutable('2027-01-02T10:21:00+01:00'), $this->import->donneesAu);
+        self::assertEquals($this->horloge->instant, $this->import->appliqueLe);
+    }
+
+    public function testSansDateDeDonneesLImportNEnPorteAucune(): void
+    {
+        $this->adaptateur->lignes = $this->clients(1);
+
+        $this->traiter();
+
+        self::assertNull($this->import->donneesAu);
+    }
+
     private function traiter(): void
     {
         $this->handler()(new ImporterLot('imp-9', '/stock/x.csv'));

@@ -9,9 +9,15 @@ namespace App\Integration\Domain;
 /** Suivi d'un dépôt de fichier : reçu, validé, appliqué ou rejeté. */
 final class Import
 {
+    /** Durée de conservation du fichier brut après le dépôt (audit sécurité du sprint 9) ; dite telle quelle à l'utilisateur. */
+    public const string CONSERVATION = '+7 days';
+    public const int CONSERVATION_JOURS = 7;
+
     public private(set) StatutImport $statut = StatutImport::Recu;
     public private(set) int $lignes = 0;
     public private(set) ?\DateTimeImmutable $appliqueLe = null;
+    /** Date des données, quand la source la dit (préambule de l'export Float) : elle fait la fraîcheur de la source à la place de `appliqueLe`. */
+    public private(set) ?\DateTimeImmutable $donneesAu = null;
     /** Le fichier déposé, gardé pour le rejeu tant qu'il reste des anomalies à corriger ; `null` sinon. */
     public private(set) ?string $emplacement = null;
     /** SHA-256 du fichier : un même lot redéposé retrouve son import au lieu d'en créer un autre. */
@@ -39,12 +45,13 @@ final class Import
         $this->statut = StatutImport::Valide;
     }
 
-    public function appliquer(int $lignes, \DateTimeImmutable $maintenant): void
+    public function appliquer(int $lignes, \DateTimeImmutable $maintenant, ?\DateTimeImmutable $donneesAu = null): void
     {
         $this->exigerEnCours();
         $this->statut = StatutImport::Applique;
         $this->lignes = $lignes;
         $this->appliqueLe = $maintenant;
+        $this->donneesAu = $donneesAu;
     }
 
     public function rejeter(): void
@@ -61,6 +68,7 @@ final class Import
         }
         $this->statut = StatutImport::Recu;
         $this->appliqueLe = null;
+        $this->donneesAu = null;
     }
 
     public function identifier(string $empreinte): void
@@ -88,6 +96,12 @@ final class Import
     public function conserverFichier(string $emplacement): void
     {
         $this->emplacement = $emplacement;
+    }
+
+    /** Le fichier brut (notes, motifs d'absence) n'est gardé pour le rejeu que {@see self::CONSERVATION} après le dépôt ; un import en cours garde le sien. */
+    public function fichierPerime(\DateTimeImmutable $maintenant): bool
+    {
+        return null !== $this->emplacement && $this->statut->estTermine() && $this->recuLe->modify(self::CONSERVATION) <= $maintenant;
     }
 
     public function oublierFichier(): void

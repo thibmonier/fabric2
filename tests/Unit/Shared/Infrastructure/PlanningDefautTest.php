@@ -16,7 +16,7 @@ final class PlanningDefautTest extends TestCase
     {
         $planning = new PlanningDefaut([new PlanningImports(), new PlanningAlertes()]);
 
-        self::assertCount(2, $planning->getSchedule()->getRecurringMessages());
+        self::assertCount(3, $planning->getSchedule()->getRecurringMessages());
     }
 
     public function testSansModuleLePlanningEstVide(): void

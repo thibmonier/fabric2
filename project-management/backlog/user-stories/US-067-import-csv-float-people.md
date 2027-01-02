@@ -31,6 +31,16 @@
 - Réponses par défaut à faire valider : 8 h = 1 jour (40 h = 5 j) ; la semaine commence le lundi de la colonne ; tout ce qui vient de Float est « ferme » (le CSV ne distingue pas le provisoire) ; la colonne Task est ignorée ; les lignes SCHEDULED et CAPACITY ne sont pas importées mais contrôlent les heures lues (écart = anomalie) ; « Absence » et « SIRH » sont deux types d'absence sans motif affiché (FR-017) ; la date d'export du préambule est la fraîcheur de la source, pas la date de dépôt ; un export rejoué à l'identique ne crée pas de doublon (FR-021).
 - US-043 est close côté Float comme « remplacée par l'import CSV » (réponse par défaut à faire valider) ; l'essai réel Anthropic reste consigné. `FLOAT_ACTIF` reste désactivé.
 
+## Réalisation sans écran (02/01/2027)
+
+Fait (TASK-508, 510 à 513, 516) : ADR-015 ; analyseur en flux `FloatPeopleCsv` ; `FloatPeopleSourceAdapter` (affectations, absences, contrôle SCHEDULED) ; source `float-people` et date des données (migration `Version20270110030000`) ; dépôt, rejeu sans doublon et fraîcheur ; `POST /api/v1/imports` avec `source=float-people` (contrat OpenAPI inchangé : `source` et `type` sont des chaînes libres) ; US-043 close côté Float.
+
+Règles retenues (réponses par défaut du PO) : 8 h = 1 j ; tout est ferme ; colonne Task ignorée (heures d'un même projet additionnées) ; SCHEDULED comparé à la somme affectations + absences de la semaine (anomalie `total_incoherent`, signalée dans le lot des affectations) ; CAPACITY reconnue et ignorée ; tout « Time off » (Absence, SIRH) = absence sans motif ; clés de correspondance = nom de la personne et « Client / Projet » ; date d'export du préambule = fraîcheur (tuile « Float » = la plus récente entre l'API et l'export) ; l'import quotidien de l'API n'est plus lancé hors dev, test et demo sans jeton.
+
+**Écran livré (TASK-514, 515, 517)** : carte « Float (export CSV) » sur l'écran Imports. Un dépôt lance les deux imports (affectations puis absences) par `DeposerExportFloatPeopleHandler`, qui lit d'abord tout le fichier (`LecteurExportFloatPeople`) : une ligne fautive refuse tout avant le premier dépôt. Un import en cours est désormais limité à un par source et par type (migration `Version20270110080000`), sans quoi le second dépôt aurait répondu 409. Résumé retenu en session (organisation, date d'export, semaines, personnes, affectations, absences, anomalies, écarts de charge, « à rattacher » vers Correspondances). Lignes orphelines : un pied de page (après le dernier bloc, sans heures) est ignoré sans anomalie ; sans heures mais suivi d'une autre personne, ou avec des heures, il est signalé (anomalie de format).
+
+Non vérifié : aucun export réel de Float n'a été lu (interdit) ; le libellé de la ligne de date du préambule et la position des étiquettes SCHEDULED / CAPACITY sont déduits de la description (analyse tolérante : date cherchée par motif, étiquette cherchée dans les 8 premières colonnes).
+
 ## Critères d'Acceptation
 
 ### CA-1 (nominal) : Lecture du préambule et de l'en-tête
@@ -101,3 +111,22 @@ THEN il est refusé avant toute écriture avec la première ligne fautive nommé
 ## Notes techniques
 
 Le port et le CSV commun existent (`CsvSourceAdapter`, `DeposerFichierHandler`, `ImporterLotHandler`) ; `fixtures/float` contient déjà des réponses fictives de l'API, à conserver pour l'adaptateur API. ADR-015 à écrire en premier (amende ADR-010 et ADR-011). Le PO fournit l'export : aucun fichier réel n'est lu ni versionné.
+
+## Comparaison à la maquette
+
+Rapport : `var/mobile/comparaison/s9-i/rapport.md` (maquettes `imports-float-csv*`). L'outil ne lit que des pages en GET : les états résumé, refus et rejeu, qui dépendent d'un dépôt, sont vérifiés par Behat (`features/integration/float-people.feature`).
+
+| Élément de la maquette | Livré | Écart admis et raison |
+|---|---|---|
+| Carte « Float (export CSV) », sous-titre, puce « Lecture seule » | Livré | Puce sous le sous-titre et non à droite du titre (composant Carte commun). |
+| Zone de dépôt en pointillés avec nom, taille et date de lecture | Livré autrement | Champ fichier commun (« Parcourir ») ; pas de taille ni d'heure de lecture. |
+| Consignes (8 h = 1 j, lundi, Task ignorée, fichier supprimé) | Livré | Taille maximale 10 Mo (valeur du dépôt commun) au lieu de 5 Mo. |
+| Bloc « Lecture du fichier » et bouton « Appliquer l'import » | Écart admis par le PO (02/01/2027) | Pas d'étape de confirmation : le dépôt lance l'import directement, décision du PO du 02/01/2027 ; bouton « Importer l'export ». |
+| Résumé : organisation, date, période, personnes, affectations, absences, anomalies | Livré | Période écrite « du lundi … au dimanche … » ; ligne « Import » (état, liens de suivi) ajoutée. |
+| Bandeau « Contrôle de la charge » | Livré autrement | Un bandeau par écart « total planifié incohérent » (SCHEDULED comparé aux lignes lues, ADR-015), sans capacité. |
+| État refusé : bandeau et tableau des lignes fautives | Livré en partie | Bandeau d'alerte avec la première ligne fautive ; pas de tableau, le contenu d'une ligne n'est jamais reproduit (donnée personnelle). |
+| État « Rejeu sans changement » | Livré | — |
+| Carte « Écarts entre sources » | Non livré | Écran de la lane H. |
+| Suivi des imports | Livré (existant) | Colonnes existantes (Reçu le, Type, Anomalies, Suivi). |
+| Cartes « Float » (API) et « Déposer un fichier » | Conservées | Absentes de la maquette ; elles servent l'API Float (désactivée) et les autres sources. |
+| Mobile 375 px | Livré | Vérifié par `Tools/verifier-mobile.sh`. |

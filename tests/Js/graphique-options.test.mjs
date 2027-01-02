@@ -174,6 +174,24 @@ test('barres : la marge droite suit la plus longue annotation pour que le total 
   assert.ok(longue >= '12,5 % · à surveiller'.length * 7);
 });
 
+// US-063 : à 375 px, « reste à faire non saisi » mange la barre et se superpose aux profils voisins ; le graphique écrit alors la version courte du serveur.
+test('barres : sur un écran étroit, l\'annotation courte remplace la longue et la marge droite rétrécit', () => {
+  const donneesConfrontation = { ...barres, annotations: ['reste à faire non saisi', '−12 j · non couvert'], annotationsCourtes: ['non saisi', '−12 j'] };
+  const large = construireOptions({ ...donneesConfrontation, largeur: 900 }, couleurs);
+  const etroit = construireOptions({ ...donneesConfrontation, largeur: 320 }, couleurs);
+
+  assert.equal(large.series[2].label.formatter({ dataIndex: 0 }), 'reste à faire non saisi');
+  assert.equal(etroit.series[2].label.formatter({ dataIndex: 0 }), 'non saisi');
+  assert.equal(etroit.series[2].label.formatter({ dataIndex: 1 }), '−12 j');
+  assert.ok(etroit.grid.right < large.grid.right);
+});
+
+test('barres : sans annotation courte, un écran étroit garde l\'annotation du serveur', () => {
+  const options = construireOptions({ ...barres, largeur: 320 }, couleurs);
+
+  assert.equal(options.series[2].label.formatter({ dataIndex: 1 }), '12,5 % · à surveiller');
+});
+
 test('barres : sans annotation, la marge droite reste minimale', () => {
   const { annotations, ...sansAnnotation } = barres;
 
@@ -460,4 +478,50 @@ test('nuage : trois projets critiques voisins ont des libellés espacés de 16 p
 
   assert.deepEqual(options.series[0].data.map((d) => d.label.offset[1]), [-16, 0, 16, 0]);
   assert.equal(construireOptions({ ...nuage, points: [points[0]] }, { ...couleursDerive }).series[0].data[0].label.offset[1], 0);
+});
+
+// US-063 : barres empilées par profil avec un segment hachuré (non couvert) et un repère vertical (reste à faire) ; l'absence de repère reste un trou.
+const confrontation = {
+  type: 'barres',
+  titre: 'Staffing prévu et reste à faire par profil',
+  unite: 'j',
+  categories: ['Dév. back', 'QA'],
+  annotations: ['−12 j · non couvert', 'reste à faire non saisi'],
+  reperes: [62, null],
+  nomRepere: 'Reste à faire',
+  series: [
+    { nom: 'Ferme', jeton: '--chart-1', valeurs: [40, 14] },
+    { nom: 'Provisoire', jeton: '--chart-3', valeurs: [10, 8] },
+    { nom: 'Non couvert', jeton: '--chart-critical', hachure: true, valeurs: [12, 0] },
+  ],
+};
+
+test('barres avec repères : une série de repères placés au reste à faire, aucun repère sans reste à faire saisi', () => {
+  const options = construireOptions(confrontation, couleurs);
+  const reperes = options.series.find((s) => s.name === 'Reste à faire');
+
+  assert.equal(reperes.type, 'scatter');
+  assert.deepEqual(reperes.data, [[62, 0]]);
+  assert.ok(options.legend.data.includes('Reste à faire'));
+});
+
+test('barres : une série hachurée porte un motif et un contour pointillé, jamais la couleur seule', () => {
+  const options = construireOptions(confrontation, couleurs);
+  const manque = options.series.find((s) => s.name === 'Non couvert');
+
+  assert.equal(manque.itemStyle.borderType, 'dashed');
+  assert.ok(manque.itemStyle.decal);
+});
+
+test('barres sans repères : aucune série de repères ajoutée', () => {
+  const options = construireOptions(barres, couleurs);
+
+  assert.equal(options.series.find((s) => s.type === 'scatter'), undefined);
+});
+
+test('barres : l\'infobulle lit la valeur d\'un repère comme celle d\'une barre', () => {
+  const options = construireOptions(confrontation, couleurs);
+  const html = options.tooltip.formatter([{ seriesName: 'Reste à faire', value: [62, 0], axisValueLabel: 'Dév. back' }]);
+
+  assert.ok(html.includes('Reste à faire : 62 j'));
 });

@@ -31,19 +31,21 @@ Référence : [tech-spec.md](../tech-spec.md) § 7, règle projet `11-security`,
   contrôleurs Twig, les Live Components et les opérations API Platform.
 - Collections filtrées en requête (extension Doctrine API Platform et requêtes applicatives) : un CP ne charge jamais
   les lignes d'un autre projet.
-- Les administrateurs n'ont pas accès aux données de pilotage : séparation des rôles (API-04 préparé).
+- Les administrateurs n'ont pas accès aux données de pilotage : séparation des rôles (API-04 préparé). Exception, décision du PO du 02/01/2027 (US-065) : ils **lisent** tous les projets (liste, fiche, sous-écrans et API en lecture), sans jamais écrire ; leur accueil, la liste des alertes et le masquage des coûts (US-008) ne changent pas.
 
 ### Matrice des droits
 
 | Ressource / action | CP | DP | Administrateur |
 |--------------------|----|----|----------------|
-| Lister, voir ses projets | ✅ | ✅ (tous) | ❌ |
+| Lister, voir ses projets | ✅ | ✅ (tous) | ✅ (tous, lecture seule) |
 | Saisir RAF, point hebdo, cotations | ✅ (ses projets) | ❌ | ❌ |
-| Notes | ✅ (ses projets) | ✅ | ❌ |
+| Notes | ✅ (ses projets) | ✅ (écriture) | ❌ (lecture seule) |
 | Demander un arbitrage | ✅ | ❌ | ❌ |
 | Répondre à un arbitrage | ❌ | ✅ | ❌ |
 | Chiffres BU, activité 4 semaines | ❌ | ✅ | ❌ |
-| Coûts, marge à terminaison | masqué si coût individuel déductible | ✅ | ❌ |
+| Coûts, marge à terminaison, montants de l'échéancier | masqué si coût individuel déductible | ✅ | masqué |
+| Préparer le point CP / DP (IA) | ❌ | ✅ | ❌ |
+| Accueil des projets, liste des alertes | ✅ | ✅ | ❌ (accueil d'administration à part) |
 | Imports, correspondances, anomalies | ❌ | ❌ | ✅ |
 | Modifier les seuils | ❌ | ✅ (lot 1, FR P2) | ❌ |
 

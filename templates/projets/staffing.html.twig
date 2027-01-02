@@ -3,9 +3,7 @@
 
 {% block entete %}
     {# Maquette staffing-besoin : fil d'Ariane, titre, sous-titre (client · nature · chef de projet · période) et bouton de déclaration. #}
-    <nav aria-label="Fil d’Ariane" class="fil-ariane">
-        <a href="{{ path('projets') }}">Projets</a> › <a href="{{ path('projet_voir', {id: projet.id}) }}" data-retour-fiche>{{ projet.nom }}</a> › <span aria-current="page">Staffing</span>
-    </nav>
+    {% include 'projets/_fil_projet.html.twig' with {projet: projet, courant: 'Staffing'} only %}
     {% set periode = 'huit semaines, du lundi ' ~ staffing.debut|date('d/m/Y', false) ~ ' (S' ~ (staffing.semaines|first).numero ~ ') au lundi ' ~ staffing.fin|date('d/m/Y', false) ~ ' (S' ~ (staffing.semaines|last).numero ~ ')' %}
     <twig:TitrePage :titre="'Staffing — ' ~ projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type|capitalize ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ periode" :data-projet="projet.id">
         <twig:block name="badge">
@@ -19,10 +17,11 @@
             {% endif %}
         </twig:block>
     </twig:TitrePage>
+    <twig:Onglets :projet="projet" actif="staffing" />
 {% endblock %}
 
 {% block corps %}
-    {% include 'projets/_confrontation.html.twig' with {confrontation: confrontation, projet: projet} only %}
+    {% include 'projets/_confrontation.html.twig' with {vue: vue, projet: projet} only %}
     <twig:Carte titre="Staffing sur 8 semaines" idTitre="titre-graphique-staffing">
         {% include 'projets/_staffing_barres.html.twig' with {staffing: staffing} only %}
         {% include 'projets/_staffing.html.twig' with {staffing: staffing} only %}

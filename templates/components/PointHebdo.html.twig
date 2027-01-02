@@ -37,9 +37,11 @@
             {% endif %}
         </twig:block>
     </twig:TitrePage>
+    {# US-064 : onglet passé explicitement, la route d'un rendu Live étant /_components. #}
+    <twig:Onglets :projet="projet" actif="point-hebdomadaire" />
 
     {% if point is not null %}
-        <twig:Bandeau :etat="publie ? 'succes' : 'attention'" :titre="publie ? 'Point publié.' : 'Un point existe déjà pour cette semaine.'">
+        <twig:Bandeau :etat="publie ? 'succes' : 'attention'" role="status" :titre="publie ? 'Point publié.' : 'Un point existe déjà pour cette semaine.'">
             <span data-point-existant>{% if publie %}Le point de la semaine du {{ point.semaine|date('d/m/Y') }} est enregistré par {{ point.saisiPar|nom_affichage }}.{% else %}Le voici : un seul point par projet et par semaine, il n'est pas recréé.{% endif %}</span>
         </twig:Bandeau>
         <twig:Carte titre="Point de la semaine du {{ point.semaine|date('d/m/Y') }}" sousTitre="Saisi par {{ point.saisiPar|nom_affichage }} le {{ point.saisiLe|date('d/m/Y', 'Europe/Paris') }}" idTitre="titre-point-existant">
@@ -137,7 +139,7 @@
 
                 <twig:Carte titre="3. Statut global" :sousTitre="'Pire axe : ' ~ libellesNiveau[pireAxe.value] ~ '. Un statut plus favorable demande une justification'" idTitre="titre-point-statut">
                     {% if nouveau.seuilCritique %}
-                        <twig:Bandeau etat="attention" titre="Seuil critique franchi.">
+                        <twig:Bandeau etat="attention" role="status" titre="Seuil critique franchi.">
                             <span data-seuil-critique>Le consommé dépasse le budget révisé : le statut affiché sera Critique, quel que soit le statut saisi.</span>
                         </twig:Bandeau>
                     {% endif %}

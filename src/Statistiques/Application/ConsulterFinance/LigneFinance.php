@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Statistiques\Application\ConsulterFinance;
 
 use App\Statistiques\Domain\Quantite;
+use App\Statistiques\Domain\SanteProjet;
 use App\Statistiques\Domain\StatutMargeFinance;
 
 /**
@@ -30,5 +31,6 @@ final readonly class LigneFinance
         public ?Quantite $margePerdue,
         public ?Quantite $ecartEuros,
         public ?StatutMargeFinance $statut,
+        public ?SanteProjet $sante = null,
     ) {}
 }

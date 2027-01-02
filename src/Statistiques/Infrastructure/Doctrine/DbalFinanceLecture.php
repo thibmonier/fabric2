@@ -18,6 +18,7 @@ use App\Statistiques\Domain\Periode;
 use App\Statistiques\Domain\ProjetFinance;
 use App\Statistiques\Domain\ProjetValorise;
 use App\Statistiques\Domain\RetardFacturation;
+use App\Statistiques\Domain\SanteProjet;
 use App\Statistiques\Infrastructure\Doctrine\Requetes\MoisSql;
 use App\Statistiques\Infrastructure\Doctrine\Requetes\RequeteAEmettreFinance;
 use App\Statistiques\Infrastructure\Doctrine\Requetes\RequeteEcheancierFinance;
@@ -128,6 +129,7 @@ final readonly class DbalFinanceLecture implements FinanceLecture
             Valeurs::quantite($l['cout_consomme']),
             Valeurs::exiger($l['jours_periode']),
             Valeurs::quantite($l['facture']),
+            null === $l['sante'] ? null : SanteProjet::from(self::texte($l['sante'])),
         );
     }
 

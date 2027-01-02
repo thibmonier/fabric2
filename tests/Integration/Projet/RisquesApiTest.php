@@ -131,7 +131,7 @@ final class RisquesApiTest extends WebTestCase
         $projet = $this->base->creerProjet('camille-cp');
         $risque = $this->base->ajouterRisque($projet, 'Un', '2027-01-29');
 
-        foreach (['alex-cp' => 404, 'admin' => 404, 'dominique-dp' => 403] as $profil => $statut) {
+        foreach (['alex-cp' => 404, 'admin' => 403, 'dominique-dp' => 403] as $profil => $statut) {
             $this->ouvrirSession($profil);
             $this->declarer($projet, $this->corps());
             self::assertResponseStatusCodeSame($statut);

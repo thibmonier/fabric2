@@ -24,6 +24,19 @@ L'application répond sur <https://localhost:8443> (certificat local de Caddy : 
 le cookie de session est `Secure`, donc HTTPS est nécessaire). La sonde est `https://localhost:8443/sante`.
 Choisissez un profil de démonstration sur `/connexion` (Camille, chef de projet ; Dominique, directeur ; un administrateur).
 
+### Migrations automatiques en local
+
+Au démarrage du service `web` de développement (`docker compose up`), `docker/entrypoint-dev.sh` applique les migrations en retard
+(`doctrine:migrations:migrate --no-interaction --allow-no-migration`) avant de lancer le serveur : un merge ne laisse plus la base locale
+en retard (erreur SQL « colonne absente »). Un échec de migration arrête le conteneur avec un message clair. Les commandes
+`docker compose run --rm web <commande>` ne migrent pas. `MIGRATIONS_AUTO=0` désactive le comportement ; il n'agit jamais en `demo` ni en
+production (demo migre avant chaque déploiement, `.railway/railway.ts`). La base de test se prépare avec `Tools/preparer-bases-test.sh`.
+Test : `Tools/tests/entrypoint-dev.test.sh`.
+
+La migration n'a lieu qu'au démarrage du conteneur `web` : après une mise à jour du code (pull, merge, changement de branche), un conteneur
+déjà lancé garde l'ancien schéma et l'accueil peut afficher une erreur SQL. Relancez-le avec `docker compose up -d web` (le conteneur est
+recréé si son image a changé, sinon `docker compose restart web`) pour rejouer les migrations.
+
 ## Tests et qualité
 
 Chaque commande s'exécute dans Docker. Préfixe utilisé ci-dessous : `docker compose run --rm web`.
@@ -105,6 +118,21 @@ Tools/verifier-mobile.sh --maquette --ecran='Dominique:/staffing=dashboard-staff
 
 Pour chaque écran, la maquette versionnée (`design/maquettes/<nom>.html` et `<nom>-sombre.html`, montées en lecture seule, sans réseau) et l'écran de l'application sont capturés à 1 470 px en clair et en sombre, puis posés côte à côte (maquette à gauche) dans `var/mobile/comparaison/`, avec `rapport.md` : titres de sections (h1 à h3), libellés de colonnes (`th` d'en-tête) et nombre de tuiles (grandes valeurs chiffrées) lus dans les deux pages, et leurs différences. Aucune comparaison pixel à pixel. `--ecran=<profil>:<chemin>=<maquette>` (`@projet/…` et `@alerte` sont résolus comme dans l'outil mobile) évite de modifier la liste du script : une lane compare son écran sans toucher aux fichiers partagés. Code 1 seulement si un écran ne peut pas être comparé (HTTP ≥ 400, maquette absente) ; les différences sont informatives : celles qui sont voulues vont dans « Écarts admis avec la maquette » de la fiche. Une maquette qui montre plusieurs états (liste, vide, erreur) répète ses libellés : ce bruit est attendu. Une lane se déclare terminée avec ce rapport joint. Tests : `Tools/tests/verifier-mobile.test.sh`.
 
+#### Tableau « Comparaison à la maquette » dans la fiche (TASK-481)
+
+Toute fiche de story d'écran (qui touche `templates/`, `assets/styles/` ou `src/**/Presentation/Web`) porte, sous `## Comparaison à la maquette`, un tableau
+« Élément de la maquette | Livré | Écart admis et raison » (modèle : `project-management/templates/user-story.md`), rempli **avant la revue** et qui liste aussi
+les écrans de la maquette non livrés. `Tools/fusionner-lane.sh` appelle `php Tools/verifier-tableau-maquette.php` sur les fiches de story modifiées par la lane
+(après la porte du rapport de comparaison) et refuse la fusion si la lane ne modifie aucune fiche, si le tableau manque, s'il n'a aucune ligne ou une cellule vide ;
+`--sans-tableau=<motif>` (note du PO) passe outre, journalisé dans `var/fusions.log`. Tests : `Tools/tests/verifier-tableau-maquette.test.sh`, `Tools/tests/fusionner-lane.test.sh`.
+
+#### Arrêts du conteneur web (TASK-482)
+
+`Tools/releve-arret-web.sh --projet <nom-compose> &` journalise dans `var/arrets-web.log` chaque arrêt du service `web` de développement
+(`ExitCode`, `OOMKilled`, `FinishedAt`, évènement `docker events`). Essai de `ZEND_DONT_UNLOAD_MODULES=1` :
+`docker compose -f compose.yaml -f compose.diagnostic-139.yaml up -d web`. Protocole et état du diagnostic du code 139 :
+`project-management/sprints/sprint-9-sources_fiche_projet/diagnostic-139.md`. Test : `Tools/tests/releve-arret-web.test.sh`.
+
 ### Lanes parallèles et aperçu HTTP
 
 ```bash
@@ -165,6 +193,17 @@ Import quotidien des affectations depuis Float, **en lecture seule** ([ADR-010](
 (Europe/Paris) par le Scheduler, ou à la demande par `php bin/console app:importer-float`, `POST /api/v1/imports/float` ou le bouton de
 l'écran Imports. Le worker doit consommer `scheduler_default` en plus de `async` (`messenger:consume scheduler_default async`).
 
+### Import de l'export CSV « people » de Float (US-067)
+
+Faute de jeton, l'import Float réel passe par un export CSV déposé par l'administrateur ([ADR-015](docs/adr/ADR-015-import-csv-float-people.md)) : source `float-people`.
+L'API Float reste derrière `FLOAT_ACTIF` (désactivée) et, sans jeton, son import quotidien de 06:00 n'est plus lancé hors dev, test et demo.
+
+1. Dans Float, ouvrir le planning « People », régler **12 semaines**, **sans filtre**, puis exporter en CSV.
+2. Déposer le fichier (`POST /api/v1/imports`, champs `source=float-people`, `type=affectations`, puis le même fichier avec `type=absences`) ; l'écran Imports le fera à son tour (TASK-514).
+3. Relier les noms inconnus à l'écran Correspondances (collaborateur = `Name`, projet = `Client / Project`) puis rejouer l'import.
+
+Le fichier doit être en UTF-8, virgule, 10 Mo au plus ; la date d'export du préambule devient la fraîcheur de la source. Un export redéposé à l'identique ne crée aucun doublon.
+
 ### Contrôle périodique des alertes (US-056)
 
 Toutes les heures, le même planning (`default`) déclenche le contrôle de tous les projets ([ADR-013](docs/adr/ADR-013-controle-alertes.md)) ; il s'enregistre dans `controle_alertes`
@@ -204,7 +243,7 @@ Le worker doit voir le même dossier `var/` que le web : en production, un volum
 `/projets` liste les projets du périmètre de la personne connectée avec leur consommé (somme des temps, en jours) :
 un CP voit ses projets (`projet.chef_projet_code` = code de son profil), un DP tous, l'administrateur aucun (séparation des
 rôles). `GET /api/v1/projets` et `/api/v1/projets/{id}` appliquent les mêmes droits (`ProjetVoter`) et la même requête.
-Hors périmètre : 403 (écran) ou 403 problem+json (API).
+Hors périmètre : 404 (écran) ou 404 problem+json (API), identique à celle d'un identifiant inexistant (US-065) ; 403 seulement pour qui voit le projet sans pouvoir agir (le directeur en écriture).
 
 ## Indicateurs d'un projet (US-006)
 
@@ -220,7 +259,7 @@ Sur la fiche projet, chaque lot a son composant **SaisieResteAFaire** (Live Comp
 (jours) » (la virgule ou le point conviennent), commentaire facultatif et historique du lot, la saisie la plus récente en premier.
 `POST` et `GET /api/v1/lots/{id}/restes-a-faire` font la même chose par l'API (même `SaisirResteAFaireHandler`, même droit
 `PROJET_SAISIR_RESTE_A_FAIRE` : le CP sur ses projets ; le DP lit l'historique mais ne saisit pas). Une valeur négative ou non
-numérique répond `422` (problème RFC 9457 qui nomme le champ `jours`), un lot d'un autre projet `403`, un lot inconnu `404`.
+numérique répond `422` (problème RFC 9457 qui nomme le champ `jours`), un lot d'un autre projet ou inconnu `404` (US-065).
 L'historique est en ajout seul (déclencheur PostgreSQL) avec auteur et date. Le recalcul de l'atterrissage est celui de la lecture :
 pas d'événement `ResteAFaireSaisi` tant que le fait du jour est recalculé à chaque lecture (voir le `shortcut` de `IndicateursProjetHandler`).
 Le JavaScript du composant (Stimulus, importmap) n'est chargé que sur la fiche, sous un nonce de CSP (jamais `unsafe-inline`).

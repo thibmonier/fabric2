@@ -48,8 +48,9 @@
                                 <span class="a-faire__texte">
                                     <strong>Clore une action échue</strong>
                                     <span class="sous-ligne">{{ e.projetNom }} · {{ e.note.contenu }} · échue le {{ e.note.echeance|date('d/m', false) }}</span>
+                                    <span class="sous-ligne" data-a-faire-origine>Action issue d'une note du {{ e.note.creeLe|date('d/m', false) }}</span>
                                 </span>
-                                <a class="bouton bouton--lien" href="{{ path('projet_voir', {id: e.projetId}) }}">Ouvrir</a>
+                                <a class="bouton bouton--lien" href="{{ path('projet_notes', {id: e.projetId}) }}#note-{{ e.note.id }}" aria-label="Ouvrir la note d'origine de l'action : {{ e.note.contenu }}">Ouvrir la note</a>
                             </li>
                         {% endfor %}
                     </ul>

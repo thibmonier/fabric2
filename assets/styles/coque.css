@@ -121,3 +121,17 @@
   flex: 999 1 560px;
   min-width: 0;
 }
+
+/* Avertissement commun des sources indisponibles (US-068, maquettes source-indisponible*) : titre sur sa ligne, lien d'action à droite du texte. */
+.coque__avertissement .bandeau__texte strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.coque__avertissement-lien {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--target-min);
+  font-weight: 600;
+}

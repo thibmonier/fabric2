@@ -12,6 +12,7 @@ use App\Integration\Domain\ImportEnCours;
 use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\Source;
 use App\Integration\Domain\StatutImport;
+use App\Integration\Domain\TypeObjet;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
@@ -51,11 +52,11 @@ final readonly class DoctrineImportRepository implements ImportRepository
         return $this->entityManager->getRepository(Import::class)->findOneBy(['source' => $source, 'empreinte' => $empreinte]);
     }
 
-    public function enCoursPour(Source $source): bool
+    public function enCoursPour(Source $source, ?TypeObjet $type = null): bool
     {
         return false !== $this->entityManager->getConnection()->fetchOne(
-            'SELECT 1 FROM import WHERE source_id = :source AND statut IN (:statuts)',
-            ['source' => $source->id, 'statuts' => [StatutImport::Recu->value, StatutImport::Valide->value]],
+            'SELECT 1 FROM import WHERE source_id = :source AND statut IN (:statuts) AND (CAST(:type AS varchar) IS NULL OR type_objet = :type)',
+            ['source' => $source->id, 'statuts' => [StatutImport::Recu->value, StatutImport::Valide->value], 'type' => $type?->value],
             ['statuts' => ArrayParameterType::STRING],
         );
     }
@@ -63,6 +64,18 @@ final readonly class DoctrineImportRepository implements ImportRepository
     public function derniers(int $nombre): array
     {
         return $this->entityManager->getRepository(Import::class)->findBy([], ['recuLe' => 'DESC'], $nombre);
+    }
+
+    public function avecFichierRecuAvant(\DateTimeImmutable $limite): array
+    {
+        /** @var list<Import> $imports */
+        $imports = $this->entityManager->getRepository(Import::class)->createQueryBuilder('i')
+            ->where('i.emplacement IS NOT NULL AND i.recuLe < :limite AND i.statut IN (:termines)')
+            ->setParameter('limite', $limite)
+            ->setParameter('termines', array_map(static fn(StatutImport $s): string => $s->value, array_filter(StatutImport::cases(), static fn(StatutImport $s): bool => $s->estTermine())))
+            ->getQuery()->getResult();
+
+        return $imports;
     }
 
     public function dernierDeLaSource(string $code, bool $appliqueSeulement = false): ?Import

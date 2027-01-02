@@ -34,6 +34,19 @@ final class CoherenceAccueilContext implements Context
         Verifier::egal($chemin, parse_url($this->lien($tuile), PHP_URL_PATH), 'Lien de la tuile ' . $tuile . '.');
     }
 
+    #[Then('sur la cohérence de l\'accueil, la tuile :tuile nomme son périmètre :texte')]
+    public function laTuileNommeSonPerimetre(string $tuile, string $texte): void
+    {
+        $contenu = $this->page()->filter('[data-kpi=' . $tuile . ']')->text();
+        Verifier::vrai(str_contains($contenu, $texte), \sprintf('La tuile %s nomme son périmètre « %s » (obtenu « %s »).', $tuile, $texte, $contenu));
+    }
+
+    #[Then('sur la cohérence de l\'accueil, la tuile :tuile renvoie vers la section :ancre')]
+    public function laTuileRenvoieVersLaSection(string $tuile, string $ancre): void
+    {
+        Verifier::egal($ancre, parse_url($this->lien($tuile), PHP_URL_FRAGMENT), 'Section visée par la tuile ' . $tuile . '.');
+    }
+
     #[Then('sur la cohérence de l\'accueil, aucune tuile :tuile n\'est affichée')]
     public function aucuneTuile(string $tuile): void
     {

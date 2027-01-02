@@ -1,0 +1,6 @@
+{# Story: US-064 — barre d'onglets de la fiche projet (maquettes fiche-projet-synthese-onglets, *-onglets-mobile) : une page par onglet, navigation étiquetée, aria-current. #}
+<nav {{ attributes.defaults({class: 'onglets', 'aria-label': 'Sections du projet', 'data-controller': 'onglets', 'data-action': 'keydown->onglets#touche'}) }}>
+    {% for e in this.entrees %}
+        <a class="onglets__lien" href="{{ path(e.onglet.route, {id: this.projet.id}) }}" data-onglet="{{ e.onglet.value }}" data-onglets-target="lien"{% if e.onglet.value != 'synthese' %} data-sous-ecran="{{ e.onglet.value }}"{% endif %}{% if e.actif %} aria-current="page"{% endif %}>{{ e.onglet.libelle }}</a>
+    {% endfor %}
+</nav>

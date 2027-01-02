@@ -103,11 +103,11 @@ final class ResteAFaireApiTest extends WebTestCase
         $this->ouvrirSession('camille-cp');
 
         $this->poster($lot, ['jours' => '5']);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
 
         $this->client->request('GET', '/api/v1/lots/' . $lot . '/restes-a-faire', server: ['HTTP_ACCEPT' => 'application/json']);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertSame(0, $this->base->nombreRestesAFaire());
     }
 
@@ -124,7 +124,7 @@ final class ResteAFaireApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
-    public function testLAdministrateurEstRefuse(): void
+    public function testLAdministrateurNeSaisitPas(): void
     {
         [, $lot] = $this->projetDe98Jours();
         $this->ouvrirSession('admin');

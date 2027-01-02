@@ -9,6 +9,7 @@ namespace App\Statistiques\Presentation\Web;
 use App\Statistiques\Application\ConsulterDashboardProjets\ColonneProjets;
 use App\Statistiques\Application\ConsulterDashboardProjets\DashboardProjets;
 use App\Statistiques\Application\ConsulterDashboardProjets\LigneProjets;
+use App\Statistiques\Domain\HorsNuage;
 use App\Statistiques\Domain\PointMargeDerive;
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\SanteProjet;
@@ -123,6 +124,28 @@ final readonly class DashboardProjetsVue
         }
 
         return array_map(static fn(PointMargeDerive $p): array => ['nom' => $p->nom, 'derive' => (float) $p->derive, 'marge' => (float) $p->marge->enTexte(), 'critique' => $critiques[$p->id] ?? false], $this->dashboard->nuage);
+    }
+
+    /** « 8 projets sur 12 » : les projets que le nuage place sur ceux qu'il devrait placer. */
+    public function legendeNuage(): string
+    {
+        $places = \count($this->dashboard->nuage);
+
+        return \sprintf('%d projet%s sur %d', $places, $places > 1 ? 's' : '', $places + \count($this->dashboard->horsNuage));
+    }
+
+    /** « 4 projets sans marge ou sans dérive connue » ; nul quand le nuage les place tous. */
+    public function absentsDuNuage(): ?string
+    {
+        $absents = \count($this->dashboard->horsNuage);
+
+        return 0 === $absents ? null : \sprintf('%d projet%s sans marge ou sans dérive connue', $absents, $absents > 1 ? 's' : '');
+    }
+
+    /** @return list<HorsNuage> */
+    public function horsNuage(): array
+    {
+        return $this->dashboard->horsNuage;
     }
 
     /** @return array{orange: float, rouge: float} */

@@ -11,6 +11,7 @@ use App\Integration\Domain\ImportInconnu;
 use App\Integration\Domain\ImportNonRejouable;
 use App\Integration\Domain\StatutImport;
 use App\Integration\Domain\TypeObjet;
+use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Integration\ImportsEnMemoire;
 use App\Tests\Support\Integration\PlanificateurEnMemoire;
 use App\Tests\Support\Integration\SourcesEnMemoire;
@@ -50,6 +51,36 @@ final class RejouerImportHandlerTest extends TestCase
         $this->handler()('imp-1');
     }
 
+    // Le fichier de plus de 7 jours est refusé même si la purge planifiée ne l'a pas encore supprimé : la règle ne dépend pas du passage de la tâche.
+    public function testUnFichierDeposeDepuisPlusDeSeptJoursDemandeUnNouveauDepotAvecUnMessageClair(): void
+    {
+        $ancien = Import::recevoir('imp-2', $this->import->source, TypeObjet::Temps, new \DateTimeImmutable('2026-12-22T09:00:00+01:00'));
+        $ancien->conserverFichier('/stock/2.csv');
+        $ancien->appliquer(5, new \DateTimeImmutable('2026-12-22T09:05:00+01:00'));
+        $this->imports->enregistrer($ancien);
+
+        try {
+            $this->handler()('imp-2');
+            self::fail('Un fichier de plus de 7 jours ne se rejoue pas.');
+        } catch (ImportNonRejouable $erreur) {
+            self::assertStringContainsString('7 jours', $erreur->getMessage());
+            self::assertStringContainsString('déposez-le de nouveau', $erreur->getMessage());
+            self::assertSame([], $this->planificateur->messages);
+        }
+    }
+
+    public function testSansFichierConserveLeMessageDitLaDureeDeConservation(): void
+    {
+        $this->import->appliquer(5, new \DateTimeImmutable());
+
+        try {
+            $this->handler()('imp-1');
+            self::fail('Sans fichier, pas de rejeu.');
+        } catch (ImportNonRejouable $erreur) {
+            self::assertStringContainsString('7 jours', $erreur->getMessage());
+        }
+    }
+
     public function testUnImportEnCoursNEstPasRejouable(): void
     {
         $this->import->conserverFichier('/stock/1.csv');
@@ -71,6 +102,6 @@ final class RejouerImportHandlerTest extends TestCase
 
     private function handler(): RejouerImportHandler
     {
-        return new RejouerImportHandler($this->imports, $this->planificateur);
+        return new RejouerImportHandler($this->imports, $this->planificateur, new HorlogeFixe(new \DateTimeImmutable('2026-12-30T10:00:00+01:00')));
     }
 }

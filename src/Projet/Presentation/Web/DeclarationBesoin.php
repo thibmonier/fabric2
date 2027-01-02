@@ -117,7 +117,7 @@ final class DeclarationBesoin
 
     public function besoins(): BesoinsDuProjet
     {
-        $this->droit->exigerVoir($this->projet());
+        $this->droit->exigerVoirOuIgnorer($this->projet());
 
         return ($this->lecture)($this->projetId);
     }

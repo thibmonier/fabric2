@@ -1,0 +1,123 @@
+/* Saisie du reste à faire par lot et par profil (US-033, US-063). Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.saisie-raf {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.saisie-raf__kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-cards);
+}
+
+.saisie-raf__note {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.saisie-raf__non-ventile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 12px 14px;
+  border: 1px dashed var(--color-warning);
+  border-radius: var(--radius-control);
+  background: var(--color-warning-soft);
+}
+
+.saisie-raf__non-ventile-valeur {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.saisie-raf__formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 760px;
+}
+
+.saisie-raf__profils {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.saisie-raf__profils li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.saisie-raf__profil {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.saisie-raf__saisie {
+  flex: 0 1 260px;
+}
+
+.saisie-raf__champ {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.saisie-raf__champ input {
+  width: 110px;
+  min-height: var(--target-min);
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.saisie-raf__champ input[aria-invalid='true'],
+.saisie-raf .champ input[aria-invalid='true'] {
+  border-color: var(--color-critical);
+  border-width: 2px;
+}
+
+.saisie-raf__erreur {
+  margin: 5px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-critical);
+}
+
+.saisie-raf__total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.saisie-raf__total > span:last-child {
+  text-align: right;
+}
+
+.saisie-raf__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

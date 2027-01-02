@@ -12,6 +12,7 @@
         <field name="saisiLe" column="saisi_le" type="datetimetz_immutable"/>
         <indexes>
             <index name="reste_a_faire_lot_saisi_idx" columns="lot_id,saisi_le"/>
+            <index name="reste_a_faire_lot_profil_saisi_idx" columns="lot_id,profil_code,saisi_le"/>
         </indexes>
     </entity>
 </doctrine-mapping>

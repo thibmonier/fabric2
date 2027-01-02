@@ -73,11 +73,22 @@
                     </twig:Carte>
                 {% else %}
                     <twig:Carte titre="Marge à terminaison selon la dérive" sousTitre="Un point par projet, les projets critiques en losange" idTitre="titre-dashboard-nuage" data-dashboard-graphique="nuage">
+                        <p class="aide" data-nuage-legende>{{ vue.legendeNuage }} placés dans le nuage.</p>
                         {% if vue.points is empty %}
                             <p class="etat-vide">Aucun projet n’a à la fois une dérive et une marge calculables.</p>
                         {% else %}
                             <twig:Graphique type="nuage" surface="carte" titre="Marge à terminaison selon la dérive" unite="%" enteteCategorie="Projet" :categories="[]" :libelles="[]" :series="[]"
                                 :points="vue.points" :seuils="vue.seuils" :margeVendue="vue.margeVendue" :jetons="['--chart-critical', '--chart-1']" />
+                        {% endif %}
+                        {% if vue.absentsDuNuage %}
+                            <div class="dashboard-projets__hors-nuage" data-hors-nuage>
+                                <p class="aide">{{ vue.absentsDuNuage }} : ils ne sont pas dans le nuage.</p>
+                                <ul>
+                                    {% for absent in vue.horsNuage %}
+                                        <li data-hors-nuage-projet>{{ absent.nom }} : {{ absent.raison }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
                         {% endif %}
                     </twig:Carte>
                 {% endif %}

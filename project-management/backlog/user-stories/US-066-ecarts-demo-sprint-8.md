@@ -29,6 +29,14 @@
 - Aucune maquette à produire : l'écart est entre l'application et des maquettes déjà validées.
 - Écart 2 : réponse par défaut, la légende du nuage nomme les projets absents et pourquoi (« 4 projets sans marge ou sans dérive connue »), avec leur liste sous le nuage.
 
+## Décisions de réalisation
+
+- Écart 1 : `FiltreInconnu` (exception du domaine, sous-classe d'`InvalidArgumentException`) porte deux messages : les codes pour l'API (422 inchangée), les libellés pour l'écran. Valable pour les trois dashboards (santé, type, horizon).
+- Écart 2 : `horsNuage` (id, nom, raison) sur le dashboard et l'API ; vide quand les coûts sont masqués (aucune raison qui laisserait deviner une marge).
+- Écart 3 : la cellule enveloppe sa valeur dans `.marge` (`white-space: nowrap`), la marge vendue passe à la ligne voulue par la maquette.
+- Écart 4 : les trois choix sont une grille à trois colonnes à toute largeur ; sous 600 px la forme passe au-dessus du texte (pas de liste déroulante : le composant Live garde ses boutons radio).
+- Écart 5 : le lien ouvre `/projets/{id}/notes#note-{id}` (même périmètre, 404 hors périmètre) ; la note visée est cernée (`:target`). Aucune action issue d'un risque n'existe dans « À faire cette semaine » : rien à conserver de ce côté.
+
 ## Critères d'Acceptation
 
 ### CA-1 (nominal) : Libellés dans « Filtre ignoré »
@@ -82,3 +90,17 @@ THEN il arrive sur le fil de notes à l'action concernée, avec la mention « Ac
 ## Notes techniques
 
 Les cinq écarts de `sprint-8-alertes_dashboards/sprint-review.md` (Démonstration). Aucun changement de schéma. Écart 4 dans la même lane que les onglets (même gabarit `temps.html.twig`).
+
+## Comparaison à la maquette
+
+Rapport : `var/mobile/comparaison/s9-l/rapport.md` (clair et sombre, 1 470 px) ; mesure à 375 px : `Tools/verifier-mobile.sh`.
+
+| Élément de la maquette | Livré | Écart admis et raison |
+|------------------------|-------|-----------------------|
+| Message « Filtre ignoré » (dashboards et écarts entre sources) | Un seul gabarit (`dashboard/_filtre_inconnu.html.twig`) : titre, cause, « Tous les résultats sont affichés », lien « Réinitialiser les filtres » | Pré-clôture du sprint 9 : l'écran des écarts avait sa propre formulation |
+| Dashboard Projets : filtres, tuiles, dérive, nuage, tableau | Livré, clair, sombre | Légende « 8 projets sur 12 placés dans le nuage » et liste des absents sous le nuage : absents de la maquette, demandés par le PO (écart 2) |
+| Tableau : colonne « Marge finale » (marge, puis « vendue … » dessous) | Livré sur deux lignes voulues | Aucun |
+| Temps : choix « Par personne / Par profil / Par lot » | Livré sur une rangée | La maquette présente des onglets ; l'application garde des pastilles radio (composant Live existant) |
+| Temps : synthèse, tableau par semaine | Conservé | Écarts du sprint 8 (US-062), inchangés |
+| Accueil chef de projet : « À faire cette semaine » | Livré | Ligne « Action issue d'une note du … » et bouton « Ouvrir la note » ajoutés (écart 5) |
+| Message « Filtre ignoré » | Livré avec libellés | Pas de maquette dédiée |

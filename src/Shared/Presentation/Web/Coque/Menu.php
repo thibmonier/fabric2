@@ -9,6 +9,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
 // Barre latérale (maquettes accueil-chef-de-projet, accueil-directeur) : les entrées suivent les droits, pas le rôle.
+// L'administrateur lit les projets (« Projets ») ; les entrées de projet sont du pilotage (PROJETS_PILOTER : chef de projet).
 // US-051 : « Fiche projet » et « Staffing » ouvrent le premier projet du périmètre sans projet consulté.
 // Dashboards (US-046, US-048, US-057) : section à part, pour le directeur et l'administrateur, chaque entrée selon son droit.
 #[AsTwigComponent('Coque:Menu', template: 'components/Coque/Menu.html.twig')]
@@ -22,9 +23,9 @@ final class Menu
     private const array PRINCIPALES = [
         ['Accueil', 'accueil', 'accueil', null, ['accueil'], false, false],
         ['Projets', 'projets', 'projets', 'PROJETS_LISTER', ['projets'], false, false],
-        ['Fiche projet', 'projet_voir', 'fiche', 'PROJETS_LISTER', ['projet_voir', 'projet_historique'], true, true],
-        ['Staffing', 'projet_staffing', 'staffing', 'PROJETS_LISTER', ['projet_staffing'], true, true],
-        ['Point hebdomadaire', 'projet_point_hebdo', 'point', 'PROJETS_LISTER', ['projet_point_hebdo'], true, true],
+        ['Fiche projet', 'projet_voir', 'fiche', 'PROJETS_PILOTER', ['projet_voir', 'projet_historique'], true, true],
+        ['Staffing', 'projet_staffing', 'staffing', 'PROJETS_PILOTER', ['projet_staffing'], true, true],
+        ['Point hebdomadaire', 'projet_point_hebdo', 'point', 'PROJETS_PILOTER', ['projet_point_hebdo'], true, true],
     ];
 
     /** Section « Dashboards » (US-057, décision du PO du 01/01/2027) : isolée des listes, pour qui a le droit de chaque écran (directeur et administrateur). */
@@ -35,7 +36,7 @@ final class Menu
     ];
 
     private const array ADMINISTRATION = [
-        ['Imports', 'imports', 'imports', 'IMPORTER', ['imports', 'imports_suivi', 'imports_deposer', 'imports_rejouer'], false, false],
+        ['Imports', 'imports', 'imports', 'IMPORTER', ['imports', 'imports_suivi', 'imports_deposer', 'imports_rejouer', 'ecarts_sources'], false, false],
         ['Correspondances', 'correspondances', 'correspondances', 'IMPORTER', ['correspondances', 'correspondances_enregistrer'], false, false],
     ];
 

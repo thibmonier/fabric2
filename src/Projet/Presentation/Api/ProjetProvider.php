@@ -36,7 +36,7 @@ final readonly class ProjetProvider implements ProviderInterface
         } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $this->droit->exigerVoir($projet);
+        $this->droit->exigerVoirOuIgnorer($projet);
 
         return ProjetApi::depuis($projet, ($this->sante)($projet->id));
     }

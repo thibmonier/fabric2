@@ -23,6 +23,7 @@
 @import url('./accueil.css');
 @import url('./alertes.css');
 @import url('./fiche-projet.css');
+@import url('./onglets.css');
 @import url('./risques.css');
 @import url('./echeancier.css');
 @import url('./staffing.css');
@@ -33,10 +34,11 @@
 @import url('./filtres-dashboard.css');
 @import url('./graphique.css');
 @import url('./chiffres-bu.css');
-@import url('./saisie-raf.css');
+@import url('./reste-a-faire.css');
 @import url('./fil-notes.css');
 @import url('./arbitrage.css');
 @import url('./besoins.css');
 @import url('./historique-lot.css');
 @import url('./point-hebdo.css');
+@import url('./preparation-point.css');
 @import url('./turbo.css');

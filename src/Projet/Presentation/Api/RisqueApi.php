@@ -61,7 +61,7 @@ use App\Projet\Domain\RisqueSuivi;
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
                     '403' => new Response('Projet visible mais non gérable par la personne connectée (le directeur) : problème RFC 9457.'),
-                    '404' => new Response('Projet inconnu ou hors du périmètre (autre chef de projet, administrateur) : problème RFC 9457.'),
+                    '404' => new Response('Projet inconnu ou hors du périmètre (autre chef de projet) : problème RFC 9457.'),
                     '415' => new Response('Content-Type différent de application/json : problème RFC 9457 ; rien n\'est écrit.'),
                     '422' => new Response('Un champ manquant ou invalide, ou trois risques déjà ouverts (« Trois risques majeurs au plus : clos ou modifie l\'un d\'eux ») : problème RFC 9457 dont le détail nomme chaque champ ; rien n\'est écrit.'),
                 ],

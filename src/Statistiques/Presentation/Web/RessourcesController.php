@@ -8,6 +8,7 @@ namespace App\Statistiques\Presentation\Web;
 
 use App\Statistiques\Application\ConsulterRessources\ConsulterRessourcesHandler;
 use App\Statistiques\Application\ConsulterRessources\HorizonRessources;
+use App\Statistiques\Domain\FiltreInconnu;
 use App\Statistiques\Presentation\DroitStaffingBu;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -36,7 +37,7 @@ final readonly class RessourcesController
             $ressources = ($this->ressources)('' === $horizon ? null : $horizon, '' === $profil ? null : $profil, '' === $client ? null : $client, '' === $type ? null : $type);
         } catch (\InvalidArgumentException $erreur) {
             // Un lien enregistré peut viser un profil disparu : la page s'affiche sans filtre et le dit (l'API garde sa 422).
-            $erreurFiltre = $erreur->getMessage();
+            $erreurFiltre = FiltreInconnu::pourEcran($erreur);
             $ressources = ($this->ressources)(null, null, null, null);
             [$horizon, $profil, $client, $type] = ['', '', '', ''];
         }

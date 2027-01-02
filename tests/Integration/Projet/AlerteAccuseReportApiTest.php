@@ -182,14 +182,15 @@ final class AlerteAccuseReportApiTest extends WebTestCase
 
     public function testLAlerteDUnProjetHorsPerimetreEstIntrouvableEnEcritureComme(): void
     {
-        foreach (['alex-cp', 'admin'] as $profil) {
+        // Le chef d'un autre projet ne la voit pas (404) ; l'administrateur la voit sans pouvoir la traiter (403).
+        foreach (['alex-cp' => 404, 'admin' => 403] as $profil => $statut) {
             $this->session($profil);
             $this->envoyer('POST', '/accuse-reception');
-            self::assertResponseStatusCodeSame(404);
+            self::assertResponseStatusCodeSame($statut);
             $this->envoyer('POST', '/report', ['jusquAu' => '2026-12-20']);
-            self::assertResponseStatusCodeSame(404);
+            self::assertResponseStatusCodeSame($statut);
             $this->client->request('DELETE', '/api/v1/alertes/' . $this->alerte . '/report', server: ['HTTP_ACCEPT' => 'application/json']);
-            self::assertResponseStatusCodeSame(404);
+            self::assertResponseStatusCodeSame($statut);
         }
         self::assertSame(0, $this->connexion->fetchOne('SELECT COUNT(*) FROM alerte WHERE accusee_par IS NOT NULL OR reportee_jusqu_au IS NOT NULL'));
     }

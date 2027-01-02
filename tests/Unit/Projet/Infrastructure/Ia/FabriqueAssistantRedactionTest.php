@@ -29,6 +29,13 @@ final class FabriqueAssistantRedactionTest extends TestCase
         self::assertInstanceOf(AssistantRedactionAnthropic::class, FabriqueAssistantRedaction::creer('cle-factice', 'claude-opus-5-6'));
     }
 
+    // US-070 CA-3, CA-4 : le même adaptateur prépare le point ; réel seulement avec une clé, simulé sinon.
+    public function testLaPreparationDuPointSuitLeMemeChoixDAdaptateur(): void
+    {
+        self::assertTrue(FabriqueAssistantRedaction::creer('', 'claude-opus-5-6')->simulation());
+        self::assertFalse(FabriqueAssistantRedaction::creer('cle-factice', 'claude-opus-5-6')->simulation());
+    }
+
     public function testLaFonctionNEstActiveQueSiLaVariableVautUn(): void
     {
         $env = new EnvironnementIa('IA_ACTIVE_TEST');

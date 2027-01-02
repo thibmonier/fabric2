@@ -224,6 +224,47 @@ final class FinanceContext implements Context
         Verifier::egal($marge, $premier['margeATerminaison'] ?? null, 'Marge à terminaison de l\'API.');
     }
 
+    #[Then('sur la finance, la liste des projets sous leur marge vendue compte :nombre projet(s) renvoyant vers sa fiche')]
+    public function laListeSousMargeCompte(int $nombre): void
+    {
+        Verifier::egal($nombre, $this->page()->filter('[data-sous-marge-projet] a[href^="/projets/"]')->count(), 'Lignes de la liste sous marge avec lien vers la fiche.');
+    }
+
+    #[Then('sur la finance, la liste des projets sous leur marge vendue dit :texte')]
+    public function laListeSousMargeDit(string $texte): void
+    {
+        $contenu = $this->texte('[data-sous-marge]');
+        Verifier::vrai(str_contains($contenu, $texte), \sprintf('La liste dit « %s » (obtenu « %s »).', $texte, $contenu));
+    }
+
+    #[Then('sur la finance, la tuile de la liste sous marge :code dit :texte')]
+    public function laTuileSousMargeDit(string $code, string $texte): void
+    {
+        $contenu = $this->texte('[data-sous-marge-tuile=' . $code . ']');
+        Verifier::vrai(str_contains($contenu, $texte), \sprintf('La tuile %s dit « %s » (obtenu « %s »).', $code, $texte, $contenu));
+    }
+
+    #[Then('sur la finance, aucun montant de la liste sous marge n\'est affiché')]
+    public function aucunMontantSousMarge(): void
+    {
+        Verifier::egal(0, $this->page()->filter('[data-sous-marge-projet], [data-sous-marge-perdu]')->count(), 'Aucune ligne ni montant perdu.');
+        Verifier::vrai(!str_contains($this->texte('[data-sous-marge]'), '€'), 'Aucun euro dans la liste masquée.');
+    }
+
+    #[Then('sur la finance, l\'API donne :nombre projet sous leur marge vendue')]
+    public function lApiDonneSousMarge(int $nombre): void
+    {
+        $liste = $this->api['projetsSousMarge'] ?? null;
+        \assert(\is_array($liste));
+        Verifier::egal($nombre, \count($liste), 'Projets sous leur marge vendue de l\'API.');
+    }
+
+    #[Then('sur la finance, l\'API ne donne aucune liste de projets sous leur marge vendue')]
+    public function lApiNeDonneAucuneListeSousMarge(): void
+    {
+        Verifier::vrai(null === ($this->api['projetsSousMarge'] ?? null), 'La liste sous marge est nulle quand les coûts sont masqués.');
+    }
+
     private function ouvrir(string $chemin): void
     {
         $this->navigateur->appeler('GET', $chemin);

@@ -1,0 +1,9 @@
+{# Story: US-068 — maquettes source-indisponible* : avertissement commun de la coque quand une source est indisponible ou sans donnée (FR-055). Phrases composées côté serveur (BandeauSourcesVue). #}
+{% for bandeau in bandeaux_sources() %}
+    <twig:Bandeau etat="attention" :titre="bandeau.titre" class="coque__avertissement" data-bandeau-sources>
+        {{ bandeau.detail }}
+        {% if bandeau.versImports %}
+            {% if is_granted('IMPORTER') %}<a class="coque__avertissement-lien" href="{{ path('imports') }}" data-turbo-frame="_top">Aller aux imports<twig:IconeFleche /></a>{% else %} Demandez à un administrateur de lancer l’import.{% endif %}
+        {% endif %}
+    </twig:Bandeau>
+{% endfor %}

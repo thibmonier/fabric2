@@ -28,6 +28,7 @@
 
 - Le PO a décidé (02/01/2027) d'aligner la fiche projet, le reste à faire, les notes, l'échéancier, le staffing et l'arbitrage sur les écrans neufs (alertes, risques, temps : `exigerVoirOuIgnorer`).
 - Le directeur et l'administrateur gardent leur droit de lecture (200). L'écriture par un chef de projet hors périmètre répond aussi 404, jamais 403 : la décision de l'audit de sécurité du sprint 8.
+- Décision du PO du 02/01/2027 : l'administrateur ouvre les fiches projet **en lecture** (200 sur tout écran et toute API de lecture, liste des projets comprise) ; il n'écrit jamais (403, le projet lui est visible). Il garde ses règles de masquage (marge et coûts masqués, US-008), son accueil d'administration et la fermeture de la liste des alertes (403, décision au plus sûr : outil de pilotage).
 
 ## Critères d'Acceptation
 
@@ -59,6 +60,13 @@ WHEN il ouvre la fiche de P
 THEN la réponse est 200 ; les écrans d'écriture du chef de projet répondent 404 pour lui s'il n'est pas responsable
 ```
 
+```gherkin
+GIVEN un administrateur
+WHEN il ouvre la fiche, le staffing, le reste à faire, les notes, l'échéancier ou l'arbitrage de P
+THEN la réponse est 200, sans aucun bouton d'écriture, marge et coûts masqués
+AND toute écriture (reste à faire, note, arbitrage, besoin, risque, point, préparation du point) répond 403 sans rien écrire
+```
+
 ### CA-5 (nominal) : Aucune fuite
 ```gherkin
 GIVEN le chef de projet hors périmètre
@@ -82,3 +90,11 @@ THEN P n'apparaît nulle part, et le temps de réponse d'un 404 et d'un identifi
 ## Notes techniques
 
 Limite connue du sprint 8 : « les autres écrans projet répondent encore 403 hors périmètre ». Se fait avant les onglets (même contrôleur), une seule lane.
+
+## Réalisation
+
+- `DroitProjets::exigerVoir` est désormais privée : tout écran, Live Component et API de projet passe par `exigerVoirOuIgnorer` (404), y compris les gardes d'écriture (`exigerSaisirResteAFaire`, `exigerNoter`, `exigerDemanderArbitrage`, `exigerRepondreArbitrage`, `exigerDeclarerBesoin`, `exigerSaisirPointHebdo`) qui vérifient d'abord la visibilité. Le 403 reste pour qui voit le projet sans pouvoir agir (le directeur en écriture).
+- Tests : `RoutesProjetHorsPerimetreTest` (toute route portant un projet, énumérée depuis le routeur ; une route sans cas fait échouer la suite), `PresentationProjetSans403NuTest` (garde d'architecture), `features/acces/projets-hors-perimetre.feature` (CA-1 à CA-5). Tests et scénarios qui attendaient 403 passés à 404.
+- Décision du PO du 02/01/2027 : `Utilisateur::perimetreProjets()` donne `tous()` à l'administrateur ; `ProjetVoter` lui accorde PROJET_VOIR et PROJETS_LISTER, lui refuse PROJET_NOTER et PROJET_PREPARER_POINT (directeur seul, appels IA facturés). Nouveau droit `PROJETS_PILOTER` (chef de projet, directeur) pour l'accueil des projets (l'API `/accueil` reste 403 pour l'administrateur), la liste des alertes (écran et API) et les entrées « de projet » du menu ; l'administrateur n'a que « Projets » en plus. La préparation du point lui répond 403 (il voit le projet), au chef de projet 404 (inchangé).
+- Usages du périmètre vérifiés : liste des projets (lecture, voulu), alertes prioritaires de l'accueil, liste des alertes et projet « à ouvrir » du menu : tous derrière PROJETS_PILOTER, donc inchangés pour l'administrateur. Les écritures ont un rôle requis dans le voter.
+- Tests : `AdministrateurLitLesProjetsTest` (liste, fiche sans bouton, masquage, accueil et alertes fermés, menu), `RoutesProjetHorsPerimetreTest` (chaque route : 200 en lecture, 403 en écriture), `ProjetVoterTest`, scénario Behat CA-4 étendu. Écart de limite : le détail d'une alerte (PROJET_VOIR) est lisible par l'administrateur, sans aucune action de traitement.

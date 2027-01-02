@@ -52,7 +52,8 @@ date de début ≤ date de fin, certitude `ferme` ou `probable`. Une semaine com
 | Produit à facturer | Σ par projet de max(0, produit − facturé) | `echeance`, produit | — |
 | Avance de facturation | Σ par projet de max(0, facturé − produit) | idem | — |
 | Facturation en retard | échéances non facturées dont la date est passée (US-039) | `echeance` | `echeance_non_facturee` (orange 5 j, rouge 15 j) |
-| Marge perdue d'un projet | marge vendue − marge à terminaison, en euros (existante) ; total = somme des écarts positifs | idem | — |
+| Marge perdue d'un projet | (marge vendue − marge à terminaison) × contrat, en euros, seulement si la seconde est sous la première ; règle unique `MargePerduProjet` (domaine Statistiques), lue par l'accueil et par Finance ; absente si une marge manque | idem | — |
+| Marge perdue (périmètres) | accueil : cumul des projets critiques ; Finance : total et liste (`projetsSousMarge`) de tous les projets du tableau sous leur marge vendue, triés par montant perdu décroissant | idem | — |
 
 Marge à terminaison, marge vendue, marge perdue et coûts passent par `MasquageCouts` (US-008) : masqués, ils sortent sans chiffre et le motif prend leur place.
 
@@ -99,14 +100,14 @@ Un chiffre de l'accueil du directeur n'a jamais son propre calcul : l'accueil ap
 | Chiffre de l'accueil | Dashboard | Handler | Filtre par défaut |
 |---|---|---|---|
 | Projets critiques, à surveiller, sous contrôle | Projets | `ConsulterDashboardProjetsHandler` | aucun ; la santé est le dernier calcul de santé (`sante_calculee` non nul), comme la liste |
-| Marge perdue à terminaison | Finance | `ConsulterFinanceHandler` (`margePerdueTotale`) | période 12 mois, aucun filtre |
+| Marge perdue à terminaison (projets critiques) | Finance, projet par projet | `MargePerduProjet`, par `MargePerdueHandler` (accueil) et `ConsulterFinanceHandler` (`projetsSousMarge`) | période 12 mois, aucun filtre |
 | Facturation en retard | Finance | `FinanceLecture::retard`, lu par `ConsulterFinanceHandler` et par `FacturationEnRetardHandler` (accueil) | idem |
 | Intercontrat (semaine la plus exposée) | Staffing et ressources | `ConsulterRessourcesHandler` | horizon par défaut |
 | Chiffres de la BU (huit tuiles) | chiffres de la BU (ADR-009) | `ChiffresBuHandler` | — (déjà une source) |
 
 Les coûts masqués le sont sur les deux : ce qui est absent d'un dashboard l'est de l'accueil.
 
-Écart connu : la tuile « Marge perdue » de l'accueil garde sa définition (projets critiques seulement, `MargePerdueHandler`) alors que `margePerdueTotale` de Finance cumule tous les projets sous leur marge vendue. `CoherenceAccueilDashboardsTest` compare les deux sur un jeu où seuls les projets critiques perdent de la marge ; aligner la définition est une décision du PO (voir la fiche US-059).
+Décision du PO (02/01/2027) : une seule règle de marge perdue d'un projet (`MargePerduProjet`) ; l'accueil garde le cumul des projets critiques (`MargePerdueHandler`), avec un lien vers la liste de tous les projets ; Finance montre la liste des projets sous leur marge vendue (`projetsSousMarge`). Chaque chiffre porte le libellé de son périmètre. `CoherenceAccueilDashboardsTest` vérifie qu'un projet critique pèse le même montant sur les deux.
 
 ### Seuils et droits
 

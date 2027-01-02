@@ -24,7 +24,7 @@ final readonly class BesoinsProvider implements ProviderInterface
     {
         $projetId = \is_string($uriVariables['projetId'] ?? null) ? $uriVariables['projetId'] : '';
         try {
-            $this->droit->exigerVoir(($this->voir)($projetId));
+            $this->droit->exigerVoirOuIgnorer(($this->voir)($projetId));
         } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }

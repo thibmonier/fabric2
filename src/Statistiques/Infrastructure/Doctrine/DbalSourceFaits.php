@@ -18,6 +18,7 @@ use Symfony\Component\Uid\Uuid;
 final readonly class DbalSourceFaits implements SourceFaits
 {
     // Le dernier reste à faire de chaque (lot, profil) avant la fin du jour, additionné par lot ; un lot sans saisie donne NULL.
+    // ADR-014 : dès qu'un lot a une saisie par profil, ses saisies sans profil ne comptent plus (elles y seraient comptées deux fois).
     private const string RESTE_A_FAIRE = <<<'SQL'
         SELECT r.total
         FROM lot l
@@ -25,8 +26,12 @@ final readonly class DbalSourceFaits implements SourceFaits
             SELECT lot_id, SUM(jours) AS total
             FROM (
                 SELECT DISTINCT ON (lot_id, COALESCE(profil_code, '')) lot_id, jours
-                FROM reste_a_faire
-                WHERE saisi_le < :fin
+                FROM (
+                    SELECT lot_id, profil_code, jours, saisi_le, id, bool_or(profil_code IS NOT NULL) OVER (PARTITION BY lot_id) AS ventile
+                    FROM reste_a_faire
+                    WHERE saisi_le < :fin
+                ) saisies
+                WHERE profil_code IS NOT NULL OR NOT ventile
                 ORDER BY lot_id, COALESCE(profil_code, ''), saisi_le DESC, id DESC
             ) derniers
             GROUP BY lot_id

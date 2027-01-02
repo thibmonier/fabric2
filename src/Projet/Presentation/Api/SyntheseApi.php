@@ -54,8 +54,8 @@ use App\Projet\Application\ProposerSynthese\PropositionSynthese;
             responses: [
                 '200' => new Response('Proposition (`etat` = `proposition_a_valider`) : à relire et modifier avant de la copier dans la synthèse du point.'),
                 '401' => new Response('Aucune session : problème RFC 9457.'),
-                '403' => new Response('Projet qui n\'est pas celui de la personne connectée, ou profil sans droit de saisie : problème RFC 9457.'),
-                '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                '403' => new Response('Projet visible mais profil sans droit de saisie (le directeur) : problème RFC 9457.'),
+                '404' => new Response('Projet inconnu ou hors du périmètre de la personne connectée (même réponse) : problème RFC 9457.'),
                 '422' => new Response('Champ ou corps invalide : problème RFC 9457 qui désigne le champ.'),
                 '429' => new Response('Plafond de vingt propositions par jour atteint : aucun appel envoyé, problème RFC 9457.'),
                 '502' => new Response('Le fournisseur d\'IA est indisponible ou a refusé la demande : problème RFC 9457, sans contenu ni clé.'),

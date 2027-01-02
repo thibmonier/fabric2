@@ -1,0 +1,7 @@
+# Essai de la piste php/frankenphp#2986 (TASK-482) : ne pas décharger les extensions PHP à l'arrêt des threads.
+# Usage : docker compose -f compose.yaml -f compose.diagnostic-139.yaml up -d web
+# À n'utiliser qu'après un premier arrêt 139 relevé dans var/arrets-web.log (diagnostic-139.md) : on compare ensuite les arrêts.
+services:
+  web:
+    environment:
+      ZEND_DONT_UNLOAD_MODULES: "1"

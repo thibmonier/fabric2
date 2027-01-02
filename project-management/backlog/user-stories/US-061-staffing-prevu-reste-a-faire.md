@@ -26,6 +26,8 @@
 
 ## Écarts admis avec la maquette
 
+> Levés par l'US-063 : la carte à quatre tuiles est remplacée par la confrontation par profil de la maquette (voir « Comparaison à la maquette » de la fiche US-063).
+
 - La maquette du staffing du projet ne confronte pas le reste à faire : carte produite en TASK UX, à valider par le PO.
 - Réponse par défaut : écart = reste à faire − jours affectés (fermes et provisoires) à partir de la semaine courante ; date de fin = fin de la semaine où le cumul atteint le reste à faire, sinon « Non couvert : il manque X j » sans extrapolation.
 

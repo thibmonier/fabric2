@@ -78,6 +78,7 @@ final readonly class ProjetsController
         return new Response($this->twig->render('projets/voir.html.twig', [
             'projet' => $projet,
             'peutRemplirPoint' => $this->droit->peutSaisirPointHebdo($projet),
+            'peutPreparerPoint' => $this->droit->peutPreparerPoint($projet),
             'echeancier' => ($this->echeancier)($projet),
             'staffing' => ($this->staffing)($projet->id),
             'confrontation' => ($this->confrontation)($projet->id),
@@ -138,7 +139,7 @@ final readonly class ProjetsController
         } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $this->droit->exigerVoir($projet);
+        $this->droit->exigerVoirOuIgnorer($projet);
 
         return $projet;
     }

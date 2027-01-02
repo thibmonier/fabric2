@@ -48,7 +48,7 @@ final readonly class ProposerSyntheseHandler
             $texte = $this->assistant->proposer($consigne);
             $this->terminer($reservation, $debut, 'ok');
 
-            return new PropositionSynthese($texte);
+            return new PropositionSynthese($consigne->restituer($texte));
         } catch (\Throwable $erreur) {
             $this->terminer($reservation, $debut, 'echec');
             throw $erreur;

@@ -130,3 +130,7 @@ Règle d'exécution (rétro des sprints 7 et 8) : worktrees créés par `Tools/c
 - **Plantages 139** : cause possiblement jamais trouvée ; le critère accepte trois arrêts relevés sans cause.
 - **Contrôle horaire des alertes** : premier contrôle non constaté sur demo au sprint 8, à revérifier à la démonstration.
 - **Dates** : le sprint 8 a été clos le 02/01 ; le sprint 9 garde 04/01 → 15/01.
+
+## Validation des maquettes (02/01/2027)
+
+Le PO valide les 68 artboards de la section « Sprint 9 : sources et fiche projet » du canvas (copies dans `design/maquettes/`), y compris : marge perdue 44,9 k€ sur Finance (9 projets sous leur marge vendue) et 35,4 k€ à l'accueil (3 projets critiques) dans le jeu fictif ; tuile « Marge perdue » seule maquettée sur l'accueil du directeur ; écran « Écarts entre sources » en deux listes empilées, cartes à 375 px ; profils d'exemple Dév. back, Dév. front, QA, UX / UI, Architecte ; plafond de 20 préparations par jour et libellés des états de la préparation du point ; dates d'exemple calées sur un « aujourd'hui » au 18/01.

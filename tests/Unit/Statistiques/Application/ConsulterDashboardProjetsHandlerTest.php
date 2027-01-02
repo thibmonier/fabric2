@@ -68,6 +68,21 @@ final class ConsulterDashboardProjetsHandlerTest extends TestCase
         self::assertCount(3, $d->nuage);
     }
 
+    public function testCA2LesProjetsAbsentsDuNuageSontNommesAvecLaRaison(): void
+    {
+        $d = $this->consulter();
+
+        self::assertSame([['D', 'dérive inconnue et marge non calculée']], array_map(static fn($h): array => [$h->nom, $h->raison], $d->horsNuage));
+        self::assertSame(count($d->lignes), count($d->nuage) + count($d->horsNuage));
+    }
+
+    public function testCA2CoutsMasquesAucunProjetAbsentNEstIndiquePourNeRienDeduire(): void
+    {
+        $d = $this->consulter(null, new MasquageEnMemoire(Role::Administrateur));
+
+        self::assertSame([], $d->horsNuage);
+    }
+
     public function testCA5CoutsMasquesAucuneMargeNiTotalNiTriNiPointNeSortent(): void
     {
         $d = $this->consulter(new ConsulterDashboardProjets(FiltresProjets::depuis(null, null, null, null), ColonneProjets::MargeFinale, true), new MasquageEnMemoire(Role::Administrateur));

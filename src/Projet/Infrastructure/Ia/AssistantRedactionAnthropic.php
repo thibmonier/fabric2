@@ -10,7 +10,9 @@ use Anthropic\Client;
 use Anthropic\Core\Exceptions\AnthropicException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Messages\TextBlock;
+use App\Projet\Domain\Ia\AssistantPreparation;
 use App\Projet\Domain\Ia\AssistantRedaction;
+use App\Projet\Domain\Ia\ConsignePreparationPoint;
 use App\Projet\Domain\Ia\ConsigneSynthese;
 use App\Projet\Domain\Ia\FournisseurIndisponible;
 use Psr\Http\Client\ClientExceptionInterface;
@@ -22,7 +24,7 @@ use Psr\Log\NullLogger;
  * Messages API d'Anthropic par le SDK officiel. La clé n'est lue qu'en environnement (ANTHROPIC_API_KEY, par la fabrique),
  * jamais journalisée ; les erreurs du SDK sont converties sans leur message (il peut citer la requête).
  */
-final readonly class AssistantRedactionAnthropic implements AssistantRedaction
+final readonly class AssistantRedactionAnthropic implements AssistantRedaction, AssistantPreparation
 {
     private const int MAX_TOKENS = 1024;
     private const float DELAI_SECONDES = 20.0;
@@ -40,12 +42,27 @@ final readonly class AssistantRedactionAnthropic implements AssistantRedaction
 
     public function proposer(ConsigneSynthese $consigne): string
     {
+        return $this->demander(ConsigneSynthese::INSTRUCTION, $consigne->donnees);
+    }
+
+    public function preparer(ConsignePreparationPoint $consigne): string
+    {
+        return $this->demander(ConsignePreparationPoint::INSTRUCTION, $consigne->donnees);
+    }
+
+    public function simulation(): bool
+    {
+        return false;
+    }
+
+    private function demander(string $instruction, string $donnees): string
+    {
         try {
             $message = $this->client->messages->create(
                 maxTokens: self::MAX_TOKENS,
-                messages: [['role' => 'user', 'content' => $consigne->donnees]],
+                messages: [['role' => 'user', 'content' => $donnees]],
                 model: $this->modele,
-                system: ConsigneSynthese::INSTRUCTION,
+                system: $instruction,
             );
         } catch (AnthropicException|ClientExceptionInterface $erreur) {
             // Seulement la classe et le statut HTTP : le message du SDK peut citer la requête (texte envoyé) ou la clé.

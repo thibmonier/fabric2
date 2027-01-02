@@ -48,13 +48,25 @@ final class LignesHistoriqueTest extends TestCase
         self::assertSame('20.00', $lignes[0]->remplace);
     }
 
+    public function testUneSaisieNeRemplaceQueLaPrecedenteDuMemeProfil(): void
+    {
+        $lignes = LignesHistorique::depuis([
+            $this->saisie('10.00', '2026-01-18T15:00:00+01:00', profil: 'qa'),
+            $this->saisie('20.00', '2026-01-18T12:00:00+01:00', profil: 'dev_back'),
+            $this->saisie('30.00', '2026-01-18T09:00:00+01:00', profil: 'qa'),
+        ]);
+
+        self::assertSame('30.00', $lignes[0]->remplace, 'Le QA remplace le QA, pas le dév. back.');
+        self::assertNull($lignes[1]->remplace);
+    }
+
     public function testSansSaisieLHistoriqueEstVide(): void
     {
         self::assertSame([], LignesHistorique::depuis([]));
     }
 
-    private function saisie(string $jours, string $quand, string $auteur = 'camille-cp'): ResteAFaire
+    private function saisie(string $jours, string $quand, string $auteur = 'camille-cp', ?string $profil = null): ResteAFaire
     {
-        return new ResteAFaire(uniqid('s', true), 'lot', null, $jours, null, $auteur, new \DateTimeImmutable($quand));
+        return new ResteAFaire(uniqid('s', true), 'lot', $profil, $jours, null, $auteur, new \DateTimeImmutable($quand));
     }
 }

@@ -1,32 +1,89 @@
-{# Story: US-061 — carte « Staffing prévu et reste à faire » du staffing du projet (maquette staffing-projet-confrontation). Variables : confrontation (même lecture que l'API), projet. #}
-{% set ecart = confrontation.ecart %}
-{% set fin = confrontation.fin %}
-{# Écart signé en texte : positif = jours non couverts, négatif = marge (jamais par la seule couleur). #}
-{% if ecart is not null %}
-    {% set ferme = ecart.ecartFermeTexte %}
-    {% set provisoire = ecart.ecartAvecProvisoireTexte %}
-    {% set texteFerme = ferme > 0 ? ferme|jours ~ ' j non couverts' : (ferme < 0 ? (0 - ferme)|jours ~ ' j de marge' : 'couvert, sans marge') %}
-    {% set texteProvisoire = provisoire > 0 ? provisoire|jours ~ ' j non couverts' : (provisoire < 0 ? (0 - provisoire)|jours ~ ' j de marge' : 'couvert, sans marge') %}
-{% endif %}
-<twig:Carte titre="Staffing prévu et reste à faire" :sousTitre="'Jours affectés, fermes et provisoires, sur ' ~ constant('App\\Projet\\Application\\Staffing\\ConfronterStaffingHandler::SEMAINES') ~ ' semaines à partir du lundi ' ~ confrontation.debut|date('d/m/Y', false)" idTitre="titre-confrontation" class="confrontation" data-confrontation="{{ ecart is null ? 'non-saisi' : 'saisi' }}"
-    data-reste-a-faire="{{ ecart ? ecart.resteAFaireTexte|jours : '' }}" data-ecart-ferme="{{ ecart ? ecart.ecartFermeTexte|jours : '' }}" data-ecart-provisoire="{{ ecart ? ecart.ecartAvecProvisoireTexte|jours : '' }}" data-fin-resultante="{{ fin and fin.semaine ? fin.semaine|date('Y-m-d', false) : '' }}">
-    {% if ecart is null %}
+{# Story: US-061, US-063 — carte de confrontation par profil du staffing (maquette staffing-projet-confrontation-etats) : trois tuiles, « Comment lire », graphique par profil, tableau. Variables : vue (ConfrontationAffichee), projet. #}
+{% set total = vue.total %}
+{% set saisie = path('projet_reste_a_faire', {id: projet.id}) %}
+{% set graphique = vue.graphique %}
+<div class="confrontation" data-confrontation="{{ total is null ? 'non-saisi' : 'saisi' }}">
+    {% if total is null %}
         <div class="fiche__kpis">
-            <twig:CarteKpi libelle="Reste à faire" absence="Reste à faire non saisi" note="Sans reste à faire, ni l'écart ni la date de fin ne se calculent : aucun zéro n'est affiché." lien="{{ path('projet_reste_a_faire', {id: projet.id}) }}" libelleLien="Saisir le reste à faire" data-confrontation-ligne />
+            <twig:CarteKpi libelle="Reste à faire" absence="Reste à faire non saisi" note="Sans reste à faire, ni l'écart ni la date de fin ne se calculent : aucun zéro n'est affiché." lien="{{ saisie }}" libelleLien="Saisir le reste à faire" data-confrontation-ligne />
         </div>
     {% else %}
-        {% set affecte = ecart.affecteFermeTexte + ecart.affecteProvisoireTexte %}
         <div class="fiche__kpis">
-            <twig:CarteKpi libelle="Reste à faire" :valeur="ecart.resteAFaireTexte|jours ~ ' j'" note="Reste à faire courant de la fiche projet" data-confrontation-ligne />
-            <twig:CarteKpi libelle="Staffing prévu" :valeur="affecte|jours ~ ' j'" :note="ecart.affecteFermeTexte|jours ~ ' j fermes · ' ~ ecart.affecteProvisoireTexte|jours ~ ' j provisoires'" data-confrontation-ligne />
-            <twig:CarteKpi libelle="Écart" :valeur="texteProvisoire" :etat="ecart.estCouvert ? 'sous_controle' : 'critique'" :variation="ecart.estCouvert ? 'Couvert' : 'Non couvert'"
-                :note="ecart.affecteProvisoireTexte > 0 ? 'Avec le ferme seul : ' ~ texteFerme ~ ' · Avec le provisoire en plus : ' ~ texteProvisoire : 'Avec le ferme seul : ' ~ texteFerme ~ ' (aucun provisoire)'" class="confrontation__texte" data-confrontation-ligne />
-            {% if fin.estCouverte %}
-                <twig:CarteKpi libelle="Fin résultante" :valeur="fin.semaine ? 'Fin prévue : semaine du ' ~ fin.semaine|date('d/m', false) : null" absence="Aucune semaine à comparer"
-                    :note="confrontation.ecartSemaines is null ? 'Le cumul ferme et provisoire atteint le reste à faire cette semaine-là' : (confrontation.ecartSemaines > 0 ? confrontation.ecartSemaines ~ (confrontation.ecartSemaines > 1 ? ' semaines' : ' semaine') ~ ' après la fin contractuelle' : (confrontation.ecartSemaines < 0 ? (0 - confrontation.ecartSemaines) ~ (confrontation.ecartSemaines < -1 ? ' semaines' : ' semaine') ~ ' avant la fin contractuelle' : 'Semaine de la fin contractuelle'))" class="confrontation__texte" data-confrontation-ligne />
-            {% else %}
-                <twig:CarteKpi libelle="Fin résultante" :valeur="'Non couvert : il manque ' ~ fin.manqueTexte|jours ~ ' j'" note="Le staffing lu n'atteint pas le reste à faire : aucune date n'est extrapolée." class="confrontation__texte" data-confrontation-ligne />
-            {% endif %}
+            <twig:CarteKpi libelle="Reste à faire" :valeur="total.reste ~ ' j'" :note="vue.nonVentile ? vue.ventile ~ ' j ventilés · ' ~ vue.nonVentile ~ ' j non ventilés' : 'Reste à faire courant de la fiche projet'" data-confrontation-ligne />
+            <twig:CarteKpi libelle="Staffing prévu" :valeur="total.prevu ~ ' j'" :note="total.ferme ~ ' j fermes · ' ~ total.provisoire ~ ' j provisoires'" data-confrontation-ligne />
+            <twig:CarteKpi libelle="Écart" :valeur="total.ecart ~ ' j'" :etat="total.statut == 'non_couvert' ? 'critique' : 'sous_controle'" :variation="total.statut == 'non_couvert' ? 'Non couvert' : 'Couvert'" note="Prévu moins reste à faire" data-confrontation-ligne />
         </div>
     {% endif %}
-</twig:Carte>
+
+    {% if vue.estVide %}
+        <twig:Carte titre="Staffing prévu et reste à faire" sousTitre="En jours, par profil" idTitre="titre-confrontation" data-confrontation-vide>
+            <p class="etat-vide">Aucune affectation ni reste à faire : rien à confronter. Les profils apparaîtront ici dès qu'un reste à faire est saisi ou qu'un fichier d'affectations est importé.</p>
+        </twig:Carte>
+    {% else %}
+        <twig:Bandeau etat="info" titre="Comment lire la date de fin" data-comment-lire>
+            C'est la semaine où le cumul du staffing ferme et provisoire atteint le reste à faire. Si le cumul ne l'atteint jamais avant la fin du staffing saisi, le profil est « non couvert » : rien n'est extrapolé.
+            {% if vue.nonVentile or vue.lignes|filter(l => l.statut == 'non_saisi')|length > 0 %}Un profil sans reste à faire saisi le dit, jamais zéro ; le reste à faire sans profil reste sur une ligne « Non ventilé », hors graphique, jamais réparti d'office.{% endif %}
+        </twig:Bandeau>
+
+        <twig:Carte titre="Staffing prévu et reste à faire" :sousTitre="'En jours, par profil, sur ' ~ constant('App\\Projet\\Application\\Staffing\\ConfronterStaffingHandler::SEMAINES') ~ ' semaines'" idTitre="titre-confrontation" data-confrontation-graphique>
+            <twig:Graphique
+                type="barres"
+                surface="carte"
+                titre="Staffing prévu et reste à faire par profil"
+                unite="j"
+                :decimales="2"
+                enteteCategorie="Profil"
+                :categories="graphique.categories"
+                :libelles="graphique.categories"
+                :series="[
+                    {nom: 'Ferme', jeton: '--chart-1', valeurs: graphique.ferme},
+                    {nom: 'Provisoire', jeton: '--chart-3', valeurs: graphique.provisoire},
+                    {nom: 'Non couvert', jeton: '--chart-critical', hachure: true, valeurs: graphique.manque},
+                ]"
+                :annotations="graphique.annotations"
+                :annotationsCourtes="graphique.annotationsCourtes"
+                :reperes="graphique.reperes"
+                :complements="[{entete: 'Reste à faire', valeurs: graphique.restes}]"
+            />
+        </twig:Carte>
+
+        <twig:Carte titre="Confrontation par profil" sousTitre="Écart = prévu moins reste à faire" idTitre="titre-confrontation-profils">
+            <twig:Tableau legende="Confrontation par profil" data-confrontation-profils>
+                <thead>
+                <tr>
+                    <th scope="col">Profil</th>
+                    <th scope="col" class="table-donnees__entete--droite">Reste à faire</th>
+                    <th scope="col" class="table-donnees__entete--droite">Ferme</th>
+                    <th scope="col" class="table-donnees__entete--droite">Provisoire</th>
+                    <th scope="col" class="table-donnees__entete--droite">Prévu</th>
+                    <th scope="col" class="table-donnees__entete--droite">Écart</th>
+                    <th scope="col">Date de fin résultante</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for ligne in vue.lignes %}
+                    <tr data-profil="{{ ligne.code }}" data-reste="{{ ligne.reste }}" data-ferme="{{ ligne.ferme }}" data-provisoire="{{ ligne.provisoire }}" data-ecart-provisoire="{{ ligne.ecartApi }}" data-fin-resultante="{{ ligne.finResultante }}">
+                        {% include 'projets/_confrontation_ligne.html.twig' with {ligne: ligne, saisie: saisie} only %}
+                    </tr>
+                {% endfor %}
+                {% if vue.nonVentile %}
+                    <tr data-non-ventile data-reste="{{ vue.nonVentile }}">
+                        <th scope="row"><em>Non ventilé</em></th>
+                        <td class="nombre">{{ vue.nonVentile }} j</td>
+                        <td class="nombre"><span aria-hidden="true">—</span><span class="sr-only">sans objet</span></td>
+                        <td class="nombre"><span aria-hidden="true">—</span><span class="sr-only">sans objet</span></td>
+                        <td class="nombre"><span aria-hidden="true">—</span><span class="sr-only">sans objet</span></td>
+                        <td class="nombre"><span aria-hidden="true">—</span><span class="sr-only">sans objet</span></td>
+                        <td><twig:Badge etat="neutre" libelle="Non ventilé" /><br><span class="confrontation__detail">jamais réparti sur un profil</span><br><a href="{{ saisie }}">Saisir par profil</a></td>
+                    </tr>
+                {% endif %}
+                {% if total %}
+                    <tr data-total class="confrontation__total" data-reste="{{ total.reste }}" data-ferme="{{ total.ferme }}" data-provisoire="{{ total.provisoire }}" data-ecart-provisoire="{{ total.ecartApi }}" data-fin-resultante="{{ total.finResultante }}">
+                        {% include 'projets/_confrontation_ligne.html.twig' with {ligne: total, saisie: saisie, nonVentile: vue.nonVentile} only %}
+                    </tr>
+                {% endif %}
+                </tbody>
+            </twig:Tableau>
+        </twig:Carte>
+    {% endif %}
+</div>

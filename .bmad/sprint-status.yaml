@@ -10,10 +10,10 @@ metadata:
 stories:
   US-043:
     title: "Confronter Float et l'IA à la réalité de demo"
-    status: "in-progress"
-    previous_status: "ready-for-dev"
-    tdd_phase: "red"
-    sprint_id: null
+    status: "review"
+    previous_status: "in-progress"
+    tdd_phase: "green"
+    sprint_id: "sprint-9-sources_fiche_projet"
     story_points: 3
     epic_id: "EPIC-006"
     priority: "must"
@@ -23,7 +23,7 @@ stories:
       validated: 0
     tasks:
       total: 7
-      completed: 6
+      completed: 7
       list: ["TASK-339", "TASK-340", "TASK-341", "TASK-342", "TASK-343", "TASK-344", "TASK-387"]
       status:
         TASK-339: "done"
@@ -31,7 +31,7 @@ stories:
         TASK-341: "done"
         TASK-342: "done"
         TASK-343: "done"
-        TASK-344: "to-do"
+        TASK-344: "done"
         TASK-387: "done"
     history:
       - timestamp: "2026-12-31T19:39:07Z"
@@ -64,10 +64,15 @@ stories:
         to: "in-progress"
         by: "sm"
         reason: "Reportée à la clôture du sprint 8 (essai réel Float bloqué faute de jeton)"
+      - timestamp: "2027-01-02T14:47:16Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "sprint 9 : volet Float remplacé par l'import CSV (US-067, ADR-015, décision du PO) ; TASK-344 annulée ; volet Anthropic vérifié au sprint 7"
   US-059:
     title: "Accueil du directeur construit à partir des dashboards"
-    status: "in-progress"
-    previous_status: "ready-for-dev"
+    status: "review"
+    previous_status: "in-progress"
     tdd_phase: "green"
     sprint_id: "sprint-9-sources_fiche_projet"
     story_points: 2
@@ -79,20 +84,20 @@ stories:
       validated: 0
     tasks:
       total: 11
-      completed: 3
+      completed: 11
       list: ["TASK-448", "TASK-449", "TASK-450", "TASK-451", "TASK-452", "TASK-502", "TASK-503", "TASK-504", "TASK-505", "TASK-506", "TASK-507"]
       status:
         TASK-448: "done"
-        TASK-449: "in-progress"
+        TASK-449: "done"
         TASK-450: "done"
         TASK-451: "done"
-        TASK-452: "to-do"
-        TASK-502: "to-do"
-        TASK-503: "to-do"
-        TASK-504: "to-do"
-        TASK-505: "to-do"
-        TASK-506: "to-do"
-        TASK-507: "to-do"
+        TASK-452: "done"
+        TASK-502: "done"
+        TASK-503: "done"
+        TASK-504: "done"
+        TASK-505: "done"
+        TASK-506: "done"
+        TASK-507: "done"
     history:
       - timestamp: "2027-01-01T19:15:28Z"
         from: "none"
@@ -119,10 +124,26 @@ stories:
         to: "in-progress"
         by: "sm"
         reason: "Reprise au sprint planning de sprint-9-sources_fiche_projet (/bear-workflow:start 9) ; reste la Marge perdue (décision du PO du 02/01/2027)"
+      - timestamp: "2027-01-02T09:40:53Z"
+        from: "in-progress"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : vague 1 (workers en worktree)"
+      - timestamp: "2027-01-02T10:40:34Z"
+        from: "in-progress"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : partie sans écran fusionnée, écrans en attente des maquettes"
+      - timestamp: "2027-01-02T11:26:28Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : fusionnée (lane H)"
   US-063:
     title: "Confronter le staffing et le reste à faire profil par profil"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    tdd_phase: "green"
+    previous_status: "in-progress"
     sprint_id: "sprint-9-sources_fiche_projet"
     story_points: 8
     epic_id: "EPIC-002"
@@ -133,20 +154,20 @@ stories:
       validated: 0
     tasks:
       total: 11
-      completed: 0
+      completed: 11
       list: ["TASK-522", "TASK-523", "TASK-524", "TASK-525", "TASK-526", "TASK-527", "TASK-528", "TASK-529", "TASK-530", "TASK-531", "TASK-532"]
       status:
-        TASK-522: "to-do"
-        TASK-523: "to-do"
-        TASK-524: "to-do"
-        TASK-525: "to-do"
-        TASK-526: "to-do"
-        TASK-527: "to-do"
-        TASK-528: "to-do"
-        TASK-529: "to-do"
-        TASK-530: "to-do"
-        TASK-531: "to-do"
-        TASK-532: "to-do"
+        TASK-522: "done"
+        TASK-523: "done"
+        TASK-524: "done"
+        TASK-525: "done"
+        TASK-526: "done"
+        TASK-527: "done"
+        TASK-528: "done"
+        TASK-529: "done"
+        TASK-530: "done"
+        TASK-531: "done"
+        TASK-532: "done"
     history:
       - timestamp: "2027-01-02T09:32:24Z"
         from: "none"
@@ -158,10 +179,26 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-9-sources_fiche_projet (/bear-workflow:start 9)"
+      - timestamp: "2027-01-02T09:40:53Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : vague 1 (workers en worktree)"
+      - timestamp: "2027-01-02T10:40:34Z"
+        from: "in-progress"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : partie sans écran fusionnée, écrans en attente des maquettes"
+      - timestamp: "2027-01-02T12:56:09Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : fusionnée (lane J)"
   US-064:
     title: "Onglets de la fiche projet : Synthèse, Staffing, Temps, Point hebdomadaire, Échéancier"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    tdd_phase: "green"
+    previous_status: "in-progress"
     sprint_id: "sprint-9-sources_fiche_projet"
     story_points: 5
     epic_id: "EPIC-002"
@@ -172,15 +209,15 @@ stories:
       validated: 0
     tasks:
       total: 6
-      completed: 0
+      completed: 6
       list: ["TASK-490", "TASK-491", "TASK-492", "TASK-493", "TASK-494", "TASK-495"]
       status:
-        TASK-490: "to-do"
-        TASK-491: "to-do"
-        TASK-492: "to-do"
-        TASK-493: "to-do"
-        TASK-494: "to-do"
-        TASK-495: "to-do"
+        TASK-490: "done"
+        TASK-491: "done"
+        TASK-492: "done"
+        TASK-493: "done"
+        TASK-494: "done"
+        TASK-495: "done"
     history:
       - timestamp: "2027-01-02T09:32:24Z"
         from: "none"
@@ -192,10 +229,21 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-9-sources_fiche_projet (/bear-workflow:start 9)"
+      - timestamp: "2027-01-02T10:59:03Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : lane F (onglets)"
+      - timestamp: "2027-01-02T11:56:32Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : fusionnée (lane F)"
   US-065:
     title: "Répondre 404 pour un projet hors périmètre sur tous les écrans et API du projet"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    tdd_phase: "green"
+    previous_status: "in-progress"
     sprint_id: "sprint-9-sources_fiche_projet"
     story_points: 2
     epic_id: "EPIC-002"
@@ -206,12 +254,12 @@ stories:
       validated: 0
     tasks:
       total: 3
-      completed: 0
+      completed: 3
       list: ["TASK-487", "TASK-488", "TASK-489"]
       status:
-        TASK-487: "to-do"
-        TASK-488: "to-do"
-        TASK-489: "to-do"
+        TASK-487: "done"
+        TASK-488: "done"
+        TASK-489: "done"
     history:
       - timestamp: "2027-01-02T09:32:24Z"
         from: "none"
@@ -223,10 +271,31 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-9-sources_fiche_projet (/bear-workflow:start 9)"
+      - timestamp: "2027-01-02T09:40:53Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : vague 1 (workers en worktree)"
+      - timestamp: "2027-01-02T10:58:59Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : fusionnée (lane A)"
+      - timestamp: "2027-01-02T11:28:13Z"
+        from: "review"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "décision PO 02/01 : l'administrateur ouvre les fiches projet en lecture (lane G)"
+      - timestamp: "2027-01-02T12:49:16Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : lecture par l'administrateur fusionnée (lane G)"
   US-066:
     title: "Corriger les écarts de la démonstration du sprint 8"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    tdd_phase: "green"
+    previous_status: "in-progress"
     sprint_id: "sprint-9-sources_fiche_projet"
     story_points: 2
     epic_id: "EPIC-004"
@@ -237,15 +306,15 @@ stories:
       validated: 0
     tasks:
       total: 6
-      completed: 0
+      completed: 6
       list: ["TASK-496", "TASK-497", "TASK-498", "TASK-499", "TASK-500", "TASK-501"]
       status:
-        TASK-496: "to-do"
-        TASK-497: "to-do"
-        TASK-498: "to-do"
-        TASK-499: "to-do"
-        TASK-500: "to-do"
-        TASK-501: "to-do"
+        TASK-496: "done"
+        TASK-497: "done"
+        TASK-498: "done"
+        TASK-499: "done"
+        TASK-500: "done"
+        TASK-501: "done"
     history:
       - timestamp: "2027-01-02T09:32:24Z"
         from: "none"
@@ -257,10 +326,21 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-9-sources_fiche_projet (/bear-workflow:start 9)"
+      - timestamp: "2027-01-02T12:56:13Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : lane L"
+      - timestamp: "2027-01-02T13:37:49Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : fusionnée (lane L)"
   US-067:
     title: "Importer l'export CSV « people » de Float"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    tdd_phase: "green"
+    previous_status: "in-progress"
     sprint_id: "sprint-9-sources_fiche_projet"
     story_points: 5
     epic_id: "EPIC-006"
@@ -271,19 +351,19 @@ stories:
       validated: 0
     tasks:
       total: 10
-      completed: 0
+      completed: 10
       list: ["TASK-508", "TASK-509", "TASK-510", "TASK-511", "TASK-512", "TASK-513", "TASK-514", "TASK-515", "TASK-516", "TASK-517"]
       status:
-        TASK-508: "to-do"
-        TASK-509: "to-do"
-        TASK-510: "to-do"
-        TASK-511: "to-do"
-        TASK-512: "to-do"
-        TASK-513: "to-do"
-        TASK-514: "to-do"
-        TASK-515: "to-do"
-        TASK-516: "to-do"
-        TASK-517: "to-do"
+        TASK-508: "done"
+        TASK-509: "done"
+        TASK-510: "done"
+        TASK-511: "done"
+        TASK-512: "done"
+        TASK-513: "done"
+        TASK-514: "done"
+        TASK-515: "done"
+        TASK-516: "done"
+        TASK-517: "done"
     history:
       - timestamp: "2027-01-02T09:32:24Z"
         from: "none"
@@ -295,10 +375,26 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-9-sources_fiche_projet (/bear-workflow:start 9)"
+      - timestamp: "2027-01-02T09:40:53Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : vague 1 (workers en worktree)"
+      - timestamp: "2027-01-02T10:40:34Z"
+        from: "in-progress"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : partie sans écran fusionnée, écrans en attente des maquettes"
+      - timestamp: "2027-01-02T11:50:44Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : fusionnée (lane I)"
   US-068:
     title: "Garder la dernière valeur connue quand une source est indisponible"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    tdd_phase: "green"
+    previous_status: "in-progress"
     sprint_id: "sprint-9-sources_fiche_projet"
     story_points: 3
     epic_id: "EPIC-006"
@@ -309,15 +405,15 @@ stories:
       validated: 0
     tasks:
       total: 6
-      completed: 0
+      completed: 6
       list: ["TASK-533", "TASK-534", "TASK-535", "TASK-536", "TASK-537", "TASK-538"]
       status:
-        TASK-533: "to-do"
-        TASK-534: "to-do"
-        TASK-535: "to-do"
-        TASK-536: "to-do"
-        TASK-537: "to-do"
-        TASK-538: "to-do"
+        TASK-533: "done"
+        TASK-534: "done"
+        TASK-535: "done"
+        TASK-536: "done"
+        TASK-537: "done"
+        TASK-538: "done"
     history:
       - timestamp: "2027-01-02T09:32:24Z"
         from: "none"
@@ -329,10 +425,21 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-9-sources_fiche_projet (/bear-workflow:start 9)"
+      - timestamp: "2027-01-02T10:43:48Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : vague 2 (maquettes validées)"
+      - timestamp: "2027-01-02T11:50:44Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : fusionnée (lane I)"
   US-069:
     title: "Afficher les écarts entre sources"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    tdd_phase: "green"
+    previous_status: "in-progress"
     sprint_id: "sprint-9-sources_fiche_projet"
     story_points: 3
     epic_id: "EPIC-006"
@@ -343,16 +450,16 @@ stories:
       validated: 0
     tasks:
       total: 7
-      completed: 0
+      completed: 7
       list: ["TASK-539", "TASK-540", "TASK-541", "TASK-542", "TASK-543", "TASK-544", "TASK-545"]
       status:
-        TASK-539: "to-do"
-        TASK-540: "to-do"
-        TASK-541: "to-do"
-        TASK-542: "to-do"
-        TASK-543: "to-do"
-        TASK-544: "to-do"
-        TASK-545: "to-do"
+        TASK-539: "done"
+        TASK-540: "done"
+        TASK-541: "done"
+        TASK-542: "done"
+        TASK-543: "done"
+        TASK-544: "done"
+        TASK-545: "done"
     history:
       - timestamp: "2027-01-02T09:32:24Z"
         from: "none"
@@ -364,10 +471,21 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-9-sources_fiche_projet (/bear-workflow:start 9)"
+      - timestamp: "2027-01-02T10:43:48Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : vague 2 (maquettes validées)"
+      - timestamp: "2027-01-02T11:26:28Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : fusionnée (lane H)"
   US-070:
     title: "Préparer le point CP / DP avec l'IA"
-    status: "ready-for-dev"
-    previous_status: "backlog"
+    status: "review"
+    tdd_phase: "green"
+    previous_status: "in-progress"
     sprint_id: "sprint-9-sources_fiche_projet"
     story_points: 5
     epic_id: "EPIC-006"
@@ -378,18 +496,18 @@ stories:
       validated: 0
     tasks:
       total: 9
-      completed: 0
+      completed: 9
       list: ["TASK-546", "TASK-547", "TASK-548", "TASK-549", "TASK-550", "TASK-551", "TASK-552", "TASK-553", "TASK-554"]
       status:
-        TASK-546: "to-do"
-        TASK-547: "to-do"
-        TASK-548: "to-do"
-        TASK-549: "to-do"
-        TASK-550: "to-do"
-        TASK-551: "to-do"
-        TASK-552: "to-do"
-        TASK-553: "to-do"
-        TASK-554: "to-do"
+        TASK-546: "done"
+        TASK-547: "done"
+        TASK-548: "done"
+        TASK-549: "done"
+        TASK-550: "done"
+        TASK-551: "done"
+        TASK-552: "done"
+        TASK-553: "done"
+        TASK-554: "done"
     history:
       - timestamp: "2027-01-02T09:32:24Z"
         from: "none"
@@ -401,6 +519,31 @@ stories:
         to: "ready-for-dev"
         by: "sm"
         reason: "Sélectionnée au sprint planning de sprint-9-sources_fiche_projet (/bear-workflow:start 9)"
+      - timestamp: "2027-01-02T09:40:53Z"
+        from: "ready-for-dev"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : vague 1 (workers en worktree)"
+      - timestamp: "2027-01-02T10:40:34Z"
+        from: "in-progress"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : partie sans écran fusionnée, écrans en attente des maquettes"
+      - timestamp: "2027-01-02T12:32:17Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : fusionnée (lane K)"
+      - timestamp: "2027-01-02T13:09:10Z"
+        from: "review"
+        to: "in-progress"
+        by: "auto-sprint"
+        reason: "décision PO 02/01 : la sélection validée est enregistrée comme note du fil (lane M)"
+      - timestamp: "2027-01-02T13:47:50Z"
+        from: "in-progress"
+        to: "review"
+        by: "auto-sprint"
+        reason: "auto-sprint 9 : ordre du jour enregistré (lane M)"
   US-071:
     title: "Importer l'export Everwin des temps passés par personne et par projet (en attente d'un exemple)"
     status: "ready-for-dev"
@@ -560,22 +703,22 @@ archived_sprints:
 cross_cutting_tasks:
   TASK-480:
     title: "Migrations appliquées automatiquement au démarrage de l'environnement local"
-    status: "to-do"
+    status: "done"
   TASK-481:
     title: "Tableau « maquette → livré / écart admis » dans chaque fiche d'écran (action 2 de la rétro du sprint 8)"
-    status: "to-do"
+    status: "done"
   TASK-482:
     title: "Diagnostic des plantages FrankenPHP (code 139) : relevé automatique à l'arrêt"
-    status: "to-do"
+    status: "done"
   TASK-483:
     title: "Pré-clôture à mi-sprint : audits, mises à jour, optimisations, écarts aux maquettes"
-    status: "to-do"
+    status: "done"
   TASK-484:
     title: "Vérification mobile des écrans livrés (375 px, clair et sombre)"
-    status: "to-do"
+    status: "done"
   TASK-485:
     title: "Pré-clôture finale avant la PR : audits, mises à jour, optimisations, écarts aux maquettes"
-    status: "to-do"
+    status: "done"
   TASK-486:
     title: "Revue des actions de la rétro du sprint 8"
     status: "to-do"

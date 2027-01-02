@@ -8,6 +8,7 @@ namespace App\Statistiques\Domain;
 
 /**
  * Statut de la marge d'un projet de l'écran Finance, selon l'écart (marge vendue − marge à terminaison) en points : critique à partir de 6, vigilance à partir de 2 (choix du PO, sprint 7).
+ * Les libellés parlent de marge : « Critique » reste réservé à la santé du projet (décision du PO du 02/01/2027) ; les valeurs (et cas) restent celles de l'API.
  * shortcut: seuils en constantes ; à stocker dans la table `seuil` quand la finance les aura validés (D5).
  */
 enum StatutMargeFinance: string
@@ -32,8 +33,8 @@ enum StatutMargeFinance: string
     {
         return match ($this) {
             self::Conforme => 'Conforme',
-            self::Vigilance => 'Vigilance',
-            self::Critique => 'Critique',
+            self::Vigilance => 'Sous la marge vendue',
+            self::Critique => 'Très sous la marge vendue',
         };
     }
 

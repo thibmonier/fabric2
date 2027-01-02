@@ -23,7 +23,7 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
                     "403": {
-                        "description": "Profil sans acc\u00e8s aux projets (administrateur) : probl\u00e8me RFC 9457."
+                        "description": "Profil sans accueil de projets (administrateur : son accueil est un \u00e9cran \u00e0 part) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Accueil resource",
@@ -142,7 +142,7 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
                     "403": {
-                        "description": "Profil sans acc\u00e8s aux projets (administrateur) : probl\u00e8me RFC 9457."
+                        "description": "Profil sans acc\u00e8s \u00e0 la liste des alertes (administrateur : il lit les projets, pas le pilotage) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Alerte collection",
@@ -262,10 +262,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Alerte visible mais non modifiable par la personne connect\u00e9e (le directeur) : probl\u00e8me RFC 9457, rien n'est \u00e9crit."
+                        "description": "Alerte visible mais non modifiable par la personne connect\u00e9e (le directeur, l'administrateur) : probl\u00e8me RFC 9457, rien n'est \u00e9crit."
                     },
                     "404": {
-                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet, administrateur) : probl\u00e8me RFC 9457."
+                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Alerte resource created",
@@ -364,7 +364,7 @@
                         "description": "Alerte visible mais non modifiable par la personne connect\u00e9e (le directeur) : probl\u00e8me RFC 9457, rien n'est \u00e9crit."
                     },
                     "404": {
-                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet, administrateur) : probl\u00e8me RFC 9457."
+                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet) : probl\u00e8me RFC 9457."
                     },
                     "415": {
                         "description": "Content-Type application/json exig\u00e9 : probl\u00e8me RFC 9457."
@@ -470,7 +470,7 @@
                         "description": "Alerte visible mais non modifiable par la personne connect\u00e9e (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet, administrateur) : probl\u00e8me RFC 9457."
+                        "description": "Alerte inconnue, close ou d'un projet hors du p\u00e9rim\u00e8tre (autre chef de projet) : probl\u00e8me RFC 9457."
                     },
                     "204": {
                         "description": "Alerte resource deleted"
@@ -581,7 +581,7 @@
                         "description": "Profil autre que le directeur (chef de projet compris) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Demande inconnue : probl\u00e8me RFC 9457."
+                        "description": "Demande inconnue ou d'un projet hors du p\u00e9rim\u00e8tre (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "409": {
                         "description": "Demande d\u00e9j\u00e0 tranch\u00e9e ou retir\u00e9e : probl\u00e8me RFC 9457."
@@ -690,10 +690,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Demande d'un projet qui n'est pas celui de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                        "description": "Demande visible mais retrait r\u00e9serv\u00e9 au chef de projet responsable : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Demande inconnue : probl\u00e8me RFC 9457."
+                        "description": "Demande inconnue ou d'un projet hors du p\u00e9rim\u00e8tre (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "409": {
                         "description": "Demande d\u00e9j\u00e0 tranch\u00e9e ou retir\u00e9e : probl\u00e8me RFC 9457."
@@ -791,11 +791,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Arbitrage collection",
@@ -863,10 +860,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de demande : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de demande (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "422": {
                         "description": "Cause, options (au moins deux) ou \u00e9ch\u00e9ance manquantes : probl\u00e8me RFC 9457 dont le d\u00e9tail nomme chaque champ manquant ; rien n'est \u00e9crit.",
@@ -986,11 +983,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Besoin collection",
@@ -1058,10 +1052,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de d\u00e9claration : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de d\u00e9claration (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "415": {
                         "description": "Content-Type diff\u00e9rent de application/json : probl\u00e8me RFC 9457 ; rien n'est \u00e9crit."
@@ -1195,10 +1189,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de d\u00e9claration (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet ou besoin inconnu (un besoin d'un autre projet est inconnu) : probl\u00e8me RFC 9457."
+                        "description": "Projet ou besoin inconnu, ou projet hors du p\u00e9rim\u00e8tre (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "204": {
                         "description": "Besoin resource deleted"
@@ -1529,6 +1523,70 @@
                 }
             }
         },
+        "/api/v1/integration/ecarts": {
+            "get": {
+                "operationId": "api_integrationecarts_get",
+                "tags": [
+                    "EcartsSources"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "404": {
+                        "description": "R\u00e9serv\u00e9 au directeur et \u00e0 l'administrateur : le chef de projet re\u00e7oit un probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Projet ou semaine hors de la liste admise : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "EcartsSources resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EcartsSources"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EcartsSources.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "\u00c9carts entre les sources : planifi\u00e9 sans temps et temps sans affectation",
+                "description": "\u00c9carts entre les sources : planifi\u00e9 sans temps et temps sans affectation",
+                "parameters": [
+                    {
+                        "name": "projet",
+                        "in": "query",
+                        "description": "Identifiant d'un projet.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "semaine",
+                        "in": "query",
+                        "description": "Lundi de l'une des 8 derni\u00e8res semaines pass\u00e9es (aaaa-mm-jj).",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            }
+        },
         "/api/v1/projets/{id}/echeances": {
             "get": {
                 "operationId": "api_projets_idecheances_get",
@@ -1539,11 +1597,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Echeancier resource",
@@ -1741,7 +1796,7 @@
                     }
                 },
                 "summary": "Fra\u00eecheur des donn\u00e9es : dernier import appliqu\u00e9 de chaque source",
-                "description": "`derniereImportLe` est la date du dernier import appliqu\u00e9 (un import rejet\u00e9 ne compte pas), `null` avec `aucunImport` \u00e0 vrai si la source n'a jamais abouti. `ancienne` est vrai au-del\u00e0 du seuil (2 jours, table `seuil`).",
+                "description": "`derniereImportLe` est la date du dernier import appliqu\u00e9 (un import rejet\u00e9 ne compte pas), `null` avec `aucunImport` \u00e0 vrai si la source n'a jamais abouti. `ancienne` est vrai au-del\u00e0 du seuil (2 jours, table `seuil`). `disponible` est faux quand le dernier import a \u00e9chou\u00e9 ou qu'aucun import n'a \u00e9t\u00e9 appliqu\u00e9 depuis 48 heures ouvr\u00e9es (table `seuil`) : `raison` vaut alors `import_en_echec`, `aucun_import_recent` ou `aucune_donnee`, et `derniereValeurConnue` garde la date de la derni\u00e8re valeur, `null` si la source n'a jamais livr\u00e9 de donn\u00e9es.",
                 "parameters": []
             }
         },
@@ -1989,11 +2044,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "IndicateursProjet resource",
@@ -2086,11 +2138,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "422": {
                         "description": "Type de filtre inconnu : probl\u00e8me RFC 9457 qui d\u00e9signe le champ."
@@ -2190,10 +2239,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Projet qui n'est pas dans le p\u00e9rim\u00e8tre de la personne connect\u00e9e (chef de projet d'un autre projet, administrateur) : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de noter : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "422": {
                         "description": "Contenu vide ou trop long, type ou \u00e9ch\u00e9ance invalide, corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe chaque champ, rien n'est \u00e9crit.",
@@ -2312,11 +2361,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "PointHebdo collection",
@@ -2384,10 +2430,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de saisie (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "409": {
                         "description": "Un point existe d\u00e9j\u00e0 pour la semaine : probl\u00e8me RFC 9457 qui cite le point existant, rien n'est \u00e9crit."
@@ -2557,10 +2603,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
                     "403": {
-                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de saisie (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "PointHebdoNouveau resource",
@@ -2705,6 +2751,117 @@
                 }
             }
         },
+        "/api/v1/projets/{projetId}/preparation-point": {
+            "post": {
+                "operationId": "api_projets_projetIdpreparation-point_post",
+                "tags": [
+                    "PreparationPoint"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Proposition (`etat` = `proposition_a_valider`), \u00e9ventuellement sans \u00e9l\u00e9ment.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PreparationPoint"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PreparationPoint.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "403": {
+                        "description": "Projet visible mais pr\u00e9paration non permise (chef de projet responsable, administrateur) : probl\u00e8me RFC 9457, aucun appel."
+                    },
+                    "404": {
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre : m\u00eame r\u00e9ponse, probl\u00e8me RFC 9457."
+                    },
+                    "415": {
+                        "description": "Content-Type diff\u00e9rent de `application/json` : probl\u00e8me RFC 9457."
+                    },
+                    "429": {
+                        "description": "Plafond de vingt appels par jour atteint : aucun appel envoy\u00e9, probl\u00e8me RFC 9457."
+                    },
+                    "502": {
+                        "description": "Le fournisseur d'IA est indisponible, a refus\u00e9 la demande ou a rendu une r\u00e9ponse illisible : probl\u00e8me RFC 9457, sans contenu ni cl\u00e9."
+                    },
+                    "503": {
+                        "description": "Fonction coup\u00e9e (IA_ACTIVE diff\u00e9rent de 1) : probl\u00e8me RFC 9457."
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Pr\u00e9pare le point CP / DP du projet (proposition de l'IA, \u00e0 valider)",
+                "description": "Corps JSON vide (`{}`), `Content-Type: application/json` exig\u00e9. Envoie \u00e0 l'IA les notes des quatre derni\u00e8res semaines et les risques ouverts du projet, pseudonymis\u00e9s : noms de personnes, de projet et de client remplac\u00e9s par un code, suites de chiffres masqu\u00e9es, ni auteur, ni responsable, ni co\u00fbt. L'IA cite la source de chaque \u00e9l\u00e9ment (`source.type` = `note` ou `risque`, `source.id`) ; un \u00e9l\u00e9ment sans source valide est \u00e9cart\u00e9 et compt\u00e9 dans `ecartes`. Au plus dix \u00e9l\u00e9ments. Adaptateur simul\u00e9 par d\u00e9faut (`simulation` = true) ; r\u00e9el seulement si la fonction est activ\u00e9e et la cl\u00e9 pr\u00e9sente. Plafond de vingt appels par jour et par profil, partag\u00e9 avec la synth\u00e8se du point hebdomadaire. Sans note ni risque, la r\u00e9ponse est vide et aucun appel n'est \u00e9mis. Rien n'est enregistr\u00e9.",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "PreparationPoint identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new PreparationPoint resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PreparationPoint"
+                            }
+                        },
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PreparationPoint"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/v1/projets": {
             "get": {
                 "operationId": "api_projets_get_collection",
@@ -2714,9 +2871,6 @@
                 "responses": {
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
-                    },
-                    "403": {
-                        "description": "Profil sans acc\u00e8s aux projets (administrateur) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Projet collection",
@@ -2772,11 +2926,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Projet resource",
@@ -2934,11 +3085,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Lot d'un projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Lot inconnu : probl\u00e8me RFC 9457."
+                        "description": "Lot inconnu ou d'un projet hors du p\u00e9rim\u00e8tre (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "ResteAFaire collection",
@@ -3006,13 +3154,13 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Lot d'un projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de saisie (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Lot inconnu : probl\u00e8me RFC 9457."
+                        "description": "Lot inconnu ou d'un projet hors du p\u00e9rim\u00e8tre (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "422": {
-                        "description": "Valeur n\u00e9gative ou non num\u00e9rique, commentaire trop long ou corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe le champ, rien n'est \u00e9crit.",
+                        "description": "Valeur n\u00e9gative ou non num\u00e9rique, profil hors r\u00e9f\u00e9rentiel, commentaire trop long ou corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe le champ, rien n'est \u00e9crit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3094,6 +3242,11 @@
                                     "commentaire": {
                                         "type": "string",
                                         "maxLength": 500
+                                    },
+                                    "profil": {
+                                        "type": "string",
+                                        "example": "qa",
+                                        "description": "Code d'un profil du r\u00e9f\u00e9rentiel (ADR-014) : le reste \u00e0 faire est saisi par lot et profil, la derni\u00e8re saisie de chaque couple fait foi. Sans profil, la saisie reste \u00ab non ventil\u00e9e \u00bb et n'est plus compt\u00e9e d\u00e8s que le lot a une saisie par profil."
                                     }
                                 }
                             }
@@ -3185,7 +3338,7 @@
                         "description": "Projet visible mais non g\u00e9rable par la personne connect\u00e9e (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre (autre chef de projet, administrateur) : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre (autre chef de projet) : probl\u00e8me RFC 9457."
                     },
                     "415": {
                         "description": "Content-Type diff\u00e9rent de application/json : probl\u00e8me RFC 9457 ; rien n'est \u00e9crit."
@@ -3644,11 +3797,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "422": {
                         "description": "Nombre de semaines hors de 1 \u00e0 12 ou non num\u00e9rique : probl\u00e8me RFC 9457."
@@ -3729,10 +3879,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de saisie (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "422": {
                         "description": "Champ ou corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe le champ.",
@@ -5009,6 +5159,99 @@
                     }
                 }
             },
+            "EcartsSources": {
+                "type": "object",
+                "description": "\u00c9carts entre Float (planifi\u00e9 ferme) et Everwin (temps saisis) sur les 8 derni\u00e8res semaines pass\u00e9es, au-del\u00e0 de la tol\u00e9rance (`tolerance`, en jours, table `seuil`).\nDeux listes : `planifiesSansTemps` (Float planifie plus que le temps saisi) et `tempsSansAffectation` (du temps saisi que Float ne planifie pas), une ligne par personne, projet et semaine (son lundi).\n`floatLe` et `everwinLe` : dernier import appliqu\u00e9 de chaque source, nul si aucun. M\u00eames handler et droit (directeur et administrateur ; le chef de projet re\u00e7oit 404) que l'\u00e9cran \u00ab \u00c9carts entre sources \u00bb.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "tolerance": {
+                        "type": "string"
+                    },
+                    "du": {
+                        "type": "string"
+                    },
+                    "au": {
+                        "type": "string"
+                    },
+                    "aucunEcart": {
+                        "type": "boolean"
+                    },
+                    "planifiesSansTemps": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "tempsSansAffectation": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "floatLe": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "everwinLe": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                }
+            },
+            "EcartsSources.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "tolerance": {
+                                "type": "string"
+                            },
+                            "du": {
+                                "type": "string"
+                            },
+                            "au": {
+                                "type": "string"
+                            },
+                            "aucunEcart": {
+                                "type": "boolean"
+                            },
+                            "planifiesSansTemps": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "tempsSansAffectation": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "floatLe": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "everwinLe": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                ],
+                "description": "\u00c9carts entre Float (planifi\u00e9 ferme) et Everwin (temps saisis) sur les 8 derni\u00e8res semaines pass\u00e9es, au-del\u00e0 de la tol\u00e9rance (`tolerance`, en jours, table `seuil`).\nDeux listes : `planifiesSansTemps` (Float planifie plus que le temps saisi) et `tempsSansAffectation` (du temps saisi que Float ne planifie pas), une ligne par personne, projet et semaine (son lundi).\n`floatLe` et `everwinLe` : dernier import appliqu\u00e9 de chaque source, nul si aucun. M\u00eames handler et droit (directeur et administrateur ; le chef de projet re\u00e7oit 404) que l'\u00e9cran \u00ab \u00c9carts entre sources \u00bb."
+            },
             "Echeancier": {
                 "type": "object",
                 "description": "\u00c9ch\u00e9ancier de facturation d'un projet (date, montant, statut, retard) et alerte \u00ab \u00e9ch\u00e9ance non factur\u00e9e \u00bb la plus grave :\n\u00e0 surveiller \u00e0 5 jours de retard, critique \u00e0 15. M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc de la fiche projet.\nLes montants sont d\u00e9cimaux en texte ; masqu\u00e9s (`null`, avec `raisonMasquage`) quand la marge du projet l'est (US-008).",
@@ -5123,7 +5366,7 @@
             },
             "Finance": {
                 "type": "object",
-                "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, le tableau par projet tri\u00e9 par marge perdue, les factures \u00e0 \u00e9mettre (cinq premi\u00e8res \u00e9ch\u00e9ances non factur\u00e9es par date,\nnombre et total de toutes) et le poids des clients (cinq premiers par part du montant des contrats actifs). Ces deux blocs sont des montants de vente : ils ne sont pas masqu\u00e9s avec les co\u00fbts.\nCo\u00fbts masqu\u00e9s : le CA produit l'est aussi (`caProduit`, `niveauCa`, `cible`, `resteAFacturer`, `avance`, `mois[].caProduit`, `projets[].produit|resteAFacturer|avance`), nuls avec le motif `masque`.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales.",
+                "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, le tableau par projet tri\u00e9 par marge perdue, les factures \u00e0 \u00e9mettre (cinq premi\u00e8res \u00e9ch\u00e9ances non factur\u00e9es par date,\nnombre et total de toutes) et le poids des clients (cinq premiers par part du montant des contrats actifs). Ces deux blocs sont des montants de vente : ils ne sont pas masqu\u00e9s avec les co\u00fbts.\nCo\u00fbts masqu\u00e9s : le CA produit l'est aussi (`caProduit`, `niveauCa`, `cible`, `resteAFacturer`, `avance`, `mois[].caProduit`, `projets[].produit|resteAFacturer|avance`), nuls avec le motif `masque`.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\n`projetsSousMarge` : les projets du tableau sous leur marge vendue, du plus grand montant perdu au plus petit (m\u00eame ligne que `projets`) ; nul avec les co\u00fbts masqu\u00e9s.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales.",
                 "properties": {
                     "id": {
                         "type": "string"
@@ -5234,6 +5477,13 @@
                     },
                     "poidsClients": {
                         "type": "array",
+                        "items": {}
+                    },
+                    "projetsSousMarge": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
                         "items": {}
                     }
                 }
@@ -5356,11 +5606,18 @@
                             "poidsClients": {
                                 "type": "array",
                                 "items": {}
+                            },
+                            "projetsSousMarge": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
                             }
                         }
                     }
                 ],
-                "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, le tableau par projet tri\u00e9 par marge perdue, les factures \u00e0 \u00e9mettre (cinq premi\u00e8res \u00e9ch\u00e9ances non factur\u00e9es par date,\nnombre et total de toutes) et le poids des clients (cinq premiers par part du montant des contrats actifs). Ces deux blocs sont des montants de vente : ils ne sont pas masqu\u00e9s avec les co\u00fbts.\nCo\u00fbts masqu\u00e9s : le CA produit l'est aussi (`caProduit`, `niveauCa`, `cible`, `resteAFacturer`, `avance`, `mois[].caProduit`, `projets[].produit|resteAFacturer|avance`), nuls avec le motif `masque`.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales."
+                "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, le tableau par projet tri\u00e9 par marge perdue, les factures \u00e0 \u00e9mettre (cinq premi\u00e8res \u00e9ch\u00e9ances non factur\u00e9es par date,\nnombre et total de toutes) et le poids des clients (cinq premiers par part du montant des contrats actifs). Ces deux blocs sont des montants de vente : ils ne sont pas masqu\u00e9s avec les co\u00fbts.\nCo\u00fbts masqu\u00e9s : le CA produit l'est aussi (`caProduit`, `niveauCa`, `cible`, `resteAFacturer`, `avance`, `mois[].caProduit`, `projets[].produit|resteAFacturer|avance`), nuls avec le motif `masque`.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\n`projetsSousMarge` : les projets du tableau sous leur marge vendue, du plus grand montant perdu au plus petit (m\u00eame ligne que `projets`) ; nul avec les co\u00fbts masqu\u00e9s.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales."
             },
             "FraicheurSource": {
                 "type": "object",
@@ -5384,6 +5641,22 @@
                     },
                     "aucunImport": {
                         "type": "boolean"
+                    },
+                    "disponible": {
+                        "type": "boolean"
+                    },
+                    "derniereValeurConnue": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "raison": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -5413,6 +5686,22 @@
                             },
                             "aucunImport": {
                                 "type": "boolean"
+                            },
+                            "disponible": {
+                                "type": "boolean"
+                            },
+                            "derniereValeurConnue": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "raison": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             }
                         }
                     }
@@ -6223,6 +6512,63 @@
                 ],
                 "description": "Pr\u00e9f\u00e9rences de la personne connect\u00e9e (PUT /api/v1/moi/preferences)."
             },
+            "PreparationPoint": {
+                "type": "object",
+                "description": "Pr\u00e9paration du point CP / DP par l'IA : au plus dix \u00e9l\u00e9ments, chacun tir\u00e9 d'une note ou d'un risque du projet (sa source), jamais une donn\u00e9e\n\u00e9tablie. Rien n'est enregistr\u00e9 ni publi\u00e9 : le directeur valide. M\u00eames handler et m\u00eame droit (PROJET_PREPARER_POINT) que l'\u00e9cran.",
+                "properties": {
+                    "projetId": {
+                        "type": "string"
+                    },
+                    "etat": {
+                        "type": "string"
+                    },
+                    "libelle": {
+                        "type": "string"
+                    },
+                    "simulation": {
+                        "type": "boolean"
+                    },
+                    "ecartes": {
+                        "type": "integer"
+                    },
+                    "elements": {
+                        "type": "array",
+                        "items": {}
+                    }
+                }
+            },
+            "PreparationPoint.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "projetId": {
+                                "type": "string"
+                            },
+                            "etat": {
+                                "type": "string"
+                            },
+                            "libelle": {
+                                "type": "string"
+                            },
+                            "simulation": {
+                                "type": "boolean"
+                            },
+                            "ecartes": {
+                                "type": "integer"
+                            },
+                            "elements": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        }
+                    }
+                ],
+                "description": "Pr\u00e9paration du point CP / DP par l'IA : au plus dix \u00e9l\u00e9ments, chacun tir\u00e9 d'une note ou d'un risque du projet (sa source), jamais une donn\u00e9e\n\u00e9tablie. Rien n'est enregistr\u00e9 ni publi\u00e9 : le directeur valide. M\u00eames handler et m\u00eame droit (PROJET_PREPARER_POINT) que l'\u00e9cran."
+            },
             "Projet": {
                 "type": "object",
                 "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran.",
@@ -6388,6 +6734,10 @@
                     "nuage": {
                         "type": "array",
                         "items": {}
+                    },
+                    "horsNuage": {
+                        "type": "array",
+                        "items": {}
                     }
                 }
             },
@@ -6463,6 +6813,10 @@
                             "nuage": {
                                 "type": "array",
                                 "items": {}
+                            },
+                            "horsNuage": {
+                                "type": "array",
+                                "items": {}
                             }
                         }
                     }
@@ -6494,6 +6848,12 @@
                     "saisiLe": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "profil": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -6526,6 +6886,12 @@
                             "saisiLe": {
                                 "type": "string",
                                 "format": "date-time"
+                            },
+                            "profil": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             }
                         }
                     }
@@ -6858,7 +7224,7 @@
             },
             "StaffingProjet": {
                 "type": "object",
-                "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e.",
+                "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`confrontationParProfil` (ADR-014, US-063) porte la m\u00eame confrontation profil par profil que l'\u00e9cran : `profils[]` (reste \u00e0 faire, ferme, provisoire, \u00e9carts, date de fin), `nonVentile` et `total` ;\nun profil sans reste \u00e0 faire saisi a `resteAFaire` nul et aucun \u00e9cart, et n'entre pas dans le total.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e.",
                 "properties": {
                     "id": {
                         "type": "string"
@@ -6893,6 +7259,13 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "confrontationParProfil": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
                     }
                 }
             },
@@ -6937,11 +7310,18 @@
                                     "string",
                                     "null"
                                 ]
+                            },
+                            "confrontationParProfil": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {}
                             }
                         }
                     }
                 ],
-                "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e."
+                "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`confrontationParProfil` (ADR-014, US-063) porte la m\u00eame confrontation profil par profil que l'\u00e9cran : `profils[]` (reste \u00e0 faire, ferme, provisoire, \u00e9carts, date de fin), `nonVentile` et `total` ;\nun profil sans reste \u00e0 faire saisi a `resteAFaire` nul et aucun \u00e9cart, et n'entre pas dans le total.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e."
             },
             "SuiviSemaineApi": {
                 "type": "object",
@@ -7134,6 +7514,10 @@
             "description": "Correspondances saisies \u00e0 la main entre la cl\u00e9 d'un outil source et l'identifiant interne. Droit IMPORTER (administrateur)."
         },
         {
+            "name": "EcartsSources",
+            "description": "\u00c9carts entre Float (planifi\u00e9 ferme) et Everwin (temps saisis) sur les 8 derni\u00e8res semaines pass\u00e9es, au-del\u00e0 de la tol\u00e9rance (`tolerance`, en jours, table `seuil`).\nDeux listes : `planifiesSansTemps` (Float planifie plus que le temps saisi) et `tempsSansAffectation` (du temps saisi que Float ne planifie pas), une ligne par personne, projet et semaine (son lundi).\n`floatLe` et `everwinLe` : dernier import appliqu\u00e9 de chaque source, nul si aucun. M\u00eames handler et droit (directeur et administrateur ; le chef de projet re\u00e7oit 404) que l'\u00e9cran \u00ab \u00c9carts entre sources \u00bb."
+        },
+        {
             "name": "FraicheurSource",
             "description": "Date du dernier import appliqu\u00e9 de chaque source. Aucune donn\u00e9e sensible : toute session ouverte (pas de droit particulier)."
         },
@@ -7182,6 +7566,10 @@
             "description": "Le point \u00e0 ouvrir cette semaine : chiffres import\u00e9s du jour, point de la semaine pr\u00e9c\u00e9dente (absent au premier point),\npoint d\u00e9j\u00e0 enregistr\u00e9 cette semaine (\u00e0 proposer \u00e0 la place d'un doublon) et valeurs reprises dans le formulaire.\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : saisie r\u00e9serv\u00e9e au chef de projet du projet."
         },
         {
+            "name": "PreparationPoint",
+            "description": "Pr\u00e9paration du point CP / DP par l'IA : au plus dix \u00e9l\u00e9ments, chacun tir\u00e9 d'une note ou d'un risque du projet (sa source), jamais une donn\u00e9e\n\u00e9tablie. Rien n'est enregistr\u00e9 ni publi\u00e9 : le directeur valide. M\u00eames handler et m\u00eame droit (PROJET_PREPARER_POINT) que l'\u00e9cran."
+        },
+        {
             "name": "Projet",
             "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran."
         },
@@ -7195,7 +7583,7 @@
         },
         {
             "name": "StaffingProjet",
-            "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e."
+            "description": "Staffing pr\u00e9vu d'un projet sur 8 semaines (1 \u00e0 12 avec `semaines`) : jours fermes et provisoires par personne, par profil et par semaine,\nabsences en jours seulement (jamais de motif). M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc Staffing de la fiche projet.\nLes jours sont des d\u00e9cimaux en texte (\u00ab 5.50 \u00bb) ; une semaine se d\u00e9signe par son lundi.\n`ecartResteAFaire` confronte les jours affect\u00e9s (26 semaines, fermes puis avec le provisoire) au reste \u00e0 faire courant : absent quand le reste \u00e0 faire n'est pas saisi.\n`confrontationParProfil` (ADR-014, US-063) porte la m\u00eame confrontation profil par profil que l'\u00e9cran : `profils[]` (reste \u00e0 faire, ferme, provisoire, \u00e9carts, date de fin), `nonVentile` et `total` ;\nun profil sans reste \u00e0 faire saisi a `resteAFaire` nul et aucun \u00e9cart, et n'entre pas dans le total.\n`dateFinResultante` (lundi de la semaine o\u00f9 le cumul atteint le reste \u00e0 faire) est absente quand le staffing ne le couvre pas : jamais de date extrapol\u00e9e."
         },
         {
             "name": "SyntheseProposee",
@@ -7215,7 +7603,7 @@
         },
         {
             "name": "Finance",
-            "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, le tableau par projet tri\u00e9 par marge perdue, les factures \u00e0 \u00e9mettre (cinq premi\u00e8res \u00e9ch\u00e9ances non factur\u00e9es par date,\nnombre et total de toutes) et le poids des clients (cinq premiers par part du montant des contrats actifs). Ces deux blocs sont des montants de vente : ils ne sont pas masqu\u00e9s avec les co\u00fbts.\nCo\u00fbts masqu\u00e9s : le CA produit l'est aussi (`caProduit`, `niveauCa`, `cible`, `resteAFacturer`, `avance`, `mois[].caProduit`, `projets[].produit|resteAFacturer|avance`), nuls avec le motif `masque`.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales."
+            "description": "\u00c9cran Finance du directeur : CA produit du mois face \u00e0 sa cible, marge \u00e0 terminaison et vendue, carnet, reste \u00e0 facturer et facturation d'avance, retard de facturation,\nCA produit et \u00e9ch\u00e9ancier (factur\u00e9, \u00e0 facturer) de chaque mois de la p\u00e9riode, le tableau par projet tri\u00e9 par marge perdue, les factures \u00e0 \u00e9mettre (cinq premi\u00e8res \u00e9ch\u00e9ances non factur\u00e9es par date,\nnombre et total de toutes) et le poids des clients (cinq premiers par part du montant des contrats actifs). Ces deux blocs sont des montants de vente : ils ne sont pas masqu\u00e9s avec les co\u00fbts.\nCo\u00fbts masqu\u00e9s : le CA produit l'est aussi (`caProduit`, `niveauCa`, `cible`, `resteAFacturer`, `avance`, `mois[].caProduit`, `projets[].produit|resteAFacturer|avance`), nuls avec le motif `masque`.\nM\u00eames handler et droit (BuVoter : directeur et administrateur) que l'\u00e9cran. Co\u00fbts masqu\u00e9s : `masque` donne le motif et les marges, \u00e9carts et marges perdues sont nuls partout.\n`projetsSousMarge` : les projets du tableau sous leur marge vendue, du plus grand montant perdu au plus petit (m\u00eame ligne que `projets`) ; nul avec les co\u00fbts masqu\u00e9s.\nUne valeur sans donn\u00e9e est nulle, jamais un z\u00e9ro invent\u00e9. Montants en euros, marges en pourcentage, deux d\u00e9cimales."
         },
         {
             "name": "ProjetsBu",

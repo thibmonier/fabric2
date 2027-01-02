@@ -138,11 +138,11 @@ final class PointHebdoApiTest extends WebTestCase
         $this->ouvrirSession('camille-cp');
 
         $this->lire('/api/v1/projets/' . $projet . '/points-hebdo/nouveau');
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
 
         $this->poster($projet, ['synthese' => 'Intrus']);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertSame(0, $this->nombrePoints());
     }
 

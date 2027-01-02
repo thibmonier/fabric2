@@ -53,7 +53,7 @@ final class FichierInvalide extends \DomainException
 
     public static function typeInconnu(string $type): self
     {
-        return new self(\sprintf('Type d\'objet inconnu : « %s ».', $type));
+        return new self(\sprintf('Type d\'objet inconnu : « %s ».', SaisieBornee::de($type)));
     }
 
     public static function absent(): self
@@ -70,5 +70,32 @@ final class FichierInvalide extends \DomainException
     public static function sourceInaccessible(string $source): self
     {
         return new self(\sprintf('La source « %s » n\'a pas pu être lue : import rejeté, consulter le journal.', $source));
+    }
+
+    /** Export « people » de Float (US-067) : l'en-tête attendu n'est pas dans les premières lignes. */
+    public static function enTetePeopleAbsent(): self
+    {
+        return new self('L\'en-tête « Name,Role,Department,Task,Project,Client,Time off,Notes » suivi des semaines est introuvable : ce n\'est pas un export « people » de Float.');
+    }
+
+    public static function semaineNonLundi(string $libelle): self
+    {
+        return new self(\sprintf('La semaine « %s » de l\'en-tête n\'est pas un lundi ou n\'est pas une date « 28 Dec 2026 ».', $libelle));
+    }
+
+    public static function tropDeSemaines(): self
+    {
+        return new self('L\'en-tête compte plus de 12 semaines : exportez 12 semaines au plus.');
+    }
+
+    public static function tropDeLignes(): self
+    {
+        return new self('Le fichier compte trop de lignes pour un seul import (200 000 au plus).');
+    }
+
+    /** Le numéro seul est donné : le contenu de la ligne est une donnée personnelle, jamais reproduite. */
+    public static function ligneFautive(int $numero, string $raison): self
+    {
+        return new self(\sprintf('Ligne %d : %s.', $numero, $raison));
     }
 }
