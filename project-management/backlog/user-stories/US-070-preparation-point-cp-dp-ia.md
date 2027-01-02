@@ -126,6 +126,17 @@ Reste pour l'écran (TASK-546, 552, 553, 554) :
 - Lien d'accès : bouton « Préparer le point CP / DP » sur la fiche, pour le directeur seulement.
 - Décisions : tout élément est retenu par défaut ; « Valider la sélection » affiche la sélection (texte corrigé possible, 300 caractères) sans l'enregistrer (`shortcut` dans le code : à persister quand le PO dit où elle atterrit) ; le texte signale les codes COL1, PROJET, CLIENT ; le libellé de la source est relu dans le projet.
 
+## Décision du PO du 02/01/2027 : la sélection validée est enregistrée
+
+- « Valider la sélection » publie une note dans le fil de notes du projet (type `note`, aucun nouveau modèle) par `AjouterNoteHandler`, auteur = le directeur connecté. Texte : « Ordre du jour du point CP / DP », puis une ligne `- Type : texte (source : note du 10/12, Camille)` ou `(source : risque « libellé »)` par élément retenu, texte tel que corrigé. Les éléments écartés ne sont jamais écrits (CA-2). Une note publiée n'est plus modifiable (règle du fil).
+- Après validation, l'écran confirme « Ordre du jour enregistré dans le fil de notes » avec un lien `…/notes#note-{id}`.
+- Pas de doublon : avant d'écrire, le fil est relu ; une note du même auteur au texte identique est réutilisée (couvre le double clic et une seconde validation).
+- Sélection vide : message existant, rien n'est écrit.
+- Droits : seul le directeur prépare (`PROJET_PREPARER_POINT`) ; l'écriture exige en plus `PROJET_NOTER` (`DroitProjets::exigerNoter`), que le directeur détient.
+- Limite d'une note (2 000 caractères) : **refus avec message clair, pas de troncature ni de découpage** (le fil n'a pas de note liée ; dix éléments de 300 caractères peuvent la dépasser). Le directeur retient moins d'éléments ou raccourcit ; rien n'est écrit.
+- API : `POST /api/v1/projets/{id}/preparation-point` n'enregistre rien et n'est pas modifiée ; la parité passe par l'API des notes existante (`POST` d'une note).
+- Point d'attention : les textes proposés contiennent les codes `COL1`, `PROJET`, `CLIENT` (jamais re-substitués) ; ils sont donc publiés tels quels dans la note, que le directeur peut corriger avant validation.
+
 ## Comparaison à la maquette
 
 | Élément de la maquette | Livré | Écart admis et raison |
@@ -137,6 +148,7 @@ Reste pour l'écran (TASK-546, 552, 553, 554) :
 | État « Fonction coupée » | Livré | Aucun |
 | État « Plafond atteint » | Livré | Aucun |
 | État « Éléments écartés » : bandeau avec le nombre | Livré | Le tableau « Voir les éléments écartés » n'est pas livré : le texte des éléments écartés n'est jamais conservé (CA-2, aucun contenu journalisé) |
+| « Valider la sélection (n) » et bandeau « Ordre du jour enregistré dans le fil de notes » | Livré (décision du PO du 02/01/2027), mêmes classes du Bandeau que les autres écrans | Bandeau de succès et lien « Voir la note dans le fil » : ajouts sans maquette, dans la charte ; la phrase « Rien n'est ajouté… » devient « Rien n'est enregistré avant votre validation » |
 | Barre d'onglets, « Point hebdomadaire » actif | Barre inchangée | Pour le directeur l'onglet reste masqué (règle de US-064) : aucun onglet actif ; le fil d'Ariane nomme l'écran |
 | Titre « Portail adhérents » | Livré autrement | Le gabarit commun des sous-écrans donne « Préparer le point CP / DP · projet » |
 | Maquette 375 px | Livré par la mise en page fluide | Mesure `Tools/verifier-mobile.sh` non faite : l'écran n'est pas dans sa liste par défaut |
