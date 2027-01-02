@@ -118,3 +118,27 @@ Reste pour l'écran (TASK-546, 552, 553, 554) :
 - Le lien de chaque élément vers sa source : `source.type` (`note` | `risque`) et `source.id` ; les notes et risques de l'onglet Synthèse doivent porter une ancre par identifiant (l'API ne fournit pas d'URL).
 - États fonction coupée (`IaDesactivee`) et plafond atteint (`PlafondIaAtteint`) : remplacer le bouton par l'explication ; le point hebdomadaire reste utilisable sans l'IA.
 - Texte des éléments : il contient des codes (`COL1`, `PROJET`, `CLIENT`) jamais re-substitués ; à signaler sur l'écran ou à traiter si le PO le demande.
+
+## Écran livré (sprint 9, lane K : TASK-552, 553, 554)
+
+- Route `GET /projets/{id}/preparation-point` (`projet_preparation_point`) et Live Component `PreparationPoint` ; droit `PROJET_PREPARER_POINT` (404 pour le chef de projet, même responsable, et pour l'administrateur). Même handler que l'API.
+- Les notes portent l'ancre `#note-{id}` (fil des notes) et les risques `#risque-{id}` (fiche) : c'est la cible des liens de source.
+- Lien d'accès : bouton « Préparer le point CP / DP » sur la fiche, pour le directeur seulement.
+- Décisions : tout élément est retenu par défaut ; « Valider la sélection » affiche la sélection (texte corrigé possible, 300 caractères) sans l'enregistrer (`shortcut` dans le code : à persister quand le PO dit où elle atterrit) ; le texte signale les codes COL1, PROJET, CLIENT ; le libellé de la source est relu dans le projet.
+
+## Comparaison à la maquette
+
+| Élément de la maquette | Livré | Écart admis et raison |
+|------------------------|-------|-----------------------|
+| Section « Point hebdomadaire · semaine N » et bouton « Préparer le point » | Livré, clair et sombre | Le sous-titre ne dit pas « Camille Roux a déclaré le projet Critique » : le statut déclaré n'est pas lu par l'écran (hors périmètre) |
+| Éléments proposés, chacun avec case, type, texte et « Source : … » | Livré | Le type affiché est celui de l'élément (décision, action, risque, arbitrage, point), pas celui de la source ; le lien vise la note dans le fil des notes ou le risque dans la fiche |
+| Mentions « Proposition de l'IA, non validée » et « Simulation », bandeau « Mode simulation » | Livré | Apostrophe droite, celle de `PreparationPoint::LIBELLE` |
+| « Valider la sélection (n) », « Tout écarter », phrase « Rien n'est ajouté… » | Livré | Ajout : « Corriger le texte » par élément, la validation affiche la sélection sans l'enregistrer |
+| État « Fonction coupée » | Livré | Aucun |
+| État « Plafond atteint » | Livré | Aucun |
+| État « Éléments écartés » : bandeau avec le nombre | Livré | Le tableau « Voir les éléments écartés » n'est pas livré : le texte des éléments écartés n'est jamais conservé (CA-2, aucun contenu journalisé) |
+| Barre d'onglets, « Point hebdomadaire » actif | Barre inchangée | Pour le directeur l'onglet reste masqué (règle de US-064) : aucun onglet actif ; le fil d'Ariane nomme l'écran |
+| Titre « Portail adhérents » | Livré autrement | Le gabarit commun des sous-écrans donne « Préparer le point CP / DP · projet » |
+| Maquette 375 px | Livré par la mise en page fluide | Mesure `Tools/verifier-mobile.sh` non faite : l'écran n'est pas dans sa liste par défaut |
+| États « aucune matière » et « erreur du fournisseur » | Livrés | Sans maquette : bandeau et message dans la charte |
+| Éléments proposés à l'ouverture | Livré après clic | La maquette montre le résultat ; l'écran s'ouvre sans appel, le bouton déclenche la préparation (plafond) |
