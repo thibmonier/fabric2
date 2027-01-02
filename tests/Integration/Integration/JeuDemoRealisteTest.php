@@ -28,7 +28,8 @@ final class JeuDemoRealisteTest extends KernelTestCase
 {
     use ResetDatabase;
 
-    private const string RESTE = "SELECT COALESCE(SUM(r.jours), 0) FROM (SELECT DISTINCT ON (r.lot_id, COALESCE(r.profil_code, '')) r.jours FROM reste_a_faire r JOIN lot l ON l.id = r.lot_id WHERE l.projet_id = p.id ORDER BY r.lot_id, COALESCE(r.profil_code, ''), r.saisi_le DESC) r";
+    // ADR-014 : la dernière saisie de chaque (lot, profil) ; les saisies sans profil d'un lot ventilé par profil ne comptent plus.
+    private const string RESTE = "SELECT COALESCE(SUM(r.jours), 0) FROM (SELECT DISTINCT ON (r.lot_id, COALESCE(r.profil_code, '')) r.jours FROM (SELECT r.*, bool_or(r.profil_code IS NOT NULL) OVER (PARTITION BY r.lot_id) AS ventile FROM reste_a_faire r JOIN lot l ON l.id = r.lot_id WHERE l.projet_id = p.id) r WHERE r.profil_code IS NOT NULL OR NOT r.ventile ORDER BY r.lot_id, COALESCE(r.profil_code, ''), r.saisi_le DESC) r";
 
     private Connection $connexion;
 
