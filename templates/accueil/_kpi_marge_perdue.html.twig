@@ -1,0 +1,15 @@
+{# Story: US-059 — tuile « Marge perdue » de l'accueil du directeur (maquette accueil-directeur-marge-perdue). Variables : coutsVisibles, margePerdue. #}
+{% macro montant(euros) %}{{ euros == 0 ? '0 €' : '−' ~ (euros|number_format(0) < 1000 ? (euros|jours) ~ ' €' : ((euros / 1000)|number_format(1, ',', ' ') ~ ' k€')) }}{% endmacro %}
+{% if not coutsVisibles %}
+    {# Un coût ne se devine pas : ni montant, ni lien vers la liste de Finance, qui est masquée elle aussi. #}
+    <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue" variation="Coûts masqués" etat="neutre" absence="Masquée" note="Projets critiques" />
+{% else %}
+    {# Un seul périmètre nommé : les projets critiques (cumul de la règle MargePerduProjet) ; la liste de tous les projets sous leur marge vendue est sur Finance (US-059). #}
+    {% set lienMarge = path('finance') ~ '#titre-projets-sous-marge' %}
+    {% if margePerdue.euros is null %}
+        <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue" variation="Projets critiques" etat="neutre" absence="Non calculée" :lien="lienMarge" libelleLien="Voir tous les projets sous leur marge vendue" :note="margePerdue.exclus > 0 ? margePerdue.exclus ~ (margePerdue.exclus == 1 ? ' projet critique sans marge calculable' : ' projets critiques sans marge calculable') : 'Aucun projet critique'" />
+    {% else %}
+        <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue" variation="Projets critiques" etat="neutre" :lien="lienMarge" libelleLien="Voir tous les projets sous leur marge vendue" :valeur="_self.montant(margePerdue.euros)"
+            :note="'Cumul ' ~ (margePerdue.projets == 1 ? 'du projet critique' : 'des ' ~ margePerdue.projets ~ ' projets critiques') ~ ' : marge vendue moins marge à terminaison' ~ (margePerdue.exclus > 0 ? ' · ' ~ margePerdue.exclus ~ ' exclu' ~ (margePerdue.exclus == 1 ? '' : 's') : '') ~ '.'" />
+    {% endif %}
+{% endif %}

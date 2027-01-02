@@ -1,0 +1,28 @@
+{# Story: US-059 — tableau « Projets critiques » de l'accueil du directeur (maquette accueil-directeur-marge-perdue) : les projets chiffrés de la tuile, du plus grand montant perdu au plus petit. Variable : margePerdue. #}
+{% set n = margePerdue.projets %}
+<twig:Carte titre="Projets critiques" :sousTitre="(n == 1 ? 'Le projet dont la santé est critique' : 'Les ' ~ n ~ ' projets dont la santé est critique') ~ ' · même règle de marge perdue que Finance'" idTitre="titre-projets-critiques" data-critiques>
+    <twig:Tableau legende="Projets critiques et marge perdue" class="table-donnees--cartes" data-critiques-tableau>
+        <thead>
+            <tr>
+                <th scope="col">Projet</th>
+                <th scope="col" class="table-donnees__entete--droite">Marge vendue</th>
+                <th scope="col" class="table-donnees__entete--droite">À terminaison</th>
+                <th scope="col" class="table-donnees__entete--droite">Marge perdue</th>
+            </tr>
+        </thead>
+        <tbody>
+            {# Le contenu d'un composant ne voit pas les imports du gabarit : la macro est importée là où elle sert. #}
+            {% from 'accueil/_kpi_marge_perdue.html.twig' import montant %}
+            {% for l in margePerdue.lignes %}
+                <tr data-critique-projet="{{ l.id }}">
+                    <th scope="row"><a href="{{ path('projet_voir', {id: l.id}) }}">{{ l.nom }}</a><br><span class="sous-ligne">{{ l.client }}</span></th>
+                    <td class="nombre" data-label="Marge vendue">{{ l.margeVendue|number_format(1, ',', ' ') }} %</td>
+                    <td class="nombre" data-label="À terminaison">{{ l.margeATerminaison|number_format(1, ',', ' ') }} %</td>
+                    <td class="nombre" data-label="Marge perdue"><strong data-critique-perdu>{{ montant(l.euros) }}</strong></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </twig:Tableau>
+    {% from 'accueil/_kpi_marge_perdue.html.twig' import montant %}
+    <p class="aide" data-critiques-total>Total : {{ montant(margePerdue.euros) }} sur {{ n == 1 ? '1 projet' : n ~ ' projets' }}</p>
+</twig:Carte>

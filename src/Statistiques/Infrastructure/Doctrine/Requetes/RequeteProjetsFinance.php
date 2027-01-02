@@ -19,13 +19,17 @@ final readonly class RequeteProjetsFinance
         SELECT p.id::text AS id, p.nom, cl.nom AS client, p.montant_contrat::text AS montant, p.cout_prevu::text AS cout_prevu, COALESCE(p.achats, 0)::text AS achats,
                COALESCE(b.budget, 0)::text AS budget, COALESCE(f.consomme_jours, 0)::text AS consomme, f.raf_jours::text AS reste,
                CASE WHEN COALESCE(c.sans_tarif, 0) = 0 THEN COALESCE(c.cout, 0)::text END AS cout_consomme,
-               COALESCE(c.jours_periode, 0)::text AS jours_periode, e.facture::text AS facture
+               COALESCE(c.jours_periode, 0)::text AS jours_periode, e.facture::text AS facture, s.sante_calculee AS sante
         FROM projet p
         JOIN client cl ON cl.id = p.client_id
         LEFT JOIN (SELECT projet_id, SUM(budget_jours) AS budget FROM lot GROUP BY projet_id) b ON b.projet_id = p.id
         LEFT JOIN LATERAL (
             SELECT consomme_jours, raf_jours FROM fait_quotidien_projet WHERE projet_id = p.id AND jour <= :jour ORDER BY jour DESC LIMIT 1
         ) f ON TRUE
+        -- Même lecture de la santé que le dashboard Projets : le dernier calcul connu, un fait plus récent sans santé ne l'efface pas.
+        LEFT JOIN LATERAL (
+            SELECT sante_calculee FROM fait_quotidien_projet WHERE projet_id = p.id AND jour <= :jour AND sante_calculee IS NOT NULL ORDER BY jour DESC LIMIT 1
+        ) s ON TRUE
         LEFT JOIN (
             SELECT g.projet_id, COUNT(*) FILTER (WHERE tarif.cout_journalier IS NULL) AS sans_tarif, ROUND(SUM(g.jours * tarif.cout_journalier), 2) AS cout,
                    SUM(g.jours_periode) AS jours_periode
