@@ -115,7 +115,7 @@ final class StaffingApiTest extends WebTestCase
 
         $this->client->request('GET', '/api/v1/projets/' . $projet . '/staffing', server: ['HTTP_ACCEPT' => 'application/json']);
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertStringContainsString('application/problem+json', (string) $this->client->getResponse()->headers->get('content-type'));
     }
 

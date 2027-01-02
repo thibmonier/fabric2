@@ -30,8 +30,8 @@ use App\Projet\Domain\Statut;
             summary: 'Point hebdomadaire à ouvrir : chiffres importés et valeurs de la semaine précédente reprises',
             responses: [
                 '401' => new Response('Aucune session : problème RFC 9457 (application/problem+json).'),
-                '403' => new Response('Projet qui n\'est pas celui de la personne connectée, ou profil sans droit de saisie : problème RFC 9457.'),
-                '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                '403' => new Response('Projet visible mais profil sans droit de saisie (le directeur) : problème RFC 9457.'),
+                '404' => new Response('Projet inconnu ou hors du périmètre de la personne connectée (même réponse) : problème RFC 9457.'),
             ],
         ),
     )],

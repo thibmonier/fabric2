@@ -27,7 +27,7 @@ final readonly class EcheancierProvider implements ProviderInterface
         } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $this->droit->exigerVoir($projet);
+        $this->droit->exigerVoirOuIgnorer($projet);
 
         return EcheancierApi::depuis($projet->id, ($this->echeancier)($projet));
     }

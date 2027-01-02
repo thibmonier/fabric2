@@ -38,8 +38,7 @@ use App\Projet\Application\Staffing\Staffing;
             parameters: [new Parameter('semaines', 'query', 'Nombre de semaines à partir du lundi de la semaine courante, de 1 à 12 (8 par défaut).', false, schema: ['type' => 'integer', 'minimum' => 1, 'maximum' => 12, 'default' => 8])],
             responses: [
                 '401' => new Response('Aucune session : problème RFC 9457 (application/problem+json).'),
-                '403' => new Response('Projet hors du périmètre de la personne connectée : problème RFC 9457.'),
-                '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                '404' => new Response('Projet inconnu ou hors du périmètre de la personne connectée (même réponse) : problème RFC 9457.'),
                 '422' => new Response('Nombre de semaines hors de 1 à 12 ou non numérique : problème RFC 9457.'),
             ],
         ),

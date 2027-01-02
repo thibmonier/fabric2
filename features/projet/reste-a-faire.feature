@@ -49,9 +49,9 @@ Fonctionnalité: Saisir le reste à faire d'un lot
   Scénario: CA-5 Lot d'un projet qui n'est pas le sien
     Soit un projet "Autre" de "alex-cp" avec un lot et 10 j consommés
     Quand j'affiche la fiche du projet "Autre"
-    Alors la réponse a le statut 403
+    Alors la réponse a le statut 404
     Quand j'appelle l'API de saisie du reste à faire du projet "Autre" avec "5" j
-    Alors la réponse a le statut 403
+    Alors la réponse a le statut 404
     Et 0 saisie est conservée sans écrasement
 
   # US-033 : un seul tableau pour tous les lots (CA-4, fidélité : comparaison côte à côte, écarts listés dans la fiche US-033).

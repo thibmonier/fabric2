@@ -64,6 +64,9 @@ final class ResteAFaireContext implements Context
     public function jeChoisisLeLotSurLaFiche(string $libelle, string $nom): void
     {
         $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom) . '/reste-a-faire');
+        if (404 === $this->navigateur->reponse()->getStatusCode()) {
+            return; // US-065 : projet hors périmètre, pas de sélecteur à piloter ; le scénario vérifie le statut.
+        }
         $this->jeChoisisLeLotAvecLaFiche($libelle, $nom);
     }
 

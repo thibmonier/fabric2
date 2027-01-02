@@ -33,8 +33,7 @@ use App\Projet\Domain\Besoin;
                 summary: 'Besoins déclarés du projet et leur couverture (non couvert en jours, état)',
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457 (application/problem+json).'),
-                    '403' => new Response('Projet hors du périmètre de la personne connectée : problème RFC 9457.'),
-                    '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                    '404' => new Response('Projet inconnu ou hors du périmètre de la personne connectée (même réponse) : problème RFC 9457.'),
                 ],
             ),
         ),
@@ -62,8 +61,8 @@ use App\Projet\Domain\Besoin;
                 ]]])),
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
-                    '403' => new Response('Projet qui n\'est pas celui de la personne connectée, ou profil sans droit de déclaration : problème RFC 9457.'),
-                    '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                    '403' => new Response('Projet visible mais profil sans droit de déclaration (le directeur) : problème RFC 9457.'),
+                    '404' => new Response('Projet inconnu ou hors du périmètre de la personne connectée (même réponse) : problème RFC 9457.'),
                     '415' => new Response('Content-Type différent de application/json : problème RFC 9457 ; rien n\'est écrit.'),
                     '422' => new Response('Un champ manquant ou invalide, période de plus de 2 ans ou finissant dans plus de 3 ans, 50 besoins déjà déclarés : problème RFC 9457 dont le détail nomme chaque champ ; rien n\'est écrit.'),
                 ],
@@ -80,8 +79,8 @@ use App\Projet\Domain\Besoin;
                 summary: 'Supprime un besoin déclaré (chef de projet du projet seulement)',
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
-                    '403' => new Response('Projet qui n\'est pas celui de la personne connectée : problème RFC 9457.'),
-                    '404' => new Response('Projet ou besoin inconnu (un besoin d\'un autre projet est inconnu) : problème RFC 9457.'),
+                    '403' => new Response('Projet visible mais profil sans droit de déclaration (le directeur) : problème RFC 9457.'),
+                    '404' => new Response('Projet ou besoin inconnu, ou projet hors du périmètre (même réponse) : problème RFC 9457.'),
                 ],
             ),
         ),

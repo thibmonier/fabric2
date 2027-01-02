@@ -44,14 +44,14 @@ Fonctionnalité: Liste de mes projets avec consommé, mêmes droits à l'écran 
     Soit l'environnement "test"
     Et je suis connecté avec le profil "Camille"
     Quand j'ouvre à l'écran un projet de "alex-cp"
-    Alors la réponse a le statut 403
+    Alors la réponse a le statut 404
 
   @api
   Scénario: CA-5 Le projet d'un autre chef de projet est refusé par l'API en problem+json
     Soit l'environnement "test"
     Et j'ouvre une session API avec le profil "camille-cp"
     Quand j'appelle l'API sur un projet de "alex-cp"
-    Alors la réponse a le statut 403
+    Alors la réponse a le statut 404
     Et la réponse est au format "application/problem+json"
 
   @api

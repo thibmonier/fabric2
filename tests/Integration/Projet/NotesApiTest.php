@@ -130,12 +130,12 @@ final class NotesApiTest extends WebTestCase
         $this->ouvrirSession('camille-cp');
 
         $this->poster($projet, ['type' => 'note', 'contenu' => 'Intrusion']);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
         self::assertSame(0, $this->nombreDeNotes());
 
         $this->client->request('GET', '/api/v1/projets/' . $projet . '/notes', server: ['HTTP_ACCEPT' => 'application/json']);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testLAdministrateurEstRefuse(): void
@@ -145,7 +145,7 @@ final class NotesApiTest extends WebTestCase
 
         $this->poster($projet, ['type' => 'note', 'contenu' => 'Admin']);
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testUnProjetInconnuRepond404EtSansSessionLApiRepond401(): void

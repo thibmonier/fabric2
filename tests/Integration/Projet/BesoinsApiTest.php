@@ -101,7 +101,8 @@ final class BesoinsApiTest extends WebTestCase
         foreach (['alex-cp', 'dominique-dp'] as $profil) {
             $this->ouvrirSession($profil);
             $this->declarer($projet, $this->corps());
-            self::assertResponseStatusCodeSame(403);
+            // Hors périmètre : 404 ; le directeur voit le projet sans pouvoir déclarer : 403 (US-065).
+            self::assertResponseStatusCodeSame('alex-cp' === $profil ? 404 : 403);
         }
         self::assertSame(0, $this->nombre());
     }

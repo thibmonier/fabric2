@@ -39,9 +39,9 @@ Fonctionnalité: Point hebdomadaire prérempli
   Scénario: US-011 CA-5 Le point d'un projet d'un autre chef de projet est refusé
     Soit sur le point hebdomadaire, un projet "Beta" de "alex-cp" avec 98 j consommés et 12,5 j de reste à faire
     Quand sur le point hebdomadaire, j'ouvre le nouveau point du projet "Beta"
-    Alors la réponse a le statut 403
+    Alors la réponse a le statut 404
     Quand sur le point hebdomadaire, j'enregistre le point du projet "Beta" avec la note "Intrus"
-    Alors la réponse a le statut 403
+    Alors la réponse a le statut 404
     Et sur le point hebdomadaire, le projet "Beta" compte 0 point
 
   @api
@@ -132,7 +132,7 @@ Fonctionnalité: Point hebdomadaire prérempli
   Scénario: US-011 CA-5 écran : le point d'un projet d'un autre chef de projet est refusé
     Soit sur le point hebdomadaire, un projet "Beta" de "alex-cp" avec 98 j consommés et 12,5 j de reste à faire
     Quand sur le point hebdomadaire, j'ouvre l'écran du projet "Beta"
-    Alors la réponse a le statut 403
+    Alors la réponse a le statut 404
 
   @ecran
   Scénario: US-012 CA-4 écran : la justification manquante est signalée sur le champ

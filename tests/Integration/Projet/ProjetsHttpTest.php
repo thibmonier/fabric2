@@ -151,10 +151,10 @@ final class ProjetsHttpTest extends WebTestCase
         $autre = $this->idDuProjetDe('alex-cp');
 
         $this->client->request('GET', '/projets/' . $autre);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
 
         $this->client->request('GET', '/api/v1/projets/' . $autre, server: ['HTTP_ACCEPT' => 'application/json']);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
     }
 
@@ -191,7 +191,7 @@ final class ProjetsHttpTest extends WebTestCase
 
         foreach (['/projets', '/projets/' . $this->idDuProjetDe('camille-cp')] as $chemin) {
             $this->client->request('GET', $chemin);
-            self::assertResponseStatusCodeSame(403);
+            self::assertResponseStatusCodeSame('/projets' === $chemin ? 403 : 404);
         }
         $this->client->request('GET', '/api/v1/projets', server: ['HTTP_ACCEPT' => 'application/json']);
         self::assertResponseStatusCodeSame(403);

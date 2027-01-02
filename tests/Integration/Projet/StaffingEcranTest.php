@@ -126,7 +126,7 @@ final class StaffingEcranTest extends WebTestCase
 
         $this->client->request('GET', '/projets/' . $projet . '/staffing');
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testLEcranEtLApiDisentLaMemeChose(): void

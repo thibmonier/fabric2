@@ -39,8 +39,7 @@ use App\Projet\Domain\ProjetConsomme;
                 summary: 'Un projet et son consommé',
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
-                    '403' => new Response('Projet hors du périmètre de la personne connectée : problème RFC 9457.'),
-                    '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                    '404' => new Response('Projet inconnu ou hors du périmètre de la personne connectée (même réponse) : problème RFC 9457.'),
                 ],
             ),
         ),

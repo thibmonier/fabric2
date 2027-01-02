@@ -89,7 +89,7 @@ Fonctionnalité: Échéancier et alerte de facturation
     Alors sur l'échéancier, l'API répond 200
     Et sur l'échéancier, la fiche et l'API donnent les mêmes échéances et la même alerte
     Quand sur l'échéancier, j'appelle l'API du projet "Beta"
-    Alors sur l'échéancier, l'API répond 403
+    Alors sur l'échéancier, l'API répond 404
 
   @ecran
   Scénario: Une marge masquée retire les montants de l'échéancier, l'alerte reste

@@ -33,7 +33,7 @@ final class GraphiqueAtterrissage
     public function historique(): HistoriqueAtterrissage
     {
         try {
-            $this->droit->exigerVoir(($this->voir)($this->projetId));
+            $this->droit->exigerVoirOuIgnorer(($this->voir)($this->projetId));
 
             return ($this->historique)($this->projetId);
         } catch (ProjetInconnu|ProjetIntrouvable $erreur) {

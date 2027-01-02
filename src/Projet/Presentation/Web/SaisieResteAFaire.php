@@ -116,7 +116,7 @@ final class SaisieResteAFaire
     /** @return list<LotAvecSaisie> */
     private function lots(): array
     {
-        $this->droit->exigerVoir($this->projet());
+        $this->droit->exigerVoirOuIgnorer($this->projet());
 
         return ($this->lots)($this->projetId);
     }

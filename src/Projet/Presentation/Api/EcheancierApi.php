@@ -29,8 +29,7 @@ use App\Projet\Application\Echeancier\LigneEcheancier;
             summary: 'Échéancier de facturation d\'un projet : échéances triées par date prévue, alerte la plus grave et totaux',
             responses: [
                 '401' => new Response('Aucune session : problème RFC 9457 (application/problem+json).'),
-                '403' => new Response('Projet hors du périmètre de la personne connectée : problème RFC 9457.'),
-                '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                '404' => new Response('Projet inconnu ou hors du périmètre de la personne connectée (même réponse) : problème RFC 9457.'),
             ],
         ),
     )],
