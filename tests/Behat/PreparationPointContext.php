@@ -102,6 +102,12 @@ final class PreparationPointContext implements Context
         $this->live('valider', ['retenus.0' => '1', 'retenus.1' => '1', 'retenus.2' => '0', 'retenus.3' => '0', 'retenus.4' => '0']);
     }
 
+    #[When('sur la préparation du point, je valide à nouveau')]
+    public function jeValideANouveau(): void
+    {
+        $this->live('valider', []);
+    }
+
     #[When('sur la préparation du point, je demande la préparation par l\'API pour le projet :nom')]
     public function jeDemandeParLApi(string $nom): void
     {
@@ -155,6 +161,27 @@ final class PreparationPointContext implements Context
     public function laSelectionCompte(int $nombre): void
     {
         Verifier::egal($nombre, \count($this->ecran()->filter('[data-selection-validee] li')), 'Éléments de la sélection validée.');
+    }
+
+    #[Then('sur la préparation du point, une note :titre de :nombre éléments est publiée dans le fil du projet :nom')]
+    public function uneNoteEstPubliee(string $titre, int $nombre, string $nom): void
+    {
+        $contenu = $this->contenuOrdreDuJour($titre, $nom);
+        Verifier::egal([1, $nombre], [\count($contenu), substr_count($contenu[0] ?? '', "\n- ")], 'Note publiée et ses éléments.');
+    }
+
+    #[Then('sur la préparation du point, l\'écran confirme :message avec un lien vers la note')]
+    public function lEcranConfirme(string $message): void
+    {
+        $bloc = $this->ecran()->filter('[data-ordre-enregistre]');
+        Verifier::vrai(str_contains($bloc->text(), $message), 'Confirmation « ' . $message . ' ».');
+        Verifier::vrai(1 === preg_match('~/notes#note-[0-9a-f-]+$~', (string) $bloc->filter('a')->attr('href')), 'Lien vers la note.');
+    }
+
+    #[Then('sur la préparation du point, le fil du projet :nom compte :nombre note :titre')]
+    public function leFilCompte(string $nom, int $nombre, string $titre): void
+    {
+        Verifier::egal($nombre, \count($this->contenuOrdreDuJour($titre, $nom)), 'Notes « ' . $titre . ' ».');
     }
 
     #[Then('sur la préparation du point, la réponse est une simulation')]
@@ -223,6 +250,15 @@ final class PreparationPointContext implements Context
     {
         ComposantLive::appeler($this->navigateur->client(), $this->ecran(), $action, $modifies, 'PreparationPoint');
         $this->ecran = new Crawler((string) $this->navigateur->reponse()->getContent());
+    }
+
+    /** @return list<string> */
+    private function contenuOrdreDuJour(string $titre, string $nom): array
+    {
+        /** @var list<string> $contenus */
+        $contenus = $this->connexion->fetchFirstColumn('SELECT contenu FROM note WHERE projet_id = :p AND contenu LIKE :t', ['p' => $this->projet($nom), 't' => $titre . '%']);
+
+        return $contenus;
     }
 
     private function ecran(): Crawler
