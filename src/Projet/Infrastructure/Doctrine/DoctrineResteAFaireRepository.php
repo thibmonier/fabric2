@@ -38,6 +38,31 @@ final readonly class DoctrineResteAFaireRepository implements ResteAFaireReposit
             ->getQuery()->getResult();
     }
 
+    public function dernieresDuProjet(string $projetId): array
+    {
+        if (!Uuid::isValid($projetId)) {
+            return [];
+        }
+        // Une seule requête : DISTINCT ON garde la dernière saisie de chaque couple (lot, profil), index (lot_id, profil_code, saisi_le).
+        $lignes = $this->entityManager->getConnection()->fetchAllAssociative(
+            "SELECT DISTINCT ON (r.lot_id, COALESCE(r.profil_code, '')) r.id, r.lot_id, r.profil_code, r.jours::text AS jours, r.commentaire, r.saisi_par, r.saisi_le
+             FROM reste_a_faire r JOIN lot l ON l.id = r.lot_id
+             WHERE l.projet_id = :projet
+             ORDER BY r.lot_id, COALESCE(r.profil_code, ''), r.saisi_le DESC, r.id DESC",
+            ['projet' => $projetId],
+        );
+
+        return array_map(static fn(array $l): ResteAFaire => new ResteAFaire(
+            self::texte($l['id']),
+            self::texte($l['lot_id']),
+            \is_string($l['profil_code']) ? $l['profil_code'] : null,
+            self::texte($l['jours']),
+            \is_string($l['commentaire']) ? $l['commentaire'] : null,
+            self::texte($l['saisi_par']),
+            new \DateTimeImmutable(self::texte($l['saisi_le'])),
+        ), $lignes);
+    }
+
     public function derniereSaisieDuProjet(string $projetId): ?\DateTimeImmutable
     {
         if (!Uuid::isValid($projetId)) {
@@ -49,5 +74,10 @@ final readonly class DoctrineResteAFaireRepository implements ResteAFaireReposit
         );
 
         return \is_string($date) ? new \DateTimeImmutable($date) : null;
+    }
+
+    private static function texte(mixed $valeur): string
+    {
+        return \is_string($valeur) ? $valeur : throw new \UnexpectedValueException('Colonne de texte attendue.');
     }
 }

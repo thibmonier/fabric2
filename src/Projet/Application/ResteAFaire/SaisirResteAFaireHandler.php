@@ -14,6 +14,7 @@ use App\Projet\Domain\ResteAFaireRepository;
 use App\Shared\Application\ProjetsModifies;
 use App\Shared\Domain\Horloge;
 use App\Shared\Domain\Jours;
+use App\Statistiques\Domain\RessourcesLecture;
 
 /**
  * Cas d'usage unique de l'écran (Live Component) et de l'API. Le droit PROJET_SAISIR_RESTE_A_FAIRE est exigé par l'appelant.
@@ -23,7 +24,7 @@ final readonly class SaisirResteAFaireHandler
 {
     public const int COMMENTAIRE_MAX = 500;
 
-    public function __construct(private ResteAFaireRepository $saisies, private LotRepository $lots, private Horloge $horloge, private ProjetsModifies $projets) {}
+    public function __construct(private ResteAFaireRepository $saisies, private LotRepository $lots, private Horloge $horloge, private ProjetsModifies $projets, private RessourcesLecture $ressources) {}
 
     /**
      * @throws LotInconnu
@@ -32,11 +33,26 @@ final readonly class SaisirResteAFaireHandler
     public function __invoke(SaisirResteAFaire $commande): ResteAFaire
     {
         $projetId = $this->lots->projetIdDuLot($commande->lotId) ?? throw LotInconnu::pourId($commande->lotId);
-        $saisie = new ResteAFaire($this->saisies->identifiantSuivant(), $commande->lotId, null, $this->jours($commande->jours), $this->commentaire($commande->commentaire), $commande->auteur, $this->horloge->maintenant());
+        $saisie = new ResteAFaire($this->saisies->identifiantSuivant(), $commande->lotId, $this->profil($commande->profil), $this->jours($commande->jours), $this->commentaire($commande->commentaire), $commande->auteur, $this->horloge->maintenant());
         $this->saisies->ajouter($saisie);
         $this->projets->projet($projetId);
 
         return $saisie;
+    }
+
+    /**
+     * Profil du référentiel (celui des besoins) ou aucun : un reste à faire sans profil reste « non ventilé » (ADR-014).
+     *
+     * @throws ResteAFaireInvalide
+     */
+    private function profil(?string $texte): ?string
+    {
+        $texte = trim($texte ?? '');
+        if ('' === $texte) {
+            return null;
+        }
+
+        return \in_array($texte, $this->ressources->profils(), true) ? $texte : throw ResteAFaireInvalide::profilInconnu();
     }
 
     /** @throws ResteAFaireInvalide */

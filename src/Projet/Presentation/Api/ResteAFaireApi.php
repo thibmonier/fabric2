@@ -52,13 +52,14 @@ use App\Projet\Domain\ResteAFaire;
                     'properties' => [
                         'jours' => ['type' => 'string', 'example' => '12.5', 'description' => 'Jours restants, décimal positif ou nul (deux décimales au plus).'],
                         'commentaire' => ['type' => 'string', 'maxLength' => 500],
+                        'profil' => ['type' => 'string', 'example' => 'qa', 'description' => 'Code d\'un profil du référentiel (ADR-014) : le reste à faire est saisi par lot et profil, la dernière saisie de chaque couple fait foi. Sans profil, la saisie reste « non ventilée » et n\'est plus comptée dès que le lot a une saisie par profil.'],
                     ],
                 ]]])),
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
                     '403' => new Response('Lot d\'un projet qui n\'est pas celui de la personne connectée, ou profil sans droit de saisie : problème RFC 9457.'),
                     '404' => new Response('Lot inconnu : problème RFC 9457.'),
-                    '422' => new Response('Valeur négative ou non numérique, commentaire trop long ou corps invalide : problème RFC 9457 qui désigne le champ, rien n\'est écrit.'),
+                    '422' => new Response('Valeur négative ou non numérique, profil hors référentiel, commentaire trop long ou corps invalide : problème RFC 9457 qui désigne le champ, rien n\'est écrit.'),
                 ],
             ),
         ),
@@ -74,10 +75,11 @@ final readonly class ResteAFaireApi
         public ?string $commentaire,
         public string $saisiPar,
         public \DateTimeImmutable $saisiLe,
+        public ?string $profil = null,
     ) {}
 
     public static function depuis(ResteAFaire $saisie): self
     {
-        return new self($saisie->id, $saisie->lotId, $saisie->jours, $saisie->commentaire, $saisie->saisiPar, $saisie->saisiLe);
+        return new self($saisie->id, $saisie->lotId, $saisie->jours, $saisie->commentaire, $saisie->saisiPar, $saisie->saisiLe, $saisie->profilCode);
     }
 }
