@@ -152,7 +152,7 @@ final class PointHebdoApiTest extends WebTestCase
         foreach (['dominique-dp', 'admin'] as $profil) {
             $this->ouvrirSession($profil);
             $this->poster($projet, ['synthese' => 'Non']);
-            self::assertResponseStatusCodeSame('admin' === $profil ? 404 : 403);
+            self::assertResponseStatusCodeSame(403);
         }
         self::assertSame(0, $this->nombrePoints());
     }

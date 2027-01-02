@@ -23,13 +23,13 @@ final readonly class Utilisateur
         }
     }
 
-    /** CP : ses projets ; DP : tous ; administrateur : aucun (séparation des rôles, security.md). */
+    /** CP : ses projets ; DP et administrateur : tous. Le périmètre dit ce qu'on lit : l'écriture reste réservée par rôle (ProjetVoter). */
     public function perimetreProjets(): PerimetreProjets
     {
         return match ($this->role) {
             Role::ChefDeProjet => PerimetreProjets::deChefDeProjet($this->code),
             Role::Directeur => PerimetreProjets::tous(),
-            Role::Administrateur => PerimetreProjets::aucun(),
+            Role::Administrateur => PerimetreProjets::tous(),
         };
     }
 }

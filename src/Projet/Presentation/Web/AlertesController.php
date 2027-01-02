@@ -40,7 +40,7 @@ final readonly class AlertesController
     #[Route('/alertes', name: 'alertes', methods: ['GET'])]
     public function liste(Request $requete, string $onglet = 'ouvertes'): Response
     {
-        $this->droit->exigerListe();
+        $this->droit->exigerPiloter();
         $filtre = $this->filtre($requete);
         $alertes = ($this->lister)($filtre);
 

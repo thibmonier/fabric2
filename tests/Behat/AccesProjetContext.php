@@ -102,12 +102,32 @@ final class AccesProjetContext implements Context
         }
     }
 
+    #[Then('sur l\'accès projet, les :nombre écrans répondent 200')]
+    public function lesEcransRepondent200(int $nombre): void
+    {
+        Verifier::egal($nombre, \count($this->reponses), 'Nombre d\'écrans appelés.');
+        foreach ($this->reponses as [$statut]) {
+            Verifier::egal(200, $statut, 'Statut.');
+        }
+    }
+
     #[Then('sur l\'accès projet, les :nombre écritures répondent 404')]
     public function lesEcrituresRepondent404(int $nombre): void
     {
+        $this->lesEcrituresRepondent($nombre, 404);
+    }
+
+    #[Then('sur l\'accès projet, les :nombre écritures répondent 403')]
+    public function lesEcrituresRepondent403(int $nombre): void
+    {
+        $this->lesEcrituresRepondent($nombre, 403);
+    }
+
+    private function lesEcrituresRepondent(int $nombre, int $attendu): void
+    {
         Verifier::egal($nombre, \count($this->reponses), 'Nombre d\'écritures.');
         foreach ($this->reponses as [$statut]) {
-            Verifier::egal(404, $statut, 'Statut.');
+            Verifier::egal($attendu, $statut, 'Statut.');
         }
     }
 

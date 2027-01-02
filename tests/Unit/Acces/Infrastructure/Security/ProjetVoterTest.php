@@ -35,7 +35,7 @@ final class ProjetVoterTest extends TestCase
         yield 'CP voit son projet' => [Role::ChefDeProjet, 'PROJET_VOIR', 'u', $accorde];
         yield 'CP ne voit pas le projet d\'un autre' => [Role::ChefDeProjet, 'PROJET_VOIR', 'autre-cp', $refuse];
         yield 'DP voit le projet d\'un CP' => [Role::Directeur, 'PROJET_VOIR', 'autre-cp', $accorde];
-        yield 'administrateur ne voit aucun projet' => [Role::Administrateur, 'PROJET_VOIR', 'u', $refuse];
+        yield 'administrateur lit tous les projets (décision du PO du 02/01/2027)' => [Role::Administrateur, 'PROJET_VOIR', 'autre-cp', $accorde];
         yield 'CP saisit le reste à faire de son projet' => [Role::ChefDeProjet, 'PROJET_SAISIR_RESTE_A_FAIRE', 'u', $accorde];
         yield 'CP ne saisit pas sur le projet d\'un autre' => [Role::ChefDeProjet, 'PROJET_SAISIR_RESTE_A_FAIRE', 'autre-cp', $refuse];
         yield 'DP ne saisit pas le reste à faire' => [Role::Directeur, 'PROJET_SAISIR_RESTE_A_FAIRE', 'u', $refuse];
@@ -62,7 +62,7 @@ final class ProjetVoterTest extends TestCase
         yield 'administrateur ne gère pas les risques' => [Role::Administrateur, 'PROJET_GERER_RISQUES', 'u', $refuse];
         yield 'DP prépare le point de n\'importe quel projet' => [Role::Directeur, 'PROJET_PREPARER_POINT', 'autre-cp', $accorde];
         yield 'CP ne prépare pas le point, même de son projet' => [Role::ChefDeProjet, 'PROJET_PREPARER_POINT', 'u', $refuse];
-        yield 'administrateur, sans périmètre, ne prépare aucun point' => [Role::Administrateur, 'PROJET_PREPARER_POINT', 'u', $refuse];
+        yield 'administrateur ne prépare aucun point (appels IA facturés)' => [Role::Administrateur, 'PROJET_PREPARER_POINT', 'u', $refuse];
         yield 'CP traite les alertes de son projet' => [Role::ChefDeProjet, 'ALERTE_TRAITER', 'u', $accorde];
         yield 'CP ne traite pas les alertes d\'un autre' => [Role::ChefDeProjet, 'ALERTE_TRAITER', 'autre-cp', $refuse];
         yield 'DP lit les alertes sans les traiter' => [Role::Directeur, 'ALERTE_TRAITER', 'u', $refuse];
@@ -72,7 +72,10 @@ final class ProjetVoterTest extends TestCase
         yield 'administrateur ne répond pas' => [Role::Administrateur, 'PROJET_REPONDRE_ARBITRAGE', 'u', $refuse];
         yield 'CP liste' => [Role::ChefDeProjet, 'PROJETS_LISTER', null, $accorde];
         yield 'DP liste' => [Role::Directeur, 'PROJETS_LISTER', null, $accorde];
-        yield 'administrateur ne liste pas' => [Role::Administrateur, 'PROJETS_LISTER', null, $refuse];
+        yield 'administrateur liste les projets' => [Role::Administrateur, 'PROJETS_LISTER', null, $accorde];
+        yield 'CP pilote les projets' => [Role::ChefDeProjet, 'PROJETS_PILOTER', null, $accorde];
+        yield 'DP pilote les projets' => [Role::Directeur, 'PROJETS_PILOTER', null, $accorde];
+        yield 'administrateur lit sans piloter (accueil et alertes à part)' => [Role::Administrateur, 'PROJETS_PILOTER', null, $refuse];
         yield 'DP voit les décisions à prendre' => [Role::Directeur, 'DECISIONS_VOIR', null, $accorde];
         yield 'CP ne voit pas les décisions à prendre' => [Role::ChefDeProjet, 'DECISIONS_VOIR', null, $refuse];
         yield 'administrateur ne voit pas les décisions à prendre' => [Role::Administrateur, 'DECISIONS_VOIR', null, $refuse];

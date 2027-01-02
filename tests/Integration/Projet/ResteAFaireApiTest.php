@@ -124,14 +124,14 @@ final class ResteAFaireApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
-    public function testLAdministrateurEstRefuse(): void
+    public function testLAdministrateurNeSaisitPas(): void
     {
         [, $lot] = $this->projetDe98Jours();
         $this->ouvrirSession('admin');
 
         $this->poster($lot, ['jours' => '5']);
 
-        self::assertResponseStatusCodeSame(404);
+        self::assertResponseStatusCodeSame(403);
     }
 
     /** @return iterable<string, array{string}> */

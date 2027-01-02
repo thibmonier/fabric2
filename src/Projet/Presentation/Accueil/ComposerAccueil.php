@@ -25,8 +25,8 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /**
  * Le service unique de composition de l'accueil : l'écran (AccueilController) et GET /api/v1/accueil l'appellent, donc montrent la même chose.
- * Les droits sont contrôlés avant toute lecture : PROJETS_LISTER pour l'accueil, puis DECISIONS_VOIR et ACTIVITE_VOIR pour les blocs du directeur
- * (le chef de projet n'a que les siens). L'administrateur, sans accès aux projets, est refusé avant d'ouvrir une seule requête.
+ * Les droits sont contrôlés avant toute lecture : PROJETS_PILOTER pour l'accueil, puis DECISIONS_VOIR et ACTIVITE_VOIR pour les blocs du directeur
+ * (le chef de projet n'a que les siens). L'administrateur lit les projets mais n'a pas cet accueil (PROJETS_PILOTER) : il est refusé avant d'ouvrir une seule requête.
  */
 final readonly class ComposerAccueil
 {
@@ -50,7 +50,7 @@ final readonly class ComposerAccueil
     /** @throws AccessDeniedException */
     public function __invoke(): AccueilCompose
     {
-        $this->droit->exigerListe();
+        $this->droit->exigerPiloter();
         $directeur = $this->droit->peutVoirDecisions();
         $synthese = ($this->synthese)();
         $alertes = ($this->alertes)();

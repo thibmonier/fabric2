@@ -21,7 +21,7 @@ final class MenuTest extends TestCase
 {
     public function testUnChefDeProjetVoitAccueilProjetsFicheEtPointHebdomadaireSansAdministration(): void
     {
-        $menu = $this->menu(['PROJETS_LISTER'], 'accueil');
+        $menu = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'accueil');
 
         self::assertSame(['Accueil', 'Projets', 'Fiche projet', 'Staffing', 'Point hebdomadaire'], $this->libelles($menu->entrees()));
         self::assertSame([], $menu->entreesAdministration());
@@ -29,7 +29,7 @@ final class MenuTest extends TestCase
 
     public function testLeDirecteurNaNiFicheNiPointHebdomadaireCarSesEcransNeSontPasLivres(): void
     {
-        $menu = $this->menu(['PROJETS_LISTER', 'DECISIONS_VOIR'], 'accueil');
+        $menu = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER', 'DECISIONS_VOIR'], 'accueil');
 
         self::assertSame(['Accueil', 'Projets'], $this->libelles($menu->entrees()));
     }
@@ -37,29 +37,30 @@ final class MenuTest extends TestCase
     // US-057 (décision du PO du 01/01/2027) : les dashboards sont isolés des listes, dans une section « Dashboards » à part.
     public function testLeDirecteurVoitLesTroisDashboardsDansUneSectionDistincteDeLaListeDesProjets(): void
     {
-        $menu = $this->menu(['PROJETS_LISTER', 'DECISIONS_VOIR', 'BU_VOIR_PROJETS', 'BU_VOIR_STAFFING', 'BU_VOIR_FINANCE'], 'accueil');
+        $menu = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER', 'DECISIONS_VOIR', 'BU_VOIR_PROJETS', 'BU_VOIR_STAFFING', 'BU_VOIR_FINANCE'], 'accueil');
 
         self::assertSame(['Accueil', 'Projets'], $this->libelles($menu->entrees()));
         self::assertSame(['Dashboard projets', 'Staffing et ressources', 'Finance'], $this->libelles($menu->entreesDashboards()));
         self::assertSame(['dashboard_projets', 'staffing_ressources', 'finance'], array_map(static fn(EntreeMenu $e): string => $e->route, $menu->entreesDashboards()));
     }
 
-    public function testLAdministrateurVoitLaSectionDashboardsMaisPasLaListeDesProjets(): void
+    // US-065 (décision du PO du 02/01/2027) : l'administrateur lit les projets, sans les entrées « de projet » du pilotage.
+    public function testLAdministrateurVoitLaListeDesProjetsMaisNiFicheNiStaffingNiPointHebdomadaire(): void
     {
-        $menu = $this->menu(['IMPORTER', 'BU_VOIR_PROJETS', 'BU_VOIR_STAFFING', 'BU_VOIR_FINANCE'], 'accueil');
+        $menu = $this->menu(['IMPORTER', 'PROJETS_LISTER', 'BU_VOIR_PROJETS', 'BU_VOIR_STAFFING', 'BU_VOIR_FINANCE'], 'accueil');
 
-        self::assertSame(['Accueil'], $this->libelles($menu->entrees()));
+        self::assertSame(['Accueil', 'Projets'], $this->libelles($menu->entrees()));
         self::assertSame(['Dashboard projets', 'Staffing et ressources', 'Finance'], $this->libelles($menu->entreesDashboards()));
     }
 
     public function testLeChefDeProjetNeVoitAucuneSectionDashboards(): void
     {
-        self::assertSame([], $this->menu(['PROJETS_LISTER'], 'accueil')->entreesDashboards());
+        self::assertSame([], $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'accueil')->entreesDashboards());
     }
 
     public function testChaqueDashboardNeVoitQueCeQueSonDroitPermetEtSeuleLEntreeDeLEcranEstActive(): void
     {
-        $menu = $this->menu(['PROJETS_LISTER', 'DECISIONS_VOIR', 'BU_VOIR_FINANCE'], 'finance');
+        $menu = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER', 'DECISIONS_VOIR', 'BU_VOIR_FINANCE'], 'finance');
 
         self::assertSame(['Finance'], $this->libelles($menu->entreesDashboards()));
         self::assertSame(['Finance'], $this->libelles(array_filter($menu->entreesDashboards(), static fn(EntreeMenu $e): bool => $e->active)));
@@ -70,12 +71,12 @@ final class MenuTest extends TestCase
     public function testLaFicheOuvreLeDernierProjetConsulteSinonLaListe(): void
     {
         // US-051 CA-6 : sans projet consulté, « Fiche projet » ouvre le premier projet du périmètre, la liste seulement quand le périmètre est vide.
-        $sans = $this->menu(['PROJETS_LISTER'], 'accueil')->entrees();
+        $sans = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'accueil')->entrees();
         self::assertSame(['projet_voir', ['id' => 'abc-123']], [$sans[2]->route, $sans[2]->parametres]);
-        $vide = $this->menu(['PROJETS_LISTER'], 'accueil', null, null)->entrees();
+        $vide = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'accueil', null, null)->entrees();
         self::assertSame('projets', $vide[2]->route);
 
-        $avec = $this->menu(['PROJETS_LISTER'], 'accueil', 'abc-123')->entrees();
+        $avec = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'accueil', 'abc-123')->entrees();
         self::assertSame('projet_voir', $avec[2]->route);
         self::assertSame(['id' => 'abc-123'], $avec[2]->parametres);
     }
@@ -83,7 +84,7 @@ final class MenuTest extends TestCase
     // Écart maquette staffing-besoin : « Staffing » sous « Fiche projet », sur le dernier projet consulté, actif sur son écran.
     public function testStaffingOuvreLeDernierProjetEtSeMarqueActifSurSonEcran(): void
     {
-        $entrees = $this->menu(['PROJETS_LISTER'], 'projet_staffing', 'abc-123')->entrees();
+        $entrees = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'projet_staffing', 'abc-123')->entrees();
 
         self::assertSame(['Staffing', 'projet_staffing', ['id' => 'abc-123'], true], [$entrees[3]->libelle, $entrees[3]->route, $entrees[3]->parametres, $entrees[3]->active]);
         self::assertFalse($entrees[2]->active);
@@ -94,7 +95,7 @@ final class MenuTest extends TestCase
     {
         $designe = new CompteurPointHebdo('premier-projet');
 
-        $entrees = $this->menu(['PROJETS_LISTER'], 'accueil', null, null, $designe)->entrees();
+        $entrees = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'accueil', null, null, $designe)->entrees();
 
         self::assertSame(['projet_staffing', ['id' => 'premier-projet']], [$entrees[3]->route, $entrees[3]->parametres]);
         self::assertSame(1, $designe->appels, 'Fiche, Staffing et Point hebdomadaire partagent une seule recherche.');
@@ -102,7 +103,7 @@ final class MenuTest extends TestCase
 
     public function testStaffingSansProjetNiPerimetreOuvreLaListeDesProjets(): void
     {
-        $entrees = $this->menu(['PROJETS_LISTER'], 'accueil', null, null)->entrees();
+        $entrees = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'accueil', null, null)->entrees();
 
         self::assertSame('projets', $entrees[3]->route);
     }
@@ -111,7 +112,7 @@ final class MenuTest extends TestCase
     {
         $designe = new CompteurPointHebdo('xyz-789');
 
-        $entrees = $this->menu(['PROJETS_LISTER'], 'projet_point_hebdo', 'abc-123', null, $designe)->entrees();
+        $entrees = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'projet_point_hebdo', 'abc-123', null, $designe)->entrees();
 
         self::assertSame(['id' => 'abc-123'], $entrees[3]->parametres);
         self::assertSame(0, $designe->appels);
@@ -120,7 +121,7 @@ final class MenuTest extends TestCase
     // US-042 CA-2 et CA-3 : le point hebdomadaire ouvre le projet que le service désigne, jamais la liste des projets.
     public function testLePointHebdomadaireOuvreLeProjetADesigner(): void
     {
-        $entrees = $this->menu(['PROJETS_LISTER'], 'accueil', null, 'xyz-789')->entrees();
+        $entrees = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'accueil', null, 'xyz-789')->entrees();
 
         self::assertSame(['projet_point_hebdo', ['id' => 'xyz-789']], [$entrees[4]->route, $entrees[4]->parametres]);
     }
@@ -128,7 +129,7 @@ final class MenuTest extends TestCase
     public function testLePointHebdomadaireDEcranGardeLeProjetOuvertSansRequeteDeplus(): void
     {
         $designe = new CompteurPointHebdo('xyz-789');
-        $entrees = $this->menu(['PROJETS_LISTER'], 'projet_point_hebdo', 'abc-123', null, $designe)->entrees();
+        $entrees = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'projet_point_hebdo', 'abc-123', null, $designe)->entrees();
 
         self::assertSame(['id' => 'abc-123'], $entrees[4]->parametres);
         self::assertSame(0, $designe->appels);
@@ -137,7 +138,7 @@ final class MenuTest extends TestCase
     // Périmètre vide : aucun point à ouvrir, la liste des projets (état vide) reste la seule page utile.
     public function testSansProjetDansLePerimetreLEntreePointHebdomadaireOuvreLaListe(): void
     {
-        $entrees = $this->menu(['PROJETS_LISTER'], 'accueil', null, null)->entrees();
+        $entrees = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'accueil', null, null)->entrees();
 
         self::assertSame('projets', $entrees[4]->route);
     }
@@ -152,11 +153,11 @@ final class MenuTest extends TestCase
 
     public function testSeuleLEntreeDeLaPageCouranteEstActive(): void
     {
-        $menu = $this->menu(['PROJETS_LISTER'], 'projet_voir');
+        $menu = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'projet_voir');
 
         self::assertSame(['Fiche projet'], $this->libelles(array_filter($menu->entrees(), static fn(EntreeMenu $e): bool => $e->active)));
-        self::assertSame(['Point hebdomadaire'], $this->libelles(array_filter($this->menu(['PROJETS_LISTER'], 'projet_point_hebdo')->entrees(), static fn(EntreeMenu $e): bool => $e->active)));
-        self::assertSame(['Projets'], $this->libelles(array_filter($this->menu(['PROJETS_LISTER'], 'projets')->entrees(), static fn(EntreeMenu $e): bool => $e->active)));
+        self::assertSame(['Point hebdomadaire'], $this->libelles(array_filter($this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'projet_point_hebdo')->entrees(), static fn(EntreeMenu $e): bool => $e->active)));
+        self::assertSame(['Projets'], $this->libelles(array_filter($this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER'], 'projets')->entrees(), static fn(EntreeMenu $e): bool => $e->active)));
     }
 
     public function testLesSousPagesDImportsActiventImports(): void
@@ -168,7 +169,7 @@ final class MenuTest extends TestCase
 
     public function testChaqueEntreeADeLIconeEtUneRoute(): void
     {
-        $menu = $this->menu(['PROJETS_LISTER', 'IMPORTER'], 'accueil');
+        $menu = $this->menu(['PROJETS_LISTER', 'PROJETS_PILOTER', 'IMPORTER'], 'accueil');
 
         foreach ([...$menu->entrees(), ...$menu->entreesAdministration()] as $entree) {
             self::assertNotSame('', $entree->icone, $entree->libelle);

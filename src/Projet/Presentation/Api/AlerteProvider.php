@@ -25,7 +25,7 @@ final readonly class AlerteProvider implements ProviderInterface
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array|AlerteApi
     {
         if ($operation instanceof CollectionOperationInterface) {
-            $this->droit->exigerListe();
+            $this->droit->exigerPiloter();
 
             $liste = ($this->lister)();
             $requete = $context['request'] ?? null;
