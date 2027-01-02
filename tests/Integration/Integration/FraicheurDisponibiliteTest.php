@@ -110,7 +110,7 @@ final class FraicheurDisponibiliteTest extends KernelTestCase
 
     public function testLeSeuilEstSemeParLaMigrationEtElleEstReversible(): void
     {
-        self::assertSame(['48.00', 'heures_ouvrees'], $this->connexion()->fetchNumeric("SELECT valeur, unite FROM seuil WHERE regle = 'source_indisponible' AND niveau = 'orange'"));
+        self::assertSame(['48.00', 'h_ouvrees'], $this->connexion()->fetchNumeric("SELECT valeur, unite FROM seuil WHERE regle = 'source_indisponible' AND niveau = 'orange'"));
 
         $this->executer('down');
         self::assertSame(0, $this->connexion()->fetchOne("SELECT COUNT(*) FROM seuil WHERE regle = 'source_indisponible'"));
@@ -140,14 +140,14 @@ final class FraicheurDisponibiliteTest extends KernelTestCase
 
     private function poserUnClient(): void
     {
-        $source = self::getContainer()->get(SourceRepository::class)->parCode('csv_everwin') ?? throw new \LogicException('csv_everwin');
+        $source = self::getContainer()->get(SourceRepository::class)->parCode('float-people') ?? throw new \LogicException('float-people');
         self::getContainer()->get(EcritureDonnees::class)->appliquer($source, TypeObjet::Clients, [new \App\Integration\Domain\LigneImport(2, ['cle_source' => 'Atelier Lumière Démo', 'nom' => 'Atelier Lumière Démo'])]);
     }
 
     private function rejeter(SourceAdapter $adaptateur): Import
     {
         $imports = self::getContainer()->get(ImportRepository::class);
-        $source = self::getContainer()->get(SourceRepository::class)->parCode('csv_everwin') ?? throw new \LogicException('csv_everwin');
+        $source = self::getContainer()->get(SourceRepository::class)->parCode('float-people') ?? throw new \LogicException('float-people');
         $import = Import::recevoir($imports->prochaineIdentite(), $source, TypeObjet::Clients, new \DateTimeImmutable(self::MAINTENANT));
         $imports->enregistrer($import);
         (new ImporterLotHandler($imports, $adaptateur, new ValidateurLigne(), self::getContainer()->get(EcritureDonnees::class), new StockageFichiersLocal(sys_get_temp_dir() . '/fraicheur-test'), new HorlogeFixe(), self::getContainer()->get(Transaction::class), new ProjetsModifiesEnMemoire()))(new ImporterLot($import->id, '/inexistant.csv'));
