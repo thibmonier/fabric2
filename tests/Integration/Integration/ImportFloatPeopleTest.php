@@ -104,6 +104,8 @@ final class ImportFloatPeopleTest extends KernelTestCase
     {
         $this->poserLeReferentiel();
         $this->importer(TypeObjet::Affectations);
+        // Les imports de référentiel n'ont pas de date de données : seule la date d'export de l'export Float doit faire la fraîcheur.
+        $this->connexion()->executeStatement("DELETE FROM import WHERE type_objet IN ('clients', 'collaborateurs', 'projets')");
 
         $fraicheur = array_values(array_filter(self::getContainer()->get(FraicheurSources::class)->parSource(), static fn($s): bool => 'float-people' === $s->code));
 

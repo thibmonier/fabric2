@@ -33,7 +33,7 @@ final readonly class FloatSourceAdapter implements SourceAdapter
 
     public function __construct(private AffectationsFloat $float, private Horloge $horloge, private LoggerInterface $journal = new NullLogger()) {}
 
-    public function verifier(string $emplacement, TypeObjet $type): void
+    public function verifier(string $emplacement, TypeObjet $type, string $source = ''): void
     {
         if (TypeObjet::Affectations !== $type) {
             throw FichierInvalide::typeInconnu($type->value);

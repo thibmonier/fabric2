@@ -15,8 +15,11 @@ use Twig\TwigFunction;
 /** `fraicheur_sources()` : la mention de fraîcheur des écrans de chiffres. Une seule liste de sources, tenue ici pour tous les écrans (modèle : DernierImportExtension). */
 final class FraicheurSourcesExtension extends AbstractExtension
 {
-    /** Sources affichées, dans l'ordre de la maquette : code de la base => clé et libellé. Les autres sources (export CSV de Float) ne s'affichent pas. */
-    private const array AFFICHEES = ['csv_everwin' => ['everwin', 'Everwin'], 'float_api' => ['float', 'Float']];
+    /**
+     * Sources affichées, dans l'ordre de la maquette : clé => libellé et codes de la base. Une tuile prend la plus récente de ses sources (Float : API ou export CSV « people », US-067).
+     * Les autres sources ne s'affichent pas.
+     */
+    private const array AFFICHEES = ['everwin' => ['Everwin', ['csv_everwin']], 'float' => ['Float', ['float_api', 'float-people']]];
 
     public function __construct(private readonly FraicheurSources $fraicheur, private readonly Horloge $horloge) {}
 
@@ -33,12 +36,29 @@ final class FraicheurSourcesExtension extends AbstractExtension
             $parCode[$source->code] = $source;
         }
 
-        return array_map(fn(string $code): FraicheurSourceVue => $this->vue($code, $parCode[$code] ?? null), array_keys(self::AFFICHEES));
+        return array_values(array_map(fn(string $cle): FraicheurSourceVue => $this->vue($cle, $this->laPlusRecente(self::AFFICHEES[$cle][1], $parCode)), array_keys(self::AFFICHEES)));
     }
 
-    private function vue(string $code, ?FraicheurSource $source): FraicheurSourceVue
+    /**
+     * @param list<string>                  $codes
+     * @param array<string, FraicheurSource> $parCode
+     */
+    private function laPlusRecente(array $codes, array $parCode): ?FraicheurSource
     {
-        [$cle, $libelle] = self::AFFICHEES[$code];
+        $retenue = null;
+        foreach ($codes as $code) {
+            $source = $parCode[$code] ?? null;
+            if ($source instanceof FraicheurSource && (!$retenue instanceof FraicheurSource || $source->derniereLe > $retenue->derniereLe)) {
+                $retenue = $source;
+            }
+        }
+
+        return $retenue;
+    }
+
+    private function vue(string $cle, ?FraicheurSource $source): FraicheurSourceVue
+    {
+        $libelle = self::AFFICHEES[$cle][0];
         $derniere = $source?->derniereLe;
         $jours = $derniere instanceof \DateTimeImmutable ? intdiv(max(0, $this->horloge->maintenant()->getTimestamp() - $derniere->getTimestamp()), 86_400) : 0;
 

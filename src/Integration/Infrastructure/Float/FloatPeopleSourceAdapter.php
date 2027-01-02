@@ -33,7 +33,7 @@ final readonly class FloatPeopleSourceAdapter implements SourceAdapter
 
     public function __construct(private FloatPeopleCsv $csv = new FloatPeopleCsv()) {}
 
-    public function verifier(string $emplacement, TypeObjet $type): void
+    public function verifier(string $emplacement, TypeObjet $type, string $source = ''): void
     {
         if (!\in_array($type, [TypeObjet::Affectations, TypeObjet::Absences], true)) {
             throw FichierInvalide::typeInconnu($type->value);

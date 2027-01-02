@@ -13,7 +13,7 @@ use App\Shared\Domain\Horloge;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
-/** Dernier import APPLIQUÉ par source ; l'ancienneté au-delà du seuil de la table `seuil` (règle `source_ancienne`, modifiable sans redéploiement). */
+/** Dernier import APPLIQUÉ par source, daté par ses données quand la source les date (export Float, US-067), sinon par son application ; l'ancienneté au-delà du seuil de la table `seuil` (règle `source_ancienne`, modifiable sans redéploiement). */
 #[AsAlias(FraicheurSources::class)]
 final readonly class DbalFraicheurSources implements FraicheurSources
 {
@@ -26,7 +26,7 @@ final readonly class DbalFraicheurSources implements FraicheurSources
     {
         $limite = $this->horloge->maintenant()->getTimestamp() - (int) round($this->seuilEnJours() * 86_400);
         $lignes = $this->connexion->fetchAllAssociative(
-            'SELECT s.code, s.libelle, MAX(i.applique_le) AS derniere FROM source s LEFT JOIN import i ON i.source_id = s.id AND i.statut = :statut GROUP BY s.id ORDER BY s.code',
+            'SELECT s.code, s.libelle, MAX(COALESCE(i.donnees_au, i.applique_le)) AS derniere FROM source s LEFT JOIN import i ON i.source_id = s.id AND i.statut = :statut GROUP BY s.id ORDER BY s.code',
             ['statut' => StatutImport::Applique->value],
         );
 
