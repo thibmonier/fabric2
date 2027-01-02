@@ -104,3 +104,20 @@
 .finance__barre::-moz-progress-bar {
   border-radius: 4px;
 }
+
+/* Projets sous leur marge vendue (US-059) : états « aucun projet » et « liste masquée » de la maquette, une phrase qui dit pourquoi il n'y a rien. */
+.finance__vide {
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-alt);
+}
+
+.finance__vide-titre {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.finance__vide .aide {
+  margin: 0;
+}

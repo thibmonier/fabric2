@@ -69,6 +69,34 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
         self::assertStringContainsString($finance['retard']['jours'] . ' jours', $tuile);
     }
 
+    public function testLesDeuxEcransNommentLeurPerimetreEtDisentLaMemeMargePerdueDuProjetCritique(): void
+    {
+        $this->session('dominique-dp');
+        $this->client->request('GET', '/accueil');
+        $tuile = $this->client->getCrawler()->filter('[data-kpi=marge-perdue]');
+        self::assertStringContainsString('Projets critiques', $tuile->text(), 'L\'accueil nomme son périmètre.');
+        self::assertSame('/finance#titre-projets-sous-marge', $tuile->filter('a')->attr('href'));
+        self::assertStringContainsString('Voir tous les projets sous leur marge vendue', $tuile->filter('a')->text());
+        $montantAccueil = $tuile->filter('.kpi__valeur')->text();
+
+        $this->client->request('GET', '/finance');
+        self::assertSelectorTextContains('[data-sous-marge-tuile=marge_perdue]', 'Tous les projets sous leur marge vendue');
+        self::assertSelectorTextContains('[data-sous-marge-tuile=projets_sous_marge]', '2 sur 2');
+        self::assertSelectorCount(2, '[data-sous-marge-projet]');
+        $montants = $this->client->getCrawler()->filter('[data-sous-marge-perdu]')->each(static fn($n): float => (float) str_replace(['−', ',', ' k€'], ['', '.', ''], $n->text()));
+        $decroissants = $montants;
+        rsort($decroissants);
+        self::assertSame($decroissants, $montants, 'Triée par montant perdu, du plus grand au plus petit.');
+        self::assertSame($montantAccueil, $this->client->getCrawler()->filter('[data-sous-marge-projet="' . $this->critique . '"] [data-sous-marge-perdu]')->text(), 'Même montant sur l\'accueil et dans la liste de Finance.');
+        self::assertStringStartsWith('−', $montantAccueil);
+        // Le cumul des critiques (accueil) ne dépasse jamais le total de la liste (Finance) : un périmètre contenu dans l'autre.
+        /** @var Finance $finance */
+        $finance = $this->json('/api/v1/bu/finance');
+        /** @var Accueil $accueil */
+        $accueil = $this->json('/api/v1/accueil');
+        self::assertLessThanOrEqual((float) $finance['margePerdueTotale'], (float) $accueil['margePerdue']['euros']);
+    }
+
     public function testUneEcheanceFactureeEnPlusChangeLAccueilEtLeDashboardFinanceDesMemesMontants(): void
     {
         $this->session('dominique-dp');

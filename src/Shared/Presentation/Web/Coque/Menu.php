@@ -35,7 +35,7 @@ final class Menu
     ];
 
     private const array ADMINISTRATION = [
-        ['Imports', 'imports', 'imports', 'IMPORTER', ['imports', 'imports_suivi', 'imports_deposer', 'imports_rejouer'], false, false],
+        ['Imports', 'imports', 'imports', 'IMPORTER', ['imports', 'imports_suivi', 'imports_deposer', 'imports_rejouer', 'ecarts_sources'], false, false],
         ['Correspondances', 'correspondances', 'correspondances', 'IMPORTER', ['correspondances', 'correspondances_enregistrer'], false, false],
     ];
 

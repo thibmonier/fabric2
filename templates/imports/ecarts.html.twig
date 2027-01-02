@@ -1,0 +1,53 @@
+{# Story: US-069 — maquette ecarts-sources (clair, sombre, mobile, aucun écart) : deux listes empilées, « planifié sans temps » puis « temps sans affectation ». Variables : ecarts, projet, semaine, erreur. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Écarts entre sources · Pilotage de La Fabrique{% endblock %}
+
+{% block contenu %}
+    {% import 'imports/_ecarts_formats.html.twig' as m %}
+    {% set peutImporter = is_granted('IMPORTER') %}
+    <div class="page ecarts" data-ecarts>
+        <nav aria-label="Fil d’Ariane" class="fil-ariane"><a href="{{ path('accueil') }}">{{ peutImporter ? 'Administration' : 'Accueil' }}</a><span aria-hidden="true">›</span>{% if peutImporter %}<a href="{{ path('imports') }}">Imports</a><span aria-hidden="true">›</span>{% endif %}<span aria-current="page">Écarts entre sources</span></nav>
+        <twig:TitrePage titre="Écarts entre sources" sousTitre="Float (planifié) et Everwin (temps passés) · 8 dernières semaines">
+            <twig:block name="badge"><span data-ecarts-tolerance><twig:Badge etat="neutre" :libelle="'Tolérance : ' ~ (ecarts.tolerance / 100)|jours ~ ' j'" /></span></twig:block>
+        </twig:TitrePage>
+
+        {% if erreur %}<twig:Bandeau etat="attention" role="alert" data-ecarts-erreur>{{ erreur }} Le filtre est ignoré.</twig:Bandeau>{% endif %}
+        {% if not ecarts.aucunEcart %}
+            <twig:Bandeau etat="attention" :titre="'Deux sortes d’écart, au-delà de ' ~ (ecarts.tolerance / 100)|jours ~ ' j'" data-ecarts-aide>Planifié sans temps : Float planifie, Everwin ne montre pas de temps. Temps sans affectation : Everwin montre du temps, Float ne planifie rien. Les écarts de {{ (ecarts.tolerance / 100)|jours }} j ou moins sont ignorés.</twig:Bandeau>
+        {% endif %}
+
+        {% set optProjets = {} %}
+        {% for id, nom in ecarts.projets %}{% set optProjets = optProjets|merge({(id): nom}) %}{% endfor %}
+        {% set optSemaines = {} %}
+        {% for lundi in ecarts.semaines %}{% set optSemaines = optSemaines|merge({(lundi|date('Y-m-d')): m.semaine(lundi)}) %}{% endfor %}
+        {% set champs = [
+            {nom: 'projet', libelle: 'Projet', valeur: projet, toutes: 'Tous les projets', options: optProjets},
+            {nom: 'semaine', libelle: 'Semaine', valeur: semaine, toutes: 'Les 8 dernières semaines', options: optSemaines},
+        ] %}
+        <twig:FiltresDashboard route="ecarts_sources" libelle="Filtres : écarts entre sources" :champs="champs" marqueur="ecarts-filtres" />
+
+        {% if ecarts.aucunEcart %}
+            <twig:Carte titre="Aucun écart" idTitre="titre-ecarts-vide" data-ecarts-vide>
+                {% import 'imports/_ecarts_formats.html.twig' as m %}
+                <p class="etat-vide"><strong>Aucun écart entre les sources.</strong> Sur les 8 dernières semaines, le planifié de Float et les temps d’Everwin concordent à {{ (ecarts.tolerance / 100)|jours }} j près, pour chaque personne et chaque projet.</p>
+                <p class="aide">Float : {{ m.date_source(ecarts.floatLe) }} · Everwin : {{ m.date_source(ecarts.everwinLe) }}.</p>
+            </twig:Carte>
+        {% else %}
+            {% set familles = [
+                {code: 'planifie_sans_temps', titre: 'Planifié sans temps', aide: 'Float planifie plus que Everwin ne montre', lignes: ecarts.planifiesSansTemps},
+                {code: 'temps_sans_affectation', titre: 'Temps sans affectation', aide: 'Everwin montre du temps sans affectation dans Float', lignes: ecarts.tempsSansAffectation},
+            ] %}
+            {% for f in familles %}
+                {% set n = f.lignes|length %}
+                <twig:Carte :titre="f.titre" :sousTitre="(n == 0 ? 'Aucun écart' : (n == 1 ? '1 écart' : n ~ ' écarts')) ~ ' · ' ~ f.aide" :idTitre="'titre-' ~ f.code" :data-ecarts-liste="f.code">
+                    {% if n == 0 %}
+                        <p class="etat-vide">Aucun écart de cette sorte sur la période choisie.</p>
+                    {% else %}
+                        {% include 'imports/_ecarts_liste.html.twig' with {famille: f, ecarts: ecarts} only %}
+                    {% endif %}
+                </twig:Carte>
+            {% endfor %}
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,4 @@
+{# Story: US-069 — mises en forme de l'écran des écarts : jours sans zéro inutile, semaine « S2 · 11/01 », date de la source. #}
+{% macro jours(centiemes) %}{{ (centiemes / 100)|jours }} j{% endmacro %}
+{% macro date_source(date) %}{% if date %}import du {{ date|date('d/m · H:i', 'Europe/Paris') }}{% else %}aucun import appliqué{% endif %}{% endmacro %}
+{% macro semaine(lundi) %}S{{ lundi|date('W') + 0 }} · {{ lundi|date('d/m') }}{% endmacro %}

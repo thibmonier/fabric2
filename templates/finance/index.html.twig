@@ -71,6 +71,7 @@
                         :series="[{nom: 'Facturé', jeton: '--chart-1', valeurs: vue.serieFacture}, {nom: 'À facturer', jeton: '--chart-2', hachure: true, valeurs: vue.serieAFacturer}]" />
                 </twig:Carte>
             </div>
+            {% include 'finance/_projets_sous_marge.html.twig' %}
             {% include 'finance/_projets.html.twig' %}
         {% endif %}
         {% include 'finance/_ventes.html.twig' %}

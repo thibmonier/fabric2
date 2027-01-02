@@ -1523,6 +1523,70 @@
                 }
             }
         },
+        "/api/v1/integration/ecarts": {
+            "get": {
+                "operationId": "api_integrationecarts_get",
+                "tags": [
+                    "EcartsSources"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
+                    },
+                    "404": {
+                        "description": "R\u00e9serv\u00e9 au directeur et \u00e0 l'administrateur : le chef de projet re\u00e7oit un probl\u00e8me RFC 9457."
+                    },
+                    "422": {
+                        "description": "Projet ou semaine hors de la liste admise : probl\u00e8me RFC 9457."
+                    },
+                    "200": {
+                        "description": "EcartsSources resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EcartsSources"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EcartsSources.jsonld"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "\u00c9carts entre les sources : planifi\u00e9 sans temps et temps sans affectation",
+                "description": "\u00c9carts entre les sources : planifi\u00e9 sans temps et temps sans affectation",
+                "parameters": [
+                    {
+                        "name": "projet",
+                        "in": "query",
+                        "description": "Identifiant d'un projet.",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "semaine",
+                        "in": "query",
+                        "description": "Lundi de l'une des 8 derni\u00e8res semaines pass\u00e9es (aaaa-mm-jj).",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            }
+        },
         "/api/v1/projets/{id}/echeances": {
             "get": {
                 "operationId": "api_projets_idecheances_get",
@@ -5095,6 +5159,99 @@
                     }
                 }
             },
+            "EcartsSources": {
+                "type": "object",
+                "description": "\u00c9carts entre Float (planifi\u00e9 ferme) et Everwin (temps saisis) sur les 8 derni\u00e8res semaines pass\u00e9es, au-del\u00e0 de la tol\u00e9rance (`tolerance`, en jours, table `seuil`).\nDeux listes : `planifiesSansTemps` (Float planifie plus que le temps saisi) et `tempsSansAffectation` (du temps saisi que Float ne planifie pas), une ligne par personne, projet et semaine (son lundi).\n`floatLe` et `everwinLe` : dernier import appliqu\u00e9 de chaque source, nul si aucun. M\u00eames handler et droit (directeur et administrateur ; le chef de projet re\u00e7oit 404) que l'\u00e9cran \u00ab \u00c9carts entre sources \u00bb.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "tolerance": {
+                        "type": "string"
+                    },
+                    "du": {
+                        "type": "string"
+                    },
+                    "au": {
+                        "type": "string"
+                    },
+                    "aucunEcart": {
+                        "type": "boolean"
+                    },
+                    "planifiesSansTemps": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "tempsSansAffectation": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "floatLe": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "everwinLe": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                }
+            },
+            "EcartsSources.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "tolerance": {
+                                "type": "string"
+                            },
+                            "du": {
+                                "type": "string"
+                            },
+                            "au": {
+                                "type": "string"
+                            },
+                            "aucunEcart": {
+                                "type": "boolean"
+                            },
+                            "planifiesSansTemps": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "tempsSansAffectation": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "floatLe": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "everwinLe": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                ],
+                "description": "\u00c9carts entre Float (planifi\u00e9 ferme) et Everwin (temps saisis) sur les 8 derni\u00e8res semaines pass\u00e9es, au-del\u00e0 de la tol\u00e9rance (`tolerance`, en jours, table `seuil`).\nDeux listes : `planifiesSansTemps` (Float planifie plus que le temps saisi) et `tempsSansAffectation` (du temps saisi que Float ne planifie pas), une ligne par personne, projet et semaine (son lundi).\n`floatLe` et `everwinLe` : dernier import appliqu\u00e9 de chaque source, nul si aucun. M\u00eames handler et droit (directeur et administrateur ; le chef de projet re\u00e7oit 404) que l'\u00e9cran \u00ab \u00c9carts entre sources \u00bb."
+            },
             "Echeancier": {
                 "type": "object",
                 "description": "\u00c9ch\u00e9ancier de facturation d'un projet (date, montant, statut, retard) et alerte \u00ab \u00e9ch\u00e9ance non factur\u00e9e \u00bb la plus grave :\n\u00e0 surveiller \u00e0 5 jours de retard, critique \u00e0 15. M\u00eames handlers et m\u00eames droits (ProjetVoter) que le bloc de la fiche projet.\nLes montants sont d\u00e9cimaux en texte ; masqu\u00e9s (`null`, avec `raisonMasquage`) quand la marge du projet l'est (US-008).",
@@ -7315,6 +7472,10 @@
         {
             "name": "Correspondance",
             "description": "Correspondances saisies \u00e0 la main entre la cl\u00e9 d'un outil source et l'identifiant interne. Droit IMPORTER (administrateur)."
+        },
+        {
+            "name": "EcartsSources",
+            "description": "\u00c9carts entre Float (planifi\u00e9 ferme) et Everwin (temps saisis) sur les 8 derni\u00e8res semaines pass\u00e9es, au-del\u00e0 de la tol\u00e9rance (`tolerance`, en jours, table `seuil`).\nDeux listes : `planifiesSansTemps` (Float planifie plus que le temps saisi) et `tempsSansAffectation` (du temps saisi que Float ne planifie pas), une ligne par personne, projet et semaine (son lundi).\n`floatLe` et `everwinLe` : dernier import appliqu\u00e9 de chaque source, nul si aucun. M\u00eames handler et droit (directeur et administrateur ; le chef de projet re\u00e7oit 404) que l'\u00e9cran \u00ab \u00c9carts entre sources \u00bb."
         },
         {
             "name": "FraicheurSource",

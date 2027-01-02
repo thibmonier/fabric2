@@ -1,4 +1,4 @@
-{# Story: US-001, US-015, US-018, US-019, US-020, US-035, US-039 #}
+{# Story: US-001, US-015, US-018, US-019, US-020, US-035, US-039, US-059 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Accueil du directeur de projets · Pilotage de La Fabrique{% endblock %}
@@ -22,12 +22,14 @@
                 :etat="arbitrages.enRetard > 0 ? 'critique' : 'a_surveiller'" />
             {# « Marge perdue » est un coût : elle n'existe que pour qui a le droit de voir les coûts (US-008). Dérive et marge du portefeuille ne sont plus des cartes : la maquette n'en garde que quatre. #}
             {% if coutsVisibles %}
+                {# Un seul périmètre nommé : les projets critiques (cumul de la règle MargePerduProjet) ; la liste de tous les projets sous leur marge vendue est sur Finance (US-059). #}
+                {% set lienMarge = path('finance') ~ '#titre-projets-sous-marge' %}
                 {% if margePerdue.euros is null %}
-                    <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue à terminaison" absence="Non calculée" :lien="path('finance')" libelleLien="Voir la finance" :note="margePerdue.exclus > 0 ? margePerdue.exclus ~ (margePerdue.exclus == 1 ? ' projet critique sans marge calculable' : ' projets critiques sans marge calculable') : 'Aucun projet critique'" />
+                    <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue" variation="Projets critiques" etat="neutre" absence="Non calculée" :lien="lienMarge" libelleLien="Voir tous les projets sous leur marge vendue" :note="margePerdue.exclus > 0 ? margePerdue.exclus ~ (margePerdue.exclus == 1 ? ' projet critique sans marge calculable' : ' projets critiques sans marge calculable') : 'Aucun projet critique'" />
                 {% else %}
                     {% set k = margePerdue.euros / 1000 %}
-                    <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue à terminaison" :lien="path('finance')" libelleLien="Voir la finance" :valeur="margePerdue.euros|number_format(0) < 1000 ? (margePerdue.euros|jours) ~ ' €' : (k|number_format(1, ',', ' ') ~ ' k€')"
-                        :note="'Cumul ' ~ (margePerdue.projets == 1 ? 'du projet critique' : 'des ' ~ margePerdue.projets ~ ' projets critiques') ~ (margePerdue.exclus > 0 ? ' · ' ~ margePerdue.exclus ~ ' exclu' ~ (margePerdue.exclus == 1 ? '' : 's') : '')" />
+                    <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue" variation="Projets critiques" etat="neutre" :lien="lienMarge" libelleLien="Voir tous les projets sous leur marge vendue" :valeur="'−' ~ (margePerdue.euros|number_format(0) < 1000 ? (margePerdue.euros|jours) ~ ' €' : (k|number_format(1, ',', ' ') ~ ' k€'))"
+                        :note="'Cumul ' ~ (margePerdue.projets == 1 ? 'du projet critique' : 'des ' ~ margePerdue.projets ~ ' projets critiques') ~ ' : marge vendue moins marge à terminaison' ~ (margePerdue.exclus > 0 ? ' · ' ~ margePerdue.exclus ~ ' exclu' ~ (margePerdue.exclus == 1 ? '' : 's') : '') ~ '.'" />
                 {% endif %}
             {% endif %}
             {% include 'accueil/_kpi_intercontrat.html.twig' with {activite: activite} only %}
