@@ -102,9 +102,17 @@ verdict "--outrepasser-base=<motif> : fusion autorisée" ok "$c"
 grep -q 'outrepassé.*reprise décidée par le PO' "$d/var/fusions.log"; verifier "--outrepasser-base : dérogation journalisée avec son motif" $?
 
 # TASK-378 : porte de la comparaison à la maquette.
-ecran() { # $1 dépôt déjà créé ; crée lane/ecran qui touche $2
+FICHE=project-management/backlog/user-stories/US-900-ecran.md
+tableau() { printf '# US-900\n\n## Comparaison à la maquette\n\n| Élément de la maquette | Livré | Écart admis et raison |\n|---|---|---|\n| Tuiles | Oui | Aucun |\n'; }
+ecran() { # $1 dépôt déjà créé ; crée lane/ecran qui touche $2 et, sauf $3=sans-fiche, sa fiche (avec le tableau sauf $3=sans-tableau)
     git -C "$d" checkout -q -b lane/ecran sprint~0; mkdir -p "$d/$(dirname "$2")"; echo x > "$d/$2"
-    git -C "$d" add "$2"; git -C "$d" commit -q -m ecran; git -C "$d" checkout -q sprint
+    git -C "$d" add "$2"
+    if [ "${3:-}" != sans-fiche ]; then
+        mkdir -p "$d/$(dirname "$FICHE")"
+        if [ "${3:-}" = sans-tableau ]; then printf '# US-900\n' > "$d/$FICHE"; else tableau > "$d/$FICHE"; fi
+        git -C "$d" add "$FICHE"
+    fi
+    git -C "$d" commit -q -m ecran; git -C "$d" checkout -q sprint
     printf '2027-01-01T10:00:00+0000\tlane/ecran\tsprint\t%s\n' "$(git -C "$d" merge-base sprint lane/ecran)" >> "$d/var/lanes.log"
 }
 rapport() { # $1 contenu à écrire dans var/mobile/comparaison/ecran/rapport.md
@@ -151,6 +159,30 @@ verdict "--sans-rapport sans motif : refusé" ko "$c"
 lancer --sans-rapport="note du PO du 2027-01-05 dans la fiche US-052" lane/ecran && c=0 || c=$?
 verdict "--sans-rapport=<motif> : fusion autorisée" ok "$c"
 grep -q 'sans rapport.*note du PO du 2027-01-05' "$d/var/fusions.log"; verifier "--sans-rapport : dérogation journalisée avec son motif" $?
+
+# TASK-481 : porte du tableau « Comparaison à la maquette » dans la fiche de la story d'écran.
+nouveau sans-tableau true
+ecran "$d" templates/a.html.twig sans-tableau
+rapport "$(complet)"
+lancer lane/ecran && c=0 || c=$?
+verdict "lane d'écran dont la fiche n'a pas le tableau : refusée" ko "$c"
+grep -q 'Comparaison à la maquette' "$TMP/sortie" && [ ! -e "$d/templates/a.html.twig" ]; verifier "sans tableau : message explicite et rien de fusionné" $?
+
+nouveau sans-fiche true
+ecran "$d" templates/a.html.twig sans-fiche
+rapport "$(complet)"
+lancer lane/ecran && c=0 || c=$?
+verdict "lane d'écran qui ne modifie aucune fiche de story : refusée" ko "$c"
+grep -q 'fiche' "$TMP/sortie"; verifier "sans fiche : message explicite" $?
+
+nouveau derogation-tableau true
+ecran "$d" templates/a.html.twig sans-tableau
+rapport "$(complet)"
+lancer --sans-tableau lane/ecran && c=0 || c=$?
+verdict "--sans-tableau sans motif : refusé" ko "$c"
+lancer --sans-tableau="note du PO du 2027-01-05 dans la fiche US-900" lane/ecran && c=0 || c=$?
+verdict "--sans-tableau=<motif> : fusion autorisée" ok "$c"
+grep -q 'sans tableau.*note du PO du 2027-01-05' "$d/var/fusions.log"; verifier "--sans-tableau : dérogation journalisée avec son motif" $?
 
 nouveau hors-ecran true
 lancer lane/a && c=0 || c=$?
