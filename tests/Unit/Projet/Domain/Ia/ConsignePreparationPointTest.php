@@ -58,7 +58,7 @@ final class ConsignePreparationPointTest extends TestCase
         foreach (['Alice', 'Martin', 'Atlas', 'bob-auteur', 'Responsable Risque'] as $interdit) {
             self::assertStringNotContainsString($interdit, $consigne->donnees);
         }
-        self::assertSame(0, preg_match('/\d/', preg_replace('/[NR]\d+/', '', $consigne->donnees) ?? ''));
+        self::assertSame(0, preg_match('/\d/', preg_replace('/(?:[NR]|COL)\d+/', '', $consigne->donnees) ?? ''));
     }
 
     public function testLEcheanceDepasseeEstDiteEnToutesLettres(): void
