@@ -100,6 +100,27 @@ THEN la saisie est refusée avec un message sur le champ, par l'écran comme par
 
 Retro du sprint 8, cause racine : la porte vérifie les écrans livrés, pas la couverture de tous les écrans de la maquette. La fiche porte donc dès le premier jour le tableau « maquette → livré / écart admis » (action 2). Réutilise `ConfronterStaffingHandler` (26 semaines), `ResteAFaire` et `SaisieResteAFaire`. Conflit probable avec la lane des onglets sur `templates/projets/staffing.html.twig` : le BE et la saisie partent d'abord, la carte attend les onglets.
 
+## Comparaison à la maquette
+
+Rapport : `var/mobile/comparaison/s9-j/rapport.md` (clair et sombre, 1 470 px) ; mesure à 375 px : `Tools/verifier-mobile.sh`, 0 défaut.
+
+| Élément de la maquette | Livré | Écart admis et raison |
+|------------------------|-------|-----------------------|
+| Saisie : une ligne par profil, « Non saisi », champ en jours | Livré, clair, sombre, 375 px | Aucun |
+| Saisie : panneau « Non ventilé » (Hérité) et texte d'avertissement | Livré | Aucun |
+| Saisie : confirmation (« Enregistré », total qui passe de x à y) et résumé « N champs à corriger » avec le focus | Livré | Aucun |
+| Saisie : tuile « Reste à faire du projet » | Livré par les cartes indicateurs de la fiche, déjà présentes au-dessus | Les cartes de la fiche remplacent la tuile isolée de la maquette ; la tuile « Lot » est dans le composant |
+| Saisie : bouton « Annuler » | Non livré | Le formulaire n'a pas d'état à abandonner (aucun brouillon serveur) ; quitter la page suffit |
+| Saisie : en-tête (fil, titre, onglets) | Livré par la fiche | La maquette met l'onglet Synthèse actif ; l'application met l'onglet de l'écran |
+| Historique du lot | Conservé | Colonne « Profil » ajoutée (absente de la maquette) : exigée par la règle « Non ventilé » |
+| Confrontation : trois tuiles, « Comment lire », graphique, tableau | Livré, clair, sombre, 375 px | Le titre de l'encadré « Comment lire » est en ligne avec son texte (composant Bandeau) |
+| Confrontation : total « Projet » | Livré | Exclut les profils sans reste à faire saisi (CA-5, ADR-014) : la maquette y ajoutait le staffing du QA |
+| Confrontation : écart à la fin contractuelle | Non affiché | Absent de la maquette ; reste dans l'API (`ecartSemainesFinContractuelle`) |
+| Graphique : tableau de données | Conservé, replié derrière « Tableau de données » une fois le graphique tracé | Comportement du composant Graphique, lisible sans JavaScript |
+| Onglet Staffing : autres blocs (8 semaines, besoins) | Conservés sous la carte | La maquette n'en montre pas ; ils restent utiles |
+
+Décision du PO (02/01/2027) respectée : confrontation par profil comme la maquette. Les écarts de la fiche US-061 (quatre tuiles globales) sont levés.
+
 ## Réalisation sans écran (lane B, sprint 9)
 
 Livré (back-end, sans écran) :
@@ -115,4 +136,4 @@ Livré (back-end, sans écran) :
 
 Règles retenues : la saisie par profil remplace la saisie sans profil du lot partout (indicateurs, faits quotidiens, confrontation) ; « Non ventilé » à 0 j n'est pas affiché ; le total du projet exclut les profils sans reste à faire ; sans profil saisi, le total confronte toutes les affectations.
 
-En attente (écrans, après la maquette TASK-523 et les onglets de la lane A) : TASK-523 (maquette), TASK-528 (saisie par lot et profil, Live Component `SaisieResteAFaire` à étendre : il enregistre aujourd'hui sans profil), TASK-530 (carte de confrontation par profil, graphique, tableau, encadré « Comment lire »), TASK-531 (Behat d'écran), TASK-532 (revue et comparaison maquette). Tableau « maquette → livré / écart admis » à remplir avec ces écrans.
+Écrans livrés par la lane J (TASK-528, 530, 531, 532) : saisie par lot et profil, carte de confrontation, Behat et parité. Historique de l'attente : TASK-523 (maquette), TASK-528 (saisie par lot et profil, Live Component `SaisieResteAFaire` à étendre : il enregistre aujourd'hui sans profil), TASK-530 (carte de confrontation par profil, graphique, tableau, encadré « Comment lire »), TASK-531 (Behat d'écran), TASK-532 (revue et comparaison maquette). Tableau « maquette → livré / écart admis » à remplir avec ces écrans.
