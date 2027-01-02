@@ -5,6 +5,10 @@ services:
     build:
       context: .
       target: dev
+    # Applique les migrations en retard avant le serveur (TASK-480) ; MIGRATIONS_AUTO=0 pour désactiver.
+    # Redéclarer l'entrypoint efface le CMD de l'image : la commande est répétée ici.
+    entrypoint: ["bash", "docker/entrypoint-dev.sh"]
+    command: ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
     ports:
       - "8443:8443"
     environment:

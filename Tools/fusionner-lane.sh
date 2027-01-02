@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fusionne une lane dans la branche courante (celle du sprint) puis lance la vérification complète (TASK-309).
-# Usage : Tools/fusionner-lane.sh [--defaire-si-echec] [--outrepasser-base=<motif>] [--sans-rapport=<motif>] <branche-de-la-lane>
+# Usage : Tools/fusionner-lane.sh [--defaire-si-echec] [--outrepasser-base=<motif>] [--sans-rapport=<motif>] [--sans-tableau=<motif>] <branche-de-la-lane>
 # - arbre de travail propre exigé ; fusion avec commit de fusion (--no-ff) ;
 # - conflit : arrêt, fusion laissée en cours pour résolution à la main (puis relancer Tools/verifier-avant-push.sh) ;
 # - vérification (Tools/verifier-avant-push.sh) en échec : arrêt avec son code de sortie ; la fusion est conservée, sauf
@@ -10,24 +10,28 @@
 # - maquette (TASK-378) : une lane qui modifie templates/, assets/styles/ ou src/**/Presentation/Web exige
 #   var/mobile/comparaison/<lane>/rapport.md (Tools/verifier-mobile.sh --maquette --lane=<lane>), clair et sombre, produit sur la tête
 #   de la lane, sans écran « Non comparé » ; --sans-rapport=<motif> (note du PO dans la fiche) passe outre, journalisé ;
+# - tableau (TASK-481) : la même lane d'écran modifie la fiche de sa story (project-management/backlog/user-stories/) avec la section
+#   « Comparaison à la maquette » complète (Tools/verifier-tableau-maquette.php) ; --sans-tableau=<motif> (note du PO) passe outre, journalisé ;
 # - journal daté : var/fusions.log. Aucune lane suivante ne se fusionne tant que la vérification n'est pas verte.
-# Variables de test : FUSION_RACINE, FUSION_JOURNAL, FUSION_COMMANDE_VERIFIER, LANES_JOURNAL, FUSION_RAPPORTS (dossier des rapports).
+# Variables de test : FUSION_COMMANDE_TABLEAU, FUSION_RACINE, FUSION_JOURNAL, FUSION_COMMANDE_VERIFIER, LANES_JOURNAL, FUSION_RAPPORTS (dossier des rapports).
 set -euo pipefail
 
 defaire=0
 outrepasser_base=""
 sans_rapport=""
+sans_tableau=""
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --defaire-si-echec) defaire=1 ;;
         --outrepasser-base=?*) outrepasser_base="${1#*=}" ;;
         --sans-rapport=?*) sans_rapport="${1#*=}" ;;
-        --outrepasser-base|--sans-rapport) echo "ECHEC : $1 exige un motif (${1}=<motif>)." >&2; exit 2 ;;
+        --sans-tableau=?*) sans_tableau="${1#*=}" ;;
+        --outrepasser-base|--sans-rapport|--sans-tableau) echo "ECHEC : $1 exige un motif (${1}=<motif>)." >&2; exit 2 ;;
         *) break ;;
     esac
     shift
 done
-[ "$#" -eq 1 ] || { echo "Usage : $0 [--defaire-si-echec] [--outrepasser-base=<motif>] [--sans-rapport=<motif>] <branche-de-la-lane>" >&2; exit 2; }
+[ "$#" -eq 1 ] || { echo "Usage : $0 [--defaire-si-echec] [--outrepasser-base=<motif>] [--sans-rapport=<motif>] [--sans-tableau=<motif>] <branche-de-la-lane>" >&2; exit 2; }
 lane="$1"
 
 racine="${FUSION_RACINE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -78,6 +82,20 @@ controler_rapport() {
     ! grep -q '^Non comparé' "$rapport" || { echo "$rapport contient des écrans non comparés"; return 1; }
 }
 
+# Garde 3 (TASK-481) : la fiche de la story d'écran, modifiée par la lane, porte le tableau « Comparaison à la maquette ».
+controler_tableau() {
+    local fiches fiche dossier="$racine/var/tableau-maquette"
+    fiches="$(git diff --name-only --diff-filter=ACMR "$(git merge-base HEAD "$lane")" "$lane" -- 'project-management/backlog/user-stories/*.md')"
+    [ -n "$fiches" ] || { echo "la lane modifie un écran sans modifier la fiche de sa story (project-management/backlog/user-stories/)"; return 1; }
+    rm -rf "$dossier"; mkdir -p "$dossier"
+    while IFS= read -r fiche; do git show "$lane:$fiche" > "$dossier/$(basename "$fiche")"; done <<< "$fiches"
+    if [ -n "${FUSION_COMMANDE_TABLEAU:-}" ]; then
+        bash -c "$FUSION_COMMANDE_TABLEAU \"$dossier\"/*.md" 2>&1
+    else
+        php "$(dirname "${BASH_SOURCE[0]}")/verifier-tableau-maquette.php" "$dossier"/*.md 2>&1
+    fi
+}
+
 lanes="${LANES_JOURNAL:-$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/var/lanes.log}"
 refuser() { noter "REFUSEE, $1"; echo "ECHEC : $1. $2" >&2; exit 1; }
 if ! motif="$(controler_base)"; then
@@ -89,6 +107,11 @@ fi
 if touche_un_ecran && ! motif="$(controler_rapport)"; then
     [ -n "$sans_rapport" ] || refuser "$motif" "Toute lane d'écran joint son rapport de comparaison à la maquette (--sans-rapport=<motif> avec la note du PO de la fiche, journalisé)."
     noter "fusion sans rapport de maquette ($motif) : $sans_rapport"
+fi
+
+if touche_un_ecran && ! motif="$(controler_tableau)"; then
+    [ -n "$sans_tableau" ] || refuser "$motif" "La fiche d'écran contient le tableau « Comparaison à la maquette » (project-management/templates/user-story.md ; --sans-tableau=<motif> avec la note du PO de la fiche, journalisé)."
+    noter "fusion sans tableau de maquette ($motif) : $sans_tableau"
 fi
 
 if ! git merge --no-ff --no-edit "$lane"; then
