@@ -53,7 +53,7 @@ final class FichierInvalide extends \DomainException
 
     public static function typeInconnu(string $type): self
     {
-        return new self(\sprintf('Type d\'objet inconnu : « %s ».', $type));
+        return new self(\sprintf('Type d\'objet inconnu : « %s ».', SaisieBornee::de($type)));
     }
 
     public static function absent(): self
