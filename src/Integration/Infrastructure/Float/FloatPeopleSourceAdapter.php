@@ -52,16 +52,69 @@ final readonly class FloatPeopleSourceAdapter implements SourceAdapter
     private function lignes(string $emplacement, TypeObjet $type): \Generator
     {
         $bloc = [];
+        $orphelins = [];
         foreach ($this->csv->lignes($emplacement) as $ligne) {
             if ([] !== $bloc && ($ligne->nom !== $bloc[0]->nom || GenreLignePeople::Vide === $ligne->genre)) {
-                yield from $this->personne($bloc, $type);
+                yield from $this->bloc($bloc, $type, $orphelins);
                 $bloc = [];
             }
             if (GenreLignePeople::Vide !== $ligne->genre) {
                 $bloc[] = $ligne;
             }
         }
+        // Les orphelins restants suivent le dernier bloc de personne et n'ont pas d'heures : pied de page de l'export, ignoré sans anomalie.
+        yield from $this->bloc($bloc, $type, $orphelins);
+    }
+
+    /**
+     * Un bloc sans affectation, absence ni ligne de contrôle et sans heures est un orphelin : il n'est signalé que si un bloc de personne le suit.
+     *
+     * @param list<LignePeople> $bloc
+     * @param list<int>         $orphelins numéros des lignes orphelines en attente (par référence)
+     *
+     * @return \Generator<int, LigneImport>
+     */
+    private function bloc(array $bloc, TypeObjet $type, array &$orphelins): \Generator
+    {
+        if ([] === $bloc) {
+            return;
+        }
+        if ($this->estOrphelin($bloc)) {
+            $orphelins[] = $bloc[0]->numero;
+
+            return;
+        }
+        if ($this->estUnePersonne($bloc)) {
+            foreach (TypeObjet::Affectations === $type ? $orphelins : [] as $numero) {
+                yield $this->constat($numero, TypeAnomalie::Format, 'ligne sans projet, sans absence et sans heures, suivie d\'autres personnes');
+            }
+            $orphelins = [];
+        }
         yield from $this->personne($bloc, $type);
+    }
+
+    /** @param list<LignePeople> $bloc */
+    private function estOrphelin(array $bloc): bool
+    {
+        foreach ($bloc as $ligne) {
+            if (GenreLignePeople::Autre !== $ligne->genre || [] !== $ligne->heures) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** @param list<LignePeople> $bloc */
+    private function estUnePersonne(array $bloc): bool
+    {
+        foreach ($bloc as $ligne) {
+            if (GenreLignePeople::Autre !== $ligne->genre) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

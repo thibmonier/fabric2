@@ -125,7 +125,7 @@ final class FloatPeopleSourceAdapterTest extends TestCase
         self::assertStringNotContainsString('Intrus', $constats[0]->constat->message);
     }
 
-    public function testUnePersonneSansProjetSuivieDeLignesDeControleDUneAutrePersonneNEstPasSignaleeSiElleEstDansSonBloc(): void
+    public function testUneLigneOrphelineAvecDesHeuresEnFinDeFichierEstSignalee(): void
     {
         $fichier = $this->fichier($this->export("Name,Role,Department,Task,Project,Client,Time off,Notes,28 Dec 2026\nJulie Test,,,Design,,,,,8\n"));
 
