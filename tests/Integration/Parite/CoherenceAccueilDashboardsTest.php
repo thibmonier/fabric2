@@ -80,12 +80,19 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
         $montantAccueil = $tuile->filter('.kpi__valeur')->text();
 
         $this->client->request('GET', '/finance');
-        self::assertSelectorTextContains('[data-finance-tuile=marge_perdue]', 'Tous les projets sous leur marge vendue');
-        self::assertSelectorTextContains('[data-finance-tuile=projets_sous_marge]', '2 sur 2');
+        self::assertSelectorTextContains('[data-sous-marge-tuile=marge_perdue]', 'Tous les projets sous leur marge vendue');
+        self::assertSelectorTextContains('[data-sous-marge-tuile=projets_sous_marge]', '2 sur 2');
         self::assertSelectorCount(2, '[data-sous-marge-projet]');
-        self::assertSame($this->critique, $this->client->getCrawler()->filter('[data-sous-marge-projet]')->first()->attr('data-sous-marge-projet'), 'Triée par montant perdu : le projet critique perd le plus.');
+        $montants = $this->client->getCrawler()->filter('[data-sous-marge-perdu]')->each(static fn($n): float => (float) str_replace(['−', ',', ' k€'], ['', '.', ''], $n->text()));
+        $decroissants = $montants;
+        rsort($decroissants);
+        self::assertSame($decroissants, $montants, 'Triée par montant perdu, du plus grand au plus petit.');
         self::assertSame($montantAccueil, $this->client->getCrawler()->filter('[data-sous-marge-projet="' . $this->critique . '"] [data-sous-marge-perdu]')->text(), 'Même montant sur l\'accueil et dans la liste de Finance.');
         self::assertStringStartsWith('−', $montantAccueil);
+        // Le cumul des critiques (accueil) ne dépasse jamais le total de la liste (Finance) : un périmètre contenu dans l'autre.
+        /** @var Finance $finance */
+        $finance = $this->json('/api/v1/bu/finance');
+        self::assertLessThanOrEqual((float) $finance['margePerdueTotale'], (float) $this->json('/api/v1/accueil')['margePerdue']['euros']);
     }
 
     public function testUneEcheanceFactureeEnPlusChangeLAccueilEtLeDashboardFinanceDesMemesMontants(): void

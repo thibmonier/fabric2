@@ -1,0 +1,58 @@
+{# Story: US-059 — liste des projets sous leur marge vendue (maquette dashboard-finance-projets-sous-marge : clair, sombre, mobile, aucun projet, masquée) ; variable : vue. Même règle de marge perdue que l'accueil (MargePerduProjet). #}
+{% set f = vue.finance %}
+{% set sous = f.projetsSousMarge %}
+{% set total = f.lignes|length %}
+{% set perimetre = 'Tous les projets sous leur marge vendue' %}
+<div class="finance__tuiles" data-sous-marge-tuiles>
+    {% if sous is null %}
+        <twig:CarteKpi data-sous-marge-tuile="marge_perdue" libelle="Marge perdue" absence="Masquée" variation="Coûts masqués" etat="neutre" :note="perimetre" />
+        <twig:CarteKpi data-sous-marge-tuile="projets_sous_marge" libelle="Projets sous leur marge vendue" absence="Masqué" note="Dépend des coûts, masqués pour votre profil" />
+    {% else %}
+        <twig:CarteKpi data-sous-marge-tuile="marge_perdue" libelle="Marge perdue" :valeur="f.margePerdueTotale and not f.margePerdueTotale.estNul ? vue.kEuros(f.margePerdueTotale) : '0 k€'"
+            :variation="sous is empty ? 'Aucune perte' : 'Sous la vendue'" :etat="sous is empty ? 'sous_controle' : 'critique'" :note="perimetre" />
+        <twig:CarteKpi data-sous-marge-tuile="projets_sous_marge" libelle="Projets sous leur marge vendue" :valeur="sous|length ~ ' sur ' ~ total"
+            :note="sous is empty ? 'Toutes les marges à terminaison atteignent la marge vendue' : 'Marge à terminaison inférieure à la marge vendue'" />
+    {% endif %}
+</div>
+<twig:Carte titre="Projets sous leur marge vendue" :sousTitre="sous is not empty ? perimetre ~ ' · triés par montant perdu · ' ~ vue.kEuros(f.margePerdueTotale) ~ ' au total' : perimetre" idTitre="titre-projets-sous-marge" data-sous-marge>
+    <twig:block name="actions">
+        {% if sous is not empty %}<a class="decision__lien" href="{{ path('accueil') }}">Voir les projets critiques</a>{% endif %}
+    </twig:block>
+    {% if sous is null %}
+        <div class="finance__vide" data-sous-marge-masque>
+            <p class="finance__vide-titre">La liste est masquée</p>
+            <p class="aide">Savoir qu’un projet est sous sa marge vendue révélerait son coût : la liste, les montants et le tri par montant ne sont pas affichés. Demandez l’accès aux coûts au directeur.</p>
+        </div>
+    {% elseif sous is empty %}
+        <div class="finance__vide" data-sous-marge-vide>
+            <p class="finance__vide-titre">Aucun projet sous sa marge vendue</p>
+            <p class="aide">{{ total == 0 ? 'Aucun projet actif avec ces filtres.' : (total == 1 ? 'Le projet visible avec ces filtres atteint' : 'Les ' ~ total ~ ' projets visibles avec ces filtres atteignent') ~ ' au moins sa marge vendue à terminaison. La liste réapparaît dès qu’un projet passe dessous.' }}</p>
+        </div>
+    {% else %}
+        <twig:Tableau legende="Projets sous leur marge vendue, triés par montant perdu" class="table-donnees--cartes" data-sous-marge-liste>
+            <thead>
+                <tr>
+                    <th scope="col">Projet</th>
+                    <th scope="col" class="table-donnees__entete--droite">Marge vendue</th>
+                    <th scope="col" class="table-donnees__entete--droite">Marge à terminaison</th>
+                    <th scope="col" class="table-donnees__entete--droite">Écart</th>
+                    <th scope="col" class="table-donnees__entete--droite">Montant perdu</th>
+                    <th scope="col">Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in sous %}
+                    <tr data-sous-marge-projet="{{ l.id }}">
+                        <th scope="row"><a href="{{ path('projet_voir', {id: l.id}) }}">{{ l.nom }}</a><br><span class="sous-ligne">{{ l.client }}</span></th>
+                        <td class="nombre" data-label="Marge vendue">{{ vue.pourcentage(l.margeVendue) }}</td>
+                        <td class="nombre" data-label="Marge à terminaison">{{ vue.pourcentage(l.margeATerminaison) }}</td>
+                        <td class="nombre" data-label="Écart"><strong>{{ vue.ecartPoints(l.ecartPoints) }}</strong></td>
+                        <td class="nombre" data-label="Montant perdu"><strong data-sous-marge-perdu>{{ vue.perdu(l.margePerdue) }}</strong></td>
+                        <td data-label="Statut">{% if l.statut %}<span class="finance__statut finance__statut--{{ l.statut.value }}"><span aria-hidden="true">{{ l.statut.pastille }}</span> {{ l.statut.libelle }}</span>{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </twig:Tableau>
+        <p class="aide">Règle : marge vendue moins marge à terminaison, comptée seulement si la marge à terminaison est inférieure. Même règle que l’accueil du directeur.</p>
+    {% endif %}
+</twig:Carte>

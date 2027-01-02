@@ -23,6 +23,12 @@ Fonctionnalité: Les tuiles de l'accueil du directeur renvoient vers leur dashbo
     Et sur la cohérence de l'accueil, je suis le lien de la tuile "marge-perdue"
     Alors sur la cohérence de l'accueil, la page répond 200
 
+  Scénario: CA-3 ter La tuile « Marge perdue » nomme son périmètre et vise la liste de tous les projets sous leur marge vendue
+    Soit je suis connecté avec le profil "Dominique"
+    Quand sur la cohérence de l'accueil, j'ouvre l'accueil du directeur
+    Alors sur la cohérence de l'accueil, la tuile "marge-perdue" nomme son périmètre "Projets critiques"
+    Et sur la cohérence de l'accueil, la tuile "marge-perdue" renvoie vers la section "titre-projets-sous-marge"
+
   Scénario: CA-4 Coûts masqués : l'accueil de l'administrateur n'a pas la marge perdue, ni lien vers elle
     Soit je suis connecté avec le profil "Administrateur démo"
     Quand sur la cohérence de l'accueil, j'ouvre l'accueil du directeur

@@ -76,6 +76,18 @@ final readonly class FinanceVue
         return null === $q ? null : ($q->estNegatif() ? '−' : '+') . number_format(abs((float) $q->enTexte()) / 1000, 1, ',', ' ') . ' k€';
     }
 
+    /** « −13,1 k€ » : un montant perdu se lit avec son signe (jamais la couleur seule), comme sur l'accueil. */
+    public function perdu(?Quantite $q): ?string
+    {
+        return null === $q ? null : '−' . $this->kEuros($q);
+    }
+
+    /** « −8,0 pts » : l'écart de marge d'un projet sous sa marge vendue (écart positif dans la ligne, affiché en perte). */
+    public function ecartPoints(?Quantite $q): ?string
+    {
+        return null === $q ? null : '−' . number_format(abs((float) $q->enTexte()), 1, ',', ' ') . ' pts';
+    }
+
     public function moisCourant(): string
     {
         return $this->moisLong($this->dernierMois()->periode->cle());

@@ -75,14 +75,14 @@ final class FinanceEcranTest extends WebTestCase
 
     public function testLaListeDesProjetsSousLeurMargeVendueDitQuandAucunProjetNEstSousSaMarge(): void
     {
-        $this->peupler();
+        $this->peupler('100');
         $this->ouvrir('dominique-dp');
 
         $this->client->request('GET', '/finance');
 
         self::assertSelectorNotExists('[data-sous-marge-projet]');
         self::assertSelectorTextContains('[data-sous-marge-vide]', 'Aucun projet sous sa marge vendue');
-        self::assertSelectorTextContains('[data-finance-tuile=projets_sous_marge]', '0 sur 1');
+        self::assertSelectorTextContains('[data-sous-marge-tuile=projets_sous_marge]', '0 sur 1');
     }
 
     public function testLaListeDesProjetsSousLeurMargeVendueEstMasqueeSansLesCouts(): void
@@ -95,8 +95,8 @@ final class FinanceEcranTest extends WebTestCase
         self::assertSelectorExists('[data-sous-marge-masque]');
         self::assertSelectorTextContains('[data-sous-marge-masque]', 'La liste est masquée');
         self::assertSelectorNotExists('[data-sous-marge-projet]');
-        self::assertSelectorTextContains('[data-finance-tuile=marge_perdue]', 'Masquée');
-        self::assertSelectorTextContains('[data-finance-tuile=projets_sous_marge]', 'Masqué');
+        self::assertSelectorTextContains('[data-sous-marge-tuile=marge_perdue]', 'Masquée');
+        self::assertSelectorTextContains('[data-sous-marge-tuile=projets_sous_marge]', 'Masqué');
     }
 
     public function testCA4LesFiltresSontConservesDansLAdresseEtLePeriodeEstChoisie(): void
@@ -300,9 +300,10 @@ final class FinanceEcranTest extends WebTestCase
     }
 
     /** Un projet de 100 000 € : 20 jours produits le premier lundi du mois dernier (10 000 €), 12 000 € facturés (2 000 € d'avance), marge à terminaison 39 % pour 40 % vendus. */
-    private function peupler(): void
+    /** @param string $coutJournalier 300 € : le projet finit sous sa marge vendue ; 100 € : au-dessus. */
+    private function peupler(string $coutJournalier = '300'): void
     {
-        $this->base->definirCoutProfil('dev', '300');
+        $this->base->definirCoutProfil('dev', $coutJournalier);
         $this->projet = $this->base->creerProjet(montantContrat: '100000', coutPrevu: '60000', achats: '1000');
         $lot = $this->base->creerLot($this->projet, '200');
         $lundi = (HorlogeFigee::relatif('first day of last month'))->modify('first monday of this month')->format('Y-m-d');
