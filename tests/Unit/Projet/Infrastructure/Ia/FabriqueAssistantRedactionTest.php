@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Projet\Infrastructure\Ia;
 
+use App\Projet\Domain\Ia\AssistantPreparation;
 use App\Projet\Infrastructure\Ia\AssistantRedactionAnthropic;
 use App\Projet\Infrastructure\Ia\AssistantRedactionSimule;
 use App\Projet\Infrastructure\Ia\EnvironnementIa;
@@ -27,6 +28,14 @@ final class FabriqueAssistantRedactionTest extends TestCase
     public function testAvecUneCleLAdaptateurEstReelSansAucunAppel(): void
     {
         self::assertInstanceOf(AssistantRedactionAnthropic::class, FabriqueAssistantRedaction::creer('cle-factice', 'claude-opus-5-6'));
+    }
+
+    // US-070 CA-3, CA-4 : le même adaptateur prépare le point ; réel seulement avec une clé, simulé sinon.
+    public function testLaPreparationDuPointSuitLeMemeChoixDAdaptateur(): void
+    {
+        self::assertInstanceOf(AssistantPreparation::class, FabriqueAssistantRedaction::creer('', 'claude-opus-5-6'));
+        self::assertTrue(FabriqueAssistantRedaction::creer('', 'claude-opus-5-6')->simulation());
+        self::assertFalse(FabriqueAssistantRedaction::creer('cle-factice', 'claude-opus-5-6')->simulation());
     }
 
     public function testLaFonctionNEstActiveQueSiLaVariableVautUn(): void
