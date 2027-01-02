@@ -69,6 +69,25 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
         self::assertStringContainsString($finance['retard']['jours'] . ' jours', $tuile);
     }
 
+    public function testLesDeuxEcransNommentLeurPerimetreEtDisentLaMemeMargePerdueDuProjetCritique(): void
+    {
+        $this->session('dominique-dp');
+        $this->client->request('GET', '/accueil');
+        $tuile = $this->client->getCrawler()->filter('[data-kpi=marge-perdue]');
+        self::assertStringContainsString('Projets critiques', $tuile->text(), 'L\'accueil nomme son périmètre.');
+        self::assertSame('/finance#titre-projets-sous-marge', $tuile->filter('a')->attr('href'));
+        self::assertStringContainsString('Voir tous les projets sous leur marge vendue', $tuile->filter('a')->text());
+        $montantAccueil = $tuile->filter('.kpi__valeur')->text();
+
+        $this->client->request('GET', '/finance');
+        self::assertSelectorTextContains('[data-finance-tuile=marge_perdue]', 'Tous les projets sous leur marge vendue');
+        self::assertSelectorTextContains('[data-finance-tuile=projets_sous_marge]', '2 sur 2');
+        self::assertSelectorCount(2, '[data-sous-marge-projet]');
+        self::assertSame($this->critique, $this->client->getCrawler()->filter('[data-sous-marge-projet]')->first()->attr('data-sous-marge-projet'), 'Triée par montant perdu : le projet critique perd le plus.');
+        self::assertSame($montantAccueil, $this->client->getCrawler()->filter('[data-sous-marge-projet="' . $this->critique . '"] [data-sous-marge-perdu]')->text(), 'Même montant sur l\'accueil et dans la liste de Finance.');
+        self::assertStringStartsWith('−', $montantAccueil);
+    }
+
     public function testUneEcheanceFactureeEnPlusChangeLAccueilEtLeDashboardFinanceDesMemesMontants(): void
     {
         $this->session('dominique-dp');

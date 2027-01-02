@@ -73,6 +73,32 @@ final class FinanceEcranTest extends WebTestCase
         self::assertSelectorExists('th[aria-sort="descending"]');
     }
 
+    public function testLaListeDesProjetsSousLeurMargeVendueDitQuandAucunProjetNEstSousSaMarge(): void
+    {
+        $this->peupler();
+        $this->ouvrir('dominique-dp');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertSelectorNotExists('[data-sous-marge-projet]');
+        self::assertSelectorTextContains('[data-sous-marge-vide]', 'Aucun projet sous sa marge vendue');
+        self::assertSelectorTextContains('[data-finance-tuile=projets_sous_marge]', '0 sur 1');
+    }
+
+    public function testLaListeDesProjetsSousLeurMargeVendueEstMasqueeSansLesCouts(): void
+    {
+        $this->peupler();
+        $this->ouvrir('admin');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertSelectorExists('[data-sous-marge-masque]');
+        self::assertSelectorTextContains('[data-sous-marge-masque]', 'La liste est masquée');
+        self::assertSelectorNotExists('[data-sous-marge-projet]');
+        self::assertSelectorTextContains('[data-finance-tuile=marge_perdue]', 'Masquée');
+        self::assertSelectorTextContains('[data-finance-tuile=projets_sous_marge]', 'Masqué');
+    }
+
     public function testCA4LesFiltresSontConservesDansLAdresseEtLePeriodeEstChoisie(): void
     {
         // Mi-trimestre : le mois dernier appartient au trimestre en cours, quel que soit le jour réel (au 1er janvier il serait hors période).
