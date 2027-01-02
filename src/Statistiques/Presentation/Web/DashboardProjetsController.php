@@ -9,6 +9,7 @@ namespace App\Statistiques\Presentation\Web;
 use App\Statistiques\Application\ConsulterDashboardProjets\ColonneProjets;
 use App\Statistiques\Application\ConsulterDashboardProjets\ConsulterDashboardProjets;
 use App\Statistiques\Application\ConsulterDashboardProjets\ConsulterDashboardProjetsHandler;
+use App\Statistiques\Domain\FiltreInconnu;
 use App\Statistiques\Domain\FiltresProjets;
 use App\Statistiques\Presentation\DroitProjetsBu;
 use Symfony\Component\HttpFoundation\Request;
@@ -33,7 +34,7 @@ final readonly class DashboardProjetsController
             $filtres = FiltresProjets::depuis($parametre('sante'), $parametre('type'), $parametre('client'), $parametre('chefProjet'));
         } catch (\InvalidArgumentException $erreur) {
             // Un lien enregistré peut viser un client disparu : la page s'affiche sans filtre et le dit (l'API garde sa 422).
-            $erreurFiltre = $erreur->getMessage();
+            $erreurFiltre = FiltreInconnu::pourEcran($erreur);
             $filtres = FiltresProjets::depuis(null, null, null, null);
         }
         $tri = ColonneProjets::depuis($parametre('tri'));

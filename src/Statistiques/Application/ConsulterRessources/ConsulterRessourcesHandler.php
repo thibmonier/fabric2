@@ -13,6 +13,7 @@ use App\Statistiques\Application\ChiffresBu\ChiffresBuHandler;
 use App\Statistiques\Application\ChiffresBu\Indicateurs\Tace;
 use App\Statistiques\Domain\BesoinsLecture;
 use App\Statistiques\Domain\FiltreAffectations;
+use App\Statistiques\Domain\FiltreInconnu;
 use App\Statistiques\Domain\LigneCouverture;
 use App\Statistiques\Domain\OccupationPersonneSemaine;
 use App\Statistiques\Domain\Quantite;
@@ -45,7 +46,7 @@ final readonly class ConsulterRessourcesHandler
     /** @throws \InvalidArgumentException horizon, profil, client ou type hors de leur liste */
     public function __invoke(?string $horizon = null, ?string $profil = null, ?string $client = null, ?string $type = null): Ressources
     {
-        $periode = null === $horizon ? HorizonRessources::DouzeSemaines : (HorizonRessources::tryFrom($horizon) ?? throw new \InvalidArgumentException('Horizon inconnu : 12s, 4s, 6m ou 12m attendu.'));
+        $periode = null === $horizon ? HorizonRessources::DouzeSemaines : (HorizonRessources::tryFrom($horizon) ?? throw new FiltreInconnu('Horizon inconnu : 12s, 4s, 6m ou 12m attendu.', 'Horizon inconnu : ' . implode(', ', array_map(static fn(HorizonRessources $h): string => $h->libelle(), HorizonRessources::cases())) . ' attendu.'));
         $profils = $this->lecture->profils();
         if (null !== $profil && !\in_array($profil, $profils, true)) {
             throw new \InvalidArgumentException('Profil inconnu.');

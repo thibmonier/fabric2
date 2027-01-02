@@ -22,7 +22,7 @@ enum SanteProjet: string
             }
         }
 
-        throw new \InvalidArgumentException('Santé inconnue : critique, a_surveiller ou sous_controle attendu.');
+        throw new FiltreInconnu('Santé inconnue : critique, a_surveiller ou sous_controle attendu.', 'Santé inconnue : ' . implode(', ', array_map(static fn(self $s): string => $s->libelle(), self::cases())) . ' attendu.');
     }
 
     /** Valeur du filtre dans l'adresse et de l'API. */
