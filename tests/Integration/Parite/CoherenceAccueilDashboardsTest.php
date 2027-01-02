@@ -97,6 +97,44 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
         self::assertLessThanOrEqual((float) $finance['margePerdueTotale'], (float) $accueil['margePerdue']['euros']);
     }
 
+    public function testLAccueilListeLesProjetsCritiquesEtLeTotalReprendLaTuile(): void
+    {
+        $this->session('dominique-dp');
+        $this->client->request('GET', '/accueil');
+
+        $tuile = $this->client->getCrawler()->filter('[data-kpi=marge-perdue] .kpi__valeur')->text();
+        self::assertSelectorCount(1, '[data-critique-projet]');
+        self::assertSelectorTextContains('[data-critique-projet="' . $this->critique . '"] th', 'Client');
+        self::assertSame($tuile, $this->client->getCrawler()->filter('[data-critique-projet="' . $this->critique . '"] [data-critique-perdu]')->text(), 'Même montant que la tuile.');
+        self::assertSelectorTextContains('[data-critiques-total]', 'Total : ' . $tuile . ' sur 1 projet');
+    }
+
+    public function testFinanceDitLaPartDesProjetsCritiquesDuMemeMontantQueLAccueil(): void
+    {
+        $this->session('dominique-dp');
+        $this->client->request('GET', '/accueil');
+        $montantAccueil = ltrim($this->client->getCrawler()->filter('[data-kpi=marge-perdue] .kpi__valeur')->text(), '−');
+
+        $this->client->request('GET', '/finance');
+
+        self::assertSelectorTextContains('[data-sous-marge-tuile=critiques]', 'Dont projets critiques');
+        self::assertSelectorTextContains('[data-sous-marge-tuile=critiques] .kpi__valeur', $montantAccueil);
+        self::assertSelectorTextContains('[data-sous-marge-tuile=critiques]', '1 projet');
+    }
+
+    public function testLaColonneMargeDeFinanceNeDitPasCritiqueLaOuLaSanteDuProjetLeDit(): void
+    {
+        $this->session('dominique-dp');
+        $this->client->request('GET', '/finance');
+
+        $entetes = $this->client->getCrawler()->filter('[data-sous-marge-liste] thead th')->each(static fn($n): string => trim($n->text()));
+        self::assertContains('Marge', $entetes);
+        self::assertNotContains('Statut', $entetes);
+        foreach ($this->client->getCrawler()->filter('[data-sous-marge-statut]') as $cellule) {
+            self::assertStringNotContainsString('Critique', $cellule->textContent);
+        }
+    }
+
     public function testUneEcheanceFactureeEnPlusChangeLAccueilEtLeDashboardFinanceDesMemesMontants(): void
     {
         $this->session('dominique-dp');

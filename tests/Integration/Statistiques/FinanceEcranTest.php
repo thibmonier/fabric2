@@ -97,6 +97,8 @@ final class FinanceEcranTest extends WebTestCase
         self::assertSelectorNotExists('[data-sous-marge-projet]');
         self::assertSelectorTextContains('[data-sous-marge-tuile=marge_perdue]', 'Masquée');
         self::assertSelectorTextContains('[data-sous-marge-tuile=projets_sous_marge]', 'Masqué');
+        self::assertSelectorTextContains('[data-sous-marge-tuile=critiques]', 'Masquée');
+        self::assertSelectorNotExists('[data-sous-marge-tuile=critiques] .kpi__valeur');
     }
 
     public function testCA4LesFiltresSontConservesDansLAdresseEtLePeriodeEstChoisie(): void
