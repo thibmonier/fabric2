@@ -1,0 +1,2 @@
+{# Story: US-067 — message de rejeu du CSV Float : le fichier est identique à un import déjà appliqué. Variables : recuLe, lignes. #}
+<twig:Bandeau titre="Rejeu sans changement" data-rejeu>Ce fichier est identique à l’import du {{ recuLe|date('d/m à H:i', 'Europe/Paris') }} : {{ lignes }} {{ lignes > 1 ? 'affectations déjà connues' : 'affectation déjà connue' }}. Rien n’est modifié.</twig:Bandeau>

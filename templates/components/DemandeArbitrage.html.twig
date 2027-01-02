@@ -13,7 +13,7 @@
         <twig:Bandeau data-arbitrage-confirmation>{{ confirmation }}</twig:Bandeau>
     {% endif %}
     {% if erreurs.retrait is defined %}
-        <twig:Bandeau etat="attention" data-arbitrage-retrait-refuse>{{ erreurs.retrait }}</twig:Bandeau>
+        <twig:Bandeau etat="attention" role="status" data-arbitrage-retrait-refuse>{{ erreurs.retrait }}</twig:Bandeau>
     {% endif %}
 
     <div class="arbitrage__colonnes">

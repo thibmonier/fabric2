@@ -46,7 +46,7 @@
             </div>
 
             {% if exportFloat.estUnRejeu %}
-                <twig:Bandeau titre="Rejeu sans changement" data-rejeu>Ce fichier est identique à l’import du {{ exportFloat.affectations.recuLe|date('d/m à H:i', 'Europe/Paris') }} : {{ exportFloat.affectations.lignes }} affectations déjà connues. Rien n’est modifié.</twig:Bandeau>
+                {% include 'imports/_rejeu_sans_changement.html.twig' with {recuLe: exportFloat.affectations.recuLe, lignes: exportFloat.affectations.lignes} only %}
             {% endif %}
 
             <dl class="source__details">
@@ -71,7 +71,7 @@
             </dl>
 
             {% for controle in exportFloat.controlesDeCharge %}
-                <twig:Bandeau etat="attention" titre="Contrôle de la charge :" data-controle-charge>{{ controle }}</twig:Bandeau>
+                <twig:Bandeau etat="attention" role="status" titre="Contrôle de la charge :" data-controle-charge>{{ controle }}</twig:Bandeau>
             {% endfor %}
         </turbo-frame>
     {% endif %}

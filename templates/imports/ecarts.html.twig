@@ -12,7 +12,7 @@
             <twig:block name="badge"><span data-ecarts-tolerance><twig:Badge etat="neutre" :libelle="'Tolérance : ' ~ (ecarts.tolerance / 100)|jours ~ ' j'" /></span></twig:block>
         </twig:TitrePage>
 
-        {% if erreur %}<twig:Bandeau etat="attention" role="alert" data-ecarts-erreur>{{ erreur }} Le filtre est ignoré.</twig:Bandeau>{% endif %}
+        {% if erreur %}{% include 'dashboard/_filtre_inconnu.html.twig' with {route: 'ecarts_sources', message: erreur} only %}{% endif %}
         {% if not ecarts.aucunEcart %}
             <twig:Bandeau etat="attention" :titre="'Deux sortes d’écart, au-delà de ' ~ (ecarts.tolerance / 100)|jours ~ ' j'" data-ecarts-aide>Planifié sans temps : Float planifie, Everwin ne montre pas de temps. Temps sans affectation : Everwin montre du temps, Float ne planifie rien. Les écarts de {{ (ecarts.tolerance / 100)|jours }} j ou moins sont ignorés.</twig:Bandeau>
         {% endif %}
@@ -35,7 +35,7 @@
             </twig:Carte>
         {% else %}
             {% set familles = [
-                {code: 'planifie_sans_temps', titre: 'Planifié sans temps', aide: 'Float planifie plus que Everwin ne montre', lignes: ecarts.planifiesSansTemps},
+                {code: 'planifie_sans_temps', titre: 'Planifié sans temps', aide: 'Float planifie plus qu’Everwin ne montre', lignes: ecarts.planifiesSansTemps},
                 {code: 'temps_sans_affectation', titre: 'Temps sans affectation', aide: 'Everwin montre du temps sans affectation dans Float', lignes: ecarts.tempsSansAffectation},
             ] %}
             {% for f in familles %}

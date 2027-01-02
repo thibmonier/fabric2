@@ -33,6 +33,10 @@ en retard (erreur SQL « colonne absente »). Un échec de migration arrête le 
 production (demo migre avant chaque déploiement, `.railway/railway.ts`). La base de test se prépare avec `Tools/preparer-bases-test.sh`.
 Test : `Tools/tests/entrypoint-dev.test.sh`.
 
+La migration n'a lieu qu'au démarrage du conteneur `web` : après une mise à jour du code (pull, merge, changement de branche), un conteneur
+déjà lancé garde l'ancien schéma et l'accueil peut afficher une erreur SQL. Relancez-le avec `docker compose up -d web` (le conteneur est
+recréé si son image a changé, sinon `docker compose restart web`) pour rejouer les migrations.
+
 ## Tests et qualité
 
 Chaque commande s'exécute dans Docker. Préfixe utilisé ci-dessous : `docker compose run --rm web`.
