@@ -20,7 +20,28 @@
 }
 
 .temps__decoupage {
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
+}
+
+/* Les trois choix de découpage restent sur une rangée, jamais « Par lot » seul en dessous (écart 4 du sprint 8) : à 375 px, pastilles étroites, forme au-dessus du texte. */
+.temps__decoupage .demande__puces {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.temps__decoupage .puce {
+  flex-basis: auto;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .temps__decoupage .puce {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+  }
 }
 
 /* Le signalement est un texte précédé d'une forme (◆) : jamais la couleur seule. */

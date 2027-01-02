@@ -35,8 +35,10 @@
                     <td data-label="8 semaines">{{ f.courbe(l.tendance, l.vendu.enTexte) }}</td>
                     {% if not d.masque %}
                         <td class="nombre" data-label="Marge finale">
-                            {% if l.margeFinale is null %}non calculée
-                            {% else %}<span data-dashboard-marge>{{ vue.pourcentage(l.margeFinale) }}</span>{% if l.margeVendue %}<br><span class="sous-ligne">vendue {{ vue.pourcentage(l.margeVendue) }}</span>{% endif %}{% endif %}
+                            <span class="marge">
+                                {% if l.margeFinale is null %}non calculée
+                                {% else %}<span data-dashboard-marge>{{ vue.pourcentage(l.margeFinale) }}</span>{% if l.margeVendue %}<span class="sous-ligne">vendue {{ vue.pourcentage(l.margeVendue) }}</span>{% endif %}{% endif %}
+                            </span>
                         </td>
                     {% endif %}
                     <td data-label="Prochain jalon">{{ l.prochainJalon ? l.prochainJalon|date('d/m') : 'non renseigné' }}</td>
