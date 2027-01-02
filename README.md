@@ -24,6 +24,15 @@ L'application répond sur <https://localhost:8443> (certificat local de Caddy : 
 le cookie de session est `Secure`, donc HTTPS est nécessaire). La sonde est `https://localhost:8443/sante`.
 Choisissez un profil de démonstration sur `/connexion` (Camille, chef de projet ; Dominique, directeur ; un administrateur).
 
+### Migrations automatiques en local
+
+Au démarrage du service `web` de développement (`docker compose up`), `docker/entrypoint-dev.sh` applique les migrations en retard
+(`doctrine:migrations:migrate --no-interaction --allow-no-migration`) avant de lancer le serveur : un merge ne laisse plus la base locale
+en retard (erreur SQL « colonne absente »). Un échec de migration arrête le conteneur avec un message clair. Les commandes
+`docker compose run --rm web <commande>` ne migrent pas. `MIGRATIONS_AUTO=0` désactive le comportement ; il n'agit jamais en `demo` ni en
+production (demo migre avant chaque déploiement, `.railway/railway.ts`). La base de test se prépare avec `Tools/preparer-bases-test.sh`.
+Test : `Tools/tests/entrypoint-dev.test.sh`.
+
 ## Tests et qualité
 
 Chaque commande s'exécute dans Docker. Préfixe utilisé ci-dessous : `docker compose run --rm web`.
