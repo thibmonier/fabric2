@@ -37,6 +37,7 @@ final class SchemaFaitsTest extends KernelTestCase
         $index = $this->connexion()->fetchAllKeyValue("SELECT indexname, indexdef FROM pg_indexes WHERE tablename IN ('reste_a_faire', 'fait_quotidien_projet')");
 
         self::assertStringContainsString('(lot_id, saisi_le DESC)', $index['reste_a_faire_lot_saisi_idx'] ?? '');
+        self::assertStringContainsString('(lot_id, profil_code, saisi_le DESC)', $index['reste_a_faire_lot_profil_saisi_idx'] ?? '', 'US-063 : dernière saisie par (lot, profil).');
         self::assertStringContainsString('(projet_id, jour)', $index['fait_quotidien_projet_pkey'] ?? '');
         self::assertStringContainsString('(jour)', $index['fait_quotidien_projet_jour_idx'] ?? '');
     }
