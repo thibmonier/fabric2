@@ -121,7 +121,7 @@ Rapport : `var/mobile/comparaison/s9-i/rapport.md` (maquettes `imports-float-csv
 | Carte « Float (export CSV) », sous-titre, puce « Lecture seule » | Livré | Puce sous le sous-titre et non à droite du titre (composant Carte commun). |
 | Zone de dépôt en pointillés avec nom, taille et date de lecture | Livré autrement | Champ fichier commun (« Parcourir ») ; pas de taille ni d'heure de lecture. |
 | Consignes (8 h = 1 j, lundi, Task ignorée, fichier supprimé) | Livré | Taille maximale 10 Mo (valeur du dépôt commun) au lieu de 5 Mo. |
-| Bloc « Lecture du fichier » et bouton « Appliquer l'import » | Livré autrement | Pas d'étape de confirmation : le dépôt lance l'import (conserver le fichier entre deux requêtes serait une fonction en plus) ; bouton « Importer l'export ». À arbitrer par le PO. |
+| Bloc « Lecture du fichier » et bouton « Appliquer l'import » | Écart admis par le PO (02/01/2027) | Pas d'étape de confirmation : le dépôt lance l'import directement, décision du PO du 02/01/2027 ; bouton « Importer l'export ». |
 | Résumé : organisation, date, période, personnes, affectations, absences, anomalies | Livré | Période écrite « du lundi … au dimanche … » ; ligne « Import » (état, liens de suivi) ajoutée. |
 | Bandeau « Contrôle de la charge » | Livré autrement | Un bandeau par écart « total planifié incohérent » (SCHEDULED comparé aux lignes lues, ADR-015), sans capacité. |
 | État refusé : bandeau et tableau des lignes fautives | Livré en partie | Bandeau d'alerte avec la première ligne fautive ; pas de tableau, le contenu d'une ligne n'est jamais reproduit (donnée personnelle). |
