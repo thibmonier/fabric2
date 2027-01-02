@@ -14,7 +14,7 @@ use App\Integration\Domain\TypeObjet;
 final class AdaptateurFictif implements SourceAdapter
 {
     /** @param list<LigneImport> $lignes */
-    public function __construct(public array $lignes = [], public ?FichierInvalide $erreur = null) {}
+    public function __construct(public array $lignes = [], public ?FichierInvalide $erreur = null, public ?\DateTimeImmutable $donneesAu = null) {}
 
     public function verifier(string $emplacement, TypeObjet $type): void
     {
@@ -27,6 +27,6 @@ final class AdaptateurFictif implements SourceAdapter
     {
         $this->verifier($emplacement, $type);
 
-        return new LotImport($source, $type, $this->lignes);
+        return new LotImport($source, $type, $this->lignes, $this->donneesAu);
     }
 }
