@@ -97,6 +97,43 @@ final class FloatPeopleSourceAdapterTest extends TestCase
         self::assertSame(TypeAnomalie::Format, $constats[0]->constat?->type);
     }
 
+    public function testLesLignesDePiedDePageSansHeuresApresLeDernierBlocSontIgnoreesSansAnomalie(): void
+    {
+        $gabarit = "Name,Role,Department,Task,Project,Client,Time off,Notes,28 Dec 2026\nJulie Test,,,,Refonte,Cli,,,8\nSCHEDULED,,,,,,,,8\nCAPACITY,,,,,,,,40\n,,,,,,,,\n";
+        $fichier = $this->fichier($this->export($gabarit . "Exporté par Float,,,,,,,,\nAtelier Fictif,,,,,,,,\nPage 1 sur 1,,,,,,,,\n"));
+
+        foreach ([TypeObjet::Affectations, TypeObjet::Absences] as $type) {
+            self::assertSame([], array_values(array_filter($this->lire($fichier, $type), static fn(LigneImport $l): bool => null !== $l->constat)), $type->value);
+        }
+    }
+
+    public function testUnePersonneSansProjetNiAbsenceMaisAvecSesLignesDeControleNEstPasSignalee(): void
+    {
+        $fichier = $this->fichier($this->export("Name,Role,Department,Task,Project,Client,Time off,Notes,28 Dec 2026\nJulie Test,Designer,,,,,,,\nSCHEDULED,,,,,,,,\nCAPACITY,,,,,,,,40\n"));
+
+        self::assertSame([], array_values(array_filter($this->lire($fichier, TypeObjet::Affectations), static fn(LigneImport $l): bool => null !== $l->constat)));
+    }
+
+    public function testUneLigneOrphelineSansHeuresSuivieDUnAutreBlocEstSignalee(): void
+    {
+        $fichier = $this->fichier($this->export("Name,Role,Department,Task,Project,Client,Time off,Notes,28 Dec 2026\nIntrus Fictif,,,,,,,,\n,,,,,,,,\nJulie Test,,,,Refonte,Cli,,,8\nSCHEDULED,,,,,,,,8\n"));
+
+        $constats = array_values(array_filter($this->lire($fichier, TypeObjet::Affectations), static fn(LigneImport $l): bool => null !== $l->constat));
+
+        self::assertCount(1, $constats);
+        self::assertSame(TypeAnomalie::Format, $constats[0]->constat?->type);
+        self::assertStringNotContainsString('Intrus', $constats[0]->constat->message);
+    }
+
+    public function testUnePersonneSansProjetSuivieDeLignesDeControleDUneAutrePersonneNEstPasSignaleeSiElleEstDansSonBloc(): void
+    {
+        $fichier = $this->fichier($this->export("Name,Role,Department,Task,Project,Client,Time off,Notes,28 Dec 2026\nJulie Test,,,Design,,,,,8\n"));
+
+        $constats = array_values(array_filter($this->lire($fichier, TypeObjet::Affectations), static fn(LigneImport $l): bool => null !== $l->constat));
+
+        self::assertSame(TypeAnomalie::Format, $constats[0]->constat?->type);
+    }
+
     public function testLeMemeExportDonneLesMemesClesDeSourceAuRejeu(): void
     {
         $premier = array_map(static fn(LigneImport $l): string => $l->cleSource(), $this->valides(TypeObjet::Affectations));
