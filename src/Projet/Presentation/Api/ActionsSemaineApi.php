@@ -15,7 +15,7 @@ final readonly class ActionsSemaineApi
 {
     /**
      * @param list<array{id: string, nom: string}>                                                       $pointsARemplir
-     * @param list<array{id: string, projetId: string, projetNom: string, contenu: string, echeance: string}> $actionsEchues
+     * @param list<array{id: string, projetId: string, projetNom: string, contenu: string, creeLe: string, echeance: string}> $actionsEchues
      */
     public function __construct(public array $pointsARemplir, public array $actionsEchues) {}
 
@@ -28,6 +28,7 @@ final readonly class ActionsSemaineApi
                 'projetId' => $e->projetId,
                 'projetNom' => $e->projetNom,
                 'contenu' => $e->note->contenu,
+                'creeLe' => $e->note->creeLe->format('Y-m-d'),
                 'echeance' => ($e->note->echeance ?? throw new \LogicException('Une action échue a une échéance.'))->format('Y-m-d'),
             ], $a->actionsEchues),
         );

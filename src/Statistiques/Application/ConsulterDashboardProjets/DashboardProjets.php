@@ -8,6 +8,7 @@ namespace App\Statistiques\Application\ConsulterDashboardProjets;
 
 use App\Statistiques\Domain\AtterrissageTotal;
 use App\Statistiques\Domain\FiltresProjets;
+use App\Statistiques\Domain\HorsNuage;
 use App\Statistiques\Domain\PointMargeDerive;
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\RepartitionSante;
@@ -22,6 +23,7 @@ final readonly class DashboardProjets
     /**
      * @param list<LigneProjets>    $lignes
      * @param list<PointMargeDerive> $nuage
+     * @param list<HorsNuage>        $horsNuage projets que le nuage ne place pas, avec la raison ; vide quand les coûts sont masqués (aucune marge à deviner)
      */
     public function __construct(
         public FiltresProjets $filtres,
@@ -34,6 +36,7 @@ final readonly class DashboardProjets
         public SeuilsDerive $seuils,
         public array $lignes,
         public array $nuage,
+        public array $horsNuage,
         public ColonneProjets $tri,
         public bool $descendant,
     ) {}

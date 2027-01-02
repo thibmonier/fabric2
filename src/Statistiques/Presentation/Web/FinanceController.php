@@ -9,6 +9,7 @@ namespace App\Statistiques\Presentation\Web;
 use App\Statistiques\Application\ConsulterFinance\ColonneFinance;
 use App\Statistiques\Application\ConsulterFinance\ConsulterFinance;
 use App\Statistiques\Application\ConsulterFinance\ConsulterFinanceHandler;
+use App\Statistiques\Domain\FiltreInconnu;
 use App\Statistiques\Domain\FiltresFinance;
 use App\Statistiques\Domain\PeriodeFinance;
 use App\Statistiques\Presentation\DroitFinance;
@@ -34,7 +35,7 @@ final readonly class FinanceController
             $filtres = FiltresFinance::depuis($parametre('periode'), $parametre('client'), $parametre('type'), $parametre('chefProjet'));
         } catch (\InvalidArgumentException $erreur) {
             // Un lien enregistré peut viser un client disparu : la page s'affiche sans filtre et le dit (l'API garde sa 422).
-            $erreurFiltre = $erreur->getMessage();
+            $erreurFiltre = FiltreInconnu::pourEcran($erreur);
             $filtres = FiltresFinance::depuis(null, null, null, null);
         }
         $tri = ColonneFinance::depuis($parametre('tri'));

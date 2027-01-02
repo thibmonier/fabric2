@@ -17,7 +17,7 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 // US-057 : GET /api/v1/bu/projets (CA-1 à CA-7), droit BU_VOIR_PROJETS, masquage des coûts sur l'API, erreurs RFC 9457.
 /**
  * @phpstan-type Projet array{id: string, nom: string, client: string, chefProjet: string, type: string, sante: ?string, vendu: string, consomme: string, resteAFaire: ?string, atterrissage: ?string, derive: ?string, margeFinale: ?string, margeVendue: ?string, prochainJalon: ?string}
- * @phpstan-type Dashboard array{id: string, sante: ?string, type: ?string, client: ?string, chefProjet: ?string, masque: ?string, repartition: array{critiques: int, aSurveiller: int, sousControle: int, nonEvalues: int}, atterrissage: array{jours: ?string, vendu: ?string, sansResteAFaire: int, derive: ?string}, margeATerminaison: ?string, margeVendue: ?string, seuilsDerive: array{orange: string, rouge: string}, projets: list<Projet>, nuage: list<array{id: string, nom: string, derive: string, marge: string}>}
+ * @phpstan-type Dashboard array{id: string, sante: ?string, type: ?string, client: ?string, chefProjet: ?string, masque: ?string, repartition: array{critiques: int, aSurveiller: int, sousControle: int, nonEvalues: int}, atterrissage: array{jours: ?string, vendu: ?string, sansResteAFaire: int, derive: ?string}, margeATerminaison: ?string, margeVendue: ?string, seuilsDerive: array{orange: string, rouge: string}, projets: list<Projet>, nuage: list<array{id: string, nom: string, derive: string, marge: string}>, horsNuage: list<array{id: string, nom: string, raison: string}>}
  */
 final class ProjetsBuApiTest extends WebTestCase
 {
@@ -68,6 +68,7 @@ final class ProjetsBuApiTest extends WebTestCase
         self::assertSame([$this->projet, 'critique', '100.00', '50.00', '62.50', '112.50', '12.50', 'camille-cp', 'forfait'], [$d['projets'][0]['id'], $d['projets'][0]['sante'], $d['projets'][0]['vendu'], $d['projets'][0]['consomme'], $d['projets'][0]['resteAFaire'], $d['projets'][0]['atterrissage'], $d['projets'][0]['derive'], $d['projets'][0]['chefProjet'], $d['projets'][0]['type']]);
         self::assertNotNull($d['projets'][0]['margeFinale']);
         self::assertSame([$this->projet, '12.50'], [$d['nuage'][0]['id'], $d['nuage'][0]['derive']]);
+        self::assertSame([], $d['horsNuage'], 'Le projet est dans le nuage : aucun projet absent.');
     }
 
     public function testLesFiltresSanteTypeClientEtChefRestreignentLaReponse(): void
@@ -90,6 +91,7 @@ final class ProjetsBuApiTest extends WebTestCase
         self::assertNull($d['margeATerminaison']);
         self::assertNull($d['margeVendue']);
         self::assertSame([], $d['nuage']);
+        self::assertSame([], $d['horsNuage'], 'Coûts masqués : aucune raison d\'absence qui laisserait deviner une marge.');
         self::assertNull($d['projets'][0]['margeFinale']);
         self::assertNull($d['projets'][0]['margeVendue']);
         self::assertSame('12.50', $d['projets'][0]['derive'], 'La dérive n\'est pas un coût.');

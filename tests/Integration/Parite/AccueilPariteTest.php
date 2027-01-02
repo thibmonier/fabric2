@@ -57,6 +57,23 @@ final class AccueilPariteTest extends WebTestCase
         self::assertSelectorNotExists('[data-a-faire] .etat-vide');
     }
 
+    // US-066 (TASK-499) : l'action échue vient d'une note ; « Ouvrir » mène au fil de notes, ancré sur cette note, et le dit (pas à la fiche, dont la carte des risques est vide).
+    public function testUneActionEcheeOuvreLaNoteDOrigineEtLeDit(): void
+    {
+        $projet = $this->base->creerProjet('camille-cp', '100000', '100');
+        $note = $this->action($projet, 'Valider le périmètre de recette', '-2 days');
+
+        $api = $this->api('camille-cp');
+        $this->client->request('GET', '/accueil');
+
+        $action = $this->liste($api, 'actionsEchues')[0];
+        self::assertSame($note, $action['id']);
+        self::assertSame(HorlogeFigee::relatif('-20 days')->format('Y-m-d'), $action['creeLe']);
+        self::assertSelectorExists(\sprintf('[data-a-faire-action] a[href="/projets/%s/notes#note-%s"]', $projet, $note));
+        self::assertSelectorTextContains('[data-a-faire-action]', 'Action issue d\'une note du ' . HorlogeFigee::relatif('-20 days')->format('d/m'));
+        self::assertSelectorNotExists(\sprintf('[data-a-faire-action] a[href="/projets/%s"]', $projet));
+    }
+
     public function testSansRienAFaireLaCarteLeDitSansPromettreUnProchainSprint(): void
     {
         $this->api('camille-cp');
@@ -100,13 +117,16 @@ final class AccueilPariteTest extends WebTestCase
         return $donnees;
     }
 
-    private function action(string $projet, string $contenu, string $echeance): void
+    private function action(string $projet, string $contenu, string $echeance): string
     {
+        $id = Uuid::v7()->toRfc4122();
         $this->connexion->insert('note', [
-            'id' => Uuid::v7()->toRfc4122(), 'projet_id' => $projet, 'type' => 'action', 'contenu' => $contenu, 'auteur' => 'camille-cp',
+            'id' => $id, 'projet_id' => $projet, 'type' => 'action', 'contenu' => $contenu, 'auteur' => 'camille-cp',
             'cree_le' => (HorlogeFigee::relatif('-20 days'))->format('Y-m-d\TH:i:sP'), 'responsable' => 'camille-cp',
             'echeance' => HorlogeFigee::relatif($echeance)->format('Y-m-d'),
         ]);
+
+        return $id;
     }
 
     /**
