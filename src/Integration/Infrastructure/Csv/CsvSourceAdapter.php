@@ -22,7 +22,7 @@ final class CsvSourceAdapter implements SourceAdapter
     /** Octets lus au plus par enregistrement : au-delà, le fichier est rejeté (mémoire bornée, pas de cellule géante). */
     private const int LONGUEUR_MAX_LIGNE = 65_536;
 
-    public function verifier(string $emplacement, TypeObjet $type): void
+    public function verifier(string $emplacement, TypeObjet $type, string $source = ''): void
     {
         if (!is_file($emplacement) || !is_readable($emplacement)) {
             throw FichierInvalide::illisible();

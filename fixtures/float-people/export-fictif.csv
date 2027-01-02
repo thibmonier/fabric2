@@ -1,0 +1,20 @@
+﻿Atelier Fictif
+People Schedule export - 02 Jan 2027 10:21 AM
+
+No filters
+
+Name,Role,Department,Task,Project,Client,Time off,Notes,28 Dec 2026,04 Jan 2027,11 Jan 2027,18 Jan 2027,25 Jan 2027,01 Feb 2027,08 Feb 2027,15 Feb 2027,22 Feb 2027,01 Mar 2027,08 Mar 2027,15 Mar 2027
+Ambre Quenelle,Développeuse,Fabrication,Maquettes,Refonte Portail,Atelier Lumière Démo,,,,40,20,,,,,,,,,
+,,,,,,Absence,"Rendez-vous, ""privé"", fictif",,,,40,,,,,,,,
+SCHEDULED,,,,,,,,,40,20,40,,,,,,,,
+CAPACITY,,,,,,,,40,40,40,40,40,40,40,40,40,40,40,40
+,,,,,,,,,,,,,,,,,,,
+Basile Tournesol,Chef de projet,Fabrication,,Migration Nuage,Brume Démo,,,,32,,,,,,,,,,
+SCHEDULED,,,,,,,,,40,,,,,,,,,,
+CAPACITY,,,,,,,,40,40,40,40,40,40,40,40,40,40,40,40
+,,,,,,,,,,,,,,,,,,,
+Capucine Ravioli,Analyste,Conseil,,Projet Inconnu,Client Inconnu,,,,16,,,,,,,,,,
+,,,,,,SIRH,,,,16,,,,,,,,,
+SCHEDULED,,,,,,,,,16,16,,,,,,,,,
+CAPACITY,,,,,,,,40,40,40,40,40,40,40,40,40,40,40,40
+,,,,,,,,,,,,,,,,,,,

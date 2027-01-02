@@ -42,3 +42,5 @@ _Aucun bloqueur actuellement_
 ## Notes
 
 Sprint : sprint-7-staffing_finance. Commandes via Docker (`docker compose exec php …`).
+
+> **Annulée le 02/01/2027 : remplacée par l'import CSV (US-067, ADR-015).** Le PO ne peut pas obtenir de jeton Float ; la tâche est conservée pour mémoire.

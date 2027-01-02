@@ -1,5 +1,7 @@
 # ADR-011 — Connecteurs externes : Float (lecture seule) et synthèse IA
 
+> **Amendé le 02/01/2027 par l'[ADR-015](ADR-015-import-csv-float-people.md)** : l'import Float réel est un dépôt de fichier CSV par l'administrateur ; l'import quotidien de l'API n'est plus lancé hors dev, test et demo tant qu'aucun jeton n'est posé.
+
 - **Statut** : Accepté
 - **Date** : 2026-12-30
 - **Références** : US-024, US-025, TASK-247, décisions du PO du sprint 6

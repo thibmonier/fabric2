@@ -54,6 +54,35 @@ final class FraicheurSourcesExtensionTest extends TestCase
         self::assertFalse($sources[1]->ancienne);
     }
 
+    // US-067 : la tuile « Float » prend la source la plus récente entre l'API et l'export CSV « people ».
+    public function testLaTuileFloatPrendLExportPeopleQuandIlEstPlusRecentQueLApi(): void
+    {
+        $float = $this->sources([
+            new FraicheurSource('float_api', 'API Float', new \DateTimeImmutable('2027-01-14T06:00:00+01:00'), true),
+            new FraicheurSource('float-people', 'Float (export CSV)', new \DateTimeImmutable('2027-01-17T10:21:00+01:00'), false),
+        ])[1];
+
+        self::assertSame('17/01 10:21', $float->date());
+        self::assertFalse($float->ancienne);
+    }
+
+    public function testLaTuileFloatResteCelleDeLApiQuandElleEstLaPlusRecente(): void
+    {
+        $float = $this->sources([
+            new FraicheurSource('float_api', 'API Float', new \DateTimeImmutable('2027-01-17T06:00:00+01:00'), false),
+            new FraicheurSource('float-people', 'Float (export CSV)', new \DateTimeImmutable('2027-01-10T10:21:00+01:00'), true),
+        ])[1];
+
+        self::assertSame('17/01 06:00', $float->date());
+    }
+
+    public function testLaTuileFloatSansAucuneDonneeResteVide(): void
+    {
+        $float = $this->sources([new FraicheurSource('float-people', 'Float (export CSV)', null, false)])[1];
+
+        self::assertTrue($float->aucunImport());
+    }
+
     /**
      * @param list<FraicheurSource> $existantes
      *

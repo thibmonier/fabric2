@@ -109,7 +109,7 @@ final readonly class ImporterLotHandler
             return $total;
         });
 
-        $import->appliquer($total, $this->horloge->maintenant());
+        $import->appliquer($total, $this->horloge->maintenant(), $lot->donneesAu);
         $this->imports->enregistrer($import);
         // Après la transaction : les chiffres sont visibles du worker qui recalcule les alertes (US-016).
         $this->projets->tous();
@@ -121,7 +121,7 @@ final readonly class ImporterLotHandler
         $problemes = [];
         $valides = [];
         foreach ($paquet as $ligne) {
-            $probleme = $this->validateur->verifier($import->typeObjet, $ligne);
+            $probleme = $ligne->constat ?? $this->validateur->verifier($import->typeObjet, $ligne);
             if ($probleme instanceof ProblemeLigne) {
                 $problemes[] = $probleme;
             } else {

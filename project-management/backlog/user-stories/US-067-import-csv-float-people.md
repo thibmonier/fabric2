@@ -31,6 +31,20 @@
 - Réponses par défaut à faire valider : 8 h = 1 jour (40 h = 5 j) ; la semaine commence le lundi de la colonne ; tout ce qui vient de Float est « ferme » (le CSV ne distingue pas le provisoire) ; la colonne Task est ignorée ; les lignes SCHEDULED et CAPACITY ne sont pas importées mais contrôlent les heures lues (écart = anomalie) ; « Absence » et « SIRH » sont deux types d'absence sans motif affiché (FR-017) ; la date d'export du préambule est la fraîcheur de la source, pas la date de dépôt ; un export rejoué à l'identique ne crée pas de doublon (FR-021).
 - US-043 est close côté Float comme « remplacée par l'import CSV » (réponse par défaut à faire valider) ; l'essai réel Anthropic reste consigné. `FLOAT_ACTIF` reste désactivé.
 
+## Réalisation sans écran (02/01/2027)
+
+Fait (TASK-508, 510 à 513, 516) : ADR-015 ; analyseur en flux `FloatPeopleCsv` ; `FloatPeopleSourceAdapter` (affectations, absences, contrôle SCHEDULED) ; source `float-people` et date des données (migration `Version20270110030000`) ; dépôt, rejeu sans doublon et fraîcheur ; `POST /api/v1/imports` avec `source=float-people` (contrat OpenAPI inchangé : `source` et `type` sont des chaînes libres) ; US-043 close côté Float.
+
+Règles retenues (réponses par défaut du PO) : 8 h = 1 j ; tout est ferme ; colonne Task ignorée (heures d'un même projet additionnées) ; SCHEDULED comparé à la somme affectations + absences de la semaine (anomalie `total_incoherent`, signalée dans le lot des affectations) ; CAPACITY reconnue et ignorée ; tout « Time off » (Absence, SIRH) = absence sans motif ; clés de correspondance = nom de la personne et « Client / Projet » ; date d'export du préambule = fraîcheur (tuile « Float » = la plus récente entre l'API et l'export) ; l'import quotidien de l'API n'est plus lancé hors dev, test et demo sans jeton.
+
+**Attend l'écran (TASK-509, 514, 515, 517)** :
+- carte « Float (export CSV) » sur l'écran Imports : le dépôt doit enchaîner les deux types (`affectations` puis `absences`, même fichier ; un import par type, 409 tant que le premier est en cours) ou proposer deux boutons ;
+- résumé à afficher (organisation, date d'export, semaines, personnes, affectations, absences, anomalies) : l'organisation et les semaines sont lues par `FloatPeopleCsv::entete()` ; le lot ne porte aujourd'hui que la date d'export (`LotImport::$donneesAu`) ; compter personnes, affectations et absences reste à faire côté écran ;
+- anomalies « total planifié incohérent » : libellé prêt (`TypeAnomalie::TotalIncoherent`), pas de lien « Rattacher » (pas d'identifiant à relier) ;
+- scénarios Behat d'écran (TASK-515) ; la sélection de la source dans le formulaire dépend de la liste des sources (la nouvelle source est semée).
+
+Non vérifié : aucun export réel de Float n'a été lu (interdit) ; le libellé de la ligne de date du préambule et la position des étiquettes SCHEDULED / CAPACITY sont déduits de la description (analyse tolérante : date cherchée par motif, étiquette cherchée dans les 8 premières colonnes).
+
 ## Critères d'Acceptation
 
 ### CA-1 (nominal) : Lecture du préambule et de l'en-tête

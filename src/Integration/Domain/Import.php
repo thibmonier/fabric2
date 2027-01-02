@@ -12,6 +12,8 @@ final class Import
     public private(set) StatutImport $statut = StatutImport::Recu;
     public private(set) int $lignes = 0;
     public private(set) ?\DateTimeImmutable $appliqueLe = null;
+    /** Date des données, quand la source la dit (préambule de l'export Float) : elle fait la fraîcheur de la source à la place de `appliqueLe`. */
+    public private(set) ?\DateTimeImmutable $donneesAu = null;
     /** Le fichier déposé, gardé pour le rejeu tant qu'il reste des anomalies à corriger ; `null` sinon. */
     public private(set) ?string $emplacement = null;
     /** SHA-256 du fichier : un même lot redéposé retrouve son import au lieu d'en créer un autre. */
@@ -39,12 +41,13 @@ final class Import
         $this->statut = StatutImport::Valide;
     }
 
-    public function appliquer(int $lignes, \DateTimeImmutable $maintenant): void
+    public function appliquer(int $lignes, \DateTimeImmutable $maintenant, ?\DateTimeImmutable $donneesAu = null): void
     {
         $this->exigerEnCours();
         $this->statut = StatutImport::Applique;
         $this->lignes = $lignes;
         $this->appliqueLe = $maintenant;
+        $this->donneesAu = $donneesAu;
     }
 
     public function rejeter(): void
@@ -61,6 +64,7 @@ final class Import
         }
         $this->statut = StatutImport::Recu;
         $this->appliqueLe = null;
+        $this->donneesAu = null;
     }
 
     public function identifier(string $empreinte): void

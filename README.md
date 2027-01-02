@@ -189,6 +189,17 @@ Import quotidien des affectations depuis Float, **en lecture seule** ([ADR-010](
 (Europe/Paris) par le Scheduler, ou à la demande par `php bin/console app:importer-float`, `POST /api/v1/imports/float` ou le bouton de
 l'écran Imports. Le worker doit consommer `scheduler_default` en plus de `async` (`messenger:consume scheduler_default async`).
 
+### Import de l'export CSV « people » de Float (US-067)
+
+Faute de jeton, l'import Float réel passe par un export CSV déposé par l'administrateur ([ADR-015](docs/adr/ADR-015-import-csv-float-people.md)) : source `float-people`.
+L'API Float reste derrière `FLOAT_ACTIF` (désactivée) et, sans jeton, son import quotidien de 06:00 n'est plus lancé hors dev, test et demo.
+
+1. Dans Float, ouvrir le planning « People », régler **12 semaines**, **sans filtre**, puis exporter en CSV.
+2. Déposer le fichier (`POST /api/v1/imports`, champs `source=float-people`, `type=affectations`, puis le même fichier avec `type=absences`) ; l'écran Imports le fera à son tour (TASK-514).
+3. Relier les noms inconnus à l'écran Correspondances (collaborateur = `Name`, projet = `Client / Project`) puis rejouer l'import.
+
+Le fichier doit être en UTF-8, virgule, 10 Mo au plus ; la date d'export du préambule devient la fraîcheur de la source. Un export redéposé à l'identique ne crée aucun doublon.
+
 ### Contrôle périodique des alertes (US-056)
 
 Toutes les heures, le même planning (`default`) déclenche le contrôle de tous les projets ([ADR-013](docs/adr/ADR-013-controle-alertes.md)) ; il s'enregistre dans `controle_alertes`

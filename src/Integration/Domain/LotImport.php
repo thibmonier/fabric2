@@ -12,8 +12,11 @@ namespace App\Integration\Domain;
  */
 final readonly class LotImport
 {
-    /** @param iterable<LigneImport> $lignes */
-    public function __construct(public string $source, public TypeObjet $type, public iterable $lignes) {}
+    /**
+     * @param iterable<LigneImport> $lignes
+     * @param ?\DateTimeImmutable   $donneesAu date à laquelle la source a produit ces données, quand elle la dit (export Float) ; sinon l'import date de son application
+     */
+    public function __construct(public string $source, public TypeObjet $type, public iterable $lignes, public ?\DateTimeImmutable $donneesAu = null) {}
 
     /**
      * @param positive-int $taille

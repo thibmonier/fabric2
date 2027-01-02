@@ -46,12 +46,12 @@ final readonly class DeposerFichierHandler
             throw FichierInvalide::sourceSansFichier($source->libelle);
         }
         $type = TypeObjet::tryFrom($commande->type) ?? throw FichierInvalide::typeInconnu($commande->type);
-        $this->adaptateur->verifier($commande->cheminTemporaire, $type);
+        $this->adaptateur->verifier($commande->cheminTemporaire, $type, $source->code);
         if ($this->imports->enCoursPour($source)) {
             throw ImportEnCours::pourSource($source->code);
         }
 
-        $empreinte = $this->stockage->empreinte($commande->cheminTemporaire);
+        $empreinte = $this->empreinte($source, $type, $commande->cheminTemporaire);
         $existant = $this->imports->parEmpreinte($source, $empreinte);
         if ($existant instanceof Import && $existant->typeObjet !== $type) {
             throw FichierInvalide::dejaDeposeSousUnAutreType($existant->typeObjet);
@@ -70,6 +70,14 @@ final readonly class DeposerFichierHandler
         $this->planificateur->planifier(new ImporterLot($import->id, $emplacement));
 
         return $import->id;
+    }
+
+    // Un export Float sert deux types : sans le type dans l'empreinte, le dépôt « absences » retrouverait l'import « affectations » du même fichier.
+    private function empreinte(Source $source, TypeObjet $type, string $chemin): string
+    {
+        $empreinte = $this->stockage->empreinte($chemin);
+
+        return $source->alimentePlusieursTypes() ? hash('sha256', $type->value . ':' . $empreinte) : $empreinte;
     }
 
     /** Appliqué sans anomalie ouverte : rejouer ne changerait rien. */

@@ -1,5 +1,7 @@
 # ADR-010 — Connecteur Float en lecture seule
 
+> **Amendé le 02/01/2027 par l'[ADR-015](ADR-015-import-csv-float-people.md)** : faute de jeton, l'import réel passe par l'export CSV « people » (source `float-people`). L'API reste disponible derrière `FLOAT_ACTIF`, désactivée ; l'essai réel (US-043, TASK-344) est remplacé. Le contrat ci-dessous reste une hypothèse non vérifiée.
+
 - **Statut** : Accepté (le mappage champ à champ reste à valider par le PO sur un échantillon réel, hors dépôt : PT-03)
 - **Date** : 2026-12-31
 - **Références** : US-024, TASK-288 à TASK-296, ADR-004, ADR-011

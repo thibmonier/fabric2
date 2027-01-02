@@ -66,7 +66,8 @@ final class FraicheurApiTest extends WebTestCase
         }
         self::assertSame($attendu, $obtenu);
         self::assertNotNull($obtenu['float_api'][0]);
-        self::assertIsArray($reponse[0]);
-        self::assertSame(['code', 'libelle', 'derniereImportLe', 'ancienne', 'aucunImport'], array_keys($reponse[0]));
+        // La source float-people (US-067) est semée aussi : on contrôle la forme de la ligne qui porte un import, pas la première de la liste.
+        $avecImport = array_values(array_filter($reponse, static fn(mixed $ligne): bool => \is_array($ligne) && 'float_api' === $ligne['code']));
+        self::assertSame(['code', 'libelle', 'derniereImportLe', 'ancienne', 'aucunImport'], array_keys($avecImport[0]));
     }
 }
