@@ -4,7 +4,7 @@
     {% for s in sources %}
         {% if not loop.first %}<span class="fraicheur__separateur" aria-hidden="true">·</span>{% endif %}
         <span class="fraicheur__source" data-fraicheur-source="{{ s.cle }}">
-            {{ s.libelle }} : {% if s.indisponible and s.aucunImport %}<twig:Badge etat="a_surveiller" libelle="Source indisponible" />{% elseif s.aucunImport %}<twig:Badge etat="neutre" libelle="aucun import" />{% else %}{{ s.date }}{% if s.indisponible %} <twig:Badge etat="a_surveiller" libelle="Source indisponible" />{% elseif s.ancienne %} <twig:Badge etat="a_surveiller" :libelle="s.libelleAnciennete" />{% endif %}{% endif %}
+            {{ s.libelle }} : {% if s.indisponible and s.aucunImport %}<twig:Badge etat="a_surveiller" libelle="Source indisponible" />{% elseif s.aucunImport %}<twig:Badge etat="neutre" libelle="aucun import" />{% else %}{{ s.date }}{% if s.indisponible %} <twig:Badge etat="a_surveiller" libelle="Source indisponible" />{% endif %}{% if s.ancienne %} <twig:Badge etat="a_surveiller" :libelle="s.libelleAnciennete" />{% endif %}{% endif %}
         </span>
     {% endfor %}
 </span>

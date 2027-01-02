@@ -46,9 +46,10 @@ final class SchemaImportTest extends KernelTestCase
         self::assertContains('source_id,empreinte', $this->colonnesDesIndexUniques('import'));
     }
 
-    public function testUnSeulImportEstEnCoursParSource(): void
+    // US-067 : l'index est par source et par type (un export Float lance les affectations puis les absences) ; la règle « un par source » des autres sources reste tenue par DeposerFichierHandler.
+    public function testUnSeulImportEstEnCoursParSourceEtParType(): void
     {
-        $definition = $this->connexion()->fetchOne("SELECT indexdef FROM pg_indexes WHERE tablename = 'import' AND indexname = 'import_un_seul_en_cours_idx'");
+        $definition = $this->connexion()->fetchOne("SELECT indexdef FROM pg_indexes WHERE tablename = 'import' AND indexname = 'import_un_en_cours_par_type_idx'");
 
         self::assertIsString($definition);
         self::assertStringContainsString('UNIQUE', $definition);
