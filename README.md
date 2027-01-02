@@ -114,6 +114,14 @@ Tools/verifier-mobile.sh --maquette --ecran='Dominique:/staffing=dashboard-staff
 
 Pour chaque écran, la maquette versionnée (`design/maquettes/<nom>.html` et `<nom>-sombre.html`, montées en lecture seule, sans réseau) et l'écran de l'application sont capturés à 1 470 px en clair et en sombre, puis posés côte à côte (maquette à gauche) dans `var/mobile/comparaison/`, avec `rapport.md` : titres de sections (h1 à h3), libellés de colonnes (`th` d'en-tête) et nombre de tuiles (grandes valeurs chiffrées) lus dans les deux pages, et leurs différences. Aucune comparaison pixel à pixel. `--ecran=<profil>:<chemin>=<maquette>` (`@projet/…` et `@alerte` sont résolus comme dans l'outil mobile) évite de modifier la liste du script : une lane compare son écran sans toucher aux fichiers partagés. Code 1 seulement si un écran ne peut pas être comparé (HTTP ≥ 400, maquette absente) ; les différences sont informatives : celles qui sont voulues vont dans « Écarts admis avec la maquette » de la fiche. Une maquette qui montre plusieurs états (liste, vide, erreur) répète ses libellés : ce bruit est attendu. Une lane se déclare terminée avec ce rapport joint. Tests : `Tools/tests/verifier-mobile.test.sh`.
 
+#### Tableau « Comparaison à la maquette » dans la fiche (TASK-481)
+
+Toute fiche de story d'écran (qui touche `templates/`, `assets/styles/` ou `src/**/Presentation/Web`) porte, sous `## Comparaison à la maquette`, un tableau
+« Élément de la maquette | Livré | Écart admis et raison » (modèle : `project-management/templates/user-story.md`), rempli **avant la revue** et qui liste aussi
+les écrans de la maquette non livrés. `Tools/fusionner-lane.sh` appelle `php Tools/verifier-tableau-maquette.php` sur les fiches de story modifiées par la lane
+(après la porte du rapport de comparaison) et refuse la fusion si la lane ne modifie aucune fiche, si le tableau manque, s'il n'a aucune ligne ou une cellule vide ;
+`--sans-tableau=<motif>` (note du PO) passe outre, journalisé dans `var/fusions.log`. Tests : `Tools/tests/verifier-tableau-maquette.test.sh`, `Tools/tests/fusionner-lane.test.sh`.
+
 ### Lanes parallèles et aperçu HTTP
 
 ```bash
