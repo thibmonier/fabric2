@@ -17,8 +17,8 @@ interface ImportRepository
     /** Le lot déjà reçu pour cette source (même empreinte), quel que soit son statut. */
     public function parEmpreinte(Source $source, string $empreinte): ?Import;
 
-    /** Un import « reçu » ou « validé » existe pour cette source : un second est refusé (409). */
-    public function enCoursPour(Source $source): bool;
+    /** Un import « reçu » ou « validé » existe pour cette source (et ce type, s'il est donné) : un second est refusé (409). */
+    public function enCoursPour(Source $source, ?TypeObjet $type = null): bool;
 
     /** @return list<Import> les plus récents d'abord */
     public function derniers(int $nombre): array;

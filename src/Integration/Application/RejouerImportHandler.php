@@ -28,7 +28,7 @@ final readonly class RejouerImportHandler
             throw ImportNonRejouable::enCours($importId);
         }
         $emplacement = $import->emplacement ?? throw ImportNonRejouable::sansFichier($importId);
-        if ($this->imports->enCoursPour($import->source)) {
+        if ($this->imports->enCoursPour($import->source, $import->source->alimentePlusieursTypes() ? $import->typeObjet : null)) {
             throw ImportEnCours::pourSource($import->source->code);
         }
 
