@@ -44,6 +44,7 @@ décision de lancer.
 | [6 BU et P1](./sprints/sprint-6-bu_et_p1/sprint-goal.md) | Fiche projet, chiffres BU, Float lecture seule, synthèse IA, fraîcheur | 30 |
 | [7 Staffing et finance](./sprints/sprint-7-staffing_finance/sprint-goal.md) | Écrans Staffing et Finance, écarts de la démo du sprint 6, Float et IA sur demo, tuiles BU, dette technique | 26 |
 | [8 Alertes et dashboards](./sprints/sprint-8-alertes_dashboards/sprint-goal.md) | Reliquats du sprint 7, accuser ou reporter une alerte, contrôle des alertes, dashboard Projets et filtres, risques, staffing et reste à faire, détail des temps | 37 |
+| [9 Sources et fiche projet](./sprints/sprint-9-sources_fiche_projet/sprint-goal.md) | Marge perdue unique, onglets de la fiche projet, 404 hors périmètre, staffing par profil, import CSV Float, dernière valeur connue, écarts entre sources, préparation du point CP / DP par l'IA | 35 |
 
 **Total** : 37 stories, 187 points, 6 sprints. Sprint 3 ajouté le 2026-12-28 pour aligner les écrans sur les maquettes
 (décision du PO) ; les sprints suivants sont décalés d'un rang.
