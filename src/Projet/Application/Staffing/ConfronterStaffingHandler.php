@@ -8,9 +8,9 @@ namespace App\Projet\Application\Staffing;
 
 use App\Projet\Domain\Centiemes;
 use App\Projet\Domain\ChiffresProjet;
+use App\Projet\Domain\ConfrontationParProfil;
 use App\Projet\Domain\EcartStaffing;
 use App\Projet\Domain\FinResultante;
-use App\Projet\Domain\ConfrontationParProfil;
 use App\Projet\Domain\ResteAFaireParProfil;
 use App\Projet\Domain\ResteAFaireRepository;
 use App\Projet\Domain\SemaineAffectee;

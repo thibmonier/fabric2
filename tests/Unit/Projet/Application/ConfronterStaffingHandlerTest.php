@@ -8,11 +8,11 @@ use App\Projet\Application\Staffing\ConfronterStaffingHandler;
 use App\Projet\Domain\AffectationSemaine;
 use App\Projet\Domain\ChiffresImportes;
 use App\Projet\Domain\NatureAffectation;
+use App\Projet\Domain\ResteAFaire;
 use App\Tests\Support\Integration\HorlogeFixe;
 use App\Tests\Support\Projet\ChiffresFixes;
 use App\Tests\Support\Projet\ResteAFaireEnMemoire;
 use App\Tests\Support\Projet\StaffingEnMemoire;
-use App\Projet\Domain\ResteAFaire;
 use PHPUnit\Framework\TestCase;
 
 // US-061 : confronter le staffing (fermes et provisoires, 26 semaines) au reste à faire courant du projet (CA-1 à CA-5), horloge injectée.
