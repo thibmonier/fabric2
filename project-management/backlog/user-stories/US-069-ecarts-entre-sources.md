@@ -101,6 +101,8 @@ Suite logique de l'import CSV : les affectations viennent de Float (CSV), les te
 
 Comparaison (lane H, sprint 9) : `ecarts-sources` (clair, sombre, mobile, aucun écart), rapport `var/mobile/comparaison/s9-h/rapport.md` ; `Tools/verifier-mobile.sh` à 375 et 1 470 px : 0 défaut.
 
+Pré-clôture du sprint 9 (lane O) : rapport `var/mobile/comparaison/s9-o/rapport.md` sur `/imports/ecarts` avec le jeu fictif aligné.
+
 | Élément de la maquette | Livré | Écart admis et raison |
 |---|---|---|
 | Jeu fictif de l'écran (5 planifiés sans temps, 3 temps sans affectation) | Oui : affectations passées alignées sur les temps, cinq et trois écarts volontaires | Décision du PO du 02/01/2027 : l'écran listait plus de 280 « temps sans affectation » ; libellé « plus qu’Everwin » corrigé |

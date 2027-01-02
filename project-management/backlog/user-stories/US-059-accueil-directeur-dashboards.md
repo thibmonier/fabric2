@@ -83,6 +83,8 @@ Audit UX du sprint 7, constat 6 : trois « intercontrat » différents à l'écr
 
 Comparaison (lane H, sprint 9) : `accueil-directeur-marge-perdue`, `dashboard-finance-projets-sous-marge` (clair, sombre, mobile, aucun projet, masquée), rapport `var/mobile/comparaison/s9-h/rapport.md` ; `Tools/verifier-mobile.sh` à 375 et 1 470 px : 0 défaut (défilement, débordement, cibles < 44 px).
 
+Pré-clôture du sprint 9 (lane O, décisions du PO du 02/01/2027) : rapport `var/mobile/comparaison/s9-o/rapport.md` sur l'accueil du directeur et Finance, clair et sombre.
+
 | Élément de la maquette | Livré | Écart admis et raison |
 |---|---|---|
 | Accueil : tuile « Marge perdue » avec pastille « Projets critiques » et valeur −35,4 k€ | Oui, même libellé, pastille neutre, signe moins | Aucun |
