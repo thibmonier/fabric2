@@ -49,6 +49,7 @@ final class RoutesProjetHorsPerimetreTest extends WebTestCase
         return [
             'projet_voir' => ['GET', null],
             'projet_point_hebdo' => ['GET', null],
+            'projet_preparation_point' => ['GET', null],
             'projet_historique' => ['GET', null],
             'projet_reste_a_faire' => ['GET', null],
             'projet_notes' => ['GET', null],
@@ -132,7 +133,12 @@ final class RoutesProjetHorsPerimetreTest extends WebTestCase
             self::markTestSkipped('Écriture : 404 seulement testé, les cas nominaux ont leurs tests dédiés.');
         }
         // Le formulaire du point hebdomadaire est une saisie du chef de projet : le directeur n'y a pas accès (403, il voit le projet).
-        $profils = \in_array($nom, ['projet_point_hebdo', '_api_/projets/{id}/points-hebdo/nouveau_get'], true) ? ['camille-cp'] : ['camille-cp', 'dominique-dp'];
+        // La préparation du point (US-070) est l'outil du directeur : le chef de projet, même responsable, reçoit 404.
+        $profils = match (true) {
+            \in_array($nom, ['projet_point_hebdo', '_api_/projets/{id}/points-hebdo/nouveau_get'], true) => ['camille-cp'],
+            'projet_preparation_point' === $nom => ['dominique-dp'],
+            default => ['camille-cp', 'dominique-dp'],
+        };
         foreach ($profils as $profil) {
             $this->connecter($profil);
             self::assertSame(200, $this->appeler($nom, $this->projet, $this->lot)['statut'], $nom . ' / ' . $profil);
