@@ -48,3 +48,9 @@
 .dashboard-projets [data-derive] {
   white-space: nowrap;
 }
+
+/* Projets que le nuage ne place pas : liste sous le nuage, un projet et sa raison par ligne. */
+.dashboard-projets__hors-nuage ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}

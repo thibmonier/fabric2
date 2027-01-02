@@ -6734,6 +6734,10 @@
                     "nuage": {
                         "type": "array",
                         "items": {}
+                    },
+                    "horsNuage": {
+                        "type": "array",
+                        "items": {}
                     }
                 }
             },
@@ -6807,6 +6811,10 @@
                                 "items": {}
                             },
                             "nuage": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "horsNuage": {
                                 "type": "array",
                                 "items": {}
                             }

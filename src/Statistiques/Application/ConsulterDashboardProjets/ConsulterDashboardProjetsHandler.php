@@ -12,6 +12,7 @@ use App\Statistiques\Application\TendancesAtterrissageHandler;
 use App\Statistiques\Domain\AtterrissageTotal;
 use App\Statistiques\Domain\ClientFinance;
 use App\Statistiques\Domain\DeriveTotale;
+use App\Statistiques\Domain\HorsNuage;
 use App\Statistiques\Domain\MargesAgregees;
 use App\Statistiques\Domain\PointMargeDerive;
 use App\Statistiques\Domain\ProjetDashboard;
@@ -60,6 +61,7 @@ final readonly class ConsulterDashboardProjetsHandler
             $this->seuils->seuils(),
             $this->lignes($projets, $visibles, $tri, $descendant),
             $visibles ? array_values(array_filter(array_map(PointMargeDerive::depuis(...), $projets))) : [],
+            $visibles ? array_values(array_filter(array_map(HorsNuage::depuis(...), $projets))) : [],
             $tri,
             $descendant,
         );
