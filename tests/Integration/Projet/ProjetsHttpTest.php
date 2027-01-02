@@ -185,17 +185,16 @@ final class ProjetsHttpTest extends WebTestCase
         }
     }
 
-    public function testLAdministrateurNAPasAccesAuxProjets(): void
+    public function testLAdministrateurLitLesProjetsEnEcranEtEnApi(): void
     {
         $this->ouvrirSession('admin');
 
         foreach (['/projets', '/projets/' . $this->idDuProjetDe('camille-cp')] as $chemin) {
             $this->client->request('GET', $chemin);
-            self::assertResponseStatusCodeSame('/projets' === $chemin ? 403 : 404);
+            self::assertResponseStatusCodeSame(200);
         }
         $this->client->request('GET', '/api/v1/projets', server: ['HTTP_ACCEPT' => 'application/json']);
-        self::assertResponseStatusCodeSame(403);
-        self::assertResponseHeaderSame('content-type', 'application/problem+json');
+        self::assertResponseStatusCodeSame(200);
     }
 
     public function testSansSessionLApiRepond401EtLEcranRenvoieVersLaConnexion(): void

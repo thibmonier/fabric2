@@ -159,14 +159,14 @@ final class EcheancierApiTest extends WebTestCase
         self::assertStringContainsString('application/problem+json', (string) $this->client->getResponse()->headers->get('content-type'));
     }
 
-    public function testLAdministrateurNEstPasDansLePerimetre(): void
+    public function testLAdministrateurLitLEcheancier(): void
     {
         [$projet] = $this->cas->avecPersonnes(6);
         $this->ouvrirSession('admin');
 
         $this->client->request('GET', '/api/v1/projets/' . $projet . '/echeances', server: ['HTTP_ACCEPT' => 'application/json']);
 
-        self::assertResponseStatusCodeSame(404);
+        self::assertResponseStatusCodeSame(200);
     }
 
     public function testSansSessionLApiRepond401(): void

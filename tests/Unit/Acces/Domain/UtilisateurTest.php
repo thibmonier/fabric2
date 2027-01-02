@@ -74,6 +74,7 @@ final class UtilisateurTest extends TestCase
         self::assertSame('camille-cp', $cp->chefProjetCode());
         self::assertFalse($cp->autorise('alex-cp'));
         self::assertTrue($dp->autorise('alex-cp'));
-        self::assertTrue($admin->estVide());
+        self::assertTrue($admin->autorise('alex-cp'));
+        self::assertFalse($admin->estVide());
     }
 }

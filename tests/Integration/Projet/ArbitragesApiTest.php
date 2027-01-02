@@ -94,8 +94,8 @@ final class ArbitragesApiTest extends WebTestCase
         foreach (['dominique-dp', 'admin'] as $profil) {
             $this->ouvrirSession($profil);
             $this->demander($projet, $this->corpsComplet());
-            // Le directeur voit le projet sans pouvoir demander (403) ; l'administrateur n'est pas dans le périmètre (404, US-065).
-            self::assertResponseStatusCodeSame('admin' === $profil ? 404 : 403);
+            // Le directeur et l'administrateur voient le projet sans pouvoir demander (403).
+            self::assertResponseStatusCodeSame(403);
         }
     }
 

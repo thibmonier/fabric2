@@ -104,14 +104,14 @@ final class PreparationPointApiTest extends WebTestCase
         self::assertSame(0, $this->compter('appel_ia'));
     }
 
-    public function testLAdministrateurSansPerimetreRepond404(): void
+    public function testLAdministrateurVoitLeProjetSansPouvoirPreparerRepond403(): void
     {
         $projet = $this->projetAvecSources();
         $this->ouvrirSession('admin');
 
         $this->preparer($projet);
 
-        self::assertResponseStatusCodeSame(404);
+        self::assertResponseStatusCodeSame(403);
         self::assertSame(0, $this->compter('appel_ia'));
     }
 

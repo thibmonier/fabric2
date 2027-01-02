@@ -134,15 +134,16 @@ final class TempsApiTest extends WebTestCase
         }
     }
 
-    public function testLeChefDUnAutreProjetEtLAdministrateurSontRefusesLeDirecteurLit(): void
+    public function testLeChefDUnAutreProjetEstRefuseLeDirecteurEtLAdministrateurLisent(): void
     {
         [$projet] = $this->projetAvecTemps('camille-cp');
 
-        foreach (['alex-cp', 'admin'] as $profil) {
-            $this->ouvrirSession($profil);
-            $this->client->request('GET', '/api/v1/projets/' . $projet . '/temps', server: ['HTTP_ACCEPT' => 'application/json']);
-            self::assertResponseStatusCodeSame(404);
-        }
+        $this->ouvrirSession('alex-cp');
+        $this->client->request('GET', '/api/v1/projets/' . $projet . '/temps', server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseStatusCodeSame(404);
+        $this->ouvrirSession('admin');
+        $this->client->request('GET', '/api/v1/projets/' . $projet . '/temps', server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseStatusCodeSame(200);
         $this->ouvrirSession('dominique-dp');
         self::assertSame('10.00', $this->detail($projet, 'personne')['totalGeneral'] ?? null);
     }

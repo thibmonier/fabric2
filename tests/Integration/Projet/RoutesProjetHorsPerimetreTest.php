@@ -15,7 +15,7 @@ use Symfony\Component\Routing\RouterInterface;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
-// US-065 CA-1 à CA-5 : toute route portant un projet (écran et API) répond 404 hors périmètre, 200 au responsable et au directeur en lecture.
+// US-065 CA-1 à CA-5 : toute route portant un projet (écran et API) répond 404 hors périmètre, 200 au responsable, au directeur et (décision du PO du 02/01/2027) à l'administrateur en lecture ; l'administrateur n'écrit jamais (403).
 final class RoutesProjetHorsPerimetreTest extends WebTestCase
 {
     use Factories;
@@ -34,6 +34,7 @@ final class RoutesProjetHorsPerimetreTest extends WebTestCase
         UtilisateurFactory::createOne(['code' => 'camille-cp', 'nom' => 'Camille', 'role' => Role::ChefDeProjet]);
         UtilisateurFactory::createOne(['code' => 'alex-cp', 'nom' => 'Alex', 'role' => Role::ChefDeProjet]);
         UtilisateurFactory::createOne(['code' => 'dominique-dp', 'nom' => 'Dominique', 'role' => Role::Directeur]);
+        UtilisateurFactory::createOne(['code' => 'admin', 'nom' => 'Admin', 'role' => Role::Administrateur]);
         $this->base = new BaseProjets(self::getContainer()->get(Connection::class));
         $this->projet = $this->base->creerProjet('camille-cp', '100000', '135');
         $this->lot = $this->base->creerLot($this->projet, '100');
@@ -137,6 +138,30 @@ final class RoutesProjetHorsPerimetreTest extends WebTestCase
             $this->connecter($profil);
             self::assertSame(200, $this->appeler($nom, $this->projet, $this->lot)['statut'], $nom . ' / ' . $profil);
         }
+    }
+
+    #[DataProvider('routes')]
+    public function testLAdministrateurLitLeProjetSansRienEcrire(string $nom): void
+    {
+        $this->connecter('admin');
+        [$methode] = self::cas()[$nom];
+        $statut = $this->appeler($nom, $this->projet, $this->lot)['statut'];
+
+        // Les formulaires de saisie du chef de projet (point hebdomadaire) sont, comme pour le directeur, refusés à qui voit le projet sans pouvoir saisir.
+        $attendu = 'GET' === $methode && !\in_array($nom, ['projet_point_hebdo', '_api_/projets/{id}/points-hebdo/nouveau_get'], true) ? 200 : 403;
+        self::assertSame($attendu, $statut, $nom);
+    }
+
+    public function testAucuneEcritureDeLAdministrateur(): void
+    {
+        $this->connecter('admin');
+        foreach (self::cas() as $nom => [$methode]) {
+            if ('GET' !== $methode) {
+                $this->appeler($nom, $this->projet, $this->lot);
+            }
+        }
+
+        self::assertSame([0, 0, 0], [$this->base->nombreNotes(), $this->base->nombreArbitrages(), $this->base->nombreRestesAFaire()]);
     }
 
     public function testAucuneEcritureHorsPerimetre(): void
