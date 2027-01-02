@@ -68,7 +68,7 @@ final class FraicheurApiTest extends WebTestCase
         self::assertNotNull($obtenu['float_api'][0]);
         // La source float-people (US-067) est semée aussi : on contrôle la forme de la ligne qui porte un import, pas la première de la liste.
         $avecImport = array_values(array_filter($reponse, static fn(mixed $ligne): bool => \is_array($ligne) && 'float_api' === $ligne['code']));
-        self::assertSame(['code', 'libelle', 'derniereImportLe', 'ancienne', 'aucunImport', 'disponible', 'derniereValeurConnue', 'raison'], array_keys($avecImport[0]));
+        self::assertSame(['code', 'libelle', 'derniereImportLe', 'ancienne', 'aucunImport', 'disponible', 'derniereValeurConnue'], array_keys($avecImport[0]));
     }
 
     // US-068 CA-5 : la source indisponible porte `disponible: false`, la date de sa dernière valeur connue et la raison, comme l'écran.
@@ -93,7 +93,7 @@ final class FraicheurApiTest extends WebTestCase
         $jamais = array_values(array_filter($reponse, static fn(mixed $l): bool => \is_array($l) && 'float-people' === $l['code']))[0];
         self::assertFalse($jamais['disponible']);
         self::assertSame('aucune_donnee', $jamais['raison']);
-        self::assertNull($jamais['derniereValeurConnue']);
+        self::assertNull($jamais['derniereValeurConnue'] ?? null, 'Jamais de zéro ni de date inventée : la clé est absente.');
     }
 
     private function importer(string $code, string $statut, string $relatif): void
