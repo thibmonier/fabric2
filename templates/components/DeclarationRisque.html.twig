@@ -95,7 +95,7 @@
             <ul class="risques__lignes" data-risques-liste>
                 {% for suivi in suivis %}
                     {% set r = suivi.risque %}
-                    <li class="risques__ligne" data-risque="{{ r.id }}" data-gravite="{{ r.gravite.value }}"{% if suivi.estEchu %} data-echu{% endif %}>
+                    <li class="risques__ligne" id="risque-{{ r.id }}" data-risque="{{ r.id }}" data-gravite="{{ r.gravite.value }}"{% if suivi.estEchu %} data-echu{% endif %}>
                         <div class="risques__principal">
                             <p class="risques__libelle">{{ r.libelle }}</p>
                             <div class="risques__etats">

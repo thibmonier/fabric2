@@ -102,7 +102,7 @@
             <ul class="fil-notes__liste">
                 {% for vue in fil.notes %}
                     {% set note = vue.note %}
-                    <li data-note="{{ note.type.value }}">
+                    <li id="note-{{ note.id }}" data-note="{{ note.type.value }}">
                         <div class="fil-notes__meta">
                             <span class="type-note type-note--{{ note.type.value }}"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 12 12" fill="currentColor">{{ formes[note.type.value]|raw }}</svg>{{ types[note.type.value] }}</span>
                             {% if vue.echueDepuisJours is not null %}

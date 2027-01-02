@@ -68,10 +68,17 @@ final class ComposantsLiveHorsPerimetreTest extends WebTestCase
         self::assertNull($this->connexion->fetchOne('SELECT reportee_jusqu_au FROM alerte WHERE id = :id', ['id' => $alerte]));
     }
 
-    /** @param array<string, string> $modifies */
-    private function rejouer(string $page, string $composant, string $action, array $modifies, int $statut, string $intrus = 'alex-cp'): void
+    public function testLeComposantDePreparationRejoueParUnChefDeProjetRepond404SansAppelDIa(): void
     {
-        $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'camille-cp']);
+        $this->rejouer('/projets/' . $this->projet . '/preparation-point', 'PreparationPoint', 'preparer', [], 404, 'camille-cp', 'dominique-dp');
+
+        self::assertSame(0, $this->connexion->fetchOne('SELECT COUNT(*) FROM appel_ia'));
+    }
+
+    /** @param array<string, string> $modifies */
+    private function rejouer(string $page, string $composant, string $action, array $modifies, int $statut, string $intrus = 'alex-cp', string $profil = 'camille-cp'): void
+    {
+        $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => $profil]);
         $this->client->request('GET', $page);
         $etat = $this->client->getCrawler();
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => $intrus]);

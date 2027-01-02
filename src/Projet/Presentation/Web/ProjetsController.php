@@ -78,6 +78,7 @@ final readonly class ProjetsController
         return new Response($this->twig->render('projets/voir.html.twig', [
             'projet' => $projet,
             'peutRemplirPoint' => $this->droit->peutSaisirPointHebdo($projet),
+            'peutPreparerPoint' => $this->droit->peutPreparerPoint($projet),
             'echeancier' => ($this->echeancier)($projet),
             'staffing' => ($this->staffing)($projet->id),
             'confrontation' => ($this->confrontation)($projet->id),

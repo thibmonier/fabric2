@@ -1,0 +1,134 @@
+{# Story: US-070 — préparation du point CP / DP par l'IA (maquettes preparation-point*, claire, sombre, mobile). Éléments sourcés, validation du directeur, états : fonction coupée, plafond atteint, aucune matière, erreur. #}
+{% set projet = this.projet %}
+{% set active = this.fonctionActive %}
+{% set plafond = this.plafondAtteint %}
+{% set faites = this.preparationsDuJour %}
+{% set parJour = this.plafondParJour %}
+{% set indisponible = not active or plafond %}
+{% set etat = this.etat %}
+{% set elements = this.elements %}
+{% set validees = this.validees %}
+{% set simulation = this.simulation %}
+{% set ecartes = this.ecartes %}
+{% set selectionVide = this.selectionVide %}
+{% set textes = this.textes %}
+{% set retenus = this.rangsRetenus %}
+{% set lundi = this.lundi %}
+{% set vendredi = this.vendredi %}
+{% set types = {decision: 'Décision', action: 'Action', risque: 'Risque', arbitrage: 'Arbitrage', point: 'Point'} %}
+{% set titre = not active ? 'Fonction coupée' : (plafond ? 'Plafond atteint' : 'Point hebdomadaire · semaine ' ~ lundi|date('W', false)) %}
+{% set sousTitre = not active ? 'La préparation par l’IA est désactivée par l’administrateur' : (plafond ? parJour ~ ' préparations ce jour sur ' ~ parJour : 'Du ' ~ lundi|date('d/m', false) ~ ' au ' ~ vendredi|date('d/m/Y', false)) %}
+
+<div {{ attributes.defaults({class: 'preparation', 'data-preparation-point': ''}) }}>
+    <twig:Carte :titre="titre" :sousTitre="sousTitre" idTitre="titre-preparation">
+        <twig:block name="actions">
+            {% if indisponible %}
+                <button type="button" class="bouton bouton--principal bouton--icone" aria-disabled="true" aria-describedby="explication-preparation" data-preparer-point>{% include 'components/_icone_synthese.html.twig' with {icone: 'etincelle'} only %}Préparer le point</button>
+            {% else %}
+                <button type="button" class="bouton bouton--principal bouton--icone" data-action="live#action" data-live-action-param="preparer" data-loading="action(preparer)|addAttribute(disabled)" data-preparer-point>
+                    <span class="bouton--icone" data-loading="action(preparer)|addAttribute(hidden)">{% include 'components/_icone_synthese.html.twig' with {icone: etat == 'initial' ? 'etincelle' : 'relancer'} only %}{{ etat in ['proposition', 'validee', 'vide'] ? 'Préparer à nouveau' : (etat == 'erreur' ? 'Réessayer' : 'Préparer le point') }}</span>
+                    <span hidden data-loading="action(preparer)|removeAttribute(hidden)">Préparation en cours…</span>
+                </button>
+            {% endif %}
+        </twig:block>
+
+        {% if not active %}
+            <twig:Bandeau etat="attention" titre="La préparation par l’IA n’est pas activée" id="explication-preparation" data-preparation-desactivee>
+                Le bouton reste visible mais grisé. Rédigez le point à la main, ou demandez à l’administrateur d’activer la fonction.
+            </twig:Bandeau>
+        {% elseif plafond %}
+            <twig:Bandeau etat="attention" titre="Plafond quotidien atteint" id="explication-preparation" data-preparation-plafond>
+                Les {{ parJour }} préparations du jour sont utilisées. Réessayez demain à partir de 00:00, ou rédigez le point à la main.
+            </twig:Bandeau>
+        {% else %}
+            <p class="aide preparation__compteur" data-preparation-compteur>{{ faites }} préparation{{ faites > 1 ? 's' : '' }} ce jour sur {{ parJour }}, partagées avec la synthèse du point.</p>
+        {% endif %}
+        <p class="sr-only" aria-live="polite"><span hidden data-loading="action(preparer)|removeAttribute(hidden)">Préparation en cours, quelques secondes.</span></p>
+    </twig:Carte>
+
+    {% if etat == 'erreur' and not indisponible %}
+        <twig:Bandeau etat="erreur" titre="La préparation est momentanément indisponible." role="alert" data-preparation-erreur>
+            Le service de rédaction ne répond pas. Rien n’est modifié : réessayez, ou rédigez le point à la main.
+        </twig:Bandeau>
+    {% endif %}
+
+    {% if etat == 'vide' %}
+        <twig:Carte titre="Éléments proposés" sousTitre="Aucun élément à proposer" idTitre="titre-elements">
+            <p class="etat-vide" data-preparation-vide><strong>Aucune note ni aucun risque ouvert sur les 4 dernières semaines.</strong> Il n’y a rien à préparer : aucun appel à l’IA n’a été fait et rien n’a été décompté.</p>
+        </twig:Carte>
+    {% endif %}
+
+    {% if etat == 'proposition' %}
+        {% set total = elements|length %}
+        <twig:Carte titre="Éléments proposés" :sousTitre="total ~ ' élément' ~ (total > 1 ? 's' : '') ~ ' sur ' ~ constant('App\\Projet\\Domain\\Ia\\PreparationPoint::ELEMENTS_MAX') ~ ' au plus · chacun renvoie à sa note ou à son risque'" idTitre="titre-elements">
+            <twig:block name="actions">
+                <div class="preparation__etiquettes">
+                    <span class="synthese__etiquette" data-proposition-etiquette>{% include 'components/_icone_synthese.html.twig' with {icone: 'etincelle'} only %}{{ constant('App\\Projet\\Domain\\Ia\\PreparationPoint::LIBELLE') }}</span>
+                    {% if simulation %}<span class="synthese__etiquette" data-simulation>{% include 'components/_icone_synthese.html.twig' with {icone: 'info'} only %}Simulation</span>{% endif %}
+                </div>
+            </twig:block>
+            <div class="preparation__corps" data-controller="focus-auto">
+                {% if simulation %}
+                    <twig:Bandeau etat="attention" titre="Mode simulation" data-preparation-simulation>
+                        Le contenu est un exemple : aucun appel réel n’est fait tant que la clé et la fonction ne sont pas activées. Un élément sans note ni risque source n’est jamais proposé.
+                    </twig:Bandeau>
+                {% endif %}
+                <p class="aide" data-preparation-codes>Avant l’envoi, les noms de personnes, du projet et du client sont remplacés par des codes (COL1, PROJET, CLIENT) : un code dans un texte se relit avec sa source.</p>
+                {% if ecartes > 0 %}
+                    <twig:Bandeau etat="attention" :titre="ecartes ~ (ecartes > 1 ? ' propositions écartées' : ' proposition écartée') ~ ' faute de source'" data-ecartes>
+                        {{ ecartes }} élément{{ ecartes > 1 ? 's écartés' : ' écarté' }} : {{ ecartes > 1 ? 'aucun ne cite' : 'il ne cite' }} de note ni de risque du projet. {{ ecartes > 1 ? 'Ils ne sont pas affichés' : 'Il n’est pas affiché' }}.
+                    </twig:Bandeau>
+                {% endif %}
+                {% if elements is empty %}
+                    <p class="etat-vide" data-preparation-aucun-element>Aucun élément sourcé à proposer pour l’instant.</p>
+                {% else %}
+                    <ul class="preparation__elements" aria-label="Éléments proposés" data-elements>
+                        {% for element in elements %}
+                            {% set rang = loop.index0 %}
+                            <li class="preparation__element" data-element data-element-type="{{ element.type }}">
+                                <div class="preparation__ligne">
+                                    <input type="checkbox" id="retenir-{{ rang }}" class="preparation__case" data-model="retenus.{{ rang }}"{% if rang in retenus %} checked{% endif %} data-retenir>
+                                    <label for="retenir-{{ rang }}" class="preparation__texte">
+                                        <span class="preparation__type">{{ types[element.type] }}</span>
+                                        <span data-element-texte>{{ element.texte }}</span>
+                                    </label>
+                                </div>
+                                {% include 'components/_source_preparation.html.twig' with {element: element, projetId: projet.id} only %}
+                                <details class="preparation__edition">
+                                    <summary>Corriger le texte<span class="sr-only"> de l’élément {{ loop.index }}</span></summary>
+                                    <label for="texte-{{ rang }}" class="sr-only">Texte de l’élément {{ loop.index }}</label>
+                                    <textarea id="texte-{{ rang }}" rows="3" maxlength="{{ constant('App\\Projet\\Domain\\Ia\\PreparationPoint::TEXTE_MAX') }}" data-model="norender|textes.{{ rang }}">{{ textes[rang] ?? element.texte }}</textarea>
+                                </details>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    {% if selectionVide %}
+                        <twig:Bandeau etat="attention" role="alert" data-selection-vide>Aucun élément n’est retenu : cochez au moins un élément, ou écartez tout.</twig:Bandeau>
+                    {% endif %}
+                    <div class="preparation__actions">
+                        <button type="button" class="bouton bouton--principal bouton--icone" data-action="live#action" data-live-action-param="valider" data-valider-selection>{% include 'components/_icone_synthese.html.twig' with {icone: 'coche'} only %}Valider la sélection ({{ retenus|length }})</button>
+                        <button type="button" class="bouton" data-action="live#action" data-live-action-param="toutEcarter" data-tout-ecarter>Tout écarter</button>
+                        <span class="aide">Rien n’est ajouté au point avant votre validation.</span>
+                    </div>
+                {% endif %}
+            </div>
+        </twig:Carte>
+    {% endif %}
+
+    {% if etat == 'validee' %}
+        <twig:Carte titre="Sélection validée" :sousTitre="validees|length ~ ' élément' ~ (validees|length > 1 ? 's' : '') ~ ' à aborder avec le chef de projet'" idTitre="titre-selection">
+            <div data-controller="focus-auto" class="preparation__corps">
+                <span class="synthese__etiquette" data-selection-etiquette>{% include 'components/_icone_synthese.html.twig' with {icone: 'coche'} only %}Validée par vous</span>
+                <ul class="preparation__elements" aria-label="Sélection validée" data-selection-validee>
+                    {% for element in validees %}
+                        <li class="preparation__element" data-element-valide>
+                            <p class="preparation__texte"><span class="preparation__type">{{ types[element.type] }}</span> <span>{{ element.texte }}</span></p>
+                            {% include 'components/_source_preparation.html.twig' with {element: element, projetId: projet.id} only %}
+                        </li>
+                    {% endfor %}
+                </ul>
+                <p class="aide">Cette sélection n’est pas enregistrée : elle reste à l’écran pour votre point. « Préparer à nouveau » la remplace.</p>
+            </div>
+        </twig:Carte>
+    {% endif %}
+</div>
