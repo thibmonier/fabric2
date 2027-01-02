@@ -118,7 +118,7 @@ final class PreparerPointCpDpHandlerTest extends TestCase
         self::assertSame(['profil', 'appeleLe', 'tailleEntree', 'dureeMs', 'resultat'], array_keys($this->ia->appels[0]));
         self::assertSame('dominique-dp', $this->ia->appels[0]['profil']);
         self::assertSame('ok', $this->ia->appels[0]['resultat']);
-        self::assertSame(0, $this->ia->entreesPendantAppel);
+        self::assertSame(1, $this->ia->entreesPendantAppel);
         self::assertSame([], $this->journal->lignes);
     }
 

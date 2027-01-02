@@ -110,7 +110,7 @@ deptrac:
         ProjetDomain: [SharedDomain]
         # La liste des projets porte les indicateurs de la fiche : ProjetApplication appelle le cas d'usage de Statistiques,
         # et lit ses quantités en jours (Quantite) pour la variation de la semaine des décisions (US-041).
-        ProjetApplication: [ProjetDomain, SharedDomain, SharedApplication, StatistiquesApplication, StatistiquesDomain]
+        ProjetApplication: [ProjetDomain, SharedDomain, SharedApplication, StatistiquesApplication, StatistiquesDomain, PsrLog]
         # Le recalcul asynchrone (message Messenger) est émis par l'infrastructure : elle connaît le message de l'Application et le port de Shared.
         ProjetInfrastructure: [ProjetDomain, ProjetApplication, SharedDomain, SharedApplication, Symfony, Doctrine, SdkAnthropic, PsrLog]
         ProjetPresentation: [ProjetDomain, ProjetApplication, StatistiquesDomain, StatistiquesApplication, SharedDomain, Symfony, ApiPlatform, Twig]
