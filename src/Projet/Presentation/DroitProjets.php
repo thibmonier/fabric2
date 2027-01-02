@@ -211,23 +211,18 @@ final readonly class DroitProjets
     }
 
     /**
-     * Préparer le point CP / DP : le directeur seul (appels IA facturés). L'administrateur, qui voit le projet, reçoit 403 ; pour tout autre
-     * cas, dont le chef de projet responsable, le projet « n'existe pas » (404) : la préparation est un outil du directeur, sa route ne se devine pas.
+     * Préparer le point CP / DP : le directeur seul (appels IA facturés). Règle de US-065 : hors périmètre, 404 ; qui voit le projet sans pouvoir
+     * préparer (le chef de projet responsable, l'administrateur) reçoit 403.
      *
      * @throws AccessDeniedException
      * @throws NotFoundHttpException
      */
     public function exigerPreparerPoint(ProjetAvecResponsable $projet): void
     {
-        if ($this->peutPreparerPoint($projet)) {
-            return;
-        }
-        // Voit le projet sans pouvoir y saisir le point : seul l'administrateur (le directeur prépare, le chef responsable saisit).
-        if ($this->autorisations->isGranted('PROJET_VOIR', $projet) && !$this->autorisations->isGranted('PROJET_SAISIR_POINT_HEBDO', $projet)) {
+        $this->exigerVoirOuIgnorer($projet);
+        if (!$this->peutPreparerPoint($projet)) {
             throw new AccessDeniedException();
         }
-
-        throw new NotFoundHttpException('Ressource introuvable.');
     }
 
     /** Sans lever d'exception : l'écran n'affiche le bouton « Préparer le point » qu'à qui peut le demander. */

@@ -18,8 +18,8 @@ use Twig\Environment;
 
 /**
  * Écran « Préparer le point CP / DP » (maquette preparation-point*), sous l'onglet « Point hebdomadaire » de la fiche.
- * Mêmes droits que l'API : PROJET_PREPARER_POINT (directeur dans son périmètre) ; pour tout autre profil, y compris le chef
- * de projet responsable, le projet « n'existe pas » (404). La page ne lit rien : le composant appelle le handler à la demande.
+ * Mêmes droits que l'API : PROJET_PREPARER_POINT (directeur dans son périmètre) ; 404 hors périmètre, 403 pour qui voit le projet
+ * sans pouvoir préparer (US-065). La page ne lit rien : le composant appelle le handler à la demande.
  */
 #[AsController]
 final readonly class PreparationPointController
