@@ -77,7 +77,7 @@ Réponses par défaut validées par le PO le 02/01/2027 (à confirmer à la revu
   l'adaptateur réel passent un transporteur PSR-18 factice. La clé n'est lue que par la fabrique et jamais journalisée.
 - **Droit** : `PROJET_PREPARER_POINT` (directeur ou administrateur, dans leur périmètre ; l'administrateur n'en a aucun). Tout
   autre profil, chef de projet responsable compris, reçoit 404, comme un projet hors périmètre.
-- **Rien n'est publié** : la préparation n'est pas persistée ; elle est marquée « Proposition de l'IA, non validée ».
+- **Publication sur validation seulement** : la proposition n'est jamais persistée ; elle est marquée « Proposition de l'IA, non validée ». Décision du PO du 02/01/2027 : la sélection que le directeur valide (éléments retenus, texte corrigé, source de chacun) est publiée comme une note du fil du projet, sous son nom ; les éléments écartés ne sont jamais conservés. La donnée envoyée au fournisseur ne change pas ; la donnée conservée gagne cette note, qui suit les règles du fil (non modifiable, aucun contenu journalisé) et peut contenir les codes de pseudonymisation (COL1, PROJET, CLIENT). L'API de préparation reste sans écriture.
 
 ## Essai réel Anthropic (TASK-387)
 

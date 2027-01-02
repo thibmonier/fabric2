@@ -11,6 +11,8 @@
 {% set simulation = this.simulation %}
 {% set ecartes = this.ecartes %}
 {% set selectionVide = this.selectionVide %}
+{% set ordreTropLong = this.ordreTropLong %}
+{% set noteId = this.noteId %}
 {% set textes = this.textes %}
 {% set retenus = this.rangsRetenus %}
 {% set lundi = this.lundi %}
@@ -105,10 +107,13 @@
                     {% if selectionVide %}
                         <twig:Bandeau etat="attention" role="alert" data-selection-vide>Aucun élément n’est retenu : cochez au moins un élément, ou écartez tout.</twig:Bandeau>
                     {% endif %}
+                    {% if ordreTropLong > 0 %}
+                        <twig:Bandeau etat="attention" role="alert" data-ordre-trop-long>L’ordre du jour fait {{ ordreTropLong }} caractères : une note en accepte 2 000 au plus. Retenez moins d’éléments ou raccourcissez leur texte ; rien n’a été enregistré.</twig:Bandeau>
+                    {% endif %}
                     <div class="preparation__actions">
                         <button type="button" class="bouton bouton--principal bouton--icone" data-action="live#action" data-live-action-param="valider" data-valider-selection>{% include 'components/_icone_synthese.html.twig' with {icone: 'coche'} only %}Valider la sélection ({{ retenus|length }})</button>
                         <button type="button" class="bouton" data-action="live#action" data-live-action-param="toutEcarter" data-tout-ecarter>Tout écarter</button>
-                        <span class="aide">Rien n’est ajouté au point avant votre validation.</span>
+                        <span class="aide">Rien n’est enregistré avant votre validation.</span>
                     </div>
                 {% endif %}
             </div>
@@ -118,6 +123,9 @@
     {% if etat == 'validee' %}
         <twig:Carte titre="Sélection validée" :sousTitre="validees|length ~ ' élément' ~ (validees|length > 1 ? 's' : '') ~ ' à aborder avec le chef de projet'" idTitre="titre-selection">
             <div data-controller="focus-auto" class="preparation__corps">
+                <twig:Bandeau etat="succes" titre="Ordre du jour enregistré dans le fil de notes" data-ordre-enregistre>
+                    <a href="{{ path('projet_notes', {id: projet.id}) }}#note-{{ noteId }}">Voir la note dans le fil</a>
+                </twig:Bandeau>
                 <span class="synthese__etiquette" data-selection-etiquette>{% include 'components/_icone_synthese.html.twig' with {icone: 'coche'} only %}Validée par vous</span>
                 <ul class="preparation__elements" aria-label="Sélection validée" data-selection-validee>
                     {% for element in validees %}
@@ -127,7 +135,7 @@
                         </li>
                     {% endfor %}
                 </ul>
-                <p class="aide">Cette sélection n’est pas enregistrée : elle reste à l’écran pour votre point. « Préparer à nouveau » la remplace.</p>
+                <p class="aide">La note publiée n’est plus modifiable. « Préparer à nouveau » prépare une autre sélection ; valider le même résultat ne crée pas de doublon.</p>
             </div>
         </twig:Carte>
     {% endif %}

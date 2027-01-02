@@ -32,13 +32,24 @@ Fonctionnalité: Préparer le point CP / DP avec l'IA
     Alors sur la préparation du point, les textes de l'écran sont ceux de l'API
 
   @ecran
-  Scénario: La sélection validée garde les éléments retenus et rien n'est enregistré
+  Scénario: La sélection validée garde les éléments retenus
     Soit je suis connecté avec le profil "Dominique"
     Quand sur la préparation du point, j'ouvre l'écran du projet "Alpha"
     Et sur la préparation du point, je demande la préparation à l'écran
     Et sur la préparation du point, je retiens seulement les 2 premiers éléments et je valide
     Alors sur la préparation du point, la sélection validée compte 2 éléments
     Et sur la préparation du point, 1 appel d'IA est journalisé
+
+  @ecran
+  Scénario: Décision du PO La sélection validée est publiée dans le fil de notes, sans doublon
+    Soit je suis connecté avec le profil "Dominique"
+    Quand sur la préparation du point, j'ouvre l'écran du projet "Alpha"
+    Et sur la préparation du point, je demande la préparation à l'écran
+    Et sur la préparation du point, je retiens seulement les 2 premiers éléments et je valide
+    Alors sur la préparation du point, une note "Ordre du jour du point CP / DP" de 2 éléments est publiée dans le fil du projet "Alpha"
+    Et sur la préparation du point, l'écran confirme "Ordre du jour enregistré dans le fil de notes" avec un lien vers la note
+    Quand sur la préparation du point, je valide à nouveau
+    Alors sur la préparation du point, le fil du projet "Alpha" compte 1 note "Ordre du jour du point CP / DP"
 
   @ecran @api
   Scénario: CA-3 et CA-7 L'adaptateur simulé répond seul, sans appel réel

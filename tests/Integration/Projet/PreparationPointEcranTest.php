@@ -234,6 +234,107 @@ final class PreparationPointEcranTest extends WebTestCase
         self::assertStringNotContainsString('Sans source réelle', (string) $page->filter('body')->html());
     }
 
+    // Décision du PO du 02/01/2027 : la sélection validée est publiée dans le fil de notes, sans doublon ni élément écarté.
+    public function testLaValidationPublieUneNoteAvecLesElementsRetenusEtLeurSource(): void
+    {
+        $this->avecSources();
+        $this->ouvrir('dominique-dp');
+        $this->appeler('preparer');
+        $avant = $this->compter('note');
+
+        $this->appeler('valider', ['retenus.0' => '1', 'retenus.1' => '0', 'retenus.2' => '0', 'retenus.3' => '0', 'retenus.4' => '0', 'textes.0' => 'Texte corrigé par le directeur']);
+
+        self::assertSame($avant + 1, $this->compter('note'));
+        $ligne = $this->connexion->fetchAssociative("SELECT id, type, contenu, auteur FROM note WHERE contenu LIKE 'Ordre du jour du point CP / DP%'");
+        self::assertIsArray($ligne);
+        self::assertSame(['note', 'dominique-dp'], [$ligne['type'], $ligne['auteur']]);
+        self::assertIsString($ligne['contenu']);
+        self::assertStringStartsWith("Ordre du jour du point CP / DP\n- ", $ligne['contenu']);
+        self::assertStringContainsString('Texte corrigé par le directeur', $ligne['contenu']);
+        self::assertStringContainsString('(source : ', $ligne['contenu']);
+        self::assertSame(1, substr_count($ligne['contenu'], "\n"));
+        $id = $ligne['id'];
+        self::assertIsString($id);
+        $page = $this->client->getCrawler();
+        self::assertStringContainsString('Ordre du jour enregistré dans le fil de notes', $page->filter('[data-ordre-enregistre]')->text());
+        self::assertSame('/projets/' . $this->projet . '/notes#note-' . $id, $page->filter('[data-ordre-enregistre] a')->attr('href'));
+    }
+
+    public function testLesElementsEcartesNeSontJamaisEnregistres(): void
+    {
+        $this->avecSources();
+        $this->ouvrir('dominique-dp');
+        $this->appeler('preparer');
+        $ecrans = $this->client->getCrawler()->filter('[data-element-texte]')->each(static fn($n): string => trim($n->text()));
+
+        $this->appeler('valider', ['retenus.0' => '1', 'retenus.1' => '0', 'retenus.2' => '0', 'retenus.3' => '0', 'retenus.4' => '0']);
+
+        $contenu = $this->connexion->fetchOne("SELECT contenu FROM note WHERE contenu LIKE 'Ordre du jour du point CP / DP%'");
+        self::assertIsString($contenu);
+        self::assertStringContainsString($ecrans[0], $contenu);
+        foreach (array_slice($ecrans, 1) as $ecarte) {
+            self::assertStringNotContainsString($ecarte, $contenu);
+        }
+    }
+
+    public function testUneSecondeValidationNeCreePasDeDoublon(): void
+    {
+        $this->avecSources();
+        $this->ouvrir('dominique-dp');
+        $this->appeler('preparer');
+        $this->appeler('valider');
+        $apres = $this->compter('note');
+
+        $this->appeler('valider');
+
+        self::assertSame($apres, $this->compter('note'));
+        self::assertSelectorExists('[data-ordre-enregistre] a');
+    }
+
+    public function testSelectionVideRienNEstEcrit(): void
+    {
+        $this->avecSources();
+        $this->ouvrir('dominique-dp');
+        $this->appeler('preparer');
+        $avant = $this->compter('note');
+
+        $this->appeler('valider', ['retenus.0' => '0', 'retenus.1' => '0', 'retenus.2' => '0', 'retenus.3' => '0', 'retenus.4' => '0']);
+
+        self::assertSame($avant, $this->compter('note'));
+    }
+
+    public function testUnOrdreDuJourTropLongEstRefuseSansRienEcrireNiTronquer(): void
+    {
+        $this->avecSources();
+        $this->client->disableReboot();
+        $memoire = new IaEnMemoire();
+        $element = static fn(int $i): array => ['type' => 'point', 'texte' => str_repeat('x', 300) . $i, 'source' => 'N1'];
+        $memoire->reponsePreparation = json_encode(array_map($element, range(1, 10)), \JSON_THROW_ON_ERROR);
+        self::getContainer()->set(AssistantPreparation::class, $memoire);
+        $this->ouvrir('dominique-dp');
+        $this->appeler('preparer');
+        $avant = $this->compter('note');
+
+        $this->appeler('valider');
+
+        self::assertSame($avant, $this->compter('note'));
+        self::assertSelectorTextContains('[data-ordre-trop-long]', 'accepte 2 000 au plus');
+        self::assertSelectorNotExists('[data-selection-validee]');
+    }
+
+    public function testLaNotePublieeEstVisibleDansLeFilDuProjet(): void
+    {
+        $this->avecSources();
+        $this->ouvrir('dominique-dp');
+        $this->appeler('preparer');
+        $this->appeler('valider');
+
+        $this->client->request('GET', '/projets/' . $this->projet . '/notes');
+
+        $textes = $this->client->getCrawler()->filter('[data-note-contenu]')->each(static fn($n): string => $n->text());
+        self::assertContains(true, array_map(static fn(string $t): bool => str_contains($t, 'Ordre du jour du point CP / DP'), $textes));
+    }
+
     public function testLeResultatDeLEcranEstCeluiDeLApi(): void
     {
         $this->avecSources();
