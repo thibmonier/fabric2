@@ -13,7 +13,7 @@ use App\Projet\Domain\StatutRisque;
 use App\Projet\Domain\TypeNote;
 
 /** Une consigne de préparation du point : une décision, une action et un risque, aux identifiants fixes. */
-final class ConsignePreparationDeTest
+final class ConsignePreparationFactice
 {
     public static function creer(): ConsignePreparationPoint
     {

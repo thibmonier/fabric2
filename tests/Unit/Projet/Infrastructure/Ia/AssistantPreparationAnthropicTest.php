@@ -7,7 +7,7 @@ namespace App\Tests\Unit\Projet\Infrastructure\Ia;
 use App\Projet\Domain\Ia\ConsignePreparationPoint;
 use App\Projet\Domain\Ia\FournisseurIndisponible;
 use App\Projet\Infrastructure\Ia\AssistantRedactionAnthropic;
-use App\Tests\Support\Projet\ConsignePreparationDeTest;
+use App\Tests\Support\Projet\ConsignePreparationFactice;
 use App\Tests\Support\Projet\TransportFactice;
 use PHPUnit\Framework\TestCase;
 
@@ -19,7 +19,7 @@ final class AssistantPreparationAnthropicTest extends TestCase
     public function testLaDemandeEnvoieLInstructionDePreparationEtLesSourcesSeules(): void
     {
         $transport = new TransportFactice(200, self::reponse('[]'));
-        $consigne = ConsignePreparationDeTest::creer();
+        $consigne = ConsignePreparationFactice::creer();
 
         $texte = (new AssistantRedactionAnthropic(self::CLE, 'claude-opus-5-6', $transport))->preparer($consigne);
 
@@ -41,7 +41,7 @@ final class AssistantPreparationAnthropicTest extends TestCase
         $transport = new TransportFactice(401, '{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}');
 
         try {
-            (new AssistantRedactionAnthropic(self::CLE, 'claude-opus-5-6', $transport))->preparer(ConsignePreparationDeTest::creer());
+            (new AssistantRedactionAnthropic(self::CLE, 'claude-opus-5-6', $transport))->preparer(ConsignePreparationFactice::creer());
             self::fail('Le fournisseur indisponible devait remonter.');
         } catch (FournisseurIndisponible $erreur) {
             self::assertStringNotContainsString(self::CLE, $erreur->getMessage());

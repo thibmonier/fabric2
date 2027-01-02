@@ -10,7 +10,7 @@ use App\Projet\Domain\Ia\Pseudonymiseur;
 use App\Projet\Domain\Note;
 use App\Projet\Domain\TypeNote;
 use App\Projet\Infrastructure\Ia\AssistantRedactionSimule;
-use App\Tests\Support\Projet\ConsignePreparationDeTest;
+use App\Tests\Support\Projet\ConsignePreparationFactice;
 use PHPUnit\Framework\TestCase;
 
 // US-070 CA-3 : l'adaptateur simulé prépare le point de façon déterministe, à partir des seules sources reçues.
@@ -19,7 +19,7 @@ final class AssistantPreparationSimuleTest extends TestCase
     public function testLaPreparationEstDeterministeEtCiteChaqueSourceRecue(): void
     {
         $assistant = new AssistantRedactionSimule();
-        $consigne = ConsignePreparationDeTest::creer();
+        $consigne = ConsignePreparationFactice::creer();
 
         $reponse = $assistant->preparer($consigne);
 
@@ -49,7 +49,7 @@ final class AssistantPreparationSimuleTest extends TestCase
     public function testLaDerniereConsigneRecueEstGardeePourLesTests(): void
     {
         $assistant = new AssistantRedactionSimule();
-        $consigne = ConsignePreparationDeTest::creer();
+        $consigne = ConsignePreparationFactice::creer();
 
         $assistant->preparer($consigne);
 
