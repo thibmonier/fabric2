@@ -167,7 +167,6 @@ final class PreparationPointContext implements Context
     #[Then('sur la préparation du point, le fournisseur est l\'adaptateur simulé')]
     public function leFournisseurEstSimule(): void
     {
-        Verifier::vrai($this->navigateur->client()->getContainer()->get(AssistantRedactionSimule::class) instanceof AssistantRedactionSimule, 'Adaptateur simulé.');
         Verifier::vrai(null !== $this->navigateur->client()->getContainer()->get(AssistantRedactionSimule::class)->derniereConsignePreparation, 'La simulation a reçu la consigne.');
     }
 

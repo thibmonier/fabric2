@@ -69,11 +69,11 @@ final class PreparationPoint
     #[LiveProp]
     public bool $simulation = true;
 
-    /** @var array<string, mixed> case cochée par rang d'élément ; tout est retenu tant que le directeur n'a rien écarté */
+    /** @var array<int|string, mixed> case cochée par rang d'élément ; tout est retenu tant que le directeur n'a rien écarté */
     #[LiveProp(writable: true)]
     public array $retenus = [];
 
-    /** @var array<string, mixed> texte corrigé par rang d'élément */
+    /** @var array<int|string, mixed> texte corrigé par rang d'élément */
     #[LiveProp(writable: true)]
     public array $textes = [];
 
@@ -136,7 +136,7 @@ final class PreparationPoint
             if (!$this->estRetenu((string) $rang)) {
                 continue;
             }
-            $texte = $this->textes[(string) $rang] ?? null;
+            $texte = $this->textes[$rang] ?? null;
             $texte = \is_string($texte) ? trim(mb_substr($texte, 0, Preparation::TEXTE_MAX)) : '';
             $retenus[] = ['texte' => '' === $texte ? $element['texte'] : $texte] + $element;
         }
