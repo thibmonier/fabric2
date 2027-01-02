@@ -150,6 +150,8 @@ final class FloatPeopleCsvTest extends TestCase
         }
         fclose($poignee);
         gc_collect_cycles();
+        // Le pic est celui du processus : sans remise à zéro, un pic laissé par un test précédent de la suite fausse la mesure.
+        memory_reset_peak_usage();
         $avant = memory_get_usage();
 
         $total = 0;
