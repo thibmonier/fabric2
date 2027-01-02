@@ -49,6 +49,15 @@ final class ProposerSyntheseHandlerTest extends TestCase
         self::assertSame(0, preg_match('/\d/', $envoye));
     }
 
+    public function testLesCodesDeLaPropositionSontRestituesEnVraisNoms(): void
+    {
+        $this->ia->reponseSynthese = 'amartin tient le planning.';
+
+        $proposition = ($this->handler)($this->commande());
+
+        self::assertSame('Alice Martin tient le planning.', $proposition->texte);
+    }
+
     public function testLeJournalNeGardeAucunContenu(): void
     {
         ($this->handler)($this->commande('Alice Martin attend 12 jours'));
