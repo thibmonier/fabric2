@@ -36,7 +36,7 @@ final class FraicheurSourcesExtension extends AbstractExtension
             $parCode[$source->code] = $source;
         }
 
-        return array_values(array_map(fn(string $cle): FraicheurSourceVue => $this->vue($cle, $this->laPlusRecente(self::AFFICHEES[$cle][1], $parCode)), array_keys(self::AFFICHEES)));
+        return array_map(fn(string $cle): FraicheurSourceVue => $this->vue($cle, $this->laPlusRecente(self::AFFICHEES[$cle][1], $parCode)), array_keys(self::AFFICHEES));
     }
 
     /**

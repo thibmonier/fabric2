@@ -59,7 +59,7 @@ final class LancerImportFloatPlanifieHandlerTest extends TestCase
     private function declencher(bool $reel, string $environnement): void
     {
         $sources = new class implements SourceRepository {
-            public function parCode(string $code): ?Source
+            public function parCode(string $code): Source
             {
                 return new Source('src-float', 'float_api', 'API Float');
             }

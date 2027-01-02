@@ -99,11 +99,9 @@ final class FloatPeopleSourceAdapterTest extends TestCase
 
     public function testLeMemeExportDonneLesMemesClesDeSourceAuRejeu(): void
     {
-        $cles = static fn(array $lignes): array => array_map(static fn(LigneImport $l): string => $l->cleSource(), $lignes);
+        $premier = array_map(static fn(LigneImport $l): string => $l->cleSource(), $this->valides(TypeObjet::Affectations));
 
-        $premier = $cles($this->valides(TypeObjet::Affectations));
-
-        self::assertSame($premier, $cles($this->valides(TypeObjet::Affectations)));
+        self::assertSame($premier, array_map(static fn(LigneImport $l): string => $l->cleSource(), $this->valides(TypeObjet::Affectations)));
         self::assertCount(\count($premier), array_unique($premier));
         self::assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $premier[0]);
     }
@@ -166,7 +164,7 @@ final class FloatPeopleSourceAdapterTest extends TestCase
     /** @return list<\App\Integration\Domain\ProblemeLigne> */
     private function constats(TypeObjet $type): array
     {
-        return array_values(array_map(static fn(LigneImport $l) => $l->constat, array_filter($this->lire(self::EXPORT, $type), static fn(LigneImport $l): bool => null !== $l->constat)));
+        return array_values(array_filter(array_map(static fn(LigneImport $l): ?\App\Integration\Domain\ProblemeLigne => $l->constat, $this->lire(self::EXPORT, $type))));
     }
 
     /** @return list<LigneImport> */
