@@ -73,8 +73,9 @@ final readonly class SousEcransProjetController
     public function staffing(string $id): Response
     {
         $projet = $this->projet($id);
+        $confrontation = ($this->confrontation)($projet->id);
 
-        return $this->rendre('staffing', 'Staffing', $projet, ['staffing' => ($this->staffing)($projet->id), 'confrontation' => ($this->confrontation)($projet->id)]);
+        return $this->rendre('staffing', 'Staffing', $projet, ['staffing' => ($this->staffing)($projet->id), 'confrontation' => $confrontation, 'vue' => ConfrontationAffichee::depuis($confrontation->parProfil)]);
     }
 
     /** Détail des temps (US-062) : le composant lit le découpage et la période dans l'adresse et revérifie le droit à chaque rendu. */

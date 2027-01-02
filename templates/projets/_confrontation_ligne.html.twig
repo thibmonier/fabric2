@@ -1,0 +1,15 @@
+{# Story: US-063 — cellules d'une ligne de la confrontation (profil ou total du projet). Variables : ligne (LigneAffichee), saisie (lien), nonVentile (facultatif). #}
+<th scope="row">{{ ligne.libelle }}</th>
+<td class="nombre" data-reste-cellule>
+    {%- if ligne.reste is null %}<span aria-hidden="true">—</span><span class="sr-only">non saisi</span>{% else %}{{ ligne.reste }} j{% endif -%}
+    {%- if nonVentile|default(null) %}<br><span class="confrontation__detail">dont {{ nonVentile }} j non ventilés</span>{% endif -%}
+</td>
+<td class="nombre">{{ ligne.ferme }} j</td>
+<td class="nombre">{{ ligne.provisoire }} j</td>
+<td class="nombre">{{ ligne.prevu }} j</td>
+<td class="nombre" data-ecart>{% if ligne.ecart is null %}<span aria-hidden="true">—</span><span class="sr-only">non calculé</span>{% else %}<strong>{{ ligne.ecart }} j</strong>{% endif %}</td>
+<td>
+    <twig:Badge :etat="{couvert: 'sous_controle', non_couvert: 'critique', non_saisi: 'neutre'}[ligne.statut]" :libelle="ligne.statutTexte" /><br>
+    <span class="confrontation__detail">{{ ligne.detail }}</span>
+    {% if ligne.statut == 'non_saisi' %}<br><a href="{{ saisie }}">Saisir par profil</a>{% endif %}
+</td>

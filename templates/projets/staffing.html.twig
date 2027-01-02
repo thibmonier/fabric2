@@ -21,7 +21,7 @@
 {% endblock %}
 
 {% block corps %}
-    {% include 'projets/_confrontation.html.twig' with {confrontation: confrontation, projet: projet} only %}
+    {% include 'projets/_confrontation.html.twig' with {vue: vue, projet: projet} only %}
     <twig:Carte titre="Staffing sur 8 semaines" idTitre="titre-graphique-staffing">
         {% include 'projets/_staffing_barres.html.twig' with {staffing: staffing} only %}
         {% include 'projets/_staffing.html.twig' with {staffing: staffing} only %}
