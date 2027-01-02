@@ -107,6 +107,19 @@ final class PreparationPointEcranTest extends WebTestCase
         self::assertSame(1, $this->compter('appel_ia'));
     }
 
+    // Audit UX s9 : la case fait 22 px, la zone cliquable (le libellé qui la contient) doit faire au moins 44 px (WCAG 2.5.8, vérifié par Tools/verifier-mobile).
+    public function testLaCaseEstDansUnLibelleCliquableDe44Pixels(): void
+    {
+        $this->avecSources();
+        $this->ouvrir('dominique-dp');
+        $this->appeler('preparer');
+
+        $page = $this->client->getCrawler();
+        self::assertCount(5, $page->filter('label.preparation__ligne input[type=checkbox][data-retenir]'));
+        $css = (string) file_get_contents(\dirname(__DIR__, 3) . '/assets/styles/preparation-point.css');
+        self::assertMatchesRegularExpression('/\.preparation__ligne\s*\{[^}]*min-height:\s*44px/', $css);
+    }
+
     public function testLesSourcesPortentLAncreVersLaquelleLesLiensPointent(): void
     {
         $this->avecSources();
