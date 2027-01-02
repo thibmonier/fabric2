@@ -19,6 +19,9 @@ final readonly class Pseudonymiseur
     /** @var array<string, string> terme (minuscules) => code, du plus long au plus court */
     private array $termes;
 
+    /** @var array<string, string> code => nom affiché complet, du code le plus long au plus court (COL10 avant COL1) */
+    private array $noms;
+
     /** @param array<string, string> $codesParNom nom affiché => code */
     public function __construct(array $codesParNom)
     {
@@ -31,6 +34,26 @@ final readonly class Pseudonymiseur
         }
         uksort($termes, static fn(string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a));
         $this->termes = $termes;
+        $noms = [];
+        foreach ($codesParNom as $nom => $code) {
+            $noms[$code] ??= (string) $nom;
+        }
+        uksort($noms, static fn(string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a));
+        $this->noms = $noms;
+    }
+
+    /**
+     * Opération inverse d'appliquer() pour la réponse du fournisseur : chaque code reprend le nom affiché. Une seule passe, donc un nom
+     * qui contiendrait un autre code n'est pas remplacé deux fois ; « [nombre] » reste tel quel (les chiffres ne reviennent jamais).
+     */
+    public function restituer(string $texte): string
+    {
+        if ([] === $this->noms) {
+            return $texte;
+        }
+        $motif = '/(?<![\p{L}\p{N}])(?:' . implode('|', array_map(static fn(string $code): string => preg_quote($code, '/'), array_keys($this->noms))) . ')(?![\p{L}\p{N}])/u';
+
+        return preg_replace_callback($motif, fn(array $trouve): string => $this->noms[$trouve[0]] ?? $trouve[0], $texte) ?? $texte;
     }
 
     public function appliquer(string $texte): string

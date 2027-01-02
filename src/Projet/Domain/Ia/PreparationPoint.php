@@ -66,6 +66,6 @@ final readonly class PreparationPoint
             return null;
         }
 
-        return new ElementPreparation($type, mb_substr($texte, 0, self::TEXTE_MAX), $source);
+        return new ElementPreparation($type, mb_substr($consigne->restituer($texte), 0, self::TEXTE_MAX), $source);
     }
 }

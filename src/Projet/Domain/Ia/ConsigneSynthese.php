@@ -19,7 +19,7 @@ final readonly class ConsigneSynthese
     /** Comme l'OpenAPI : borne la facture de jetons, la latence et le travail du pseudonymiseur (une expression par nom connu, sur tout le texte). */
     public const int TEXTE_MAX = 2000;
 
-    private function __construct(public string $donnees) {}
+    private function __construct(public string $donnees, private Pseudonymiseur $pseudonymiseur) {}
 
     public static function depuis(Cotations $cotations, Statut $statutGlobal, ?string $justification, ?string $notes, Pseudonymiseur $pseudonymiseur): self
     {
@@ -33,7 +33,13 @@ final readonly class ConsigneSynthese
             '' === $propre || $lignes[] = ucfirst($champ) . ' : ' . $pseudonymiseur->appliquer($propre);
         }
 
-        return new self(implode("\n", $lignes));
+        return new self(implode("\n", $lignes), $pseudonymiseur);
+    }
+
+    /** Remet les vrais noms à la place des codes dans la proposition du fournisseur. */
+    public function restituer(string $texte): string
+    {
+        return $this->pseudonymiseur->restituer($texte);
     }
 
     public function taille(): int
