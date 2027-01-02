@@ -26,6 +26,9 @@ interface ImportRepository
     /** Le plus récent import de la source (par code), ou seulement le dernier appliqué : la carte Float de l'écran Imports. */
     public function dernierDeLaSource(string $code, bool $appliqueSeulement = false): ?Import;
 
+    /** @return list<Import> les imports terminés dont le fichier brut est encore conservé et dont le dépôt remonte à avant la limite */
+    public function avecFichierRecuAvant(\DateTimeImmutable $limite): array;
+
     /** @param list<ProblemeLigne> $problemes */
     public function ajouterAnomalies(Import $import, array $problemes): void;
 

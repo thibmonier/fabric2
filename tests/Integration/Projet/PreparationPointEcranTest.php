@@ -107,6 +107,19 @@ final class PreparationPointEcranTest extends WebTestCase
         self::assertSame(1, $this->compter('appel_ia'));
     }
 
+    // Audit UX s9 : la case fait 22 px, la zone cliquable (le libellé qui la contient) doit faire au moins 44 px (WCAG 2.5.8, vérifié par Tools/verifier-mobile).
+    public function testLaCaseEstDansUnLibelleCliquableDe44Pixels(): void
+    {
+        $this->avecSources();
+        $this->ouvrir('dominique-dp');
+        $this->appeler('preparer');
+
+        $page = $this->client->getCrawler();
+        self::assertCount(5, $page->filter('label.preparation__ligne input[type=checkbox][data-retenir]'));
+        $css = (string) file_get_contents(\dirname(__DIR__, 3) . '/assets/styles/preparation-point.css');
+        self::assertMatchesRegularExpression('/\.preparation__ligne\s*\{[^}]*min-height:\s*44px/', $css);
+    }
+
     public function testLesSourcesPortentLAncreVersLaquelleLesLiensPointent(): void
     {
         $this->avecSources();
@@ -349,6 +362,39 @@ final class PreparationPointEcranTest extends WebTestCase
         /** @var list<array{texte: string}> $elements */
         $elements = $corps['elements'];
         self::assertSame(array_map(static fn(array $e): string => $e['texte'], $elements), $textes);
+    }
+
+    // Décision du PO du 02/01/2027 : les codes envoyés à l'IA ne s'affichent jamais, ni à l'écran, ni dans l'API, ni dans la note publiée.
+    public function testLesVraisNomsSontRestituesSurLEcranDansLApiEtDansLaNotePubliee(): void
+    {
+        $this->avecUnCollaborateurCite();
+        $this->ouvrir('dominique-dp');
+        $this->appeler('preparer');
+
+        $texte = $this->client->getCrawler()->filter('[data-element] [data-element-texte]')->text();
+        self::assertStringContainsString('Alice Martin', $texte);
+        self::assertStringNotContainsString('CODEAM7', $texte);
+
+        $this->client->jsonRequest('POST', '/api/v1/projets/' . $this->projet . '/preparation-point', [], ['HTTP_ACCEPT' => 'application/json']);
+        $contenu = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Alice Martin', $contenu);
+        self::assertStringNotContainsString('CODEAM7', $contenu);
+
+        $this->ouvrir('dominique-dp');
+        $this->appeler('preparer');
+        $this->appeler('valider', ['retenus.0' => '1']);
+        $note = $this->connexion->fetchOne("SELECT contenu FROM note WHERE contenu LIKE 'Ordre du jour du point CP / DP%'");
+        self::assertIsString($note);
+        self::assertStringContainsString('Alice Martin', $note);
+        self::assertStringNotContainsString('CODEAM7', $note);
+    }
+
+    private function avecUnCollaborateurCite(): void
+    {
+        $source = Uuid::v7()->toRfc4122();
+        $this->connexion->insert('source', ['id' => $source, 'code' => 'csv_everwin', 'libelle' => 'Export CSV Everwin']);
+        $this->connexion->insert('collaborateur', ['id' => Uuid::v7()->toRfc4122(), 'source_id' => $source, 'cle_source' => 'C1', 'code' => 'CODEAM7', 'nom_affiche' => 'Alice Martin', 'facturable' => 1, 'capacite_hebdo_jours' => '5']);
+        $this->connexion->insert('note', ['id' => Uuid::v7()->toRfc4122(), 'projet_id' => $this->projet, 'type' => 'note', 'contenu' => 'Alice Martin relance le client', 'auteur' => 'camille-cp', 'cree_le' => '2026-12-10T09:00:00+01:00']);
     }
 
     private function avecSources(): void

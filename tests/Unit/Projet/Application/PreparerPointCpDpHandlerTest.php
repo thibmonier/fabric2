@@ -84,6 +84,17 @@ final class PreparerPointCpDpHandlerTest extends TestCase
         }
     }
 
+    // Décision du PO du 02/01/2027 : l'écran, l'API et la note publiée montrent les vrais noms, pas les codes envoyés à l'IA.
+    public function testLesCodesDeLaReponseSontRestituesEnVraisNoms(): void
+    {
+        $this->notes->ajouter(new Note('n-1', 'p-1', TypeNote::Note, 'Alice Martin chez Banque Horizon', 'c', new \DateTimeImmutable('2026-12-10')));
+        $this->ia->reponsePreparation = '[{"type":"point","texte":"COL1 doit relancer CLIENT sur PROJET sous [nombre] jours","source":"N1"}]';
+
+        $preparation = ($this->handler)(new PreparerPointCpDp('dominique-dp', 'p-1'));
+
+        self::assertSame('Alice Martin doit relancer Banque Horizon sur Atlas Refonte sous [nombre] jours', $preparation->elements[0]->texte);
+    }
+
     public function testUnElementSansSourceEstEcarteCompteEtJournaliseSansContenu(): void
     {
         $this->donnees();

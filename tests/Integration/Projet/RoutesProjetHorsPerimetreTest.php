@@ -134,7 +134,7 @@ final class RoutesProjetHorsPerimetreTest extends WebTestCase
             self::markTestSkipped('Écriture : 404 seulement testé, les cas nominaux ont leurs tests dédiés.');
         }
         // Le formulaire du point hebdomadaire est une saisie du chef de projet : le directeur n'y a pas accès (403, il voit le projet).
-        // La préparation du point (US-070) est l'outil du directeur : le chef de projet, même responsable, reçoit 404.
+        // La préparation du point (US-070) est l'outil du directeur : le chef de projet, même responsable, reçoit 403 (il voit le projet sans pouvoir préparer).
         $profils = match (true) {
             \in_array($nom, ['projet_point_hebdo', '_api_/projets/{id}/points-hebdo/nouveau_get'], true) => ['camille-cp'],
             'projet_preparation_point' === $nom => ['dominique-dp'],

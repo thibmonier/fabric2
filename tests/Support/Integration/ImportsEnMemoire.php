@@ -72,6 +72,11 @@ final class ImportsEnMemoire implements ImportRepository
         return null;
     }
 
+    public function avecFichierRecuAvant(\DateTimeImmutable $limite): array
+    {
+        return array_values(array_filter($this->imports, static fn(Import $i): bool => null !== $i->emplacement && $i->statut->estTermine() && $i->recuLe < $limite));
+    }
+
     public function ajouterAnomalies(Import $import, array $problemes): void
     {
         foreach ($problemes as $probleme) {

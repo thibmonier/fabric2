@@ -18,6 +18,8 @@ final class FloatPeopleCsv
     private const int SEMAINES_MAX = 12;
     private const int LIGNES_MAX = 200_000;
     private const int PREAMBULE_MAX = 10;
+    /** Gardée en session avec le résumé du dépôt : bornée (audit sécurité du sprint 9). */
+    public const int ORGANISATION_MAX = 200;
     private const int LONGUEUR_MAX_LIGNE = 65_536;
     private const string DATE_SEMAINE = '/^\d{2} [A-Z][a-z]{2} \d{4}$/';
     private const string DATE_EXPORT = '/\d{2} [A-Z][a-z]{2} \d{4} \d{1,2}:\d{2} (?:AM|PM)/';
@@ -87,7 +89,7 @@ final class FloatPeopleCsv
                 return $this->semaines($cellules, $organisation, $exporteLe, $numero);
             }
             $texte = trim(implode(' ', array_map(static fn(?string $c): string => (string) $c, $cellules)));
-            $organisation = '' === $organisation ? $texte : $organisation;
+            $organisation = '' === $organisation ? mb_substr($texte, 0, self::ORGANISATION_MAX) : $organisation;
             $exporteLe ??= $this->dateExport($texte);
         }
 

@@ -19,6 +19,7 @@ final class IaEnMemoire implements AssistantRedaction, AssistantPreparation, Con
     public bool $active = true;
     public bool $enPanne = false;
     public bool $simulee = true;
+    public string $reponseSynthese = 'Proposition de synthèse.';
     /** Réponse brute de la préparation du point (US-070) : un tableau JSON de références N1, R1… */
     public string $reponsePreparation = '[]';
     /** @var list<ConsignePreparationPoint> */
@@ -42,7 +43,7 @@ final class IaEnMemoire implements AssistantRedaction, AssistantPreparation, Con
         $this->recues[] = $consigne;
         $this->entreesPendantAppel = \count($this->appels);
 
-        return $this->enPanne ? throw new FournisseurIndisponible('panne simulée') : 'Proposition de synthèse.';
+        return $this->enPanne ? throw new FournisseurIndisponible('panne simulée') : $this->reponseSynthese;
     }
 
     public function preparer(ConsignePreparationPoint $consigne): string

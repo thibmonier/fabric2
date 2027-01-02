@@ -36,6 +36,16 @@ final class FloatPeopleCsvTest extends TestCase
         self::assertSame('2027-03-15', $entete->semaines[11]);
     }
 
+    // Audit sécurité s9 : l'organisation du préambule est gardée en session, elle est donc bornée.
+    public function testLOrganisationDuPreambuleEstBornee(): void
+    {
+        $contenu = str_repeat('Atelier', 5000) . "\nPeople Schedule export - 02 Jan 2027 10:21 AM\n\n" . "Name,Role,Department,Task,Project,Client,Time off,Notes,28 Dec 2026\n";
+
+        $entete = (new FloatPeopleCsv())->entete($this->fichier($contenu));
+
+        self::assertSame(FloatPeopleCsv::ORGANISATION_MAX, mb_strlen($entete->organisation));
+    }
+
     public function testLesHeuresSontLuesParSemaineEtConverties(): void
     {
         $lignes = iterator_to_array((new FloatPeopleCsv())->lignes(self::EXPORT), false);

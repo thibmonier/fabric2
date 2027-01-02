@@ -15,6 +15,6 @@ final class ImportNonRejouable extends \DomainException
 
     public static function sansFichier(string $id): self
     {
-        return new self(\sprintf('Le fichier de l\'import « %s » n\'est plus conservé : déposez-le de nouveau.', $id));
+        return new self(\sprintf('Le fichier de l\'import « %s » n\'est plus conservé (il est supprimé %d jours après son dépôt) : déposez-le de nouveau.', $id, Import::CONSERVATION_JOURS));
     }
 }

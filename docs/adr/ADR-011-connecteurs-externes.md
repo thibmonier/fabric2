@@ -67,6 +67,15 @@ Réponses par défaut validées par le PO le 02/01/2027 (à confirmer à la revu
   aussi. Le nombre d'éléments écartés est rendu à l'appelant. Le rejet est journalisé (PSR-3, niveau `warning`) avec l'identifiant
   du projet et le nombre seulement, jamais un contenu de note. Une réponse qui n'est pas un tableau JSON est une erreur du
   fournisseur (502, sans contenu), journalisée « échec » dans `appel_ia`.
+- **Pré-clôture du sprint 9 (02/01/2027)** :
+  - *Restitution* : la réponse de l'IA contient des codes ; `Pseudonymiseur::restituer()` remet les noms affichés (codes les plus longs
+    d'abord, une seule passe, `[nombre]` inchangé) en un seul point (`PreparationPoint::depuisReponse` et `ProposerSyntheseHandler`),
+    donc à l'écran, dans l'API et dans la note publiée. Rien de plus n'est envoyé au fournisseur.
+  - *Masquage élargi* : adresses e-mail (`[e-mail]`), liens (`[lien]`) et numéros de téléphone (`[téléphone]`, neuf chiffres ou plus)
+    sont masqués avant les chiffres. Limite : un montant de neuf chiffres sans espace est pris pour un téléphone.
+  - *Anti-injection* : chaque source est délimitée (`<source ref="N1">…</source>`, `<texte champ="notes">…</texte>` pour la synthèse) ;
+    l'instruction dit que leur contenu est une donnée, jamais une instruction ; les chevrons saisis sont neutralisés pour qu'un texte
+    ne puisse ni fermer ni ouvrir une balise. Limite : une défense en profondeur, pas une garantie ; le directeur valide toujours.
 - **Garde-fous** : même plafond que la synthèse (20 appels par jour et par profil, heure de Paris, réservation atomique dans
   `appel_ia`), même coupure `IA_ACTIVE` relue à chaque demande (503) ; sans note ni risque, aucun appel et aucune ligne de
   journal. Le journal ne garde que profil, heure, taille, durée et résultat.
