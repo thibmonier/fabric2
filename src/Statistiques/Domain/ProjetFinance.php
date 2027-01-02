@@ -8,7 +8,7 @@ namespace App\Statistiques\Domain;
 
 /**
  * Un projet sous contrat de l'écran Finance : ce qui sert aux formules (CA produit, carnet, marges). Le consommé, le reste à faire et leur coût sont cumulés à date ;
- * les jours facturables et le facturé ne portent que sur la période. `coutConsomme` est nul si un tarif manque, `resteAFaire` tant qu'aucun n'est saisi.
+ * les jours facturables et le facturé ne portent que sur la période. `sante` est le dernier calcul de santé du projet (nul s'il n'a jamais été évalué), pour la part des projets critiques. `coutConsomme` est nul si un tarif manque, `resteAFaire` tant qu'aucun n'est saisi.
  */
 final readonly class ProjetFinance
 {
@@ -25,5 +25,6 @@ final readonly class ProjetFinance
         public ?Quantite $coutConsomme,
         public Quantite $joursPeriode,
         public ?Quantite $facture,
+        public ?SanteProjet $sante = null,
     ) {}
 }

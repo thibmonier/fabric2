@@ -23,6 +23,7 @@ use App\Statistiques\Domain\ProjetFinance;
 use App\Statistiques\Domain\ProjetValorise;
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\RetardFacturation;
+use App\Statistiques\Domain\SanteProjet;
 use App\Statistiques\Domain\Somme;
 use App\Statistiques\Domain\StatutMargeFinance;
 use App\Tests\Support\Integration\HorlogeFixe;
@@ -82,6 +83,21 @@ final class ConsulterFinanceHandlerTest extends TestCase
         self::assertNotNull($finance->projetsSousMarge);
         self::assertSame(['Back-office', 'Application terrain'], array_map(static fn(LigneFinance $l): string => $l->nom, $finance->projetsSousMarge));
         self::assertSame('12000.00', Somme::des(array_map(static fn(LigneFinance $l): ?Quantite => $l->margePerdue, $finance->projetsSousMarge))?->enTexte(), 'La liste donne le total de la tuile.');
+    }
+
+    public function testLaMargePerdueDesProjetsCritiquesReprendLaMemeRegleRestreinteAuxProjetsDeSanteCritique(): void
+    {
+        $finance = $this->consulter();
+
+        self::assertSame(['11000.00', 1], [$finance->margePerdueCritiques?->enTexte(), $finance->projetsCritiques]);
+    }
+
+    public function testLaMargePerdueDesProjetsCritiquesEstAbsenteQuandLesCoutsSontMasques(): void
+    {
+        $finance = $this->consulter(masquage: new MasquageEnMemoire(Role::Administrateur));
+
+        self::assertNull($finance->margePerdueCritiques);
+        self::assertSame(0, $finance->projetsCritiques);
     }
 
     public function testLaListeDesProjetsSousMargeEstAbsenteQuandLesCoutsSontMasques(): void
@@ -293,7 +309,7 @@ final class ConsulterFinanceHandlerTest extends TestCase
 
     private function projetB(): ProjetFinance
     {
-        return new ProjetFinance('b', 'Back-office', 'Coopérative du Marais', Quantite::depuis('50000'), Quantite::depuis('100'), Quantite::depuis('25000'), Quantite::zero(), Quantite::depuis('10'), Quantite::depuis('20'), Quantite::depuis('12000'), Quantite::depuis('5'), null);
+        return new ProjetFinance('b', 'Back-office', 'Coopérative du Marais', Quantite::depuis('50000'), Quantite::depuis('100'), Quantite::depuis('25000'), Quantite::zero(), Quantite::depuis('10'), Quantite::depuis('20'), Quantite::depuis('12000'), Quantite::depuis('5'), null, SanteProjet::Critique);
     }
 
     private function projetC(string $joursPeriode = '10', ?string $facture = '20000'): ProjetFinance

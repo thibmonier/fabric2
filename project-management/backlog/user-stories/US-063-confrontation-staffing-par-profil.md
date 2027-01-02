@@ -104,8 +104,11 @@ Retro du sprint 8, cause racine : la porte vérifie les écrans livrés, pas la 
 
 Rapport : `var/mobile/comparaison/s9-j/rapport.md` (clair et sombre, 1 470 px) ; mesure à 375 px : `Tools/verifier-mobile.sh`, 0 défaut.
 
+Pré-clôture du sprint 9 (lane O) : rapport `var/mobile/comparaison/s9-o/rapport.md` ; graphique de confrontation contrôlé à 375 px.
+
 | Élément de la maquette | Livré | Écart admis et raison |
 |------------------------|-------|-----------------------|
+| Graphique par profil à 375 px (profils sans reste à faire saisi) | Étiquettes abrégées sous 600 px (« non saisi », « −12 j », « juste »), texte entier dans le tableau dessous | Pré-clôture du sprint 9 : « reste à faire non saisi » chevauchait les barres voisines ; l'état reste lisible sans la couleur (signe de l'écart, hachure) |
 | Saisie : une ligne par profil, « Non saisi », champ en jours | Livré, clair, sombre, 375 px | Aucun |
 | Saisie : panneau « Non ventilé » (Hérité) et texte d'avertissement | Livré | Aucun |
 | Saisie : confirmation (« Enregistré », total qui passe de x à y) et résumé « N champs à corriger » avec le focus | Livré | Aucun |

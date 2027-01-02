@@ -22,8 +22,8 @@ final readonly class MargePerdueHandler
     public function __invoke(array $lignes): MargePerdue
     {
         $total = 0;
-        $projets = 0;
         $exclus = 0;
+        $chiffrees = [];
         foreach ($lignes as $ligne) {
             if (Statut::Rouge !== $ligne->sante) {
                 continue;
@@ -34,10 +34,24 @@ final readonly class MargePerdueHandler
                 continue;
             }
             $total += $perte;
-            ++$projets;
+            $chiffrees[] = [$perte, $ligne];
         }
+        usort($chiffrees, static fn(array $a, array $b): int => $b[0] <=> $a[0]);
 
-        return new MargePerdue(0 === $projets ? null : Centiemes::texte($total), $projets, $exclus);
+        return new MargePerdue(
+            [] === $chiffrees ? null : Centiemes::texte($total),
+            \count($chiffrees),
+            $exclus,
+            array_map(static fn(array $c): LigneMargePerdue => self::ligne($c[1], $c[0]), $chiffrees),
+        );
+    }
+
+    /** Les marges sont présentes : la perte n'a été chiffrée que dans ce cas. */
+    private static function ligne(ProjetListe $ligne, int $perte): LigneMargePerdue
+    {
+        $indicateurs = $ligne->indicateurs;
+
+        return new LigneMargePerdue($ligne->projet->id, $ligne->projet->nom, $ligne->projet->client, (string) $indicateurs->margeVendue->valeur, (string) $indicateurs->margeATerminaison->valeur, Centiemes::texte($perte));
     }
 
     private function perteEnCentimes(ProjetListe $ligne): ?int

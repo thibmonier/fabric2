@@ -7,11 +7,19 @@
     {% if sous is null %}
         <twig:CarteKpi data-sous-marge-tuile="marge_perdue" libelle="Marge perdue" absence="Masquée" variation="Coûts masqués" etat="neutre" :note="perimetre" />
         <twig:CarteKpi data-sous-marge-tuile="projets_sous_marge" libelle="Projets sous leur marge vendue" absence="Masqué" note="Dépend des coûts, masqués pour votre profil" />
+        <twig:CarteKpi data-sous-marge-tuile="critiques" libelle="Dont projets critiques" absence="Masquée" variation="Coûts masqués" etat="neutre" note="Dépend des coûts, masqués pour votre profil" />
     {% else %}
         <twig:CarteKpi data-sous-marge-tuile="marge_perdue" libelle="Marge perdue" :valeur="f.margePerdueTotale and not f.margePerdueTotale.estNul ? vue.kEuros(f.margePerdueTotale) : '0 k€'"
             :variation="sous is empty ? 'Aucune perte' : 'Sous la vendue'" :etat="sous is empty ? 'sous_controle' : 'critique'" :note="perimetre" />
         <twig:CarteKpi data-sous-marge-tuile="projets_sous_marge" libelle="Projets sous leur marge vendue" :valeur="sous|length ~ ' sur ' ~ total"
             :note="sous is empty ? 'Toutes les marges à terminaison atteignent la marge vendue' : 'Marge à terminaison inférieure à la marge vendue'" />
+        {# Même règle (MargePerduProjet), restreinte aux projets de santé critique : le montant repris sur l'accueil du directeur. #}
+        {% if f.margePerdueCritiques is null %}
+            <twig:CarteKpi data-sous-marge-tuile="critiques" libelle="Dont projets critiques" absence="Aucun projet critique" note="Aucun projet de santé critique avec une marge calculable" />
+        {% else %}
+            <twig:CarteKpi data-sous-marge-tuile="critiques" libelle="Dont projets critiques" :valeur="vue.kEuros(f.margePerdueCritiques)"
+                :note="f.projetsCritiques ~ (f.projetsCritiques == 1 ? ' projet' : ' projets') ~ ' · montant repris sur l’accueil du directeur'" />
+        {% endif %}
     {% endif %}
 </div>
 <twig:Carte titre="Projets sous leur marge vendue" :sousTitre="sous is not empty ? perimetre ~ ' · triés par montant perdu · ' ~ vue.kEuros(f.margePerdueTotale) ~ ' au total' : perimetre" idTitre="titre-projets-sous-marge" data-sous-marge>
@@ -37,7 +45,7 @@
                     <th scope="col" class="table-donnees__entete--droite">Marge à terminaison</th>
                     <th scope="col" class="table-donnees__entete--droite">Écart</th>
                     <th scope="col" class="table-donnees__entete--droite">Montant perdu</th>
-                    <th scope="col">Statut</th>
+                    <th scope="col">Marge</th>
                 </tr>
             </thead>
             <tbody>
@@ -48,7 +56,7 @@
                         <td class="nombre" data-label="Marge à terminaison">{{ vue.pourcentage(l.margeATerminaison) }}</td>
                         <td class="nombre" data-label="Écart"><strong>{{ vue.ecartPoints(l.ecartPoints) }}</strong></td>
                         <td class="nombre" data-label="Montant perdu"><strong data-sous-marge-perdu>{{ vue.perdu(l.margePerdue) }}</strong></td>
-                        <td data-label="Statut">{% if l.statut %}<span class="finance__statut finance__statut--{{ l.statut.value }}"><span aria-hidden="true">{{ l.statut.pastille }}</span> {{ l.statut.libelle }}</span>{% endif %}</td>
+                        <td data-label="Marge" data-sous-marge-statut>{% if l.statut %}<span class="finance__statut finance__statut--{{ l.statut.value }}"><span aria-hidden="true">{{ l.statut.pastille }}</span> {{ l.statut.libelle }}</span>{% endif %}</td>
                     </tr>
                 {% endfor %}
             </tbody>

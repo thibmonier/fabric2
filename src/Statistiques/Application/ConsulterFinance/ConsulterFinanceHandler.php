@@ -19,6 +19,7 @@ use App\Statistiques\Domain\NiveauCible;
 use App\Statistiques\Domain\PoidsClients;
 use App\Statistiques\Domain\ProjetFinance;
 use App\Statistiques\Domain\Quantite;
+use App\Statistiques\Domain\SanteProjet;
 use App\Statistiques\Domain\Somme;
 
 /**
@@ -60,6 +61,7 @@ final readonly class ConsulterFinanceHandler
             ...[$donnees->retard, $lignes, $visibles ? Somme::des(array_map(static fn(LigneFinance $l): ?Quantite => $l->margePerdue, $lignes)) : null, $tri, $descendant],
             ...$this->blocsVentes($donnees),
             ...[$visibles ? self::sousMarge($lignes) : null],
+            ...self::critiques($lignes, $visibles),
         );
     }
 
@@ -87,6 +89,20 @@ final readonly class ConsulterFinanceHandler
         usort($perdants, static fn(LigneFinance $a, LigneFinance $b): int => ($b->margePerdue?->centiemes() ?? 0) <=> ($a->margePerdue?->centiemes() ?? 0));
 
         return $perdants;
+    }
+
+    /**
+     * La marge perdue des seuls projets de santé critique, avec leur nombre : la règle de l'accueil du directeur, qui cumule ces mêmes projets.
+     *
+     * @param list<LigneFinance> $lignes
+     *
+     * @return array{?Quantite, int}
+     */
+    private static function critiques(array $lignes, bool $visibles): array
+    {
+        $critiques = $visibles ? array_filter($lignes, static fn(LigneFinance $l): bool => SanteProjet::Critique === $l->sante && null !== $l->margePerdue) : [];
+
+        return [Somme::des(array_map(static fn(LigneFinance $l): ?Quantite => $l->margePerdue, array_values($critiques))), \count($critiques)];
     }
 
     /** @return list<string> */

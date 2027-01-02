@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Integration;
 
+use App\Integration\Application\ConsulterEcartsSources\ConsulterEcartsSources;
+use App\Integration\Application\ConsulterEcartsSources\ConsulterEcartsSourcesHandler;
 use App\Integration\Infrastructure\Fixtures\JeuFictifFixtures;
 use App\Integration\Infrastructure\Fixtures\SourcesFixtures;
 use App\Projet\Application\ConsulterTemps\ConsulterTemps;
@@ -166,6 +168,17 @@ final class JeuFictifFixturesTest extends KernelTestCase
         self::assertGreaterThanOrEqual(2, \count($parProfil->detail->lignes));
         self::assertSame(1, array_sum($vue->detail->signalements), 'Une seule semaine non saisie est visible à la démonstration.');
         self::assertSame($vue->detail->totalGeneral, $parProfil->detail->totalGeneral);
+    }
+
+    // Décision du PO du 02/01/2027 : les affectations passées suivent les temps saisis ; seule une poignée d'écarts volontaires de chaque sorte reste (maquette Ecarts-sources : 5 planifiés sans temps, 3 temps sans affectation).
+    public function testLesAffectationsDuJeuFictifSuiventLesTempsEtNeLaissentQueQuelquesEcartsVolontaires(): void
+    {
+        $this->charger();
+
+        $ecarts = self::getContainer()->get(ConsulterEcartsSourcesHandler::class)(new ConsulterEcartsSources());
+
+        self::assertCount(5, $ecarts->planifiesSansTemps, 'Planifié sans temps.');
+        self::assertCount(3, $ecarts->tempsSansAffectation, 'Temps sans affectation.');
     }
 
     public function testRechargerLeJeuNeDuppliquePasLesAffectationsPassees(): void

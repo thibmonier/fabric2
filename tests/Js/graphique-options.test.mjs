@@ -174,6 +174,24 @@ test('barres : la marge droite suit la plus longue annotation pour que le total 
   assert.ok(longue >= '12,5 % · à surveiller'.length * 7);
 });
 
+// US-063 : à 375 px, « reste à faire non saisi » mange la barre et se superpose aux profils voisins ; le graphique écrit alors la version courte du serveur.
+test('barres : sur un écran étroit, l\'annotation courte remplace la longue et la marge droite rétrécit', () => {
+  const donneesConfrontation = { ...barres, annotations: ['reste à faire non saisi', '−12 j · non couvert'], annotationsCourtes: ['non saisi', '−12 j'] };
+  const large = construireOptions({ ...donneesConfrontation, largeur: 900 }, couleurs);
+  const etroit = construireOptions({ ...donneesConfrontation, largeur: 320 }, couleurs);
+
+  assert.equal(large.series[2].label.formatter({ dataIndex: 0 }), 'reste à faire non saisi');
+  assert.equal(etroit.series[2].label.formatter({ dataIndex: 0 }), 'non saisi');
+  assert.equal(etroit.series[2].label.formatter({ dataIndex: 1 }), '−12 j');
+  assert.ok(etroit.grid.right < large.grid.right);
+});
+
+test('barres : sans annotation courte, un écran étroit garde l\'annotation du serveur', () => {
+  const options = construireOptions({ ...barres, largeur: 320 }, couleurs);
+
+  assert.equal(options.series[2].label.formatter({ dataIndex: 1 }), '12,5 % · à surveiller');
+});
+
 test('barres : sans annotation, la marge droite reste minimale', () => {
   const { annotations, ...sansAnnotation } = barres;
 

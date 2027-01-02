@@ -84,7 +84,9 @@ function decrire(donnees) {
 function construireOptionsBarres(donnees, couleurs) {
   const texte = couleurs['--chart-text'];
   const texteMuet = couleurs['--chart-text-muted'];
-  const annotations = donnees.annotations || [];
+  // Écran étroit : la version courte du serveur remplace l'annotation, qui sinon déborde sur la barre voisine (le tableau de données garde le texte entier).
+  const courtes = donnees.annotationsCourtes || [];
+  const annotations = etroit(donnees) && courtes.length > 0 ? courtes : donnees.annotations || [];
   // Repères (US-063) : un trait vertical par catégorie, au reste à faire ; une catégorie sans valeur n'a pas de repère.
   const reperes = Array.isArray(donnees.reperes) ? construireReperesBarres(donnees, texte) : null;
   const noms = [...donnees.series.map((serie) => serie.nom), ...(reperes ? [reperes.name] : [])];

@@ -52,11 +52,11 @@ final readonly class ConfrontationAffichee
     /**
      * Une barre par profil (le « Non ventilé » reste hors graphique) : ferme, provisoire, jours non couverts et repère du reste à faire, en jours.
      *
-     * @return array{categories: list<string>, ferme: list<float|int>, provisoire: list<float|int>, manque: list<float|int>, reperes: list<float|int|null>, annotations: list<string>, restes: list<string>}
+     * @return array{categories: list<string>, ferme: list<float|int>, provisoire: list<float|int>, manque: list<float|int>, reperes: list<float|int|null>, annotations: list<string>, annotationsCourtes: list<string>, restes: list<string>}
      */
     public function graphique(): array
     {
-        $donnees = ['categories' => [], 'ferme' => [], 'provisoire' => [], 'manque' => [], 'reperes' => [], 'annotations' => [], 'restes' => []];
+        $donnees = ['categories' => [], 'ferme' => [], 'provisoire' => [], 'manque' => [], 'reperes' => [], 'annotations' => [], 'annotationsCourtes' => [], 'restes' => []];
         foreach ($this->source->lignes ?? [] as $rang => $ligne) {
             $vue = $this->lignes[$rang];
             $donnees['categories'][] = $vue->libelle;
@@ -65,6 +65,7 @@ final readonly class ConfrontationAffichee
             $donnees['manque'][] = null === $ligne->ecart ? 0 : max(0, $ligne->ecart->ecartAvecProvisoire()) / 100;
             $donnees['reperes'][] = null === $ligne->reste ? null : $ligne->reste / 100;
             $donnees['annotations'][] = self::annotation($vue);
+            $donnees['annotationsCourtes'][] = self::annotationCourte($vue);
             $donnees['restes'][] = null === $vue->reste ? 'non saisi' : $vue->reste . ' j';
         }
 
@@ -78,6 +79,16 @@ final readonly class ConfrontationAffichee
             '0' === $ligne->ecart => 'couvert juste',
             LigneAffichee::NON_COUVERT === $ligne->statut => $ligne->ecart . ' j · non couvert',
             default => $ligne->ecart . ' j · couvert',
+        };
+    }
+
+    /** Version brève pour les écrans étroits : l'état se lit encore sans la couleur (signe de l'écart, « non saisi »). */
+    private static function annotationCourte(LigneAffichee $ligne): string
+    {
+        return match (true) {
+            LigneAffichee::NON_SAISI === $ligne->statut => 'non saisi',
+            '0' === $ligne->ecart => 'juste',
+            default => $ligne->ecart . ' j',
         };
     }
 

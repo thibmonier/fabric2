@@ -20,18 +20,8 @@
             <twig:CarteKpi data-kpi="decisions" libelle="Décisions attendues" :valeur="decisions" note="Demandes des chefs de projet, notifiées sur l'accueil"
                 :variation="arbitrages.enRetard > 0 ? (arbitrages.enRetard == 1 ? '1 en retard' : arbitrages.enRetard ~ ' en retard') : (arbitrages.prochaineEcheance is not null ? 'Avant le ' ~ arbitrages.prochaineEcheance|date('d/m', false) : null)"
                 :etat="arbitrages.enRetard > 0 ? 'critique' : 'a_surveiller'" />
-            {# « Marge perdue » est un coût : elle n'existe que pour qui a le droit de voir les coûts (US-008). Dérive et marge du portefeuille ne sont plus des cartes : la maquette n'en garde que quatre. #}
-            {% if coutsVisibles %}
-                {# Un seul périmètre nommé : les projets critiques (cumul de la règle MargePerduProjet) ; la liste de tous les projets sous leur marge vendue est sur Finance (US-059). #}
-                {% set lienMarge = path('finance') ~ '#titre-projets-sous-marge' %}
-                {% if margePerdue.euros is null %}
-                    <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue" variation="Projets critiques" etat="neutre" absence="Non calculée" :lien="lienMarge" libelleLien="Voir tous les projets sous leur marge vendue" :note="margePerdue.exclus > 0 ? margePerdue.exclus ~ (margePerdue.exclus == 1 ? ' projet critique sans marge calculable' : ' projets critiques sans marge calculable') : 'Aucun projet critique'" />
-                {% else %}
-                    {% set k = margePerdue.euros / 1000 %}
-                    <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue" variation="Projets critiques" etat="neutre" :lien="lienMarge" libelleLien="Voir tous les projets sous leur marge vendue" :valeur="'−' ~ (margePerdue.euros|number_format(0) < 1000 ? (margePerdue.euros|jours) ~ ' €' : (k|number_format(1, ',', ' ') ~ ' k€'))"
-                        :note="'Cumul ' ~ (margePerdue.projets == 1 ? 'du projet critique' : 'des ' ~ margePerdue.projets ~ ' projets critiques') ~ ' : marge vendue moins marge à terminaison' ~ (margePerdue.exclus > 0 ? ' · ' ~ margePerdue.exclus ~ ' exclu' ~ (margePerdue.exclus == 1 ? '' : 's') : '') ~ '.'" />
-                {% endif %}
-            {% endif %}
+            {# « Marge perdue » est un coût (US-008) : masquée, la tuile reste à sa place avec la mention « Masquée », comme sur Finance. Dérive et marge du portefeuille ne sont plus des cartes : la maquette n'en garde que quatre. #}
+            {% include 'accueil/_kpi_marge_perdue.html.twig' with {coutsVisibles: coutsVisibles, margePerdue: margePerdue} only %}
             {% include 'accueil/_kpi_intercontrat.html.twig' with {activite: activite} only %}
             {% set retard = facturationEnRetard %}
             {% if retard.plusAncienne is null %}
@@ -46,6 +36,11 @@
                     :lien="path('projet_voir', {id: ancienne.projetId}) ~ '#titre-echeancier'" libelleLien="Voir l'échéancier" />
             {% endif %}
         </div>
+
+        {# Projets critiques et marge perdue (US-059, maquette accueil-directeur-marge-perdue) : le détail de la tuile, même règle que Finance. #}
+        {% if coutsVisibles and margePerdue is not null and margePerdue.lignes is not empty %}
+            {% include 'accueil/_projets_critiques.html.twig' with {margePerdue: margePerdue} only %}
+        {% endif %}
 
         {# Échéances à venir et alertes (US-055) : l'état « Aucune alerte » dit aussi quand le contrôle a tourné pour la dernière fois. #}
         <div class="accueil__colonnes">

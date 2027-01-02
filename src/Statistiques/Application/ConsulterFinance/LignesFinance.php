@@ -53,6 +53,7 @@ final class LignesFinance
             MargePerduProjet::euros($p->montant, $vendue, $terminaison),
             null === $ecart ? null : FormulesProjetFinance::ecartEuros($p, $ecart),
             null === $ecart ? null : StatutMargeFinance::depuis($ecart),
+            $p->sante,
         );
     }
 
