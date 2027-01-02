@@ -54,9 +54,10 @@ final class SousEcransDroitsTest extends WebTestCase
         self::assertStringContainsString($titre, $this->client->getCrawler()->filter('h1')->text());
         $retour = $this->client->getCrawler()->filter('a[data-retour-fiche]');
         self::assertSame('/projets/' . $projet, $retour->attr('href'));
-        // Staffing (maquette staffing-besoin) : le lien de retour est le nom du projet dans le fil d'Ariane.
-        self::assertStringContainsString('staffing' === $chemin ? 'Projet 1' : 'Retour à la fiche', $retour->text());
-        if ('staffing' !== $chemin) {
+        // Onglets (US-064) : le lien de retour est le nom du projet dans le fil d'Ariane ; les autres sous-écrans gardent « Retour à la fiche ».
+        $parOnglet = \in_array($chemin, ['staffing', 'echeancier'], true);
+        self::assertStringContainsString($parOnglet ? 'Projet 1' : 'Retour à la fiche', $retour->text());
+        if (!$parOnglet) {
             self::assertSame('←', $retour->filter('[aria-hidden=true]')->text());
         }
     }

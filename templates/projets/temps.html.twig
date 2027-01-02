@@ -2,9 +2,7 @@
 {% extends 'projets/sous_ecran.html.twig' %}
 
 {% block entete %}
-    <nav aria-label="Fil d’Ariane" class="fil-ariane">
-        <a href="{{ path('projets') }}">Projets</a> › <a href="{{ path('projet_voir', {id: projet.id}) }}" data-retour-fiche>{{ projet.nom }}</a> › <span aria-current="page">Temps</span>
-    </nav>
+    {% include 'projets/_fil_projet.html.twig' with {projet: projet, courant: 'Temps'} only %}
     <twig:TitrePage :titre="'Temps — ' ~ projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type|capitalize ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code" :data-projet="projet.id">
         <twig:block name="badge">
             {% if sante %}
@@ -12,6 +10,7 @@
             {% endif %}
         </twig:block>
     </twig:TitrePage>
+    <twig:Onglets :projet="projet" actif="temps" />
 {% endblock %}
 
 {% block corps %}

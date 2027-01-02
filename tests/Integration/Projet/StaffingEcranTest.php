@@ -164,7 +164,7 @@ final class StaffingEcranTest extends WebTestCase
         $page = $this->ouvrir($projet);
 
         $fil = $page->filter('nav[aria-label="Fil d’Ariane"]');
-        self::assertSame('Projets › Projet 1 › Staffing', $this->texte($fil));
+        self::assertSame('Accueil › Projets › Projet 1 › Staffing', $this->texte($fil));
         self::assertCount(1, $fil->filter('a[data-retour-fiche]'));
         self::assertSame('Staffing — Projet 1', $this->texte($page->filter('h1')));
         self::assertStringContainsString('Forfait', $this->texte($page->filter('.titre-page__sous-titre')));

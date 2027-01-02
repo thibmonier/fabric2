@@ -3,9 +3,7 @@
 
 {% block entete %}
     {# Maquette staffing-besoin : fil d'Ariane, titre, sous-titre (client · nature · chef de projet · période) et bouton de déclaration. #}
-    <nav aria-label="Fil d’Ariane" class="fil-ariane">
-        <a href="{{ path('projets') }}">Projets</a> › <a href="{{ path('projet_voir', {id: projet.id}) }}" data-retour-fiche>{{ projet.nom }}</a> › <span aria-current="page">Staffing</span>
-    </nav>
+    {% include 'projets/_fil_projet.html.twig' with {projet: projet, courant: 'Staffing'} only %}
     {% set periode = 'huit semaines, du lundi ' ~ staffing.debut|date('d/m/Y', false) ~ ' (S' ~ (staffing.semaines|first).numero ~ ') au lundi ' ~ staffing.fin|date('d/m/Y', false) ~ ' (S' ~ (staffing.semaines|last).numero ~ ')' %}
     <twig:TitrePage :titre="'Staffing — ' ~ projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type|capitalize ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ periode" :data-projet="projet.id">
         <twig:block name="badge">
@@ -19,6 +17,7 @@
             {% endif %}
         </twig:block>
     </twig:TitrePage>
+    <twig:Onglets :projet="projet" actif="staffing" />
 {% endblock %}
 
 {% block corps %}
