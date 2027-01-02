@@ -24,6 +24,10 @@
 **je veux** que l'import Float simulé se rapproche des clés de demo et que les appels réels à Float et à Anthropic soient vérifiés,
 **afin** de démontrer un import sans anomalie et savoir, preuve à l'appui, que les connecteurs réels fonctionnent avant de les activer.
 
+## Clôture côté Float (02/01/2027)
+
+**Close côté Float : remplacée par l'import CSV (US-067, ADR-015).** Le PO ne peut pas obtenir de jeton : l'essai réel par l'API (TASK-344) est annulé (non supprimé) avec la mention « remplacée par l'import CSV (US-067) ». L'API Float reste disponible derrière `FLOAT_ACTIF`, désactivée ; le commutateur, la sonde et l'adaptateur simulé sont conservés. L'essai réel Anthropic reste consigné (fait le 01/01/2027, ADR-011).
+
 ## Écarts admis avec la maquette
 
 - Aucune maquette à produire : l'écran Imports est inchangé.
