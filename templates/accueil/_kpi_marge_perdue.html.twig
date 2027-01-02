@@ -1,5 +1,5 @@
 {# Story: US-059 — tuile « Marge perdue » de l'accueil du directeur (maquette accueil-directeur-marge-perdue). Variables : coutsVisibles, margePerdue. #}
-{% macro montant(euros) %}{{ euros == 0 ? '0 €' : '−' ~ (euros|number_format(0) < 1000 ? (euros|jours) ~ ' €' : ((euros / 1000)|number_format(1, ',', ' ') ~ ' k€')) }}{% endmacro %}
+{% macro montant(euros) %}{{ euros == 0 ? '0 €' : '−' ~ ((euros + 0) < 1000 ? (euros|jours) ~ ' €' : ((euros / 1000)|number_format(1, ',', ' ') ~ ' k€')) }}{% endmacro %}
 {% if not coutsVisibles %}
     {# Un coût ne se devine pas : ni montant, ni lien vers la liste de Finance, qui est masquée elle aussi. #}
     <twig:CarteKpi data-kpi="marge-perdue" libelle="Marge perdue" variation="Coûts masqués" etat="neutre" absence="Masquée" note="Projets critiques" />
