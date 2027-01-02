@@ -40,12 +40,6 @@ final class FormulesProjetFinance
         return null === $p->coutPrevu ? null : $p->montant->moins($p->coutPrevu);
     }
 
-    /** Marge perdue en euros : l'écart positif entre marge vendue et marge à terminaison appliqué au contrat ; une marge qui dépasse la vendue ne perd rien. */
-    public static function margePerdue(ProjetFinance $p, Quantite $ecartPoints): Quantite
-    {
-        return $ecartPoints->estNegatif() ? Quantite::zero() : $p->montant->proportion($ecartPoints, Quantite::depuis('100'));
-    }
-
     /** Écart de marge en euros, signé : négatif quand la marge à terminaison passe sous la vendue (la perte), positif au-dessus. */
     public static function ecartEuros(ProjetFinance $p, Quantite $ecartPoints): Quantite
     {

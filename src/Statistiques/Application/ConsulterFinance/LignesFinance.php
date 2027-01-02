@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Statistiques\Application\ConsulterFinance;
 
 use App\Statistiques\Domain\FormulesProjetFinance;
+use App\Statistiques\Domain\MargePerduProjet;
 use App\Statistiques\Domain\ProjetFinance;
 use App\Statistiques\Domain\Quantite;
 use App\Statistiques\Domain\StatutMargeFinance;
@@ -32,6 +33,8 @@ final class LignesFinance
     {
         $produit = $coutsVisibles ? FormulesProjetFinance::produit($p) : null;
         $facture = $p->facture;
+        $vendue = $coutsVisibles ? FormulesProjetFinance::margeVendue($p) : null;
+        $terminaison = $coutsVisibles ? FormulesProjetFinance::margeATerminaison($p) : null;
         $ecart = $coutsVisibles ? self::ecart($p) : null;
         [$reste, $avance] = null === $produit ? [null, null] : self::resteEtAvance($produit, $facture ?? Quantite::zero());
 
@@ -44,10 +47,10 @@ final class LignesFinance
             $facture,
             $reste,
             $avance,
-            $coutsVisibles ? FormulesProjetFinance::margeVendue($p) : null,
-            $coutsVisibles ? FormulesProjetFinance::margeATerminaison($p) : null,
+            $vendue,
+            $terminaison,
             $ecart,
-            null === $ecart ? null : FormulesProjetFinance::margePerdue($p, $ecart),
+            MargePerduProjet::euros($p->montant, $vendue, $terminaison),
             null === $ecart ? null : FormulesProjetFinance::ecartEuros($p, $ecart),
             null === $ecart ? null : StatutMargeFinance::depuis($ecart),
         );

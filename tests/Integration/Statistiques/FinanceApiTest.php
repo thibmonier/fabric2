@@ -18,7 +18,7 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 /**
  * @phpstan-type Mois array{mois: string, caProduit: ?string, facture: ?string, aFacturer: ?string}
  * @phpstan-type Projet array{id: string, nom: string, client: string, contrat: string, produit: ?string, facture: ?string, resteAFacturer: ?string, avance: ?string, margeVendue: ?string, margeATerminaison: ?string, ecartPoints: ?string, margePerdue: ?string, statut: ?string}
- * @phpstan-type Finance array{id: string, periode: string, client: ?string, type: ?string, chefProjet: ?string, masque: ?string, cible: ?array{min: ?string, max: ?string}, caProduit: ?string, niveauCa: ?string, margeATerminaison: ?string, margeVendue: ?string, carnet: ?string, joursSignes: ?string, resteAFacturer: ?string, avance: ?string, retard: array{echeances: int, montant: ?string, projet: ?string, libelle: ?string, jours: int}, aEmettre: array{nombre: int, total: ?string, echeances: list<array{projet: string, date: string, montant: string, joursRetard: int}>}, poidsClients: array{nombre: int, partCumulee: int, clients: list<array{nom: string, montant: string, pourcent: int}>}, mois: list<Mois>, projets: list<Projet>, margePerdueTotale: ?string}
+ * @phpstan-type Finance array{id: string, periode: string, client: ?string, type: ?string, chefProjet: ?string, masque: ?string, cible: ?array{min: ?string, max: ?string}, caProduit: ?string, niveauCa: ?string, margeATerminaison: ?string, margeVendue: ?string, carnet: ?string, joursSignes: ?string, resteAFacturer: ?string, avance: ?string, retard: array{echeances: int, montant: ?string, projet: ?string, libelle: ?string, jours: int}, aEmettre: array{nombre: int, total: ?string, echeances: list<array{projet: string, date: string, montant: string, joursRetard: int}>}, poidsClients: array{nombre: int, partCumulee: int, clients: list<array{nom: string, montant: string, pourcent: int}>}, mois: list<Mois>, projets: list<Projet>, margePerdueTotale: ?string, projetsSousMarge: ?list<Projet>}
  */
 final class FinanceApiTest extends WebTestCase
 {
@@ -94,6 +94,17 @@ final class FinanceApiTest extends WebTestCase
         self::assertNull($finance['masque']);
     }
 
+    public function testLesProjetsSousLeurMargeVendueSontListesAvecLeurMontantPerdu(): void
+    {
+        $this->ouvrirSession('dominique-dp');
+
+        $finance = $this->finance();
+
+        self::assertCount(1, $finance['projetsSousMarge'] ?? []);
+        self::assertSame(['1000.00', '40.00', '39.00', '1.00'], [$finance['projetsSousMarge'][0]['margePerdue'] ?? null, $finance['projetsSousMarge'][0]['margeVendue'] ?? null, $finance['projetsSousMarge'][0]['margeATerminaison'] ?? null, $finance['projetsSousMarge'][0]['ecartPoints'] ?? null]);
+        self::assertSame($finance['margePerdueTotale'], $finance['projetsSousMarge'][0]['margePerdue'] ?? null);
+    }
+
     public function testCA4LesFiltresPeriodeClientEtTypeSontAppliques(): void
     {
         $this->ouvrirSession('dominique-dp');
@@ -135,6 +146,7 @@ final class FinanceApiTest extends WebTestCase
         self::assertSame([null, null, null], [$finance['margeATerminaison'], $finance['margeVendue'], $finance['margePerdueTotale']]);
         self::assertSame([null, null, null, null, null], [$finance['projets'][0]['margeVendue'], $finance['projets'][0]['margeATerminaison'], $finance['projets'][0]['ecartPoints'], $finance['projets'][0]['margePerdue'], $finance['projets'][0]['statut']]);
         self::assertSame('12000.00', $finance['projets'][0]['facture']);
+        self::assertNull($finance['projetsSousMarge']);
         self::assertStringNotContainsString('39.00', (string) $this->client->getResponse()->getContent());
     }
 
