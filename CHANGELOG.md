@@ -4,6 +4,75 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+## [Sprint 8] - 2027-01-02
+
+### Added
+
+- US-051 : le 1er du mois sans temps saisi, les chiffres de la BU montrent le dernier mois qui en a, avec la mention « Chiffres de décembre : aucun temps saisi en janvier » ; `GET /api/v1/bu/chiffres` gagne le champ `repli`.
+- US-052 : `app:verifier-connecteurs` distingue un compte Anthropic sans crédit (« refusé : facturation », code de sortie 2) d'un service injoignable ; aucun message du SDK ni clé en sortie.
+- US-052 : le refus de crédit tel que l'API le renvoie réellement (HTTP 400 `invalid_request_error`, « credit balance is too low ») est classé « refusé : facturation » ; le message n'est jamais repris.
+- US-053 : plafond de 20 besoins par projet, lu dans la table `seuil` (règle `besoins_par_projet`), refusé par l'écran comme par l'API (422).
+- US-053 : le jeu fictif porte des contrats chez six clients (« Poids des clients » : 5 clients, moins de 100 %).
+- US-054 : accuser réception d'une alerte (elle reste visible et comptée, après les non accusées de même gravité) et la reporter de 1 à 30 jours ; le report est levé à la date dite ou si le niveau dépasse celui du jour du report (colonnes `accusee_par`, `accusee_le`, `reportee_jusqu_au`, `niveau_au_report`, `report_leve_le`).
+- US-054 : `POST /api/v1/alertes/{id}/accuse-reception`, `POST` et `DELETE /api/v1/alertes/{id}/report`, `GET /api/v1/alertes?reportees=1` ; `accusee`, `reporteeJusquAu`, `etatReport` et `aggravee` dans `AlerteApi` ; droit `ALERTE_TRAITER` du chef de projet responsable (403 sinon).
+- US-054 : boutons « Accuser réception » et « Reporter » sur la liste, le détail et l'accueil du chef de projet, formulaire de report (choix rapides et date libre), onglet « Reportées » (`/alertes/reportees`) et mentions d'état en texte (non accusée, accusée, reportée, revenue, aggravée depuis le report).
+- US-055 : prochaines échéances de l'accueil (cinq sur 30 jours : jalons, facturations, actions à échéance, point hebdomadaire manquant) et date du dernier contrôle des alertes, pour le chef de projet et le directeur ; exposées par `GET /api/v1/accueil` (`prochainesEcheances`, `dernierControle`).
+- US-055 : cartes « Aucune alerte » des accueils du chef de projet et du directeur avec les prochaines échéances et la ligne « Dernier contrôle des alertes ».
+- US-056 : contrôle périodique des alertes, toutes les heures, sur tous les projets (table `controle_alertes`, résultat `reussi`, `partiel` ou `echec`) ; surveillance à 24 h du dernier contrôle réussi.
+- US-056 : `GET /api/v1/alertes/controle` (directeur et administrateur) : dernier contrôle, retard et heures de retard ; 403 pour le chef de projet.
+- US-056 : ADR-013 ; le planning `default` regroupe l'import Float et le contrôle des alertes (worker `messenger:consume async scheduler_default`).
+- US-056 : bandeau « Aucun contrôle des alertes depuis N h » sur l'accueil de l'administrateur quand le dernier contrôle réussi a plus de 24 h.
+- US-057 : dashboard « Dashboard projets » du directeur (et de l'administrateur) : projets par santé, atterrissage total face au vendu avec la dérive, marge à terminaison face à la marge vendue, dérive par projet avec le seuil de 10 %, nuage marge selon dérive et tableau des projets actifs triable ; `GET /api/v1/bu/projets` (mêmes handler et droit `BU_VOIR_PROJETS`).
+- US-057 : le composant `Graphique` gagne les types « derive » (barres horizontales avec seuil) et « nuage » ; les seuils de dérive (orange 5 %, rouge 10 %) sont lus dans `seuil`.
+- US-058 : barre de filtres commune (composant `FiltresDashboard`) sur « Dashboard projets » (santé, type, client, chef de projet), « Staffing et ressources » (horizon, profil, client, type) et « Finance » (période, client, type, chef de projet) : filtres actifs en puces retirables, « Réinitialiser les filtres », résumé annoncé sous la barre, état « Aucun résultat pour ce filtre ».
+- US-058 : `GET /api/v1/bu/staffing` accepte `client` et `type`, `GET /api/v1/bu/finance` accepte `chefProjet` ; une valeur hors liste répond 422 (RFC 9457) sur les trois dashboards.
+- US-060 : au plus trois risques majeurs par projet (libellé, gravité, action, responsable, échéance) ; API `GET` et `POST /api/v1/projets/{id}/risques`, `POST …/risques/{risqueId}/cloture` ; le point hebdomadaire à ouvrir expose les actions de risque échues (`risquesEchus`). Écrans à venir après validation des maquettes.
+- US-060 : la fiche projet porte la carte « Risques majeurs » (ajout, modification, clôture avec confirmation) et le point hebdomadaire cite en tête les actions de risque échues.
+- US-061 : `GET /api/v1/projets/{id}/staffing` expose l'écart entre le staffing prévu (fermes et provisoires, 26 semaines) et le reste à faire (`ecartResteAFaire`) et la date de fin résultante (`dateFinResultante`), sans extrapolation. Écran à venir après validation des maquettes.
+- US-061 : l'écran Staffing du projet confronte le staffing prévu (ferme, provisoire) au reste à faire : écart en texte et fin résultante ; la fiche en rappelle une ligne.
+- US-062 : `GET /api/v1/projets/{id}/temps` donne le détail des temps par semaine et par personne, profil ou lot, avec les totaux et les jours d'affectation ferme non saisis. Écran à venir après validation des maquettes.
+- US-062 : sous-écran « Temps » de la fiche projet (`/projets/{id}/temps`) : découpage par personne, profil ou lot, période choisie, totaux et temps non saisis signalés en texte.
+
+### Changed
+
+- Audits sprint 8 : `Horloge::aujourdhui()` (jour civil de Paris) remplace les recopies dans les handlers.
+- Audits sprint 8 : le dashboard Projets ne lit le temps que des projets retenus par les filtres (23 ms à 2,5 ms sur 100 000 lignes de temps avec un filtre).
+- Audits sprint 8 : une valeur de filtre inconnue sur les dashboards Projets, Finance et Staffing affiche la page avec un message et un lien de réinitialisation (l'API garde sa 422).
+- Audits sprint 8 : le retard du contrôle des alertes est journalisé par la tâche planifiée, plus à chaque lecture.
+- TASK-377 : `Tools/creer-worktree-lane.sh` consigne la base de chaque lane dans `var/lanes.log` ; `Tools/fusionner-lane.sh` refuse une lane dont la base n'est pas celle enregistrée (`--outrepasser-base=<motif>`, journalisé).
+- TASK-378 : `Tools/fusionner-lane.sh` refuse une lane d'écran sans `var/mobile/comparaison/<lane>/rapport.md` (clair et sombre, produit sur sa tête) ; `Tools/verifier-mobile.sh --maquette --lane=<lane>` le produit.
+- TASK-379 : `Tools/modele-rapport-audit.md` et règle du rapport partiel au premier tiers du budget de tours, dans la DoD et le README du suivi de projet.
+- US-053 : à 375 px, l'en-tête se replie en une barre de marque avec deux icônes : la recherche s'ouvre sous son icône, le menu porte la navigation, le thème, le profil et la fraîcheur des données ; le titre de la page suit la barre sans défiler (Échap referme, `aria-expanded` suit l'état).
+- US-043 : essai réel Anthropic sur demo consigné (« joignable », 01/01/2027) ; l'essai Float (TASK-344) reste ouvert.
+- US-051 : « À traiter » et le tableau des profils parlent de la même fenêtre de semaines ; sans personne entièrement libre, « À traiter » le dit avec les jours libres du tableau.
+- US-051 : la liste des projets et l'accueil du chef de projet lisent le reste et l'atterrissage en jours entiers (« 38 j »).
+- US-051 : les barres de « Poids des clients » sont à l'échelle de 100 %.
+- US-051 : sous le CA produit masqué, le motif est « le CA produit est réservé au directeur » ; le texte des coûts reste sous la marge.
+- US-051 : sans projet consulté, « Staffing » et « Fiche projet » du menu ouvrent le premier projet du chef de projet.
+- US-053 : les quatre lectures de seuils (fraîcheur, cibles de la BU, occupation, règles d'alerte) utilisent l'horloge injectée, plus aucun `now()` en SQL.
+- US-053 : la carte Float de l'écran Imports passe à « En cours » et se met à jour sans recharger la page ; le message de lancement survit au rafraîchissement.
+- US-053 : chaque tuile d'intercontrat nomme sa fenêtre (« semaine en cours », « semaine la plus exposée », « moyenne 4 semaines ») et renvoie à l'ADR-009.
+- US-054 : les alertes reportées sont masquées de la liste, de l'accueil et du compte du chef de projet ; le directeur voit tout.
+- US-057 : le menu regroupe « Dashboard projets », « Staffing et ressources » et « Finance » dans une section « Dashboards », distincte de la liste « Projets » (directeur et administrateur ; le chef de projet ne la voit pas).
+- US-058 : un seul endroit valide client, type et chef de projet (`FiltresDashboard`) ; les adresses existantes de Finance et de Staffing ne changent pas.
+- US-058 : le poids des clients de Finance suit le type et le chef de projet filtrés.
+- US-059 : la facturation en retard de l'accueil du directeur est celle du dashboard Finance (même lecture, même montant, même nombre d'échéances) ; le niveau orange ou rouge vient des seuils d'échéance.
+- US-059 : les tuiles « Marge perdue » et « Intercontrat » de l'accueil renvoient vers Finance et vers Staffing et ressources.
+
+### Fixed
+
+- Audits sprint 8 : nuage « Marge à terminaison selon la dérive » sans libellés tronqués ni superposés, avec légende des formes ; « Sous la marge vendue ».
+- Audits sprint 8 : le point hebdomadaire compte les actions échues au lieu de « Non alimenté ».
+- Audits sprint 8 : bandeau administrateur sans doublon, deux-points orphelin de la fiche, ligne redondante et colonnes égales du staffing, format des dates du temps, onglets d'alertes défilants à 375 px, carte d'échéancier en `role="status"`.
+- Audits sprint 8 : une santé calculée sans fait du jour est journalisée au lieu d'être perdue en silence.
+- US-059 : le dashboard Projets garde la dernière santé calculée quand un fait plus récent n'en porte pas (comme l'accueil et la liste).
+
+### Security
+
+- Audits sprint 8 : une alerte, un risque ou le temps d'un projet hors périmètre répond 404 (écran et API), 403 seulement pour qui voit sans pouvoir modifier (le directeur).
+- Audits sprint 8 : l'accueil du chef de projet (écran et API) n'expose plus les projets évalués ni les échecs du dernier contrôle des alertes, seulement son horodatage.
+- US-057 : coûts masqués, ni tuile de marge, ni nuage, ni « Marge finale », ni tri par marge (il retombe sur la dérive) : vérifié sur l'écran et sur l'API.
+
 ## [Sprint 7] - 2027-01-01
 
 ### Added
