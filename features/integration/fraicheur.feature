@@ -34,12 +34,14 @@ Fonctionnalité: Fraîcheur des données par source
     # US-068 : un dernier import rejeté rend la source indisponible ; la date gardée reste celle du dernier import appliqué.
     Et sur la fraîcheur, la mention dit "Source indisponible"
 
-  Scénario: Une source ancienne le dit en toutes lettres sur le détail d'un chiffre
+  Scénario: Une source sans import récent le dit en toutes lettres sur le détail d'un chiffre
     Soit je suis connecté avec le profil "Dominique"
     Et sur la fraîcheur, la source "Everwin" a un import "applique" "-1 hour"
     Et sur la fraîcheur, la source "Float" a un import "applique" "-4 days"
     Quand sur la fraîcheur, j'ouvre "/bu/chiffres/tace"
-    Alors sur la fraîcheur, la mention dit "ancienne (4 jours)"
+    # US-068 : 4 jours un mercredi dépassent 48 h ouvrées, « Source indisponible » remplace « ancienne (4 jours) » ; la date gardée reste affichée.
+    Alors sur la fraîcheur, la mention dit "Float : 12/12 10:00"
+    Et sur la fraîcheur, la mention dit "Source indisponible"
 
   @api
   Scénario: CA-3 L'API donne les mêmes dates que l'écran
