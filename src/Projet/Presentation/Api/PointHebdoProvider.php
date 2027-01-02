@@ -28,7 +28,7 @@ final readonly class PointHebdoProvider implements ProviderInterface
         } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $this->droit->exigerVoir($projet);
+        $this->droit->exigerVoirOuIgnorer($projet);
 
         return array_map(PointHebdoApi::depuis(...), ($this->lister)($projet->id));
     }

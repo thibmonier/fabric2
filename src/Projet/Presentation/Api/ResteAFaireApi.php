@@ -31,8 +31,7 @@ use App\Projet\Domain\ResteAFaire;
                 summary: 'Historique des restes à faire d\'un lot, la saisie la plus récente en premier',
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457 (application/problem+json).'),
-                    '403' => new Response('Lot d\'un projet hors du périmètre de la personne connectée : problème RFC 9457.'),
-                    '404' => new Response('Lot inconnu : problème RFC 9457.'),
+                    '404' => new Response('Lot inconnu ou d\'un projet hors du périmètre (même réponse) : problème RFC 9457.'),
                 ],
             ),
         ),
@@ -56,8 +55,8 @@ use App\Projet\Domain\ResteAFaire;
                 ]]])),
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
-                    '403' => new Response('Lot d\'un projet qui n\'est pas celui de la personne connectée, ou profil sans droit de saisie : problème RFC 9457.'),
-                    '404' => new Response('Lot inconnu : problème RFC 9457.'),
+                    '403' => new Response('Projet visible mais profil sans droit de saisie (le directeur) : problème RFC 9457.'),
+                    '404' => new Response('Lot inconnu ou d\'un projet hors du périmètre (même réponse) : problème RFC 9457.'),
                     '422' => new Response('Valeur négative ou non numérique, commentaire trop long ou corps invalide : problème RFC 9457 qui désigne le champ, rien n\'est écrit.'),
                 ],
             ),

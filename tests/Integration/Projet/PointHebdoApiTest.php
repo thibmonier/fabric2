@@ -138,11 +138,11 @@ final class PointHebdoApiTest extends WebTestCase
         $this->ouvrirSession('camille-cp');
 
         $this->lire('/api/v1/projets/' . $projet . '/points-hebdo/nouveau');
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
 
         $this->poster($projet, ['synthese' => 'Intrus']);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertSame(0, $this->nombrePoints());
     }
 
@@ -152,7 +152,7 @@ final class PointHebdoApiTest extends WebTestCase
         foreach (['dominique-dp', 'admin'] as $profil) {
             $this->ouvrirSession($profil);
             $this->poster($projet, ['synthese' => 'Non']);
-            self::assertResponseStatusCodeSame(403);
+            self::assertResponseStatusCodeSame('admin' === $profil ? 404 : 403);
         }
         self::assertSame(0, $this->nombrePoints());
     }

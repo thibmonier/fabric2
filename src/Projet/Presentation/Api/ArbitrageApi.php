@@ -33,8 +33,7 @@ use App\Projet\Domain\Arbitrage;
                 summary: 'Demandes d\'arbitrage du projet (les retirées n\'y figurent plus), les ouvertes d\'abord',
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457 (application/problem+json).'),
-                    '403' => new Response('Projet hors du périmètre de la personne connectée : problème RFC 9457.'),
-                    '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                    '404' => new Response('Projet inconnu ou hors du périmètre de la personne connectée (même réponse) : problème RFC 9457.'),
                 ],
             ),
         ),
@@ -60,8 +59,8 @@ use App\Projet\Domain\Arbitrage;
                 ]]])),
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
-                    '403' => new Response('Projet qui n\'est pas celui de la personne connectée, ou profil sans droit de demande : problème RFC 9457.'),
-                    '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                    '403' => new Response('Projet visible mais profil sans droit de demande (le directeur) : problème RFC 9457.'),
+                    '404' => new Response('Projet inconnu ou hors du périmètre de la personne connectée (même réponse) : problème RFC 9457.'),
                     '422' => new Response('Cause, options (au moins deux) ou échéance manquantes : problème RFC 9457 dont le détail nomme chaque champ manquant ; rien n\'est écrit.'),
                 ],
             ),
@@ -88,7 +87,7 @@ use App\Projet\Domain\Arbitrage;
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
                     '403' => new Response('Profil autre que le directeur (chef de projet compris) : problème RFC 9457.'),
-                    '404' => new Response('Demande inconnue : problème RFC 9457.'),
+                    '404' => new Response('Demande inconnue ou d\'un projet hors du périmètre (même réponse) : problème RFC 9457.'),
                     '409' => new Response('Demande déjà tranchée ou retirée : problème RFC 9457.'),
                     '422' => new Response('Option absente ou hors des options de la demande : problème RFC 9457 qui désigne le champ.'),
                 ],
@@ -106,8 +105,8 @@ use App\Projet\Domain\Arbitrage;
                 summary: 'Retire une demande non tranchée (chef de projet du projet seulement)',
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
-                    '403' => new Response('Demande d\'un projet qui n\'est pas celui de la personne connectée : problème RFC 9457.'),
-                    '404' => new Response('Demande inconnue : problème RFC 9457.'),
+                    '403' => new Response('Demande visible mais retrait réservé au chef de projet responsable : problème RFC 9457.'),
+                    '404' => new Response('Demande inconnue ou d\'un projet hors du périmètre (même réponse) : problème RFC 9457.'),
                     '409' => new Response('Demande déjà tranchée ou retirée : problème RFC 9457.'),
                 ],
             ),

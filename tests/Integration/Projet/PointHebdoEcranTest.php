@@ -198,7 +198,7 @@ final class PointHebdoEcranTest extends WebTestCase
     public function testLeChefDeProjetEstRefuseSurLePointDUnAutreEtLeDirecteurNeSaisitPas(): void
     {
         $projet = $this->projet('alex-cp');
-        $this->ouvrir('camille-cp', $projet, 403);
+        $this->ouvrir('camille-cp', $projet, 404);
         $this->ouvrir('dominique-dp', $projet, 403);
     }
 

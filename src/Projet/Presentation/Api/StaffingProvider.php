@@ -30,7 +30,7 @@ final readonly class StaffingProvider implements ProviderInterface
         } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $this->droit->exigerVoir($projet);
+        $this->droit->exigerVoirOuIgnorer($projet);
 
         try {
             return StaffingApi::depuis($projet->id, ($this->staffing)($projet->id, $this->semaines($context['request'] ?? null)), ($this->confrontation)($projet->id));

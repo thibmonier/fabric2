@@ -138,7 +138,7 @@ final readonly class ProjetsController
         } catch (ProjetInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }
-        $this->droit->exigerVoir($projet);
+        $this->droit->exigerVoirOuIgnorer($projet);
 
         return $projet;
     }

@@ -84,7 +84,7 @@ final class ArbitragesApiTest extends WebTestCase
 
         $this->demander($projet, $this->corpsComplet());
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertSame(0, $this->nombre());
     }
 
@@ -94,7 +94,8 @@ final class ArbitragesApiTest extends WebTestCase
         foreach (['dominique-dp', 'admin'] as $profil) {
             $this->ouvrirSession($profil);
             $this->demander($projet, $this->corpsComplet());
-            self::assertResponseStatusCodeSame(403);
+            // Le directeur voit le projet sans pouvoir demander (403) ; l'administrateur n'est pas dans le périmètre (404, US-065).
+            self::assertResponseStatusCodeSame('admin' === $profil ? 404 : 403);
         }
     }
 
@@ -181,7 +182,7 @@ final class ArbitragesApiTest extends WebTestCase
 
         $this->client->jsonRequest('POST', '/api/v1/arbitrages/' . $id . '/retrait', [], ['HTTP_ACCEPT' => 'application/json']);
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testLaListeDuProjetEstLisibleParLeDirecteurEtRefuseeAuChefDUnAutreProjet(): void
@@ -199,7 +200,7 @@ final class ArbitragesApiTest extends WebTestCase
         $autre = $this->base->creerProjet('alex-cp');
         $this->ouvrirSession('camille-cp');
         $this->client->request('GET', '/api/v1/projets/' . $autre . '/arbitrages', server: ['HTTP_ACCEPT' => 'application/json']);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testSansSessionLApiRepond401(): void

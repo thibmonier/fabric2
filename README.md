@@ -204,7 +204,7 @@ Le worker doit voir le même dossier `var/` que le web : en production, un volum
 `/projets` liste les projets du périmètre de la personne connectée avec leur consommé (somme des temps, en jours) :
 un CP voit ses projets (`projet.chef_projet_code` = code de son profil), un DP tous, l'administrateur aucun (séparation des
 rôles). `GET /api/v1/projets` et `/api/v1/projets/{id}` appliquent les mêmes droits (`ProjetVoter`) et la même requête.
-Hors périmètre : 403 (écran) ou 403 problem+json (API).
+Hors périmètre : 404 (écran) ou 404 problem+json (API), identique à celle d'un identifiant inexistant (US-065) ; 403 seulement pour qui voit le projet sans pouvoir agir (le directeur en écriture).
 
 ## Indicateurs d'un projet (US-006)
 
@@ -220,7 +220,7 @@ Sur la fiche projet, chaque lot a son composant **SaisieResteAFaire** (Live Comp
 (jours) » (la virgule ou le point conviennent), commentaire facultatif et historique du lot, la saisie la plus récente en premier.
 `POST` et `GET /api/v1/lots/{id}/restes-a-faire` font la même chose par l'API (même `SaisirResteAFaireHandler`, même droit
 `PROJET_SAISIR_RESTE_A_FAIRE` : le CP sur ses projets ; le DP lit l'historique mais ne saisit pas). Une valeur négative ou non
-numérique répond `422` (problème RFC 9457 qui nomme le champ `jours`), un lot d'un autre projet `403`, un lot inconnu `404`.
+numérique répond `422` (problème RFC 9457 qui nomme le champ `jours`), un lot d'un autre projet ou inconnu `404` (US-065).
 L'historique est en ajout seul (déclencheur PostgreSQL) avec auteur et date. Le recalcul de l'atterrissage est celui de la lecture :
 pas d'événement `ResteAFaireSaisi` tant que le fait du jour est recalculé à chaque lecture (voir le `shortcut` de `IndicateursProjetHandler`).
 Le JavaScript du composant (Stimulus, importmap) n'est chargé que sur la fiche, sous un nonce de CSP (jamais `unsafe-inline`).

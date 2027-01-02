@@ -44,8 +44,8 @@ final readonly class DroitProjets
         return $this->autorisations->isGranted('CONTROLE_ALERTES_VOIR');
     }
 
-    /** @throws AccessDeniedException */
-    public function exigerVoir(ProjetAvecResponsable $projet): void
+    /** Privée : un écran ou une API de projet passe par `exigerVoirOuIgnorer` (404 hors périmètre, US-065). @throws AccessDeniedException */
+    private function exigerVoir(ProjetAvecResponsable $projet): void
     {
         if (!$this->autorisations->isGranted('PROJET_VOIR', $projet)) {
             throw new AccessDeniedException();
@@ -68,17 +68,19 @@ final readonly class DroitProjets
         }
     }
 
-    /** @throws AccessDeniedException */
+    /** Hors périmètre : 404 ; 403 pour qui voit le projet sans pouvoir agir. @throws AccessDeniedException @throws NotFoundHttpException */
     public function exigerSaisirResteAFaire(ProjetAvecResponsable $projet): void
     {
+        $this->exigerVoirOuIgnorer($projet);
         if (!$this->autorisations->isGranted('PROJET_SAISIR_RESTE_A_FAIRE', $projet)) {
             throw new AccessDeniedException();
         }
     }
 
-    /** @throws AccessDeniedException */
+    /** Hors périmètre : 404 ; 403 pour qui voit le projet sans pouvoir agir. @throws AccessDeniedException @throws NotFoundHttpException */
     public function exigerSaisirPointHebdo(ProjetAvecResponsable $projet): void
     {
+        $this->exigerVoirOuIgnorer($projet);
         if (!$this->autorisations->isGranted('PROJET_SAISIR_POINT_HEBDO', $projet)) {
             throw new AccessDeniedException();
         }
@@ -96,9 +98,10 @@ final readonly class DroitProjets
         return $this->autorisations->isGranted('PROJET_SAISIR_RESTE_A_FAIRE', $projet);
     }
 
-    /** @throws AccessDeniedException */
+    /** Hors périmètre : 404 ; 403 pour qui voit le projet sans pouvoir agir. @throws AccessDeniedException @throws NotFoundHttpException */
     public function exigerNoter(ProjetAvecResponsable $projet): void
     {
+        $this->exigerVoirOuIgnorer($projet);
         if (!$this->peutNoter($projet)) {
             throw new AccessDeniedException();
         }
@@ -110,9 +113,10 @@ final readonly class DroitProjets
         return $this->autorisations->isGranted('PROJET_NOTER', $projet);
     }
 
-    /** @throws AccessDeniedException */
+    /** Hors périmètre : 404 ; 403 pour qui voit le projet sans pouvoir agir. @throws AccessDeniedException @throws NotFoundHttpException */
     public function exigerDemanderArbitrage(ProjetAvecResponsable $projet): void
     {
+        $this->exigerVoirOuIgnorer($projet);
         if (!$this->peutDemanderArbitrage($projet)) {
             throw new AccessDeniedException();
         }
@@ -124,9 +128,10 @@ final readonly class DroitProjets
         return $this->autorisations->isGranted('PROJET_DEMANDER_ARBITRAGE', $projet);
     }
 
-    /** @throws AccessDeniedException */
+    /** Hors périmètre : 404 ; 403 pour qui voit le projet sans pouvoir agir. @throws AccessDeniedException @throws NotFoundHttpException */
     public function exigerRepondreArbitrage(ProjetAvecResponsable $projet): void
     {
+        $this->exigerVoirOuIgnorer($projet);
         if (!$this->peutRepondreArbitrage($projet)) {
             throw new AccessDeniedException();
         }
@@ -137,9 +142,10 @@ final readonly class DroitProjets
         return $this->autorisations->isGranted('PROJET_REPONDRE_ARBITRAGE', $projet);
     }
 
-    /** @throws AccessDeniedException */
+    /** Hors périmètre : 404 ; 403 pour qui voit le projet sans pouvoir agir. @throws AccessDeniedException @throws NotFoundHttpException */
     public function exigerDeclarerBesoin(ProjetAvecResponsable $projet): void
     {
+        $this->exigerVoirOuIgnorer($projet);
         if (!$this->peutDeclarerBesoin($projet)) {
             throw new AccessDeniedException();
         }

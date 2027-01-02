@@ -13,7 +13,7 @@ use App\Tests\Support\Projet\ComposantLive;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -132,9 +132,9 @@ final class ResteAFaireEcranTest extends WebTestCase
             $composant->set('valeurs', [$lotAutre => '5'])->call('saisir', ['lot' => $lotAutre]);
             self::fail('La saisie sur le projet d\'un autre chef de projet doit être refusée.');
         } catch (\Throwable $erreur) {
-            // Twig enveloppe l'exception du rendu ; le pare-feu parcourt la chaîne et répond 403.
-            for ($cause = $erreur; null !== $cause && !$cause instanceof AccessDeniedException; $cause = $cause->getPrevious());
-            self::assertInstanceOf(AccessDeniedException::class, $cause);
+            // Twig enveloppe l'exception du rendu ; la 404 hors périmètre (US-065) est retrouvée dans la chaîne.
+            for ($cause = $erreur; null !== $cause && !$cause instanceof NotFoundHttpException; $cause = $cause->getPrevious());
+            self::assertInstanceOf(NotFoundHttpException::class, $cause);
             self::assertSame(0, $this->base->nombreRestesAFaire());
         }
     }
@@ -173,7 +173,7 @@ final class ResteAFaireEcranTest extends WebTestCase
     {
         [$projet] = $this->projetDe98Jours('alex-cp');
 
-        $this->ouvrir('camille-cp', $projet, 403);
+        $this->ouvrir('camille-cp', $projet, 404);
 
         self::assertSame(0, $this->base->nombreRestesAFaire());
     }

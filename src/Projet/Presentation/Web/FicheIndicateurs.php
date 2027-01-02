@@ -75,7 +75,7 @@ final class FicheIndicateurs
     public function indicateurs(): IndicateursProjet
     {
         try {
-            $this->droit->exigerVoir(($this->voir)($this->projetId));
+            $this->droit->exigerVoirOuIgnorer(($this->voir)($this->projetId));
 
             return ($this->indicateurs)($this->projetId);
         } catch (ProjetInconnu|ProjetIntrouvable $erreur) {

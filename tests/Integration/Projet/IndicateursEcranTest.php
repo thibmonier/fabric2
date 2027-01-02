@@ -136,7 +136,7 @@ final class IndicateursEcranTest extends WebTestCase
         $autre = $this->base->creerProjet('alex-cp');
         $this->ouvrir('camille-cp', $autre);
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testLeDirecteurVoitLesIndicateursDeTousLesProjets(): void

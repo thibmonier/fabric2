@@ -68,4 +68,4 @@ Fonctionnalité: Staffing prévu à 8 semaines par personne et par profil
     Alors sur le staffing, l'API répond 200
     Et sur le staffing, la fiche et l'API donnent les mêmes personnes et les mêmes semaines
     Quand sur le staffing, j'appelle l'API du projet "Beta"
-    Alors sur le staffing, l'API répond 403
+    Alors sur le staffing, l'API répond 404

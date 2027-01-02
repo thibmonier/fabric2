@@ -131,7 +131,7 @@ final class RoutesProjetHorsPerimetreTest extends WebTestCase
             self::markTestSkipped('Écriture : 404 seulement testé, les cas nominaux ont leurs tests dédiés.');
         }
         // Le formulaire du point hebdomadaire est une saisie du chef de projet : le directeur n'y a pas accès (403, il voit le projet).
-        $profils = '_api_/projets/{id}/points-hebdo/nouveau_get' === $nom ? ['camille-cp'] : ['camille-cp', 'dominique-dp'];
+        $profils = \in_array($nom, ['projet_point_hebdo', '_api_/projets/{id}/points-hebdo/nouveau_get'], true) ? ['camille-cp'] : ['camille-cp', 'dominique-dp'];
         foreach ($profils as $profil) {
             $this->connecter($profil);
             self::assertSame(200, $this->appeler($nom, $this->projet, $this->lot)['statut'], $nom . ' / ' . $profil);

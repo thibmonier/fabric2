@@ -37,4 +37,4 @@ Fonctionnalité: Historique du reste à faire par lot
   Scénario: Un lot d'un projet qui n'est pas le sien
     Soit un projet "Autre" de "alex-cp" avec les lots "A", "B" et "C"
     Quand je choisis le lot "A" dans le sélecteur de la fiche du projet "Autre"
-    Alors la réponse a le statut 403
+    Alors la réponse a le statut 404
