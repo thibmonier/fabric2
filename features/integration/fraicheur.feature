@@ -30,7 +30,9 @@ Fonctionnalité: Fraîcheur des données par source
     Et sur la fraîcheur, la source "Float" a un import "applique" "-3 days"
     Et sur la fraîcheur, la source "Float" a un import "rejete" "-1 hour"
     Quand sur la fraîcheur, j'ouvre "/accueil"
-    Alors sur la fraîcheur, la mention dit "ancienne (3 jours)"
+    Alors sur la fraîcheur, la mention dit "Float : 13/12 10:00"
+    # US-068 : un dernier import rejeté rend la source indisponible ; la date gardée reste celle du dernier import appliqué.
+    Et sur la fraîcheur, la mention dit "Source indisponible"
 
   Scénario: Une source ancienne le dit en toutes lettres sur le détail d'un chiffre
     Soit je suis connecté avec le profil "Dominique"

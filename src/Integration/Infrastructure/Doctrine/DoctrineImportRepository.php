@@ -12,6 +12,7 @@ use App\Integration\Domain\ImportEnCours;
 use App\Integration\Domain\ImportRepository;
 use App\Integration\Domain\Source;
 use App\Integration\Domain\StatutImport;
+use App\Integration\Domain\TypeObjet;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
@@ -51,11 +52,11 @@ final readonly class DoctrineImportRepository implements ImportRepository
         return $this->entityManager->getRepository(Import::class)->findOneBy(['source' => $source, 'empreinte' => $empreinte]);
     }
 
-    public function enCoursPour(Source $source): bool
+    public function enCoursPour(Source $source, ?TypeObjet $type = null): bool
     {
         return false !== $this->entityManager->getConnection()->fetchOne(
-            'SELECT 1 FROM import WHERE source_id = :source AND statut IN (:statuts)',
-            ['source' => $source->id, 'statuts' => [StatutImport::Recu->value, StatutImport::Valide->value]],
+            'SELECT 1 FROM import WHERE source_id = :source AND statut IN (:statuts) AND (CAST(:type AS varchar) IS NULL OR type_objet = :type)',
+            ['source' => $source->id, 'statuts' => [StatutImport::Recu->value, StatutImport::Valide->value], 'type' => $type?->value],
             ['statuts' => ArrayParameterType::STRING],
         );
     }

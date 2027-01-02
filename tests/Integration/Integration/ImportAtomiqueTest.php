@@ -85,14 +85,14 @@ final class ImportAtomiqueTest extends KernelTestCase
     }
 
     // Filet de sécurité de CA-4 : même si deux dépôts passent le contrôle en même temps, la base n'en laisse passer qu'un.
-    public function testLaBaseRefuseUnSecondImportEnCoursPourLaMemeSource(): void
+    public function testLaBaseRefuseUnSecondImportEnCoursPourLaMemeSourceEtLeMemeType(): void
     {
         $imports = self::getContainer()->get(ImportRepository::class);
         $imports->enregistrer(Import::recevoir($imports->prochaineIdentite(), $this->source, TypeObjet::Clients, new \DateTimeImmutable()));
 
         $this->expectException(ImportEnCours::class);
 
-        $imports->enregistrer(Import::recevoir($imports->prochaineIdentite(), $this->source, TypeObjet::Temps, new \DateTimeImmutable()));
+        $imports->enregistrer(Import::recevoir($imports->prochaineIdentite(), $this->source, TypeObjet::Clients, new \DateTimeImmutable()));
     }
 
     private function csvDeClients(int $nombre, ?int $avecCleTropLongueALaLigne = null): string

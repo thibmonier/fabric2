@@ -1,4 +1,4 @@
-{# Story: US-001, US-021, US-029 #}
+{# Story: US-001, US-021, US-029, US-068 #}
 <!DOCTYPE html>
 <html lang="fr" data-theme="{% block theme %}{{ theme_courant() }}{% endblock %}">
 <head>
@@ -29,6 +29,8 @@
             />
         {% endif %}
         <main id="contenu" tabindex="-1">
+            {# US-068 : avertissement commun des sources indisponibles ; l'écran Imports, où l'on y remédie, n'en a pas besoin. #}
+            {% if app.user and not ((app.request.attributes.get('_route') ?? '') starts with 'imports') %}<twig:Coque:Bandeau />{% endif %}
             {% block contenu %}{% endblock %}
         </main>
     </div>

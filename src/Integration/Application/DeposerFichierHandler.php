@@ -47,7 +47,8 @@ final readonly class DeposerFichierHandler
         }
         $type = TypeObjet::tryFrom($commande->type) ?? throw FichierInvalide::typeInconnu($commande->type);
         $this->adaptateur->verifier($commande->cheminTemporaire, $type, $source->code);
-        if ($this->imports->enCoursPour($source)) {
+        // Un export Float alimente deux types à la suite : seul un import du même type en cours bloque.
+        if ($this->imports->enCoursPour($source, $source->alimentePlusieursTypes() ? $type : null)) {
             throw ImportEnCours::pourSource($source->code);
         }
 

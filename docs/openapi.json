@@ -1796,7 +1796,7 @@
                     }
                 },
                 "summary": "Fra\u00eecheur des donn\u00e9es : dernier import appliqu\u00e9 de chaque source",
-                "description": "`derniereImportLe` est la date du dernier import appliqu\u00e9 (un import rejet\u00e9 ne compte pas), `null` avec `aucunImport` \u00e0 vrai si la source n'a jamais abouti. `ancienne` est vrai au-del\u00e0 du seuil (2 jours, table `seuil`).",
+                "description": "`derniereImportLe` est la date du dernier import appliqu\u00e9 (un import rejet\u00e9 ne compte pas), `null` avec `aucunImport` \u00e0 vrai si la source n'a jamais abouti. `ancienne` est vrai au-del\u00e0 du seuil (2 jours, table `seuil`). `disponible` est faux quand le dernier import a \u00e9chou\u00e9 ou qu'aucun import n'a \u00e9t\u00e9 appliqu\u00e9 depuis 48 heures ouvr\u00e9es (table `seuil`) : `raison` vaut alors `import_en_echec`, `aucun_import_recent` ou `aucune_donnee`, et `derniereValeurConnue` garde la date de la derni\u00e8re valeur, `null` si la source n'a jamais livr\u00e9 de donn\u00e9es.",
                 "parameters": []
             }
         },
@@ -5641,6 +5641,22 @@
                     },
                     "aucunImport": {
                         "type": "boolean"
+                    },
+                    "disponible": {
+                        "type": "boolean"
+                    },
+                    "derniereValeurConnue": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "raison": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -5670,6 +5686,22 @@
                             },
                             "aucunImport": {
                                 "type": "boolean"
+                            },
+                            "disponible": {
+                                "type": "boolean"
+                            },
+                            "derniereValeurConnue": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "raison": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             }
                         }
                     }

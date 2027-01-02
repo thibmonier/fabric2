@@ -17,7 +17,7 @@ final readonly class EcransAnnexesContext implements Context
     {
         $page = $this->navigateur->client()->getCrawler();
 
-        Verifier::egal(1, $page->filter('main .panneau form[enctype="multipart/form-data"]')->count(), 'Dépôt dans un panneau.');
+        Verifier::egal(1, $page->filter('main .panneau[aria-labelledby=titre-depot] form[enctype="multipart/form-data"]')->count(), 'Dépôt dans un panneau (la carte Float CSV a le sien, US-067).');
         // Le panneau est ciblé par son titre : « Recalculs en échec » porte aussi un tableau quand un message échoué traîne en base (flaky : attendu 1, obtenu 2).
         Verifier::egal(1, $page->filter('main .panneau[aria-labelledby=titre-recents] table.table-donnees')->count(), 'Tableau de suivi.');
     }
@@ -75,7 +75,7 @@ final readonly class EcransAnnexesContext implements Context
 
         Verifier::egal('Administration', trim($page->filter('h1')->text()), 'Titre.');
         Verifier::egal(3, $page->filter('main .kpi')->count(), 'Trois indicateurs.');
-        Verifier::egal(1, $page->filter('main a[href="/imports"]')->count(), 'Accès aux imports.');
+        Verifier::egal(1, $page->filter('main a[href="/imports"]:not(.coque__avertissement-lien)')->count(), 'Accès aux imports (hors bandeau des sources, US-068).');
         Verifier::egal(1, $page->filter('main a[href="/correspondances"]')->count(), 'Accès aux correspondances.');
     }
 

@@ -42,3 +42,36 @@
 .page__rangee > .panneau[data-source-float] {
   flex: 1.5 1 440px;
 }
+
+/* Carte « Float (export CSV) » (US-067, maquettes imports-float-csv*) : consignes, lecture du fichier, résumé. */
+.aide-liste {
+  margin: 12px 0;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.source__entete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin: 18px 0 10px;
+}
+
+.source__titre {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.panneau[data-float-csv] .source__details {
+  margin-bottom: 14px;
+}
+
+.panneau[data-float-csv] [data-dernier-export-float] {
+  margin: 10px 0 0;
+}
