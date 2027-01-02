@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-007, US-011, US-014, US-015, US-018, US-054, US-060
+// Story: US-003, US-007, US-011, US-014, US-015, US-018, US-054, US-060, US-070
 
 namespace App\Acces\Infrastructure\Security;
 
@@ -20,6 +20,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  * PROJET_GERER_RISQUES (déclarer, modifier ou clore un risque majeur, US-060) : le chef de projet sur ses projets seulement, le directeur les lit (PROJET_VOIR) ;
  * ALERTE_TRAITER (accuser ou reporter une alerte, US-054) : le chef de projet sur ses projets seulement, le directeur lit sans traiter ;
  * PROJET_NOTER (fil de notes partagé) : même périmètre que PROJET_VOIR, le directeur écrit donc sur tous les projets ;
+ * PROJET_PREPARER_POINT (préparation du point CP / DP par l'IA, US-070) : le directeur ou l'administrateur, sur les projets de leur périmètre (l'administrateur n'en a aucun) ;
  * DECISIONS_VOIR (bloc « Décisions à prendre » de l'accueil, écran et API) : le directeur seul.
  * Périmètre : CP sur ses projets, DP sur tous, administrateur aucun. Refus par défaut : sans profil reconnu, tout est refusé.
  *
@@ -39,10 +40,11 @@ final class ProjetVoter extends Voter
 
     public const string DECISIONS = 'DECISIONS_VOIR';
     public const string SAISIR_POINT_HEBDO = 'PROJET_SAISIR_POINT_HEBDO';
+    public const string PREPARER_POINT = 'PROJET_PREPARER_POINT';
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return self::LISTER === $attribute || self::DECISIONS === $attribute || (\in_array($attribute, [self::VOIR, self::NOTER, self::SAISIR_RESTE_A_FAIRE, self::DEMANDER_ARBITRAGE, self::REPONDRE_ARBITRAGE, self::SAISIR_POINT_HEBDO, self::DECLARER_BESOIN, self::GERER_RISQUES, self::TRAITER_ALERTE], true) && $subject instanceof ProjetAvecResponsable);
+        return self::LISTER === $attribute || self::DECISIONS === $attribute || (\in_array($attribute, [self::VOIR, self::NOTER, self::SAISIR_RESTE_A_FAIRE, self::DEMANDER_ARBITRAGE, self::REPONDRE_ARBITRAGE, self::SAISIR_POINT_HEBDO, self::DECLARER_BESOIN, self::GERER_RISQUES, self::TRAITER_ALERTE, self::PREPARER_POINT], true) && $subject instanceof ProjetAvecResponsable);
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
@@ -57,6 +59,9 @@ final class ProjetVoter extends Voter
             default => null,
         };
         if (null !== $roleRequis && $roleRequis !== $utilisateur->utilisateur->role) {
+            return false;
+        }
+        if (self::PREPARER_POINT === $attribute && !\in_array($utilisateur->utilisateur->role, [Role::Directeur, Role::Administrateur], true)) {
             return false;
         }
         $perimetre = $utilisateur->utilisateur->perimetreProjets();

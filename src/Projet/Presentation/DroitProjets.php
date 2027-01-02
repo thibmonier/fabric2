@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-003, US-007, US-011, US-014, US-015, US-018, US-054, US-056, US-060
+// Story: US-003, US-007, US-011, US-014, US-015, US-018, US-054, US-056, US-060, US-070
 
 namespace App\Projet\Presentation;
 
@@ -189,5 +189,24 @@ final readonly class DroitProjets
     public function peutTraiterAlerte(ProjetAvecResponsable $projet): bool
     {
         return $this->autorisations->isGranted('ALERTE_TRAITER', $projet);
+    }
+
+    /**
+     * Préparer le point CP / DP : le directeur et l'administrateur, dans leur périmètre. Pour tout autre cas, dont le chef de projet
+     * responsable, le projet « n'existe pas » (404) : la préparation est un outil du directeur, sa route ne se devine pas.
+     *
+     * @throws NotFoundHttpException
+     */
+    public function exigerPreparerPoint(ProjetAvecResponsable $projet): void
+    {
+        if (!$this->peutPreparerPoint($projet)) {
+            throw new NotFoundHttpException('Ressource introuvable.');
+        }
+    }
+
+    /** Sans lever d'exception : l'écran n'affiche le bouton « Préparer le point » qu'à qui peut le demander. */
+    public function peutPreparerPoint(ProjetAvecResponsable $projet): bool
+    {
+        return $this->autorisations->isGranted('PROJET_PREPARER_POINT', $projet);
     }
 }
