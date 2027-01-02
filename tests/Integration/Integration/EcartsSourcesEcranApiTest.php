@@ -81,6 +81,7 @@ final class EcartsSourcesEcranApiTest extends WebTestCase
         self::assertSelectorTextContains('[data-ecarts-liste="planifie_sans_temps"] [data-ecart]', 'Écart 3 j');
         self::assertSelectorTextContains('[data-ecarts-liste="temps_sans_affectation"] [data-ecart]', 'Écart 2 j');
         self::assertSelectorTextContains('[data-ecarts-tolerance]', 'Tolérance : 0,5 j');
+        self::assertSelectorTextContains('[data-ecarts-liste="planifie_sans_temps"]', 'plus qu’Everwin ne montre');
     }
 
     public function testCA4SansEcartLEcranDitAucunEcartAvecLesDatesDesSources(): void
@@ -106,7 +107,10 @@ final class EcartsSourcesEcranApiTest extends WebTestCase
 
         $this->client->request('GET', '/imports/ecarts?semaine=2026-12-14');
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('[data-ecarts-erreur]');
+        // Un seul gabarit, une seule formulation pour « Filtre ignoré » (dashboards et écarts).
+        self::assertSelectorTextContains('[data-filtre-inconnu][role=alert]', 'Filtre ignoré.');
+        self::assertSelectorTextContains('[data-filtre-inconnu]', 'Tous les résultats sont affichés.');
+        self::assertSelectorExists('[data-filtre-inconnu] a[data-reinitialiser][href="/imports/ecarts"]');
         self::assertSelectorExists('[data-ecart]', 'Le filtre inconnu est ignoré et le dit : l\'écran reste lisible.');
     }
 

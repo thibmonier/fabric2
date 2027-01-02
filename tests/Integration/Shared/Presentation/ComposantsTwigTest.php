@@ -117,6 +117,18 @@ final class ComposantsTwigTest extends KernelTestCase
         self::assertStringContainsString('Le reste à faire est à jour.', $html);
     }
 
+    // Décision du PO du 02/01/2027 : seul un message qui change (confirmation, erreur) est annoncé ; un bandeau d'information ou d'attention présent au chargement ne l'est pas à chaque navigation.
+    public function testUnBandeauStatiqueNEstPasAnnonceMaisUnRoleExpliciteEstGarde(): void
+    {
+        $info = (string) $this->renderTwigComponent('Bandeau', ['etat' => 'info', 'titre' => 'Comment lire'], content: 'Texte.');
+        $attention = (string) $this->renderTwigComponent('Bandeau', ['etat' => 'attention'], content: 'Texte.');
+        $erreur = (string) $this->renderTwigComponent('Bandeau', ['etat' => 'erreur', 'role' => 'alert'], content: 'Texte.');
+
+        self::assertStringNotContainsString('role=', $info);
+        self::assertStringNotContainsString('role=', $attention);
+        self::assertStringContainsString('role="alert"', $erreur);
+    }
+
     public function testLaCarteRendTitreSousTitreActionsEtContenu(): void
     {
         $html = (string) $this->renderTwigComponent('Carte', ['titre' => 'Lots', 'sousTitre' => 'Par lot'], content: 'Contenu', blocks: ['actions' => '<a href="/x">Agir</a>']);
