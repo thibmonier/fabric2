@@ -20,11 +20,27 @@ final class LignesHistorique
     {
         $lignes = [];
         foreach ($saisies as $rang => $saisie) {
-            $precedente = $saisies[$rang + 1] ?? null;
+            $precedente = self::precedente($saisies, $rang);
             $lignes[] = new LigneHistorique($saisie, null !== $precedente && self::remplace($saisie, $precedente) ? $precedente->jours : null);
         }
 
         return $lignes;
+    }
+
+    /**
+     * La saisie suivante dans la liste (donc plus ancienne) du même profil : un profil n'en remplace jamais un autre.
+     *
+     * @param list<ResteAFaire> $saisies
+     */
+    private static function precedente(array $saisies, int $rang): ?ResteAFaire
+    {
+        foreach (\array_slice($saisies, $rang + 1) as $candidate) {
+            if ($candidate->profilCode === $saisies[$rang]->profilCode) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
     private static function remplace(ResteAFaire $saisie, ResteAFaire $precedente): bool

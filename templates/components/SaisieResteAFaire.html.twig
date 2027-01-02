@@ -1,75 +1,96 @@
-{# Story: US-007, US-033 — un tableau pour tous les lots ; un bouton par ligne, actif seulement si la valeur change (contrôleur raf-modifie). #}
+{# Story: US-007, US-033, US-063 — saisie par lot et par profil (maquette saisie-reste-a-faire-profils) : un formulaire, une ligne par profil du référentiel, un seul enregistrement. #}
+{% set lot = this.lotCourant %}
 {% set lignes = this.lignes %}
 {% set peutSaisir = this.peutSaisir %}
-{% set retenu = this.totalRetenu %}
-{% set saisie = this.enregistree %}
-{% set libelleEnregistre = this.libelleEnregistre %}
-<div {{ attributes.defaults({class: 'saisie-raf'}) }}>
-    {% if saisie is not null %}
-        <twig:Bandeau>
-            <strong>Enregistré.</strong> {{ libelleEnregistre }} : {{ saisie.jours|number_format(2, ',', ' ') }} j, saisi par {{ saisie.saisiPar|nom_affichage }} le {{ saisie.saisiLe|date('d/m/Y', 'Europe/Paris') }}. L'atterrissage et la marge ci-dessus sont recalculés.
-        </twig:Bandeau>
+{% set total = this.totalLot %}
+{% set nonVentile = lot ? this.nonVentile(lot.id) : null %}
+{% set nombreProfils = this.nombreProfilsSaisis %}
+{% set erreurs = this.erreurs|length %}
+{% set confirmation = this.confirmation %}
+{% set erreurCommentaire = this.erreurCommentaire %}
+<div {{ attributes.defaults({class: 'saisie-raf', 'data-controller': 'focus-erreurs'}) }}>
+    {% if confirmation %}
+        <twig:Bandeau titre="Enregistré.">{{ confirmation }}</twig:Bandeau>
+    {% endif %}
+    {% if erreurs > 0 or erreurCommentaire %}
+        <twig:Bandeau etat="erreur" role="alert" tabindex="-1" data-resume-erreurs data-focus-erreurs-target="resume" :titre="erreurs > 0 ? (erreurs == 1 ? '1 champ à corriger' : erreurs ~ ' champs à corriger') : 'Commentaire à corriger'">Rien n'est enregistré tant qu'un champ est en erreur.{% if nonVentile %} Les {{ nonVentile.jours|jours }} j non ventilés du lot restent en place.{% endif %}</twig:Bandeau>
     {% endif %}
 
-    {% if lignes is empty %}
+    {% if lot %}<div class="saisie-raf__kpis">
+        <twig:CarteKpi :libelle="'Lot ' ~ lot.libelle" :valeur="total is null ? null : total|jours ~ ' j'" absence="Non saisi" :note="nombreProfils > 0 ? 'Ventilé sur ' ~ nombreProfils ~ (nombreProfils > 1 ? ' profils' : ' profil') : (nonVentile ? 'Non ventilé' : 'Aucune saisie')" data-total-lot-kpi />
+    </div>{% endif %}
+
+    {% if nonVentile %}
+        <div class="saisie-raf__non-ventile" data-non-ventile>
+            <div>
+                <strong>Non ventilé</strong><br>
+                <span class="saisie-raf__note">{{ nonVentile.saisiLe|date('d/m', 'Europe/Paris') }} · {{ nonVentile.saisiPar|nom_affichage }} · saisie sans profil</span>
+            </div>
+            <div class="saisie-raf__non-ventile-valeur">
+                <strong>{{ nonVentile.jours|jours }} j</strong>
+                <twig:Badge etat="a_surveiller" libelle="Hérité" />
+            </div>
+        </div>
+        <p class="saisie-raf__note">Ces {{ nonVentile.jours|jours }} jours ne sont répartis sur aucun profil : saisissez-les profil par profil, la saisie sans profil est alors remplacée.</p>
+    {% endif %}
+
+    {% if lot is null %}
         <p class="etat-vide">Aucun lot pour ce projet.</p>
+    {% elseif not peutSaisir %}
+        <p class="saisie-raf__note">Lot {{ lot.libelle }} : {{ total is null ? 'aucun reste à faire saisi' : total|jours ~ ' j' }}. La saisie est réservée au chef de projet du projet.</p>
     {% else %}
-        <div data-controller="raf-modifie" data-action="live:render@document->raf-modifie#verifierTout">
-            <twig:Tableau legende="Reste à faire par lot, en jours">
-                <thead>
-                <tr>
-                    <th scope="col">Lot</th>
-                    <th scope="col">Dernière saisie</th>
-                    <th scope="col" class="table-donnees__entete--droite">Enregistré</th>
-                    {% if peutSaisir %}
-                        <th scope="col">Nouvelle valeur</th>
-                        <th scope="col"><span class="sr-only">Action</span></th>
-                    {% endif %}
-                </tr>
-                </thead>
-                <tbody>
-                {% for ligne in lignes %}
-                    <tr data-lot="{{ ligne.lotId }}" data-lot-libelle="{{ ligne.libelle }}">
-                        <th scope="row">{{ ligne.libelle }}</th>
-                        <td data-derniere-saisie>{% if ligne.derniere %}{{ ligne.derniere.saisiLe|date('d/m', 'Europe/Paris') }} · {{ ligne.derniere.saisiPar|nom_affichage }}{% else %}Aucune saisie{% endif %}</td>
-                        <td data-enregistre class="nombre">{% if ligne.derniere %}{{ ligne.derniere.jours|number_format(2, ',', ' ') }} j{% else %}—{% endif %}</td>
-                        {% if peutSaisir %}
-                            <td>
+        <form class="saisie-raf__formulaire" aria-label="Reste à faire du lot {{ lot.libelle }} par profil" data-action="submit->live#action:prevent" data-live-action-param="enregistrer">
+            <div class="champ">
+                <label for="raf-lot">Lot</label>
+                <select id="raf-lot" data-model="lot">
+                    {% for option in this.lotsDuProjet %}<option value="{{ option.id }}"{% if option.id == lot.id %} selected{% endif %}>{{ option.libelle }}</option>{% endfor %}
+                </select>
+            </div>
+            {% if lignes is empty %}
+                <p class="etat-vide">Aucun profil dans le référentiel : le reste à faire ne peut pas être ventilé.</p>
+            {% else %}
+                <ul class="saisie-raf__profils">
+                    {% for ligne in lignes %}
+                        <li data-profil="{{ ligne.profil }}">
+                            <div class="saisie-raf__profil">
+                                <strong>{{ ligne.libelle }}</strong><br>
+                                <span class="saisie-raf__note">{% if ligne.derniere %}{{ ligne.derniere.saisiLe|date('d/m', 'Europe/Paris') }} · {{ ligne.derniere.saisiPar|nom_affichage }}{% else %}Non saisi{% endif %}</span>
+                            </div>
+                            <div class="saisie-raf__saisie">
                                 <span class="saisie-raf__champ">
-                                    <input type="text" inputmode="decimal" autocomplete="off" id="raf-{{ ligne.lotId }}"
-                                           value="{{ ligne.valeur }}"
-                                           aria-label="Nouveau reste à faire du lot {{ ligne.libelle }}, en jours"
-                                           {% if ligne.erreur %}aria-invalid="true" aria-describedby="erreur-raf-{{ ligne.lotId }}"{% endif %}
-                                           data-lot-libelle="{{ ligne.libelle }}"
-                                           data-model="norender|valeurs[{{ ligne.lotId }}]"
-                                           data-raf-modifie-champ
-                                           {% if ligne.enregistre is not null %}data-raf-modifie-enregistre-param="{{ ligne.enregistre }}"{% endif %}
-                                           data-action="input->raf-modifie#verifier keydown.enter->live#action:prevent"
-                                           data-live-action-param="saisir" data-live-lot-param="{{ ligne.lotId }}">
+                                    <input type="text" inputmode="decimal" autocomplete="off" placeholder="—" id="raf-{{ ligne.profil }}"
+                                           value="{{ ligne.valeur }}" data-profil="{{ ligne.profil }}"
+                                           aria-label="Reste à faire {{ ligne.libelle }}, en jours"
+                                           {% if ligne.erreur %}aria-invalid="true" aria-describedby="erreur-raf-{{ ligne.profil }}"{% endif %}
+                                           data-model="norender|valeurs[{{ lot.id }}][{{ ligne.profil }}]">
                                     <span aria-hidden="true">j</span>
                                 </span>
                                 {% if ligne.erreur %}
-                                    <p class="alerte" id="erreur-raf-{{ ligne.lotId }}" role="alert">Reste à faire (jours) : {{ ligne.erreur }}</p>
+                                    <p class="saisie-raf__erreur" id="erreur-raf-{{ ligne.profil }}" role="alert">{{ ligne.erreur }}</p>
                                 {% endif %}
-                            </td>
-                            <td>
-                                <button class="bouton bouton--principal" type="button" data-enregistrer
-                                        aria-label="Enregistrer le reste à faire du lot {{ ligne.libelle }}"
-                                        data-action="live#action" data-live-action-param="saisir" data-live-lot-param="{{ ligne.lotId }}"
-                                        {% if not ligne.modifie %}disabled{% endif %}>Enregistrer</button>
-                            </td>
-                        {% endif %}
-                    </tr>
-                {% endfor %}
-                <tr class="saisie-raf__total" data-total>
-                    <th scope="row">Total retenu</th>
-                    <td>{{ retenu is null ? 'Un lot n\'a aucune saisie : le total n\'est pas calculable' : 'Somme de la dernière saisie de chaque lot' }}</td>
-                    <td class="nombre" data-total-retenu><strong>{{ retenu is null ? 'non saisi' : (retenu|number_format(2, ',', ' ') ~ ' j') }}</strong></td>
-                    {% if peutSaisir %}<td></td><td></td>{% endif %}
-                </tr>
-                </tbody>
-            </twig:Tableau>
-        </div>
-        <p class="aide">Chaque ligne s'enregistre seule. Le bouton « Enregistrer » ne s'active que si la valeur change ; la virgule et le point sont acceptés.</p>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <div class="saisie-raf__total" data-total>
+                    <span>Total du lot</span>
+                    <span>
+                        <strong data-total-lot>{{ total is null ? '—' : total|jours ~ ' j' }}</strong>
+                        {% if erreurs > 0 %}<br><span class="saisie-raf__note">total indisponible tant que des champs sont en erreur</span>{% endif %}
+                    </span>
+                </div>
+                <div class="champ champ--large">
+                    <label for="raf-commentaire">Commentaire (facultatif)</label>
+                    <input type="text" id="raf-commentaire" autocomplete="off" placeholder="Par exemple : recette allégée après arbitrage" maxlength="500"
+                           {% if erreurCommentaire %}aria-invalid="true" aria-describedby="erreur-raf-commentaire"{% endif %}
+                           data-model="norender|commentaire">
+                    {% if erreurCommentaire %}<p class="saisie-raf__erreur" id="erreur-raf-commentaire" role="alert">{{ erreurCommentaire }}</p>{% endif %}
+                </div>
+                <div class="saisie-raf__actions">
+                    <button class="bouton bouton--principal" type="submit" data-enregistrer>Enregistrer la ventilation</button>
+                </div>
+            {% endif %}
+        </form>
+        <p class="aide">Une ligne par profil du référentiel, en jours : zéro ou plus, deux décimales au plus (la virgule et le point sont acceptés). Un profil non saisi reste « Non saisi », jamais zéro.</p>
     {% endif %}
 </div>

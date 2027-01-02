@@ -8,18 +8,19 @@
     </div>
     <twig:Tableau legende="Historique des saisies du lot {{ lotHistorique.libelle }}, la plus récente en premier" data-historique>
         <thead>
-        <tr><th scope="col">Date</th><th scope="col" class="table-donnees__entete--droite">Valeur</th><th scope="col">Auteur</th></tr>
+        <tr><th scope="col">Date</th><th scope="col">Profil</th><th scope="col" class="table-donnees__entete--droite">Valeur</th><th scope="col">Auteur</th></tr>
         </thead>
         <tbody>
         {% for ligne in lignes %}
             <tr>
                 <th scope="row">{{ ligne.saisie.saisiLe|date('d/m/Y', 'Europe/Paris') }}</th>
+                <td data-saisie-profil>{{ ligne.saisie.profilCode is null ? 'Non ventilé' : ligne.saisie.profilCode|libelle_profil }}</td>
                 <td class="nombre" data-saisie-jours>{{ ligne.saisie.jours|number_format(2, ',', ' ') }} j</td>
                 <td data-saisie-auteur>{{ ligne.saisie.saisiPar|nom_affichage }}
                     {%- if ligne.remplace is not null %}<br><span class="historique__remplace">remplace {{ ligne.remplace|number_format(2, ',', ' ') }} j, saisi le même jour</span>{% endif %}</td>
             </tr>
         {% else %}
-            <tr><td colspan="3" class="etat-vide">Aucune saisie pour ce lot.</td></tr>
+            <tr><td colspan="4" class="etat-vide">Aucune saisie pour ce lot.</td></tr>
         {% endfor %}
         </tbody>
     </twig:Tableau>

@@ -41,6 +41,7 @@ final class ResteAFaireContext implements Context
         $this->projets[$nom] = $this->base->creerProjet($chef, '94500', '135');
         $this->lots[$nom] = $this->base->creerLot($this->projets[$nom], '135', 'Lot unique');
         $this->base->ajouterTemps($this->projets[$nom], $this->lots[$nom], '2026-01-05', $jours);
+        $this->profilsDuReferentiel();
     }
 
     #[Given('un projet :nom de :chef avec les lots :a, :b et :c')]
@@ -51,6 +52,7 @@ final class ResteAFaireContext implements Context
             $this->lotsParLibelle[$nom][$libelle] = $this->base->creerLot($this->projets[$nom], '45', $libelle);
         }
         $this->base->ajouterTemps($this->projets[$nom], $this->lotsParLibelle[$nom][$a], '2026-01-05', '98');
+        $this->profilsDuReferentiel();
     }
 
     #[Given('le lot :libelle du projet :nom a un reste à faire de :jours j le :jour')]
@@ -138,7 +140,7 @@ final class ResteAFaireContext implements Context
     #[When('j\'appelle l\'API de saisie du reste à faire du projet :nom avec :jours j')]
     public function jAppelleLApi(string $nom, string $jours): void
     {
-        $this->navigateur->appeler('POST', '/api/v1/lots/' . $this->lot($nom) . '/restes-a-faire', json: json_encode(['jours' => $jours], JSON_THROW_ON_ERROR));
+        $this->navigateur->appeler('POST', '/api/v1/lots/' . $this->lot($nom) . '/restes-a-faire', json: json_encode(['jours' => $jours, 'profil' => 'dev_back'], JSON_THROW_ON_ERROR));
     }
 
     #[When('j\'affiche la fiche du projet :nom')]
@@ -185,40 +187,36 @@ final class ResteAFaireContext implements Context
         Verifier::egal($lignes[0], $lignes[1], 'Saisie écran et saisie API.');
     }
 
-    #[Then('le champ du lot :libelle affiche un message d\'erreur')]
+    #[Then('le champ du profil :libelle affiche un message d\'erreur')]
     public function leChampAfficheUnMessage(string $libelle): void
     {
-        $entree = $this->fiche()->filter('input[data-lot-libelle="' . $libelle . '"]');
+        $profil = array_search($libelle, ['dev_back' => 'Dév. back', 'qa' => 'QA'], true);
+        $entree = $this->fiche()->filter('input[data-profil="' . $profil . '"]');
         Verifier::egal('true', $entree->attr('aria-invalid'), 'Champ invalide.');
         Verifier::vrai(\count($this->fiche()->filter('#' . $entree->attr('aria-describedby'))) > 0, 'Message lié au champ.');
     }
 
-    #[Then('le tableau de saisie montre :nombre lots, chacun avec sa dernière saisie, sa valeur enregistrée et un champ')]
-    public function leTableauMontreLesLots(int $nombre): void
+    #[Then('le sélecteur de saisie propose les lots :a, :b et :c')]
+    public function leSelecteurProposeLesLots(string $a, string $b, string $c): void
     {
-        $lignes = $this->fiche()->filter('tr[data-lot]');
-        Verifier::egal($nombre, \count($lignes), 'Lots du tableau de saisie.');
-        foreach ($lignes as $ligne) {
-            $ligne = new Crawler($ligne);
-            foreach (['[data-derniere-saisie]', '[data-enregistre]', 'input[type=text]'] as $selecteur) {
-                Verifier::vrai(1 === \count($ligne->filter($selecteur)), 'Chaque lot a ' . $selecteur . '.');
-            }
-        }
+        $options = $this->fiche()->filter('select#raf-lot option')->each(static fn(Crawler $o): string => trim($o->text()));
+        Verifier::egal([$a, $b, $c], $options, 'Lots du sélecteur de saisie.');
     }
 
-    #[Then('les :nombre boutons « Enregistrer » sont désactivés')]
-    public function lesBoutonsSontDesactives(int $nombre): void
+    #[Then('le formulaire de saisie montre une ligne par profil :a et :b, chacune avec un champ')]
+    public function leFormulaireMontreLesProfils(string $a, string $b): void
     {
-        $boutons = $this->fiche()->filter('tr[data-lot] button[data-enregistrer]');
-        Verifier::egal($nombre, \count($boutons), 'Boutons Enregistrer.');
-        Verifier::egal($nombre, \count($boutons->reduce(static fn(Crawler $b): bool => null !== $b->attr('disabled'))), 'Boutons désactivés tant que rien ne change.');
+        $lignes = $this->fiche()->filter('li[data-profil]');
+        Verifier::egal([$a, $b], $lignes->each(static fn(Crawler $l): string => trim($l->filter('strong')->text())), 'Profils du formulaire.');
+        Verifier::egal(2, \count($this->fiche()->filter('li[data-profil] input[type=text]')), 'Un champ par profil.');
     }
 
-    #[Then('le bouton du lot :libelle est actif')]
-    public function leBoutonDuLotEstActif(string $libelle): void
+    #[Then('le bouton « Enregistrer la ventilation » est unique')]
+    public function leBoutonEstUnique(): void
     {
-        $bouton = $this->fiche()->filter('tr[data-lot-libelle="' . $libelle . '"] button[data-enregistrer]');
-        Verifier::vrai(1 === \count($bouton) && null === $bouton->attr('disabled'), 'Le bouton du lot ' . $libelle . ' est actif.');
+        $boutons = $this->fiche()->filter('button[data-enregistrer]');
+        Verifier::egal(1, \count($boutons), 'Boutons Enregistrer.');
+        Verifier::egal('Enregistrer la ventilation', trim($boutons->text()), 'Libellé du bouton.');
     }
 
     #[Then('le bandeau annonce :texte')]
@@ -228,10 +226,10 @@ final class ResteAFaireContext implements Context
         Verifier::vrai(\count($bandeau) > 0 && str_contains(trim((string) preg_replace('/\s+/u', ' ', $bandeau->first()->text())), $texte), 'Le bandeau role=status annonce « ' . $texte . ' ».');
     }
 
-    #[Then('le total retenu est :valeur')]
-    public function leTotalRetenuEst(string $valeur): void
+    #[Then('le total du lot est :valeur')]
+    public function leTotalDuLotEst(string $valeur): void
     {
-        Verifier::egal($valeur, trim($this->fiche()->filter('[data-total-retenu]')->text()), 'Total retenu.');
+        Verifier::egal($valeur, trim($this->fiche()->filter('[data-total-lot]')->text()), 'Total du lot.');
     }
 
     #[Then('les cartes KPI sont rafraîchies sans rechargement et affichent l\'atterrissage :valeur')]
@@ -244,11 +242,19 @@ final class ResteAFaireContext implements Context
         Verifier::egal($valeur, Verifier::texte(trim($client->getCrawler()->filter('[data-indicateur=atterrissage]')->text())), 'Atterrissage des cartes rafraîchies.');
     }
 
+    /** Le référentiel des profils se lit sur les collaborateurs facturables : deux profils suffisent aux scénarios de saisie. */
+    private function profilsDuReferentiel(): void
+    {
+        $this->base->creerCollaborateur('dev_back');
+        $this->base->creerCollaborateur('qa');
+    }
+
+    /** La saisie à l'écran se fait par profil : les scénarios de lot entier saisissent le profil « Dév. back ». */
     private function saisirSur(string $lot, string $nom, string $jours): void
     {
         $this->navigateur->appeler('GET', '/projets/' . $this->projet($nom) . '/reste-a-faire');
         $this->ficheAvant = $this->navigateur->client()->getCrawler();
-        ComposantLive::appeler($this->navigateur->client(), $this->ficheAvant, 'saisir', ['valeurs.' . $lot => $jours], 'SaisieResteAFaire', ['lot' => $lot]);
+        ComposantLive::appeler($this->navigateur->client(), $this->ficheAvant, 'enregistrer', ['lot' => $lot, 'valeurs.' . $lot . '.dev_back' => $jours], 'SaisieResteAFaire');
         $this->fiche = $this->navigateur->client()->getCrawler();
     }
 
