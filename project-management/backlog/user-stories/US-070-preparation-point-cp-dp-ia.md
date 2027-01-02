@@ -26,7 +26,7 @@
 
 ## Écarts admis avec la maquette
 
-- Aucune maquette de la préparation : produite en TASK UX, à valider par le PO.
+- Maquettes `design/maquettes/preparation-point*.html` (claires et sombres, états, mobile), validées par le PO : l'écran les suit, les écarts sont listés ci-dessous.
 - Adaptateur simulé par défaut ; l'adaptateur réel (Anthropic) n'est utilisé que si la clé est présente ET que la fonction est activée ; aucun appel réel dans les tests (`MockHttpClient` et échec du test si un client réel est construit). Réutilise `AssistantRedaction`, `FabriqueAssistantRedaction`, `Pseudonymiseur`, `PlafondAppelsIa` et le journal d'appels existants.
 - Réponse par défaut à faire valider : la préparation liste au plus dix éléments (décisions à prendre, actions échues, risques ouverts, arbitrages en attente) tirés des notes et risques du projet sur 4 semaines ; un élément sans note ni risque source est rejeté et ne s'affiche pas ; la proposition est distinguée d'une donnée établie et rien n'est publié sans validation du directeur (comme la synthèse du point).
 
@@ -126,6 +126,12 @@ Reste pour l'écran (TASK-546, 552, 553, 554) :
 - Lien d'accès : bouton « Préparer le point CP / DP » sur la fiche, pour le directeur seulement.
 - Décisions : tout élément est retenu par défaut ; « Valider la sélection » affiche la sélection (texte corrigé possible, 300 caractères) sans l'enregistrer (`shortcut` dans le code : à persister quand le PO dit où elle atterrit) ; le texte signale les codes COL1, PROJET, CLIENT ; le libellé de la source est relu dans le projet.
 
+## Pré-clôture du sprint 9 (décisions du PO du 02/01/2027)
+
+- Les codes de la réponse de l'IA (COL1, PROJET, CLIENT) sont remplacés par les vrais noms (`Pseudonymiseur::restituer`) en un seul point, avant l'écran, l'API et la note publiée ; rien de plus n'est envoyé au fournisseur. La synthèse du point hebdomadaire (US-025) avait le même défaut : corrigée de la même façon.
+- Chaque source de la consigne est délimitée (`<source ref="N1">…</source>`) et déclarée comme donnée, jamais comme instruction ; les e-mails, liens et téléphones sont masqués avant l'envoi (ADR-011).
+- Zone cliquable de chaque élément : 44 px au moins (le libellé porte la case).
+
 ## Décision du PO du 02/01/2027 : la sélection validée est enregistrée
 
 - « Valider la sélection » publie une note dans le fil de notes du projet (type `note`, aucun nouveau modèle) par `AjouterNoteHandler`, auteur = le directeur connecté. Texte : « Ordre du jour du point CP / DP », puis une ligne `- Type : texte (source : note du 10/12)` ou `(source : risque « libellé »)` par élément retenu, texte tel que corrigé. Les éléments écartés ne sont jamais écrits (CA-2). Une note publiée n'est plus modifiable (règle du fil).
@@ -151,6 +157,6 @@ Reste pour l'écran (TASK-546, 552, 553, 554) :
 | « Valider la sélection (n) » et bandeau « Ordre du jour enregistré dans le fil de notes » | Livré (décision du PO du 02/01/2027), mêmes classes du Bandeau que les autres écrans | Bandeau de succès et lien « Voir la note dans le fil » : ajouts sans maquette, dans la charte ; la phrase « Rien n'est ajouté… » devient « Rien n'est enregistré avant votre validation » |
 | Barre d'onglets, « Point hebdomadaire » actif | Barre inchangée | Pour le directeur l'onglet reste masqué (règle de US-064) : aucun onglet actif ; le fil d'Ariane nomme l'écran |
 | Titre « Portail adhérents » | Livré autrement | Le gabarit commun des sous-écrans donne « Préparer le point CP / DP · projet » |
-| Maquette 375 px | Livré par la mise en page fluide | Mesure `Tools/verifier-mobile.sh` non faite : l'écran n'est pas dans sa liste par défaut |
+| Maquette 375 px | Livré par la mise en page fluide | Mesurée à 375 px par `Tools/verifier-mobile.sh` : 0 défaut à l'état « Fonction coupée » ; la zone cliquable de chaque élément (libellé qui porte la case de 22 px) fait au moins 44 px (pré-clôture du sprint 9) |
 | États « aucune matière » et « erreur du fournisseur » | Livrés | Sans maquette : bandeau et message dans la charte |
 | Éléments proposés à l'ouverture | Livré après clic | La maquette montre le résultat ; l'écran s'ouvre sans appel, le bouton déclenche la préparation (plafond) |

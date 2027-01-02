@@ -88,13 +88,13 @@
                         {% for element in elements %}
                             {% set rang = loop.index0 %}
                             <li class="preparation__element" data-element data-element-type="{{ element.type }}">
-                                <div class="preparation__ligne">
+                                <label class="preparation__ligne" for="retenir-{{ rang }}">
                                     <input type="checkbox" id="retenir-{{ rang }}" class="preparation__case" data-model="retenus.{{ rang }}"{% if rang in retenus %} checked{% endif %} data-retenir>
-                                    <label for="retenir-{{ rang }}" class="preparation__texte">
+                                    <span class="preparation__texte">
                                         <span class="preparation__type">{{ types[element.type] }}</span>
                                         <span data-element-texte>{{ element.texte }}</span>
-                                    </label>
-                                </div>
+                                    </span>
+                                </label>
                                 {% include 'components/_source_preparation.html.twig' with {element: element, projetId: projet.id} only %}
                                 <details class="preparation__edition">
                                     <summary>Corriger le texte<span class="sr-only"> de l’élément {{ loop.index }}</span></summary>
