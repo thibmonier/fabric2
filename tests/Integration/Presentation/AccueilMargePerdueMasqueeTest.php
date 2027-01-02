@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Presentation;
 
+use App\Projet\Application\MargePerdue\MargePerdue;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Twig\Environment;
@@ -22,6 +23,14 @@ final class AccueilMargePerdueMasqueeTest extends KernelTestCase
         self::assertCount(0, $tuile->filter('.kpi__valeur'));
         self::assertStringNotContainsString('€', $tuile->text());
         self::assertCount(0, $tuile->filter('a'), 'Pas de lien vers une liste qui révélerait les coûts.');
+    }
+
+    public function testUnMontantDeDouzeMilleEurosSEcritEnKiloEuros(): void
+    {
+        self::bootKernel();
+        $html = self::getContainer()->get(Environment::class)->render('accueil/_kpi_marge_perdue.html.twig', ['coutsVisibles' => true, 'margePerdue' => new MargePerdue('12000.00', 1, 0)]);
+
+        self::assertSame('−12,0 k€', (new Crawler($html))->filter('.kpi__valeur')->text());
     }
 
     private function rendre(bool $coutsVisibles): Crawler
