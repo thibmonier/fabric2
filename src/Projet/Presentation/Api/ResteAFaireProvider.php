@@ -24,7 +24,7 @@ final readonly class ResteAFaireProvider implements ProviderInterface
     {
         $lotId = \is_string($uriVariables['lotId'] ?? null) ? $uriVariables['lotId'] : '';
         try {
-            $this->droit->exigerVoir(($this->projetDuLot)($lotId));
+            $this->droit->exigerVoirOuIgnorer(($this->projetDuLot)($lotId));
         } catch (LotInconnu $erreur) {
             throw new NotFoundHttpException($erreur->getMessage(), $erreur);
         }

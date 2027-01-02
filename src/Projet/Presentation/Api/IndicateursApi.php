@@ -31,8 +31,7 @@ use App\Statistiques\Application\IndicateursProjet;
             summary: 'Indicateurs d\'un projet : valeurs, formule et termes (jours ; euros ; marges, masquées si elles révèlent un coût individuel)',
             responses: [
                 '401' => new Response('Aucune session : problème RFC 9457 (application/problem+json).'),
-                '403' => new Response('Projet hors du périmètre de la personne connectée : problème RFC 9457.'),
-                '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                '404' => new Response('Projet inconnu ou hors du périmètre de la personne connectée (même réponse) : problème RFC 9457.'),
             ],
         ),
     )],

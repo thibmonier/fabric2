@@ -40,12 +40,12 @@ Fonctionnalité: Fil de notes partagé entre le chef de projet et le directeur
     Alors la réponse a le statut 422
 
   @ecran @api
-  Scénario: CA-5 Le projet d'un autre chef de projet est refusé à l'écran et dans l'API
+  Scénario: CA-5 Le projet d'un autre chef de projet répond 404 à l'écran et dans l'API
     Soit un projet "Bravo" de "alex-cp" pour le fil de notes
     Quand sur le fil de notes, j'ouvre la fiche du projet "Bravo"
-    Alors la réponse a le statut 403
+    Alors la réponse a le statut 404
     Quand sur le fil de notes, j'appelle l'API pour publier une "note" "Intrusion" sur le projet "Bravo"
-    Alors la réponse a le statut 403
+    Alors la réponse a le statut 404
 
   @ecran @api
   Scénario: La publication par l'API est identique à la publication à l'écran

@@ -81,14 +81,14 @@ final class SousEcransDroitsTest extends WebTestCase
     }
 
     #[DataProvider('chemins')]
-    public function testUnChefDeProjetHorsPerimetreEstRefuse(string $chemin): void
+    public function testUnChefDeProjetHorsPerimetreVoit404(string $chemin): void
     {
         $projet = $this->base->creerProjet('camille-cp', '100000', '135');
         $this->connecter('alex-cp');
 
         $this->client->request('GET', '/projets/' . $projet . '/' . $chemin);
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
     }
 
     #[DataProvider('chemins')]

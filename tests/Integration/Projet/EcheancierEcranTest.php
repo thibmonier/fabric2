@@ -128,7 +128,7 @@ final class EcheancierEcranTest extends WebTestCase
 
         $this->client->request('GET', '/projets/' . $projet);
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testLEcranEtLApiDisentLaMemeChose(): void

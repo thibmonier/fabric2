@@ -100,7 +100,7 @@ final class DemandeArbitrage
     /** @return list<ArbitrageVue> */
     public function arbitrages(): array
     {
-        $this->droit->exigerVoir($this->projet());
+        $this->droit->exigerVoirOuIgnorer($this->projet());
 
         return ($this->lister)($this->projetId);
     }

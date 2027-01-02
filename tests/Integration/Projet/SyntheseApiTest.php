@@ -108,7 +108,7 @@ final class SyntheseApiTest extends WebTestCase
 
         $this->ouvrirSession('camille-cp');
         $this->demander($projet, []);
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
 
         $this->ouvrirSession('dominique-dp');
         $this->demander($projet, []);

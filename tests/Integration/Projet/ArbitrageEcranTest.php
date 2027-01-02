@@ -205,7 +205,7 @@ final class ArbitrageEcranTest extends WebTestCase
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'camille-cp']);
         ComposantLive::appeler($this->client, $page, 'envoyer', ['cause' => 'Intrusion', 'optionA' => 'A', 'optionB' => 'B', 'echeance' => '05/02/2037'], 'DemandeArbitrage');
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertSame(0, $this->base->nombreArbitrages());
     }
 

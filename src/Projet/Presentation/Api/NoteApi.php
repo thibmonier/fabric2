@@ -37,8 +37,7 @@ use App\Projet\Domain\Note;
                 ],
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457 (application/problem+json).'),
-                    '403' => new Response('Projet hors du périmètre de la personne connectée : problème RFC 9457.'),
-                    '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                    '404' => new Response('Projet inconnu ou hors du périmètre de la personne connectée (même réponse) : problème RFC 9457.'),
                     '422' => new Response('Type de filtre inconnu : problème RFC 9457 qui désigne le champ.'),
                 ],
             ),
@@ -65,8 +64,8 @@ use App\Projet\Domain\Note;
                 ]]])),
                 responses: [
                     '401' => new Response('Aucune session : problème RFC 9457.'),
-                    '403' => new Response('Projet qui n\'est pas dans le périmètre de la personne connectée (chef de projet d\'un autre projet, administrateur) : problème RFC 9457.'),
-                    '404' => new Response('Projet inconnu : problème RFC 9457.'),
+                    '403' => new Response('Projet visible mais profil sans droit de noter : problème RFC 9457.'),
+                    '404' => new Response('Projet inconnu ou hors du périmètre de la personne connectée (même réponse) : problème RFC 9457.'),
                     '422' => new Response('Contenu vide ou trop long, type ou échéance invalide, corps invalide : problème RFC 9457 qui désigne chaque champ, rien n\'est écrit.'),
                 ],
             ),

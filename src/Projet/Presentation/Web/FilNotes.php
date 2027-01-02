@@ -87,7 +87,7 @@ final class FilNotes
 
     public function notes(): FilDesNotes
     {
-        $this->droit->exigerVoir($this->projet());
+        $this->droit->exigerVoirOuIgnorer($this->projet());
         try {
             return ($this->fil)(new RequeteFil($this->projetId, $this->q, $this->filtre));
         } catch (ChampsInvalides) {

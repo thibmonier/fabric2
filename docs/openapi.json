@@ -581,7 +581,7 @@
                         "description": "Profil autre que le directeur (chef de projet compris) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Demande inconnue : probl\u00e8me RFC 9457."
+                        "description": "Demande inconnue ou d'un projet hors du p\u00e9rim\u00e8tre (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "409": {
                         "description": "Demande d\u00e9j\u00e0 tranch\u00e9e ou retir\u00e9e : probl\u00e8me RFC 9457."
@@ -690,10 +690,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Demande d'un projet qui n'est pas celui de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                        "description": "Demande visible mais retrait r\u00e9serv\u00e9 au chef de projet responsable : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Demande inconnue : probl\u00e8me RFC 9457."
+                        "description": "Demande inconnue ou d'un projet hors du p\u00e9rim\u00e8tre (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "409": {
                         "description": "Demande d\u00e9j\u00e0 tranch\u00e9e ou retir\u00e9e : probl\u00e8me RFC 9457."
@@ -791,11 +791,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Arbitrage collection",
@@ -863,10 +860,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de demande : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de demande (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "422": {
                         "description": "Cause, options (au moins deux) ou \u00e9ch\u00e9ance manquantes : probl\u00e8me RFC 9457 dont le d\u00e9tail nomme chaque champ manquant ; rien n'est \u00e9crit.",
@@ -986,11 +983,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Besoin collection",
@@ -1058,10 +1052,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de d\u00e9claration : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de d\u00e9claration (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "415": {
                         "description": "Content-Type diff\u00e9rent de application/json : probl\u00e8me RFC 9457 ; rien n'est \u00e9crit."
@@ -1195,10 +1189,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de d\u00e9claration (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet ou besoin inconnu (un besoin d'un autre projet est inconnu) : probl\u00e8me RFC 9457."
+                        "description": "Projet ou besoin inconnu, ou projet hors du p\u00e9rim\u00e8tre (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "204": {
                         "description": "Besoin resource deleted"
@@ -1539,11 +1533,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Echeancier resource",
@@ -1989,11 +1980,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "IndicateursProjet resource",
@@ -2086,11 +2074,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "422": {
                         "description": "Type de filtre inconnu : probl\u00e8me RFC 9457 qui d\u00e9signe le champ."
@@ -2190,10 +2175,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Projet qui n'est pas dans le p\u00e9rim\u00e8tre de la personne connect\u00e9e (chef de projet d'un autre projet, administrateur) : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de noter : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "422": {
                         "description": "Contenu vide ou trop long, type ou \u00e9ch\u00e9ance invalide, corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe chaque champ, rien n'est \u00e9crit.",
@@ -2312,11 +2297,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "PointHebdo collection",
@@ -2384,10 +2366,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de saisie (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "409": {
                         "description": "Un point existe d\u00e9j\u00e0 pour la semaine : probl\u00e8me RFC 9457 qui cite le point existant, rien n'est \u00e9crit."
@@ -2557,10 +2539,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
                     "403": {
-                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de saisie (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "PointHebdoNouveau resource",
@@ -2880,11 +2862,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "Projet resource",
@@ -3042,11 +3021,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Lot d'un projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Lot inconnu : probl\u00e8me RFC 9457."
+                        "description": "Lot inconnu ou d'un projet hors du p\u00e9rim\u00e8tre (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "200": {
                         "description": "ResteAFaire collection",
@@ -3114,10 +3090,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Lot d'un projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de saisie (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Lot inconnu : probl\u00e8me RFC 9457."
+                        "description": "Lot inconnu ou d'un projet hors du p\u00e9rim\u00e8tre (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "422": {
                         "description": "Valeur n\u00e9gative ou non num\u00e9rique, profil hors r\u00e9f\u00e9rentiel, commentaire trop long ou corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe le champ, rien n'est \u00e9crit.",
@@ -3757,11 +3733,8 @@
                     "401": {
                         "description": "Aucune session : probl\u00e8me RFC 9457 (application/problem+json)."
                     },
-                    "403": {
-                        "description": "Projet hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e : probl\u00e8me RFC 9457."
-                    },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "422": {
                         "description": "Nombre de semaines hors de 1 \u00e0 12 ou non num\u00e9rique : probl\u00e8me RFC 9457."
@@ -3842,10 +3815,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Projet qui n'est pas celui de la personne connect\u00e9e, ou profil sans droit de saisie : probl\u00e8me RFC 9457."
+                        "description": "Projet visible mais profil sans droit de saisie (le directeur) : probl\u00e8me RFC 9457."
                     },
                     "404": {
-                        "description": "Projet inconnu : probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre de la personne connect\u00e9e (m\u00eame r\u00e9ponse) : probl\u00e8me RFC 9457."
                     },
                     "422": {
                         "description": "Champ ou corps invalide : probl\u00e8me RFC 9457 qui d\u00e9signe le champ.",

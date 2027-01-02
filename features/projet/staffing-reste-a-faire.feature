@@ -89,9 +89,9 @@ Fonctionnalité: Confronter le staffing prévu et le reste à faire
   Scénario: Un chef de projet qui n'est pas responsable du projet n'y accède pas
     Soit sur la confrontation, un projet "Beta" de "autre-cp"
     Quand sur la confrontation, j'ouvre le staffing du projet "Beta"
-    Alors sur la confrontation, l'accès est refusé avec 403
+    Alors sur la confrontation, l'accès est refusé avec 404
     Quand sur la confrontation, j'appelle l'API du staffing du projet "Beta"
-    Alors sur la confrontation, l'accès est refusé avec 403
+    Alors sur la confrontation, l'accès est refusé avec 404
 
   @ecran
   Scénario: Le directeur lit la confrontation

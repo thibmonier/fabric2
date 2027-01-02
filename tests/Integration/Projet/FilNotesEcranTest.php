@@ -169,15 +169,15 @@ final class FilNotesEcranTest extends WebTestCase
         $this->client->jsonRequest('POST', '/api/v1/session', ['profil' => 'camille-cp']);
         ComposantLive::appeler($this->client, $pageDuDirecteur, 'publier', ['nouveauType' => 'note', 'contenu' => 'Intrusion'], 'FilNotes');
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertSame(0, $this->base->nombreNotes());
     }
 
-    public function testLaFicheDUnAutreChefDeProjetRepond403(): void
+    public function testLaFicheDUnAutreChefDeProjetRepond404(): void
     {
         $projet = $this->base->creerProjet('alex-cp');
 
-        $this->ouvrir('camille-cp', $projet, 403);
+        $this->ouvrir('camille-cp', $projet, 404);
     }
 
     /** @param array<string, string> $modifies */

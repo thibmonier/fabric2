@@ -82,3 +82,9 @@ THEN P n'apparaît nulle part, et le temps de réponse d'un 404 et d'un identifi
 ## Notes techniques
 
 Limite connue du sprint 8 : « les autres écrans projet répondent encore 403 hors périmètre ». Se fait avant les onglets (même contrôleur), une seule lane.
+
+## Réalisation
+
+- `DroitProjets::exigerVoir` est désormais privée : tout écran, Live Component et API de projet passe par `exigerVoirOuIgnorer` (404), y compris les gardes d'écriture (`exigerSaisirResteAFaire`, `exigerNoter`, `exigerDemanderArbitrage`, `exigerRepondreArbitrage`, `exigerDeclarerBesoin`, `exigerSaisirPointHebdo`) qui vérifient d'abord la visibilité. Le 403 reste pour qui voit le projet sans pouvoir agir (le directeur en écriture).
+- Tests : `RoutesProjetHorsPerimetreTest` (toute route portant un projet, énumérée depuis le routeur ; une route sans cas fait échouer la suite), `PresentationProjetSans403NuTest` (garde d'architecture), `features/acces/projets-hors-perimetre.feature` (CA-1 à CA-5). Tests et scénarios qui attendaient 403 passés à 404.
+- Écart de périmètre : l'administrateur n'est pas dans le périmètre du `ProjetVoter` (décision antérieure, US-003) ; il reçoit donc 404 sur les écrans et API de projet, et non 200 comme le suggère la fiche (CA-4 ne teste que le directeur). Décision du voter inchangée.

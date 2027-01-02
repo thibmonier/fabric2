@@ -136,7 +136,7 @@ final class IndicateursApiTest extends WebTestCase
 
         $this->client->request('GET', '/api/v1/projets/' . $autre . '/indicateurs', server: ['HTTP_ACCEPT' => 'application/json']);
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
         self::assertStringNotContainsString('98.00', (string) $this->client->getResponse()->getContent());
     }
@@ -156,7 +156,7 @@ final class IndicateursApiTest extends WebTestCase
 
         $this->client->request('GET', '/api/v1/projets/' . $projet . '/indicateurs', server: ['HTTP_ACCEPT' => 'application/json']);
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
     }
 
     /** @return iterable<string, array{string}> */
