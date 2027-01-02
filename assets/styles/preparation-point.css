@@ -1,0 +1,142 @@
+/* Préparation du point CP / DP par l'IA (US-070) : éléments sourcés, validation, états. Aucune couleur en dur : tout vient des jetons de theme.css. */
+
+.preparation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-cards);
+}
+
+.preparation .panneau + .bandeau,
+.preparation > .bandeau {
+  margin-bottom: 0;
+}
+
+.preparation__compteur {
+  margin: 0;
+}
+
+.preparation__etiquettes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preparation__corps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.preparation__corps .bandeau {
+  margin-bottom: 0;
+}
+
+.preparation__elements {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preparation__element {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.preparation__ligne {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.preparation__case {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  accent-color: var(--color-accent);
+}
+
+.preparation__texte {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.preparation__type {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-chip);
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.preparation__source {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.preparation__edition {
+  flex: 1 1 100%;
+  padding-left: 34px;
+  font-size: 13px;
+}
+
+.preparation__edition summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.preparation__edition textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.preparation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.preparation .bouton[disabled] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.preparation .bouton [hidden] {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .preparation__actions .bouton {
+    flex: 1 1 100%;
+  }
+
+  .preparation__edition {
+    padding-left: 0;
+  }
+}

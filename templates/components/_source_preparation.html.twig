@@ -1,0 +1,6 @@
+{# Story: US-070 — lien d'un élément vers sa note (fil des notes) ou son risque (fiche). Variables : element, projetId. #}
+{% if element.sourceType == 'note' %}
+    <a class="preparation__source" href="{{ path('projet_notes', {id: projetId}) }}#note-{{ element.sourceId }}" data-source>Source : Note{% if element.sourceDate %} du {{ element.sourceDate }}{% endif %}{% if element.sourceAuteur %} · {{ element.sourceAuteur|nom_affichage }}{% endif %}</a>
+{% else %}
+    <a class="preparation__source" href="{{ path('projet_voir', {id: projetId}) }}#risque-{{ element.sourceId }}" data-source>Source : Risque{% if element.sourceLibelle %} · {{ element.sourceLibelle }}{% endif %}</a>
+{% endif %}

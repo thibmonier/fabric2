@@ -1,0 +1,6 @@
+{# Story: US-070 — écran « Préparer le point CP / DP » (maquette preparation-point*), sous l'onglet « Point hebdomadaire » de la fiche. #}
+{% extends 'projets/sous_ecran.html.twig' %}
+
+{% block corps %}
+    {{ component('PreparationPoint', {projetId: projet.id}) }}
+{% endblock %}
