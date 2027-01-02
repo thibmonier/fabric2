@@ -35,7 +35,7 @@ final class ConfrontationParProfilTest extends TestCase
         $confrontation = ConfrontationParProfil::calculer($this->reste(['qa' => '10']), [...$this->affecter('qa', '2027-01-04', '5', NatureAffectation::Ferme), ...$this->affecter('qa', '2027-01-11', '5', NatureAffectation::Ferme)]);
 
         self::assertSame('2027-01-11', $confrontation->ligne('qa')?->fin?->semaine?->format('Y-m-d'));
-        self::assertTrue($confrontation->ligne('qa')->ecart?->estCouvert());
+        self::assertTrue($confrontation->ligne('qa')?->ecart?->estCouvert() ?? false);
     }
 
     public function testJusteInsuffisantResteNonCouvert(): void
@@ -80,7 +80,7 @@ final class ConfrontationParProfilTest extends TestCase
 
         self::assertSame(4000, $confrontation->nonVentile);
         self::assertSame(1000, $confrontation->ligne('qa')?->reste);
-        self::assertSame(['50.00', '40.00'], [$confrontation->total?->ecart?->resteAFaireTexte(), $confrontation->total->ecart->ecartFermeTexte()]);
+        self::assertSame(['50.00', '40.00'], [$confrontation->total?->ecart?->resteAFaireTexte(), $confrontation->total?->ecart?->ecartFermeTexte()]);
     }
 
     public function testSeulLeNonVentileConfronteTousLesJoursAffectesAuTotal(): void

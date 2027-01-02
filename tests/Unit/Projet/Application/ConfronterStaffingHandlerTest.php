@@ -135,7 +135,7 @@ final class ConfronterStaffingHandlerTest extends TestCase
 
         $devBack = $parProfil->ligne('dev_back');
         self::assertSame(['12.00', false], [$devBack?->fin?->manqueTexte(), $devBack?->ecart?->estCouvert()]);
-        self::assertSame(['62.00', '22.00', '12.00'], [$devBack->ecart?->resteAFaireTexte(), $devBack->ecart?->ecartFermeTexte(), $devBack->ecart?->ecartAvecProvisoireTexte()]);
+        self::assertSame(['62.00', '22.00', '12.00'], [$devBack?->ecart?->resteAFaireTexte(), $devBack?->ecart?->ecartFermeTexte(), $devBack?->ecart?->ecartAvecProvisoireTexte()]);
         // CA-3 : le cumul du profil atteint le reste à faire la semaine 8, sans « non couvert ».
         self::assertSame('2027-02-22', $parProfil->ligne('qa')?->fin?->semaine?->format('Y-m-d'));
         self::assertTrue($parProfil->ligne('qa')->ecart?->estCouvert());

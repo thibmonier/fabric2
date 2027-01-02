@@ -81,11 +81,11 @@ final class ResteAFaireParProfilApiTest extends WebTestCase
 
         $this->poster($lot, ['jours' => '5', 'profil' => 'astronaute']);
         self::assertResponseStatusCodeSame(422);
-        self::assertStringContainsString('profil', (string) $this->corps()['detail']);
+        self::assertStringContainsString('profil', $this->detail());
 
         $this->poster($lot, ['jours' => '-5', 'profil' => 'qa']);
         self::assertResponseStatusCodeSame(422);
-        self::assertStringContainsString('jours', (string) $this->corps()['detail']);
+        self::assertStringContainsString('jours', $this->detail());
 
         $this->poster($lot, ['jours' => '5', 'profil' => 12]);
         self::assertResponseStatusCodeSame(422);
@@ -106,9 +106,8 @@ final class ResteAFaireParProfilApiTest extends WebTestCase
         $this->base->ajouterAffectation($projet, $this->base->creerCollaborateur('devops'), self::lundi(0), '3');
         $this->ouvrirSession();
 
-        $confrontation = $this->staffing($projet)['confrontationParProfil'];
-
-        self::assertIsArray($confrontation);
+        $confrontation = $this->confrontation($projet);
+        /** @var array<string, array<string, mixed>> $profils */
         $profils = array_column($confrontation['profils'], null, 'profil');
         self::assertSame(['62.00', '40.00', '10.00', '22.00', '12.00', false], [$profils['qa']['resteAFaire'], $profils['qa']['ferme'], $profils['qa']['provisoire'], $profils['qa']['ecartFerme'], $profils['qa']['ecartAvecProvisoire'], $profils['qa']['couvert']]);
         self::assertSame('12.00', $profils['qa']['manque']);
@@ -128,10 +127,9 @@ final class ResteAFaireParProfilApiTest extends WebTestCase
         $this->base->ajouterAffectation($projet, $this->base->creerCollaborateur('qa'), self::lundi(0), '12');
         $this->ouvrirSession();
 
-        $api = $this->staffing($projet)['confrontationParProfil'];
+        $api = $this->confrontation($projet);
         $ecran = self::getContainer()->get(ConfronterStaffingHandler::class)($projet)->parProfil;
 
-        self::assertIsArray($api);
         self::assertSame($ecran->ligne('qa')?->ecart?->ecartFermeTexte(), $api['profils'][0]['ecartFerme']);
         self::assertSame($ecran->total?->ecart?->resteAFaireTexte(), $api['total']['resteAFaire']);
     }
@@ -142,9 +140,8 @@ final class ResteAFaireParProfilApiTest extends WebTestCase
         $this->base->ajouterAffectation($projet, $this->base->creerCollaborateur('qa'), self::lundi(0), '5');
         $this->ouvrirSession();
 
-        $confrontation = $this->staffing($projet)['confrontationParProfil'];
+        $confrontation = $this->confrontation($projet);
 
-        self::assertIsArray($confrontation);
         self::assertArrayNotHasKey('total', $confrontation);
         self::assertArrayNotHasKey('nonVentile', $confrontation);
         self::assertNull($confrontation['profils'][0]['resteAFaire']);
@@ -154,9 +151,29 @@ final class ResteAFaireParProfilApiTest extends WebTestCase
     {
         $this->client->request('GET', '/api/v1/projets/' . $projet . '/indicateurs', server: ['HTTP_ACCEPT' => 'application/json']);
         $indicateurs = $this->corps();
-        self::assertIsArray($indicateurs['resteAFaire']);
+        $reste = $indicateurs['resteAFaire'];
+        self::assertIsArray($reste);
+        self::assertIsString($reste['jours']);
 
-        return (string) $indicateurs['resteAFaire']['jours'];
+        return $reste['jours'];
+    }
+
+    /** @return array{profils: list<array<string, mixed>>, nonVentile: string, total: array<string, mixed>} */
+    private function confrontation(string $projet): array
+    {
+        $confrontation = $this->staffing($projet)['confrontationParProfil'];
+        self::assertIsArray($confrontation);
+
+        /** @var array{profils: list<array<string, mixed>>, nonVentile: string, total: array<string, mixed>} $confrontation */
+        return $confrontation;
+    }
+
+    private function detail(): string
+    {
+        $detail = $this->corps()['detail'] ?? null;
+        self::assertIsString($detail);
+
+        return $detail;
     }
 
     /** @return array<string, mixed> */
