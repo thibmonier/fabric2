@@ -224,6 +224,44 @@ final class DeposerFichierHandlerTest extends TestCase
         }
     }
 
+    // US-067 : un export Float alimente deux types ; il se dépose une fois par type, sans que l'un ne bloque l'autre.
+    public function testLeMemeExportPeopleSeDeposeUneFoisParType(): void
+    {
+        $this->stockage->contenus['/tmp/export'] = "export\n";
+        $handler = $this->handlerPourSource('float-people');
+
+        $affectations = $handler(new DeposerFichier('float-people', 'affectations', '/tmp/export'));
+        $this->imports->parId($affectations)?->rejeter();
+        $absences = $handler(new DeposerFichier('float-people', 'absences', '/tmp/export'));
+
+        self::assertNotSame($affectations, $absences);
+        self::assertSame(TypeObjet::Absences, $this->imports->parId($absences)?->typeObjet);
+    }
+
+    public function testRedeposerLeMemeExportPeopleDuMemeTypeRetrouveSonImport(): void
+    {
+        $this->stockage->contenus['/tmp/export'] = "export\n";
+        $handler = $this->handlerPourSource('float-people');
+        $premier = $handler(new DeposerFichier('float-people', 'affectations', '/tmp/export'));
+        $this->imports->parId($premier)?->rejeter();
+
+        $second = $handler(new DeposerFichier('float-people', 'affectations', '/tmp/export'));
+
+        self::assertSame($premier, $second);
+    }
+
+    public function testLeControleDeDepotConnaitLaSource(): void
+    {
+        $this->handlerPourSource('float-people')(new DeposerFichier('float-people', 'affectations', '/tmp/export'));
+
+        self::assertSame('float-people', $this->adaptateur->derniereSourceVerifiee);
+    }
+
+    private function handlerPourSource(string $code): DeposerFichierHandler
+    {
+        return new DeposerFichierHandler(new SourcesEnMemoire($code), $this->adaptateur, $this->stockage, $this->imports, $this->planificateur, new HorlogeFixe());
+    }
+
     private function handler(): DeposerFichierHandler
     {
         return new DeposerFichierHandler(new SourcesEnMemoire(), $this->adaptateur, $this->stockage, $this->imports, $this->planificateur, new HorlogeFixe());

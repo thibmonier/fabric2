@@ -11,9 +11,9 @@ final readonly class SourcesEnMemoire implements SourceRepository
 {
     public Source $source;
 
-    public function __construct()
+    public function __construct(string $code = 'csv_everwin')
     {
-        $this->source = new Source('src-1', 'csv_everwin', 'CSV Everwin');
+        $this->source = new Source('src-1', $code, 'CSV Everwin');
     }
 
     public function parCode(string $code): ?Source
