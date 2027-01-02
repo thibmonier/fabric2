@@ -34,8 +34,8 @@ use App\Projet\Domain\Ia\PreparationPoint;
             responses: [
                 '200' => new Response('Proposition (`etat` = `proposition_a_valider`), éventuellement sans élément.'),
                 '401' => new Response('Aucune session : problème RFC 9457.'),
-                '403' => new Response('Projet visible mais préparation non permise (administrateur : il lit sans écrire ni déclencher d\'appel IA) : problème RFC 9457, aucun appel.'),
-                '404' => new Response('Projet inconnu, hors du périmètre ou profil sans droit de préparation (chef de projet compris) : même réponse, problème RFC 9457.'),
+                '403' => new Response('Projet visible mais préparation non permise (chef de projet responsable, administrateur) : problème RFC 9457, aucun appel.'),
+                '404' => new Response('Projet inconnu ou hors du périmètre : même réponse, problème RFC 9457.'),
                 '415' => new Response('Content-Type différent de `application/json` : problème RFC 9457.'),
                 '429' => new Response('Plafond de vingt appels par jour atteint : aucun appel envoyé, problème RFC 9457.'),
                 '502' => new Response('Le fournisseur d\'IA est indisponible, a refusé la demande ou a rendu une réponse illisible : problème RFC 9457, sans contenu ni clé.'),

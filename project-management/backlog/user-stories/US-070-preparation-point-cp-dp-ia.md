@@ -70,8 +70,8 @@ THEN le bouton est remplacé par l'explication, et le point hebdomadaire reste u
 ### CA-6 (erreur) : Projet hors périmètre
 ```gherkin
 GIVEN un chef de projet
-WHEN il appelle `POST /api/v1/projets/{id}/preparation-point`
-THEN la réponse est 404 ; le directeur et l'administrateur l'appellent sur les projets de leur périmètre
+WHEN il appelle `POST /api/v1/projets/{id}/preparation-point` sur un projet hors de son périmètre
+THEN la réponse est 404 ; sur son propre projet, ou pour l'administrateur, elle est 403 (projet visible sans droit de préparer, règle de US-065) ; seul le directeur prépare le point
 ```
 
 ### CA-7 (erreur) : Aucun appel réel dans les tests
@@ -106,7 +106,7 @@ Suite de la synthèse du point hebdomadaire (FR-030). Les notes sont des donnée
 Livré : TASK-547 (ADR-011 complété), 548 (domaine `PreparationPoint`, `ElementPreparation`, `ConsignePreparationPoint`, règle de validation des sources), 549 (`PreparerPointCpDpHandler`), 550 (port `AssistantPreparation`, adaptateurs simulé et réel, garde « aucun appel réel » en test), 551 (API `POST /api/v1/projets/{projetId}/preparation-point`, `docs/openapi.json`). CA-1 à CA-7 couverts côté domaine, application et API.
 
 Décisions d'implémentation (réponses par défaut du PO, 02/01/2027) :
-- Droit `PROJET_PREPARER_POINT` : le directeur seul (décision du PO du 02/01/2027, US-065 : l'administrateur lit les projets sans déclencher d'appel IA facturé, il reçoit 403) ; le chef de projet, même responsable, reçoit 404 (CA-6).
+- Droit `PROJET_PREPARER_POINT` : le directeur seul (décision du PO du 02/01/2027, US-065 : l'administrateur lit les projets sans déclencher d'appel IA facturé, il reçoit 403) ; le chef de projet responsable, qui voit le projet, reçoit 403, et 404 hors de son périmètre (CA-6, règle de US-065, correction du 02/01/2027).
 - Au plus 10 éléments, types `decision`, `action`, `risque`, `arbitrage`, `point` (ce dernier pour une simple note) ; un élément sans source valide est écarté et compté (`ecartes`).
 - Le nom du projet et celui du client sont pseudonymisés (`PROJET`, `CLIENT`) en plus des collaborateurs ; ni auteur, ni responsable, ni date, ni coût ne partent.
 - Sans note ni risque sur 4 semaines : réponse vide, aucun appel, aucun décompte du plafond.
@@ -121,7 +121,7 @@ Reste pour l'écran (TASK-546, 552, 553, 554) :
 
 ## Écran livré (sprint 9, lane K : TASK-552, 553, 554)
 
-- Route `GET /projets/{id}/preparation-point` (`projet_preparation_point`) et Live Component `PreparationPoint` ; droit `PROJET_PREPARER_POINT` (404 pour le chef de projet, même responsable, et pour l'administrateur). Même handler que l'API.
+- Route `GET /projets/{id}/preparation-point` (`projet_preparation_point`) et Live Component `PreparationPoint` ; droit `PROJET_PREPARER_POINT` (403 pour le chef de projet responsable et l'administrateur, qui voient le projet ; 404 hors périmètre). Même handler que l'API.
 - Les notes portent l'ancre `#note-{id}` (fil des notes) et les risques `#risque-{id}` (fiche) : c'est la cible des liens de source.
 - Lien d'accès : bouton « Préparer le point CP / DP » sur la fiche, pour le directeur seulement.
 - Décisions : tout élément est retenu par défaut ; « Valider la sélection » affiche la sélection (texte corrigé possible, 300 caractères) sans l'enregistrer (`shortcut` dans le code : à persister quand le PO dit où elle atterrit) ; le texte signale les codes COL1, PROJET, CLIENT ; le libellé de la source est relu dans le projet.

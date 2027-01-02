@@ -2778,10 +2778,10 @@
                         "description": "Aucune session : probl\u00e8me RFC 9457."
                     },
                     "403": {
-                        "description": "Projet visible mais pr\u00e9paration non permise (administrateur : il lit sans \u00e9crire ni d\u00e9clencher d'appel IA) : probl\u00e8me RFC 9457, aucun appel."
+                        "description": "Projet visible mais pr\u00e9paration non permise (chef de projet responsable, administrateur) : probl\u00e8me RFC 9457, aucun appel."
                     },
                     "404": {
-                        "description": "Projet inconnu, hors du p\u00e9rim\u00e8tre ou profil sans droit de pr\u00e9paration (chef de projet compris) : m\u00eame r\u00e9ponse, probl\u00e8me RFC 9457."
+                        "description": "Projet inconnu ou hors du p\u00e9rim\u00e8tre : m\u00eame r\u00e9ponse, probl\u00e8me RFC 9457."
                     },
                     "415": {
                         "description": "Content-Type diff\u00e9rent de `application/json` : probl\u00e8me RFC 9457."
