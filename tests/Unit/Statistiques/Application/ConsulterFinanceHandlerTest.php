@@ -22,6 +22,7 @@ use App\Statistiques\Domain\PeriodeFinance;
 use App\Statistiques\Domain\ProjetFinance;
 use App\Statistiques\Domain\ProjetValorise;
 use App\Statistiques\Domain\Quantite;
+use App\Statistiques\Domain\Somme;
 use App\Statistiques\Domain\RetardFacturation;
 use App\Statistiques\Domain\StatutMargeFinance;
 use App\Tests\Support\Integration\HorlogeFixe;
@@ -72,6 +73,20 @@ final class ConsulterFinanceHandlerTest extends TestCase
         self::assertSame(['Back-office', 'Application terrain', 'Données RH'], array_map(static fn(LigneFinance $l): string => $l->nom, $finance->lignes));
         self::assertSame(['11000.00', '1000.00', '0.00'], array_map(static fn(LigneFinance $l): ?string => $l->margePerdue?->enTexte(), $finance->lignes));
         self::assertSame('12000.00', $finance->margePerdueTotale?->enTexte());
+    }
+
+    public function testLesProjetsSousLeurMargeVendueSontTriesParMontantPerduDecroissantQuelQueSoitLeTriDuTableau(): void
+    {
+        $finance = $this->consulter(new ConsulterFinance($this->filtres(), ColonneFinance::Nom, false));
+
+        self::assertNotNull($finance->projetsSousMarge);
+        self::assertSame(['Back-office', 'Application terrain'], array_map(static fn(LigneFinance $l): string => $l->nom, $finance->projetsSousMarge));
+        self::assertSame('12000.00', Somme::des(array_map(static fn(LigneFinance $l): ?Quantite => $l->margePerdue, $finance->projetsSousMarge))?->enTexte(), 'La liste donne le total de la tuile.');
+    }
+
+    public function testLaListeDesProjetsSousMargeEstAbsenteQuandLesCoutsSontMasques(): void
+    {
+        self::assertNull($this->consulter(masquage: new MasquageEnMemoire(Role::Administrateur))->projetsSousMarge);
     }
 
     public function testCA3UneMargeAuDessusDeLaVendueNeCompteJamaisCommeUnGain(): void

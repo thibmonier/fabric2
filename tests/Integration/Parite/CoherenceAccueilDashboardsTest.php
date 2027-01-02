@@ -16,7 +16,7 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 /**
  * @phpstan-type Accueil array{decisions: array{projetsCritiques: int}, margePerdue: array{euros: ?string}}
- * @phpstan-type Finance array{margePerdueTotale: ?string, retard: array{echeances: int, montant: ?string, jours: int}}
+ * @phpstan-type Finance array{margePerdueTotale: ?string, projets: list<array{id: string, margePerdue: ?string}>, projetsSousMarge: ?list<array{id: string, margePerdue: ?string}>, retard: array{echeances: int, montant: ?string, jours: int}}
  * @phpstan-type Projets array{repartition: array{critiques: int}}
  */
 // US-059 (TASK-448, ADR-012 « une seule source par chiffre ») : chaque chiffre de l'accueil du directeur est celui de son dashboard, même jeu de données, même filtre par défaut.
@@ -55,7 +55,10 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
         $projets = $this->json('/api/v1/bu/projets');
 
         self::assertSame($projets['repartition']['critiques'], $accueil['decisions']['projetsCritiques'], 'Projets critiques.');
-        self::assertSame($finance['margePerdueTotale'], $accueil['margePerdue']['euros'], 'Marge perdue : une seule source, Finance.');
+        // Une seule règle (MargePerduProjet) : l'accueil cumule les seuls projets critiques, Finance liste tous les projets sous leur marge vendue ; le projet critique pèse le même montant des deux côtés.
+        $ligneCritique = array_find($finance['projetsSousMarge'] ?? [], fn(array $l): bool => $l['id'] === $this->critique);
+        self::assertNotNull($ligneCritique, 'Le projet critique figure dans la liste de Finance.');
+        self::assertSame($ligneCritique['margePerdue'], $accueil['margePerdue']['euros'], 'Marge perdue d\'un projet : la même règle à l\'accueil et sur Finance.');
         $this->client->request('GET', '/accueil');
         $tuile = $this->client->getCrawler()->filter('[data-kpi=facturation-retard]')->text();
         self::assertStringContainsString('17 000 €', $tuile, 'Facturation en retard : le montant de Finance.');
