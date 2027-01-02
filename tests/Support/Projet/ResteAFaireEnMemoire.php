@@ -45,6 +45,22 @@ final class ResteAFaireEnMemoire implements ResteAFaireRepository, LotRepository
         return array_reverse($saisies);
     }
 
+    public function dernieresDuProjet(string $projetId): array
+    {
+        $derniers = [];
+        foreach ($this->saisies as $saisie) {
+            if (($this->lots[$saisie->lotId] ?? null) !== $projetId) {
+                continue;
+            }
+            $cle = $saisie->lotId . '|' . ($saisie->profilCode ?? '');
+            if (!isset($derniers[$cle]) || [$saisie->saisiLe, $saisie->id] > [$derniers[$cle]->saisiLe, $derniers[$cle]->id]) {
+                $derniers[$cle] = $saisie;
+            }
+        }
+
+        return array_values($derniers);
+    }
+
     public function derniereSaisieDuProjet(string $projetId): ?\DateTimeImmutable
     {
         $dates = [];
