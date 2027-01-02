@@ -100,3 +100,21 @@ THEN aucun appel réel n'est émis et un test échoue si un client HTTP réel es
 ## Notes techniques
 
 Suite de la synthèse du point hebdomadaire (FR-030). Les notes sont des données personnelles : pseudonymisation avant envoi, aucun contenu dans les journaux. Exigence du PO : aucun appel réel dans les tests.
+
+## Avancement du sprint 9 (vague back-end, sans l'écran)
+
+Livré : TASK-547 (ADR-011 complété), 548 (domaine `PreparationPoint`, `ElementPreparation`, `ConsignePreparationPoint`, règle de validation des sources), 549 (`PreparerPointCpDpHandler`), 550 (port `AssistantPreparation`, adaptateurs simulé et réel, garde « aucun appel réel » en test), 551 (API `POST /api/v1/projets/{projetId}/preparation-point`, `docs/openapi.json`). CA-1 à CA-7 couverts côté domaine, application et API.
+
+Décisions d'implémentation (réponses par défaut du PO, 02/01/2027) :
+- Droit `PROJET_PREPARER_POINT` : directeur et administrateur dans leur périmètre ; le chef de projet, même responsable, reçoit 404 (CA-6). L'administrateur n'a aucun périmètre : 404 aussi.
+- Au plus 10 éléments, types `decision`, `action`, `risque`, `arbitrage`, `point` (ce dernier pour une simple note) ; un élément sans source valide est écarté et compté (`ecartes`).
+- Le nom du projet et celui du client sont pseudonymisés (`PROJET`, `CLIENT`) en plus des collaborateurs ; ni auteur, ni responsable, ni date, ni coût ne partent.
+- Sans note ni risque sur 4 semaines : réponse vide, aucun appel, aucun décompte du plafond.
+- Le plafond (20 par jour et par profil) et le journal `appel_ia` sont partagés avec la synthèse du point hebdomadaire.
+
+Reste pour l'écran (TASK-546, 552, 553, 554) :
+- Maquette puis écran « Préparer le point CP / DP » : bouton visible si `DroitProjets::peutPreparerPoint($projet)`, appel du même `PreparerPointCpDpHandler` (pas de requête HTTP interne).
+- Afficher `PreparationPoint::LIBELLE` (« Proposition de l'IA, non validée »), la mention « Simulation » si `simulation`, et le nombre d'éléments écartés (`ecartes`).
+- Le lien de chaque élément vers sa source : `source.type` (`note` | `risque`) et `source.id` ; les notes et risques de l'onglet Synthèse doivent porter une ancre par identifiant (l'API ne fournit pas d'URL).
+- États fonction coupée (`IaDesactivee`) et plafond atteint (`PlafondIaAtteint`) : remplacer le bouton par l'explication ; le point hebdomadaire reste utilisable sans l'IA.
+- Texte des éléments : il contient des codes (`COL1`, `PROJET`, `CLIENT`) jamais re-substitués ; à signaler sur l'écran ou à traiter si le PO le demande.
