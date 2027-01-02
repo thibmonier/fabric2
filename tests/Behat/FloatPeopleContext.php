@@ -68,7 +68,7 @@ final class FloatPeopleContext implements Context
     public function jeDepose(string $fichier): void
     {
         $this->navigateur->appeler('GET', '/imports');
-        $formulaire = $this->navigateur->client()->getCrawler()->filter('[data-float-csv]')->selectButton('Déposer l’export')->form();
+        $formulaire = $this->navigateur->client()->getCrawler()->filter('[data-float-csv]')->selectButton('Importer l’export')->form();
         $champ = $formulaire->get('fichier');
         \assert($champ instanceof FileFormField);
         $champ->upload(self::DOSSIER . $fichier);

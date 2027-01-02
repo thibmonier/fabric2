@@ -83,7 +83,7 @@ final class ImportFloatPeoplePariteTest extends WebTestCase
     private function deposerParLEcran(): void
     {
         $crawler = $this->client->request('GET', '/imports');
-        $formulaire = $crawler->filter('[data-float-csv]')->selectButton('Déposer l’export')->form();
+        $formulaire = $crawler->filter('[data-float-csv]')->selectButton('Importer l’export')->form();
         $champ = $formulaire->get('fichier');
         \assert($champ instanceof FileFormField);
         $champ->upload(self::EXPORT);

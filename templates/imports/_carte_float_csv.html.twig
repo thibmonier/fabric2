@@ -17,7 +17,7 @@
                 <input id="champ-float-csv" class="sr-only" type="file" name="fichier" accept=".csv,text/csv" required data-fichier-target="entree" data-action="change->fichier#choisir" aria-labelledby="etiquette-float-csv" aria-describedby="aide-float-csv{% if erreurCsv %} erreur-float-csv{% endif %}">
             </label>
         </div>
-        <button class="bouton bouton--principal bouton--icone" type="submit"><twig:IconeTeleverser :taille="16" />Déposer l’export</button>
+        <button class="bouton bouton--principal bouton--icone" type="submit"><twig:IconeTeleverser :taille="16" />Importer l’export</button>
     </form>
     <ul class="aide-liste" id="aide-float-csv">
         <li>Export « people » de Float, au format CSV, 12 semaines au plus ; taille maximale 10 Mo.</li>
