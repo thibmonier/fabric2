@@ -6,7 +6,6 @@ namespace App\Tests\Integration\Projet;
 
 use App\Projet\Domain\Ia\AssistantPreparation;
 use App\Projet\Domain\Ia\AssistantRedaction;
-use App\Projet\Infrastructure\Ia\AssistantRedactionAnthropic;
 use App\Projet\Infrastructure\Ia\AssistantRedactionSimule;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -30,6 +29,5 @@ final class AucunAppelReelIaTest extends KernelTestCase
 
         self::assertInstanceOf(AssistantRedactionSimule::class, $conteneur->get(AssistantPreparation::class));
         self::assertInstanceOf(AssistantRedactionSimule::class, $conteneur->get(AssistantRedaction::class));
-        self::assertNotInstanceOf(AssistantRedactionAnthropic::class, $conteneur->get(AssistantPreparation::class));
     }
 }

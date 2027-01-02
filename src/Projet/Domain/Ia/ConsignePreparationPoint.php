@@ -34,7 +34,7 @@ final readonly class ConsignePreparationPoint
         foreach (\array_slice($notes, 0, self::NOTES_MAX) as $i => $note) {
             $lignes[] = self::ligneNote('N' . ($i + 1), $note, $jour, $pseudonymiseur);
         }
-        foreach (array_values($risques) as $i => $risque) {
+        foreach ($risques as $i => $risque) {
             $lignes[] = self::ligneRisque('R' . ($i + 1), $risque, $jour, $pseudonymiseur);
         }
 

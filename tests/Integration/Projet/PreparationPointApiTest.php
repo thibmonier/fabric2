@@ -55,8 +55,8 @@ final class PreparationPointApiTest extends WebTestCase
         self::assertSame('Proposition de l\'IA, non validée', $corps['libelle']);
         self::assertTrue($corps['simulation']);
         self::assertSame(0, $corps['ecartes']);
+        /** @var list<array{texte: string, source: array{type: string, id: string}}> $elements */
         $elements = $corps['elements'];
-        self::assertIsArray($elements);
         self::assertCount(5, $elements);
         $sources = array_map(static fn(array $e): string => $e['source']['type'], $elements);
         self::assertSame(3, \count(array_keys($sources, 'note', true)));
