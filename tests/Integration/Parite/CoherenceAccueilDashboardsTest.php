@@ -39,7 +39,7 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
         $this->base->definirCoutProfil('dev', '300');
         // Un projet critique qui perd de la marge, un projet sous contrôle qui en perd aussi : la marge perdue des deux écrans doit les compter de la même façon.
         $this->critique = $this->projet($connexion, '100000', '50', '200', '160', 'rouge');
-        $this->projet($connexion, '80000', '40', '150', '100', 'vert');
+        $this->projet($connexion, '80000', '40', '150', '300', 'vert');
         $this->base->ajouterEcheance($this->critique, 'Jalon 1', HorlogeFigee::jour('-10 days'), '12000');
         $this->base->ajouterEcheance($this->critique, 'Jalon 2', HorlogeFigee::jour('-3 days'), '5000');
     }
@@ -58,7 +58,9 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
         // Une seule règle (MargePerduProjet) : l'accueil cumule les seuls projets critiques, Finance liste tous les projets sous leur marge vendue ; le projet critique pèse le même montant des deux côtés.
         $ligneCritique = array_find($finance['projetsSousMarge'] ?? [], fn(array $l): bool => $l['id'] === $this->critique);
         self::assertNotNull($ligneCritique, 'Le projet critique figure dans la liste de Finance.');
+        self::assertNotNull($accueil['margePerdue']['euros'], 'Le projet critique a une marge perdue chiffrée.');
         self::assertSame($ligneCritique['margePerdue'], $accueil['margePerdue']['euros'], 'Marge perdue d\'un projet : la même règle à l\'accueil et sur Finance.');
+        self::assertCount(2, $finance['projetsSousMarge'] ?? [], 'Finance liste aussi le projet sous contrôle, que l\'accueil ne cumule pas.');
         $this->client->request('GET', '/accueil');
         $tuile = $this->client->getCrawler()->filter('[data-kpi=facturation-retard]')->text();
         self::assertStringContainsString('17 000 €', $tuile, 'Facturation en retard : le montant de Finance.');
@@ -100,8 +102,9 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
 
     private function projet(Connection $connexion, string $contrat, string $consomme, string $vendu, string $reste, string $sante): string
     {
-        $projet = $this->base->creerProjet('camille-cp', $contrat, null, '60000');
+        $projet = $this->base->creerProjet('camille-cp', $contrat, null, '60000', '1000');
         $lot = $this->base->creerLot($projet, $vendu);
+        $this->base->ajouterResteAFaire($lot, $reste);
         $this->base->ajouterTempsDe($this->base->creerCollaborateur('dev'), $projet, $lot, HorlogeFigee::jour('-14 days'), $consomme);
         $connexion->insert('fait_quotidien_projet', ['projet_id' => $projet, 'jour' => HorlogeFigee::jour('-7 days'), 'consomme_jours' => $consomme, 'raf_jours' => $reste, 'statut_calcule' => 'complet', 'sante_calculee' => $sante]);
 

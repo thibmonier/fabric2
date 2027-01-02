@@ -59,6 +59,7 @@ final readonly class ConsulterFinanceHandler
             ...$this->tuilesFacturation($lignes),
             ...[$donnees->retard, $lignes, $visibles ? Somme::des(array_map(static fn(LigneFinance $l): ?Quantite => $l->margePerdue, $lignes)) : null, $tri, $descendant],
             ...$this->blocsVentes($donnees),
+            ...[$visibles ? self::sousMarge($lignes) : null],
         );
     }
 
@@ -71,6 +72,21 @@ final readonly class ConsulterFinanceHandler
     private function blocsVentes(DonneesFinance $donnees): array
     {
         return [$donnees->aEmettre, PoidsClients::depuis($donnees->poids)];
+    }
+
+    /**
+     * Les lignes du tableau où du montant est perdu, triées du plus grand au plus petit (à égalité, l'ordre du tableau) : le tableau lui-même peut être trié autrement.
+     *
+     * @param list<LigneFinance> $lignes
+     *
+     * @return list<LigneFinance>
+     */
+    private static function sousMarge(array $lignes): array
+    {
+        $perdants = array_values(array_filter($lignes, static fn(LigneFinance $l): bool => null !== $l->margePerdue && !$l->margePerdue->estNul()));
+        usort($perdants, static fn(LigneFinance $a, LigneFinance $b): int => ($b->margePerdue?->centiemes() ?? 0) <=> ($a->margePerdue?->centiemes() ?? 0));
+
+        return $perdants;
     }
 
     /** @return list<string> */

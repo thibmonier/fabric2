@@ -25,6 +25,7 @@ use App\Statistiques\Domain\Quantite;
  * nombre et total de toutes) et le poids des clients (cinq premiers par part du montant des contrats actifs). Ces deux blocs sont des montants de vente : ils ne sont pas masqués avec les coûts.
  * Coûts masqués : le CA produit l'est aussi (`caProduit`, `niveauCa`, `cible`, `resteAFacturer`, `avance`, `mois[].caProduit`, `projets[].produit|resteAFacturer|avance`), nuls avec le motif `masque`.
  * Mêmes handler et droit (BuVoter : directeur et administrateur) que l'écran. Coûts masqués : `masque` donne le motif et les marges, écarts et marges perdues sont nuls partout.
+ * `projetsSousMarge` : les projets du tableau sous leur marge vendue, du plus grand montant perdu au plus petit (même ligne que `projets`) ; nul avec les coûts masqués.
  * Une valeur sans donnée est nulle, jamais un zéro inventé. Montants en euros, marges en pourcentage, deux décimales.
  */
 #[ApiResource(
@@ -55,6 +56,7 @@ final readonly class FinanceApi
      * @param array{echeances: int, montant: ?string, projet: ?string, libelle: ?string, jours: int}                                  $retard
      * @param list<array{mois: string, caProduit: ?string, facture: ?string, aFacturer: ?string}>                                     $mois
      * @param list<array<string, ?string>>                                                                                              $projets
+     * @param list<array<string, ?string>>|null                                                                                         $projetsSousMarge
      * @param array{nombre: int, total: ?string, echeances: list<array{projet: string, date: string, montant: string, joursRetard: int}>} $aEmettre
      * @param array{nombre: int, partCumulee: int, clients: list<array{nom: string, montant: string, pourcent: int}>}                  $poidsClients
      */
@@ -81,6 +83,7 @@ final readonly class FinanceApi
         public ?string $margePerdueTotale,
         public array $aEmettre,
         public array $poidsClients,
+        public ?array $projetsSousMarge = null,
     ) {}
 
     public static function depuis(Finance $f): self
@@ -117,6 +120,7 @@ final readonly class FinanceApi
                 'partCumulee' => $f->poids->partCumulee,
                 'clients' => array_map(static fn(PartClient $c): array => ['nom' => $c->nom, 'montant' => $c->montant->enTexte(), 'pourcent' => $c->pourcent], $f->poids->lignes),
             ],
+            null === $f->projetsSousMarge ? null : array_map(self::projet(...), $f->projetsSousMarge),
         );
     }
 
