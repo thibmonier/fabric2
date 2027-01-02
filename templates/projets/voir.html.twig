@@ -5,7 +5,7 @@
 
 {% block contenu %}
     <div class="fiche">
-        <p class="fiche__retour"><a href="{{ path('projets') }}"><span aria-hidden="true">←</span> Retour aux projets</a></p>
+        {% include 'projets/_fil_projet.html.twig' with {projet: projet, courant: null} only %}
 
         <twig:TitrePage :titre="projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code ~ ' · prochain jalon : ' ~ (prochainJalon ? prochainJalon.libelle ~ ' ' ~ prochainJalon.datePrevue|date('d/m') : 'non renseigné') ~ (sante and sante.sansAnalyse ? ' · Aucune analyse du chef de projet' : '')" :data-projet="projet.id">
             <twig:block name="badge">
@@ -24,11 +24,12 @@
                 {% endif %}
             </twig:block>
         </twig:TitrePage>
+        <twig:Onglets :projet="projet" actif="synthese" />
         <twig:Fraicheur :sources="fraicheur_sources()" />
 
         {# Bloc 1 : les quatre indicateurs (US-040, ordre de la maquette fiche-projet). #}
         {{ component('FicheIndicateurs', {projetId: projet.id}) }}
-        <p class="fiche__liens"><a class="bouton bouton--lien" href="{{ path('projet_reste_a_faire', {id: projet.id}) }}" data-sous-ecran="reste-a-faire">Saisir le reste à faire</a> <a class="bouton bouton--lien" href="{{ path('projet_temps', {id: projet.id}) }}" data-sous-ecran="temps">Voir le détail des temps</a></p>
+        <p class="fiche__liens"><a class="bouton bouton--lien" href="{{ path('projet_reste_a_faire', {id: projet.id}) }}" data-sous-ecran="reste-a-faire">Saisir le reste à faire</a></p>
 
         {# Risques majeurs (US-060) : au plus trois risques ouverts, leur action, leur responsable et leur échéance. #}
         {{ component('DeclarationRisque', {projetId: projet.id}) }}
@@ -47,7 +48,7 @@
                     {% if confrontation.ecart is null %}Reste à faire non saisi : pas de confrontation.
                     {% elseif confrontation.fin.estCouverte %}Fin prévue : semaine du {{ confrontation.fin.semaine|date('d/m', false) }}.
                     {% else %}Non couvert : il manque {{ confrontation.fin.manqueTexte|jours }} j.{% endif %}
-                    <a href="{{ path('projet_staffing', {id: projet.id}) }}" data-sous-ecran="staffing">Voir le staffing</a>
+                    <a href="{{ path('projet_staffing', {id: projet.id}) }}" data-lien-carte="staffing">Voir le staffing</a>
                 </p>
             </twig:Carte>
         </div>
@@ -56,7 +57,7 @@
         <div class="fiche__rangee">
             <twig:Carte titre="Échéancier" idTitre="titre-echeancier">
                 {% include 'projets/_echeancier.html.twig' with {echeancier: echeancier, resume: true} only %}
-                <p class="fiche__lien"><a href="{{ path('projet_echeancier', {id: projet.id}) }}" data-sous-ecran="echeancier">Voir l'échéancier</a></p>
+                <p class="fiche__lien"><a href="{{ path('projet_echeancier', {id: projet.id}) }}" data-lien-carte="echeancier">Voir l'échéancier</a></p>
             </twig:Carte>
             {{ component('FicheIndicateurs', {projetId: projet.id, partie: 'marge'}) }}
         </div>

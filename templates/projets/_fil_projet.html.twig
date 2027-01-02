@@ -1,0 +1,9 @@
+{# Story: US-064 — fil d'Ariane des pages de la fiche projet (maquettes *-onglets) : Accueil › Projets › projet › onglet. Variables : projet, courant (libellé de l'onglet, ou null sur la synthèse). #}
+<nav aria-label="Fil d’Ariane" class="fil-ariane">
+    <a href="{{ path('accueil') }}">Accueil</a> › <a href="{{ path('projets') }}">Projets</a> ›
+    {% if courant %}
+        <a href="{{ path('projet_voir', {id: projet.id}) }}" data-retour-fiche>{{ projet.nom }}</a> › <span aria-current="page">{{ courant }}</span>
+    {% else %}
+        <span aria-current="page">{{ projet.nom }}</span>
+    {% endif %}
+</nav>

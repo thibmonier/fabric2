@@ -37,6 +37,8 @@
             {% endif %}
         </twig:block>
     </twig:TitrePage>
+    {# US-064 : onglet passé explicitement, la route d'un rendu Live étant /_components. #}
+    <twig:Onglets :projet="projet" actif="point-hebdomadaire" />
 
     {% if point is not null %}
         <twig:Bandeau :etat="publie ? 'succes' : 'attention'" :titre="publie ? 'Point publié.' : 'Un point existe déjà pour cette semaine.'">

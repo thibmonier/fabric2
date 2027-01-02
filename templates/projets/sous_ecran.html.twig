@@ -6,7 +6,11 @@
 {% block contenu %}
     <div class="fiche">
         {% block entete %}
+        {% if onglet is defined %}
+            {% include 'projets/_fil_projet.html.twig' with {projet: projet, courant: titre} only %}
+        {% else %}
         <p class="fiche__retour"><a href="{{ path('projet_voir', {id: projet.id}) }}" data-retour-fiche><span aria-hidden="true">←</span> Retour à la fiche</a></p>
+        {% endif %}
 
         <twig:TitrePage :titre="titre ~ ' · ' ~ projet.nom" :sousTitre="projet.client ~ ' · ' ~ projet.type ~ ' · ' ~ (projet.chefProjet|nom_affichage) ~ ' · ' ~ projet.code" :data-projet="projet.id">
             <twig:block name="badge">
@@ -17,6 +21,7 @@
                 {% endif %}
             </twig:block>
         </twig:TitrePage>
+        {% if onglet is defined %}<twig:Onglets :projet="projet" :actif="onglet" />{% endif %}
         {% endblock %}
 
         {% block corps %}{% endblock %}
