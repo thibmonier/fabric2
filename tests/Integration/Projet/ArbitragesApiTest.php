@@ -182,7 +182,7 @@ final class ArbitragesApiTest extends WebTestCase
 
         $this->client->jsonRequest('POST', '/api/v1/arbitrages/' . $id . '/retrait', [], ['HTTP_ACCEPT' => 'application/json']);
 
-        self::assertResponseStatusCodeSame(404);
+        self::assertResponseStatusCodeSame(403);
     }
 
     public function testLaListeDuProjetEstLisibleParLeDirecteurEtRefuseeAuChefDUnAutreProjet(): void
