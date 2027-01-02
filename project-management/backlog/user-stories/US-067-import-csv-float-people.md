@@ -37,11 +37,7 @@ Fait (TASK-508, 510 à 513, 516) : ADR-015 ; analyseur en flux `FloatPeopleCsv` 
 
 Règles retenues (réponses par défaut du PO) : 8 h = 1 j ; tout est ferme ; colonne Task ignorée (heures d'un même projet additionnées) ; SCHEDULED comparé à la somme affectations + absences de la semaine (anomalie `total_incoherent`, signalée dans le lot des affectations) ; CAPACITY reconnue et ignorée ; tout « Time off » (Absence, SIRH) = absence sans motif ; clés de correspondance = nom de la personne et « Client / Projet » ; date d'export du préambule = fraîcheur (tuile « Float » = la plus récente entre l'API et l'export) ; l'import quotidien de l'API n'est plus lancé hors dev, test et demo sans jeton.
 
-**Attend l'écran (TASK-509, 514, 515, 517)** :
-- carte « Float (export CSV) » sur l'écran Imports : le dépôt doit enchaîner les deux types (`affectations` puis `absences`, même fichier ; un import par type, 409 tant que le premier est en cours) ou proposer deux boutons ;
-- résumé à afficher (organisation, date d'export, semaines, personnes, affectations, absences, anomalies) : l'organisation et les semaines sont lues par `FloatPeopleCsv::entete()` ; le lot ne porte aujourd'hui que la date d'export (`LotImport::$donneesAu`) ; compter personnes, affectations et absences reste à faire côté écran ;
-- anomalies « total planifié incohérent » : libellé prêt (`TypeAnomalie::TotalIncoherent`), pas de lien « Rattacher » (pas d'identifiant à relier) ;
-- scénarios Behat d'écran (TASK-515) ; la sélection de la source dans le formulaire dépend de la liste des sources (la nouvelle source est semée).
+**Écran livré (TASK-514, 515, 517)** : carte « Float (export CSV) » sur l'écran Imports. Un dépôt lance les deux imports (affectations puis absences) par `DeposerExportFloatPeopleHandler`, qui lit d'abord tout le fichier (`LecteurExportFloatPeople`) : une ligne fautive refuse tout avant le premier dépôt. Un import en cours est désormais limité à un par source et par type (migration `Version20270110080000`), sans quoi le second dépôt aurait répondu 409. Résumé retenu en session (organisation, date d'export, semaines, personnes, affectations, absences, anomalies, écarts de charge, « à rattacher » vers Correspondances). Lignes orphelines : un pied de page (après le dernier bloc, sans heures) est ignoré sans anomalie ; sans heures mais suivi d'une autre personne, ou avec des heures, il est signalé (anomalie de format).
 
 Non vérifié : aucun export réel de Float n'a été lu (interdit) ; le libellé de la ligne de date du préambule et la position des étiquettes SCHEDULED / CAPACITY sont déduits de la description (analyse tolérante : date cherchée par motif, étiquette cherchée dans les 8 premières colonnes).
 
@@ -115,3 +111,22 @@ THEN il est refusé avant toute écriture avec la première ligne fautive nommé
 ## Notes techniques
 
 Le port et le CSV commun existent (`CsvSourceAdapter`, `DeposerFichierHandler`, `ImporterLotHandler`) ; `fixtures/float` contient déjà des réponses fictives de l'API, à conserver pour l'adaptateur API. ADR-015 à écrire en premier (amende ADR-010 et ADR-011). Le PO fournit l'export : aucun fichier réel n'est lu ni versionné.
+
+## Comparaison à la maquette
+
+Rapport : `var/mobile/comparaison/s9-i/rapport.md` (maquettes `imports-float-csv*`). L'outil ne lit que des pages en GET : les états résumé, refus et rejeu, qui dépendent d'un dépôt, sont vérifiés par Behat (`features/integration/float-people.feature`).
+
+| Élément de la maquette | Livré | Écart admis et raison |
+|---|---|---|
+| Carte « Float (export CSV) », sous-titre, puce « Lecture seule » | Livré | Puce sous le sous-titre et non à droite du titre (composant Carte commun). |
+| Zone de dépôt en pointillés avec nom, taille et date de lecture | Livré autrement | Champ fichier commun (« Parcourir ») ; pas de taille ni d'heure de lecture. |
+| Consignes (8 h = 1 j, lundi, Task ignorée, fichier supprimé) | Livré | Taille maximale 10 Mo (valeur du dépôt commun) au lieu de 5 Mo. |
+| Bloc « Lecture du fichier » et bouton « Appliquer l'import » | Livré autrement | Pas d'étape de confirmation : le dépôt lance l'import (conserver le fichier entre deux requêtes serait une fonction en plus) ; bouton « Importer l'export ». À arbitrer par le PO. |
+| Résumé : organisation, date, période, personnes, affectations, absences, anomalies | Livré | Période écrite « du lundi … au dimanche … » ; ligne « Import » (état, liens de suivi) ajoutée. |
+| Bandeau « Contrôle de la charge » | Livré autrement | Un bandeau par écart « total planifié incohérent » (SCHEDULED comparé aux lignes lues, ADR-015), sans capacité. |
+| État refusé : bandeau et tableau des lignes fautives | Livré en partie | Bandeau d'alerte avec la première ligne fautive ; pas de tableau, le contenu d'une ligne n'est jamais reproduit (donnée personnelle). |
+| État « Rejeu sans changement » | Livré | — |
+| Carte « Écarts entre sources » | Non livré | Écran de la lane H. |
+| Suivi des imports | Livré (existant) | Colonnes existantes (Reçu le, Type, Anomalies, Suivi). |
+| Cartes « Float » (API) et « Déposer un fichier » | Conservées | Absentes de la maquette ; elles servent l'API Float (désactivée) et les autres sources. |
+| Mobile 375 px | Livré | Vérifié par `Tools/verifier-mobile.sh`. |
