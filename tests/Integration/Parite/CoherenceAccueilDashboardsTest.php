@@ -92,7 +92,9 @@ final class CoherenceAccueilDashboardsTest extends WebTestCase
         // Le cumul des critiques (accueil) ne dépasse jamais le total de la liste (Finance) : un périmètre contenu dans l'autre.
         /** @var Finance $finance */
         $finance = $this->json('/api/v1/bu/finance');
-        self::assertLessThanOrEqual((float) $finance['margePerdueTotale'], (float) $this->json('/api/v1/accueil')['margePerdue']['euros']);
+        /** @var Accueil $accueil */
+        $accueil = $this->json('/api/v1/accueil');
+        self::assertLessThanOrEqual((float) $finance['margePerdueTotale'], (float) $accueil['margePerdue']['euros']);
     }
 
     public function testUneEcheanceFactureeEnPlusChangeLAccueilEtLeDashboardFinanceDesMemesMontants(): void

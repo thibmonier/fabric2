@@ -13,7 +13,6 @@ use App\Integration\Domain\SourceRepository;
 use App\Integration\Domain\TypeObjet;
 use App\Projet\Application\ConsulterTemps\ConsulterTemps;
 use App\Projet\Application\ConsulterTemps\ConsulterTempsHandler;
-use App\Tests\Support\HorlogeFigee;
 use App\Tests\Support\Projet\BaseProjets;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;

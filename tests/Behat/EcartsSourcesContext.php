@@ -118,7 +118,9 @@ final class EcartsSourcesContext implements Context
 
     private static function iso(string $date): string
     {
-        return \DateTimeImmutable::createFromFormat('d/m/Y', $date)?->format('Y-m-d') ?? throw new \LogicException('Date attendue jj/mm/aaaa : ' . $date);
+        $jour = \DateTimeImmutable::createFromFormat('d/m/Y', $date);
+
+        return false === $jour ? throw new \LogicException('Date attendue jj/mm/aaaa : ' . $date) : $jour->format('Y-m-d');
     }
 
     private function ouvrir(string $chemin): void
