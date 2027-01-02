@@ -41,5 +41,5 @@ phases:
   implementation:
     status: in-progress  # sprint-1-walking_skeleton clôturé le 2026-12-28 (18/18 pts) ; sprint-2-fiche_projet démarré le 2026-12-28 (29 pts)
 
-next_action: "Démarrer le sprint 9 après les décisions du PO"
-next_command: "/bear-workflow:start 9"
+next_action: "Valider la préparation du sprint 9"
+next_command: "/bear-gate:check sprint 9"
