@@ -122,6 +122,13 @@ les écrans de la maquette non livrés. `Tools/fusionner-lane.sh` appelle `php T
 (après la porte du rapport de comparaison) et refuse la fusion si la lane ne modifie aucune fiche, si le tableau manque, s'il n'a aucune ligne ou une cellule vide ;
 `--sans-tableau=<motif>` (note du PO) passe outre, journalisé dans `var/fusions.log`. Tests : `Tools/tests/verifier-tableau-maquette.test.sh`, `Tools/tests/fusionner-lane.test.sh`.
 
+#### Arrêts du conteneur web (TASK-482)
+
+`Tools/releve-arret-web.sh --projet <nom-compose> &` journalise dans `var/arrets-web.log` chaque arrêt du service `web` de développement
+(`ExitCode`, `OOMKilled`, `FinishedAt`, évènement `docker events`). Essai de `ZEND_DONT_UNLOAD_MODULES=1` :
+`docker compose -f compose.yaml -f compose.diagnostic-139.yaml up -d web`. Protocole et état du diagnostic du code 139 :
+`project-management/sprints/sprint-9-sources_fiche_projet/diagnostic-139.md`. Test : `Tools/tests/releve-arret-web.test.sh`.
+
 ### Lanes parallèles et aperçu HTTP
 
 ```bash
