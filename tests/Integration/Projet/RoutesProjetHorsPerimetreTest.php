@@ -72,6 +72,7 @@ final class RoutesProjetHorsPerimetreTest extends WebTestCase
             '_api_/projets/{projetId}/points-hebdo_get_collection' => ['GET', null],
             '_api_/projets/{projetId}/points-hebdo_post' => ['POST', ['synthese' => 'Intrus']],
             '_api_/projets/{projetId}/points-hebdo/synthese_post' => ['POST', []],
+            '_api_/projets/{projetId}/preparation-point_post' => ['POST', []],
             '_api_/projets/{projetId}/risques_get_collection' => ['GET', null],
             '_api_/projets/{projetId}/risques_post' => ['POST', ['libelle' => 'Intrus']],
             '_api_/projets/{projetId}/risques/{risqueId}/cloture_post' => ['POST', []],
