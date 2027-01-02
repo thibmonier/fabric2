@@ -6,8 +6,8 @@ namespace App\Tests\Support\Projet;
 
 use App\Projet\Domain\Ia\AssistantPreparation;
 use App\Projet\Domain\Ia\AssistantRedaction;
-use App\Projet\Domain\Ia\ConsignePreparationPoint;
 use App\Projet\Domain\Ia\ConfigurationIa;
+use App\Projet\Domain\Ia\ConsignePreparationPoint;
 use App\Projet\Domain\Ia\ConsigneSynthese;
 use App\Projet\Domain\Ia\FournisseurIndisponible;
 use App\Projet\Domain\Ia\JournalAppelsIa;
