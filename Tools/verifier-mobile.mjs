@@ -24,7 +24,7 @@ const EXCEPTIONS_CIBLES = { lienEnLigne: true, selecteursIgnores: ['.lien-evitem
 const PROFILS = [
   { nom: 'Camille', ecrans: ['/accueil', '/projets', '@projet', '@projet/point-hebdomadaire', '@projet/reste-a-faire', '@projet/notes', '@projet/echeancier', '@projet/staffing', '@projet/arbitrage', '/alertes', '@alerte', '/mon-compte'] },
   { nom: 'Dominique', ecrans: ['/accueil', '/projets', '@projet', '@projet/point-hebdomadaire', '/staffing', '/finance', '/alertes', '/mon-compte'] },
-  { nom: 'Administrateur démo', ecrans: ['/accueil', '/finance', '/imports', '@import', '/correspondances', '/alertes', '/mon-compte'] },
+  { nom: 'Administrateur démo', ecrans: ['/accueil', '/finance', '/imports', '/imports/ecarts', '@import', '/correspondances', '/alertes', '/mon-compte'] },
 ];
 
 // Écrans comparés par défaut : profil, écran (même notation que PROFILS) et maquette (sans extension ; variante « -sombre »).

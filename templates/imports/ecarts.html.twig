@@ -14,7 +14,7 @@
 
         {% if erreur %}<twig:Bandeau etat="attention" role="alert" data-ecarts-erreur>{{ erreur }} Le filtre est ignoré.</twig:Bandeau>{% endif %}
         {% if not ecarts.aucunEcart %}
-            <twig:Bandeau :titre="'Deux sortes d’écart, au-delà de ' ~ (ecarts.tolerance / 100)|jours ~ ' j'" data-ecarts-aide>Planifié sans temps : Float planifie, Everwin ne montre pas de temps. Temps sans affectation : Everwin montre du temps, Float ne planifie rien. Les écarts de {{ (ecarts.tolerance / 100)|jours }} j ou moins sont ignorés.</twig:Bandeau>
+            <twig:Bandeau etat="attention" :titre="'Deux sortes d’écart, au-delà de ' ~ (ecarts.tolerance / 100)|jours ~ ' j'" data-ecarts-aide>Planifié sans temps : Float planifie, Everwin ne montre pas de temps. Temps sans affectation : Everwin montre du temps, Float ne planifie rien. Les écarts de {{ (ecarts.tolerance / 100)|jours }} j ou moins sont ignorés.</twig:Bandeau>
         {% endif %}
 
         {% set optProjets = {} %}
