@@ -2705,6 +2705,114 @@
                 }
             }
         },
+        "/api/v1/projets/{projetId}/preparation-point": {
+            "post": {
+                "operationId": "api_projets_projetIdpreparation-point_post",
+                "tags": [
+                    "PreparationPoint"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Proposition (`etat` = `proposition_a_valider`), \u00e9ventuellement sans \u00e9l\u00e9ment.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PreparationPoint"
+                                }
+                            },
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PreparationPoint.jsonld"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Aucune session : probl\u00e8me RFC 9457."
+                    },
+                    "404": {
+                        "description": "Projet inconnu, hors du p\u00e9rim\u00e8tre ou profil sans droit de pr\u00e9paration (chef de projet compris) : m\u00eame r\u00e9ponse, probl\u00e8me RFC 9457."
+                    },
+                    "415": {
+                        "description": "Content-Type diff\u00e9rent de `application/json` : probl\u00e8me RFC 9457."
+                    },
+                    "429": {
+                        "description": "Plafond de vingt appels par jour atteint : aucun appel envoy\u00e9, probl\u00e8me RFC 9457."
+                    },
+                    "502": {
+                        "description": "Le fournisseur d'IA est indisponible, a refus\u00e9 la demande ou a rendu une r\u00e9ponse illisible : probl\u00e8me RFC 9457, sans contenu ni cl\u00e9."
+                    },
+                    "503": {
+                        "description": "Fonction coup\u00e9e (IA_ACTIVE diff\u00e9rent de 1) : probl\u00e8me RFC 9457."
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Pr\u00e9pare le point CP / DP du projet (proposition de l'IA, \u00e0 valider)",
+                "description": "Corps JSON vide (`{}`), `Content-Type: application/json` exig\u00e9. Envoie \u00e0 l'IA les notes des quatre derni\u00e8res semaines et les risques ouverts du projet, pseudonymis\u00e9s : noms de personnes, de projet et de client remplac\u00e9s par un code, suites de chiffres masqu\u00e9es, ni auteur, ni responsable, ni co\u00fbt. L'IA cite la source de chaque \u00e9l\u00e9ment (`source.type` = `note` ou `risque`, `source.id`) ; un \u00e9l\u00e9ment sans source valide est \u00e9cart\u00e9 et compt\u00e9 dans `ecartes`. Au plus dix \u00e9l\u00e9ments. Adaptateur simul\u00e9 par d\u00e9faut (`simulation` = true) ; r\u00e9el seulement si la fonction est activ\u00e9e et la cl\u00e9 pr\u00e9sente. Plafond de vingt appels par jour et par profil, partag\u00e9 avec la synth\u00e8se du point hebdomadaire. Sans note ni risque, la r\u00e9ponse est vide et aucun appel n'est \u00e9mis. Rien n'est enregistr\u00e9.",
+                "parameters": [
+                    {
+                        "name": "projetId",
+                        "in": "path",
+                        "description": "PreparationPoint identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new PreparationPoint resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PreparationPoint"
+                            }
+                        },
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PreparationPoint"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/v1/projets": {
             "get": {
                 "operationId": "api_projets_get_collection",
@@ -6242,6 +6350,63 @@
                 ],
                 "description": "Pr\u00e9f\u00e9rences de la personne connect\u00e9e (PUT /api/v1/moi/preferences)."
             },
+            "PreparationPoint": {
+                "type": "object",
+                "description": "Pr\u00e9paration du point CP / DP par l'IA : au plus dix \u00e9l\u00e9ments, chacun tir\u00e9 d'une note ou d'un risque du projet (sa source), jamais une donn\u00e9e\n\u00e9tablie. Rien n'est enregistr\u00e9 ni publi\u00e9 : le directeur valide. M\u00eames handler et m\u00eame droit (PROJET_PREPARER_POINT) que l'\u00e9cran.",
+                "properties": {
+                    "projetId": {
+                        "type": "string"
+                    },
+                    "etat": {
+                        "type": "string"
+                    },
+                    "libelle": {
+                        "type": "string"
+                    },
+                    "simulation": {
+                        "type": "boolean"
+                    },
+                    "ecartes": {
+                        "type": "integer"
+                    },
+                    "elements": {
+                        "type": "array",
+                        "items": {}
+                    }
+                }
+            },
+            "PreparationPoint.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "projetId": {
+                                "type": "string"
+                            },
+                            "etat": {
+                                "type": "string"
+                            },
+                            "libelle": {
+                                "type": "string"
+                            },
+                            "simulation": {
+                                "type": "boolean"
+                            },
+                            "ecartes": {
+                                "type": "integer"
+                            },
+                            "elements": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        }
+                    }
+                ],
+                "description": "Pr\u00e9paration du point CP / DP par l'IA : au plus dix \u00e9l\u00e9ments, chacun tir\u00e9 d'une note ou d'un risque du projet (sa source), jamais une donn\u00e9e\n\u00e9tablie. Rien n'est enregistr\u00e9 ni publi\u00e9 : le directeur valide. M\u00eames handler et m\u00eame droit (PROJET_PREPARER_POINT) que l'\u00e9cran."
+            },
             "Projet": {
                 "type": "object",
                 "description": "Projets du p\u00e9rim\u00e8tre de la personne connect\u00e9e (CP : les siens, DP : tous) avec leur consomm\u00e9 en jours. M\u00eames droits et m\u00eame requ\u00eate que l'\u00e9cran.",
@@ -7225,6 +7390,10 @@
         {
             "name": "PointHebdoNouveau",
             "description": "Le point \u00e0 ouvrir cette semaine : chiffres import\u00e9s du jour, point de la semaine pr\u00e9c\u00e9dente (absent au premier point),\npoint d\u00e9j\u00e0 enregistr\u00e9 cette semaine (\u00e0 proposer \u00e0 la place d'un doublon) et valeurs reprises dans le formulaire.\nM\u00eames handlers et m\u00eames droits (ProjetVoter) que l'\u00e9cran : saisie r\u00e9serv\u00e9e au chef de projet du projet."
+        },
+        {
+            "name": "PreparationPoint",
+            "description": "Pr\u00e9paration du point CP / DP par l'IA : au plus dix \u00e9l\u00e9ments, chacun tir\u00e9 d'une note ou d'un risque du projet (sa source), jamais une donn\u00e9e\n\u00e9tablie. Rien n'est enregistr\u00e9 ni publi\u00e9 : le directeur valide. M\u00eames handler et m\u00eame droit (PROJET_PREPARER_POINT) que l'\u00e9cran."
         },
         {
             "name": "Projet",

@@ -48,6 +48,11 @@ services:
         factory: ['App\Projet\Infrastructure\Ia\FabriqueAssistantRedaction', 'creer']
         arguments: ['%env(ANTHROPIC_API_KEY)%', '%env(IA_MODELE)%', '@logger']
 
+    # US-070 : la préparation du point CP / DP passe par le même adaptateur (même choix réel / simulé, même plafond).
+    App\Projet\Domain\Ia\AssistantPreparation:
+        alias: App\Projet\Domain\Ia\AssistantRedaction
+        public: false
+
     # Un nonce de CSP par requête : réinitialisé entre deux requêtes d'un même processus (worker, tests).
     App\Shared\Application\CspNonce:
         tags: [{ name: kernel.reset, method: reset }]
@@ -97,6 +102,9 @@ when@test:
     services:
         # Jamais d'appel réel en test, même si une clé traîne dans l'environnement ; l'instance simulée est celle que les tests relisent.
         App\Projet\Domain\Ia\AssistantRedaction:
+            alias: App\Projet\Infrastructure\Ia\AssistantRedactionSimule
+            public: true
+        App\Projet\Domain\Ia\AssistantPreparation:
             alias: App\Projet\Infrastructure\Ia\AssistantRedactionSimule
             public: true
         App\Projet\Infrastructure\Ia\AssistantRedactionSimule:

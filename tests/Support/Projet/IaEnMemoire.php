@@ -4,18 +4,25 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Projet;
 
+use App\Projet\Domain\Ia\AssistantPreparation;
 use App\Projet\Domain\Ia\AssistantRedaction;
 use App\Projet\Domain\Ia\ConfigurationIa;
+use App\Projet\Domain\Ia\ConsignePreparationPoint;
 use App\Projet\Domain\Ia\ConsigneSynthese;
 use App\Projet\Domain\Ia\FournisseurIndisponible;
 use App\Projet\Domain\Ia\JournalAppelsIa;
 use App\Shared\Application\NomsCollaborateurs;
 
-/** Les quatre ports de l'IA en mémoire : journal, configuration, personnes connues et assistant qui garde ce qu'il a reçu. */
-final class IaEnMemoire implements AssistantRedaction, ConfigurationIa, JournalAppelsIa, NomsCollaborateurs
+/** Les ports de l'IA en mémoire : journal, configuration, personnes connues et assistant qui garde ce qu'il a reçu. */
+final class IaEnMemoire implements AssistantRedaction, AssistantPreparation, ConfigurationIa, JournalAppelsIa, NomsCollaborateurs
 {
     public bool $active = true;
     public bool $enPanne = false;
+    public bool $simulee = true;
+    /** Réponse brute de la préparation du point (US-070) : un tableau JSON de références N1, R1… */
+    public string $reponsePreparation = '[]';
+    /** @var list<ConsignePreparationPoint> */
+    public array $preparationsRecues = [];
     /** @var list<ConsigneSynthese> */
     public array $recues = [];
     /** @var list<array{profil: string, appeleLe: \DateTimeImmutable, tailleEntree: int, dureeMs: int, resultat: string}> */
@@ -36,6 +43,19 @@ final class IaEnMemoire implements AssistantRedaction, ConfigurationIa, JournalA
         $this->entreesPendantAppel = \count($this->appels);
 
         return $this->enPanne ? throw new FournisseurIndisponible('panne simulée') : 'Proposition de synthèse.';
+    }
+
+    public function preparer(ConsignePreparationPoint $consigne): string
+    {
+        $this->preparationsRecues[] = $consigne;
+        $this->entreesPendantAppel = \count($this->appels);
+
+        return $this->enPanne ? throw new FournisseurIndisponible('panne simulée') : $this->reponsePreparation;
+    }
+
+    public function simulation(): bool
+    {
+        return $this->simulee;
     }
 
     public function appelsDepuis(string $profil, \DateTimeImmutable $debut): int

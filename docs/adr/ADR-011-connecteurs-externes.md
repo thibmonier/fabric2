@@ -4,7 +4,7 @@
 
 - **Statut** : Accepté
 - **Date** : 2026-12-30
-- **Références** : US-024, US-025, TASK-247, décisions du PO du sprint 6
+- **Références** : US-024, US-025, US-070, TASK-247, TASK-547, décisions du PO des sprints 6 et 9
 
 ## Contexte
 
@@ -49,6 +49,35 @@ appel réel en test ni en démo, et sans clé dans le dépôt.
   sans contenu (profil, heure, taille, durée, résultat) ; erreurs du SDK converties sans message ni clé ; rien enregistré dans le point
   avant sa publication.
 - **Fournisseur sans accord de traitement** : données fictives seulement (D8).
+
+## Préparation du point CP / DP (US-070, sprint 9)
+
+Réponses par défaut validées par le PO le 02/01/2027 (à confirmer à la revue du sprint).
+
+- **Consigne** : au plus dix éléments à aborder (décisions à prendre, actions échues, risques ouverts, arbitrages en attente),
+  chacun tiré d'une source du projet. Les sources partent avec une référence courte (N1 pour une note, R1 pour un risque) ;
+  l'IA répond par un tableau JSON `{type, texte, source}` et cite exactement une référence. Port `AssistantPreparation`,
+  implémenté par les mêmes adaptateurs que la synthèse (`AssistantRedactionSimule`, `AssistantRedactionAnthropic`) : un seul choix réel / simulé.
+- **Données envoyées** : les notes des 28 derniers jours (30 au plus, les plus récentes) et les risques ouverts du projet. Le
+  texte passe par `Pseudonymiseur` : noms de collaborateurs, **nom du projet et nom du client** remplacés par un code (`COLn`,
+  `PROJET`, `CLIENT`), suites de chiffres masquées. Ni auteur, ni responsable, ni date, ni coût ne partent ; l'échéance est dite
+  « dépassée » en toutes lettres. Limite héritée de US-025 : un nom absent du référentiel n'est pas détecté ; le directeur relit.
+- **Validation** (règle pure `PreparationPoint::depuisReponse`) : un élément sans source, ou dont la référence n'est pas dans la
+  consigne (donc hors du projet et de son périmètre), ou de type inconnu, ou sans texte, est écarté ; au-delà de dix, les suivants
+  aussi. Le nombre d'éléments écartés est rendu à l'appelant. Le rejet est journalisé (PSR-3, niveau `warning`) avec l'identifiant
+  du projet et le nombre seulement, jamais un contenu de note. Une réponse qui n'est pas un tableau JSON est une erreur du
+  fournisseur (502, sans contenu), journalisée « échec » dans `appel_ia`.
+- **Garde-fous** : même plafond que la synthèse (20 appels par jour et par profil, heure de Paris, réservation atomique dans
+  `appel_ia`), même coupure `IA_ACTIVE` relue à chaque demande (503) ; sans note ni risque, aucun appel et aucune ligne de
+  journal. Le journal ne garde que profil, heure, taille, durée et résultat.
+- **Adaptateur** : simulé par défaut (déterministe : un élément par source, au type suggéré, `simulation` = true pour l'afficher) ;
+  réel seulement si `ANTHROPIC_API_KEY` est présente ET `IA_ACTIVE=1` (le handler refuse avant tout appel si la fonction est coupée).
+- **Aucun appel réel en test** (exigence du PO) : en environnement de test, `AssistantPreparation` et `AssistantRedaction` sont
+  aliasés sur l'adaptateur simulé même si une clé traîne dans l'environnement (`AucunAppelReelIaTest` le prouve) ; les tests de
+  l'adaptateur réel passent un transporteur PSR-18 factice. La clé n'est lue que par la fabrique et jamais journalisée.
+- **Droit** : `PROJET_PREPARER_POINT` (directeur ou administrateur, dans leur périmètre ; l'administrateur n'en a aucun). Tout
+  autre profil, chef de projet responsable compris, reçoit 404, comme un projet hors périmètre.
+- **Rien n'est publié** : la préparation n'est pas persistée ; elle est marquée « Proposition de l'IA, non validée ».
 
 ## Essai réel Anthropic (TASK-387)
 
