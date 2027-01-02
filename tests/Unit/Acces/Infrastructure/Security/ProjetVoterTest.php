@@ -60,6 +60,9 @@ final class ProjetVoterTest extends TestCase
         yield 'CP ne gère pas les risques du projet d\'un autre' => [Role::ChefDeProjet, 'PROJET_GERER_RISQUES', 'autre-cp', $refuse];
         yield 'DP lit les risques mais ne les gère pas' => [Role::Directeur, 'PROJET_GERER_RISQUES', 'u', $refuse];
         yield 'administrateur ne gère pas les risques' => [Role::Administrateur, 'PROJET_GERER_RISQUES', 'u', $refuse];
+        yield 'DP prépare le point de n\'importe quel projet' => [Role::Directeur, 'PROJET_PREPARER_POINT', 'autre-cp', $accorde];
+        yield 'CP ne prépare pas le point, même de son projet' => [Role::ChefDeProjet, 'PROJET_PREPARER_POINT', 'u', $refuse];
+        yield 'administrateur, sans périmètre, ne prépare aucun point' => [Role::Administrateur, 'PROJET_PREPARER_POINT', 'u', $refuse];
         yield 'CP traite les alertes de son projet' => [Role::ChefDeProjet, 'ALERTE_TRAITER', 'u', $accorde];
         yield 'CP ne traite pas les alertes d\'un autre' => [Role::ChefDeProjet, 'ALERTE_TRAITER', 'autre-cp', $refuse];
         yield 'DP lit les alertes sans les traiter' => [Role::Directeur, 'ALERTE_TRAITER', 'u', $refuse];
