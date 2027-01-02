@@ -28,7 +28,6 @@ use App\Projet\Domain\ProjetConsomme;
 use App\Projet\Domain\ProjetInconnu;
 use App\Projet\Presentation\AuteurConnecte;
 use App\Projet\Presentation\DroitProjets;
-use App\Shared\Application\NomsAffichage;
 use App\Shared\Domain\Horloge;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
@@ -103,7 +102,6 @@ final class PreparationPoint
         private readonly PreparerPointCpDpHandler $preparer,
         private readonly FilNotesHandler $notes,
         private readonly AjouterNoteHandler $ajouter,
-        private readonly NomsAffichage $noms,
         private readonly ListerRisquesHandler $risques,
         private readonly ConfigurationIa $configuration,
         private readonly JournalAppelsIa $journal,
@@ -159,7 +157,7 @@ final class PreparationPoint
         if ($this->selectionVide) {
             return;
         }
-        $texte = OrdreDuJour::texte(array_map($this->avecNomDeLAuteur(...), $retenus));
+        $texte = OrdreDuJour::texte($retenus);
         if (mb_strlen($texte) > AjouterNoteHandler::CONTENU_MAX) {
             $this->ordreTropLong = mb_strlen($texte);
 
@@ -245,16 +243,6 @@ final class PreparationPoint
         }
 
         return ($this->ajouter)(new AjouterNote($this->projetId, 'note', $texte, $auteur))->id;
-    }
-
-    /**
-     * @param ElementVue $element
-     *
-     * @return ElementVue
-     */
-    private function avecNomDeLAuteur(array $element): array
-    {
-        return '' === $element['sourceAuteur'] ? $element : ['sourceAuteur' => $this->noms->nom($element['sourceAuteur'])] + $element;
     }
 
     private function estRetenu(string $rang): bool

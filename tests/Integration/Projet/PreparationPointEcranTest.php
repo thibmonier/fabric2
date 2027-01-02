@@ -253,9 +253,11 @@ final class PreparationPointEcranTest extends WebTestCase
         self::assertStringContainsString('Texte corrigé par le directeur', $ligne['contenu']);
         self::assertStringContainsString('(source : ', $ligne['contenu']);
         self::assertSame(1, substr_count($ligne['contenu'], "\n"));
+        $id = $ligne['id'];
+        self::assertIsString($id);
         $page = $this->client->getCrawler();
         self::assertStringContainsString('Ordre du jour enregistré dans le fil de notes', $page->filter('[data-ordre-enregistre]')->text());
-        self::assertSame('/projets/' . $this->projet . '/notes#note-' . $ligne['id'], $page->filter('[data-ordre-enregistre] a')->attr('href'));
+        self::assertSame('/projets/' . $this->projet . '/notes#note-' . $id, $page->filter('[data-ordre-enregistre] a')->attr('href'));
     }
 
     public function testLesElementsEcartesNeSontJamaisEnregistres(): void
@@ -267,7 +269,8 @@ final class PreparationPointEcranTest extends WebTestCase
 
         $this->appeler('valider', ['retenus.0' => '1', 'retenus.1' => '0', 'retenus.2' => '0', 'retenus.3' => '0', 'retenus.4' => '0']);
 
-        $contenu = (string) $this->connexion->fetchOne("SELECT contenu FROM note WHERE contenu LIKE 'Ordre du jour du point CP / DP%'");
+        $contenu = $this->connexion->fetchOne("SELECT contenu FROM note WHERE contenu LIKE 'Ordre du jour du point CP / DP%'");
+        self::assertIsString($contenu);
         self::assertStringContainsString($ecrans[0], $contenu);
         foreach (array_slice($ecrans, 1) as $ecarte) {
             self::assertStringNotContainsString($ecarte, $contenu);

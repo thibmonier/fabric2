@@ -128,7 +128,7 @@ Reste pour l'écran (TASK-546, 552, 553, 554) :
 
 ## Décision du PO du 02/01/2027 : la sélection validée est enregistrée
 
-- « Valider la sélection » publie une note dans le fil de notes du projet (type `note`, aucun nouveau modèle) par `AjouterNoteHandler`, auteur = le directeur connecté. Texte : « Ordre du jour du point CP / DP », puis une ligne `- Type : texte (source : note du 10/12, Camille)` ou `(source : risque « libellé »)` par élément retenu, texte tel que corrigé. Les éléments écartés ne sont jamais écrits (CA-2). Une note publiée n'est plus modifiable (règle du fil).
+- « Valider la sélection » publie une note dans le fil de notes du projet (type `note`, aucun nouveau modèle) par `AjouterNoteHandler`, auteur = le directeur connecté. Texte : « Ordre du jour du point CP / DP », puis une ligne `- Type : texte (source : note du 10/12)` ou `(source : risque « libellé »)` par élément retenu, texte tel que corrigé. Les éléments écartés ne sont jamais écrits (CA-2). Une note publiée n'est plus modifiable (règle du fil).
 - Après validation, l'écran confirme « Ordre du jour enregistré dans le fil de notes » avec un lien `…/notes#note-{id}`.
 - Pas de doublon : avant d'écrire, le fil est relu ; une note du même auteur au texte identique est réutilisée (couvre le double clic et une seconde validation).
 - Sélection vide : message existant, rien n'est écrit.

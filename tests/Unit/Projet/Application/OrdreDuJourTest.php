@@ -13,26 +13,26 @@ final class OrdreDuJourTest extends TestCase
     public function testLeTexteCommenceParLeTitreEtListeChaqueElementAvecSaSource(): void
     {
         $texte = OrdreDuJour::texte([
-            ['type' => 'decision', 'texte' => 'Choisir le fournisseur', 'sourceType' => 'note', 'sourceDate' => '10/12', 'sourceAuteur' => 'Camille', 'sourceLibelle' => ''],
-            ['type' => 'risque', 'texte' => 'Suivre le retard', 'sourceType' => 'risque', 'sourceDate' => '', 'sourceAuteur' => '', 'sourceLibelle' => 'Retard de livraison'],
+            ['type' => 'decision', 'texte' => 'Choisir le fournisseur', 'sourceType' => 'note', 'sourceDate' => '10/12', 'sourceLibelle' => ''],
+            ['type' => 'risque', 'texte' => 'Suivre le retard', 'sourceType' => 'risque', 'sourceDate' => '', 'sourceLibelle' => 'Retard de livraison'],
         ]);
 
         self::assertSame(
-            "Ordre du jour du point CP / DP\n- Décision : Choisir le fournisseur (source : note du 10/12, Camille)\n- Risque : Suivre le retard (source : risque « Retard de livraison »)",
+            "Ordre du jour du point CP / DP\n- Décision : Choisir le fournisseur (source : note du 10/12)\n- Risque : Suivre le retard (source : risque « Retard de livraison »)",
             $texte,
         );
     }
 
-    public function testUneSourceSansDateNiAuteurResteLisible(): void
+    public function testUneSourceSansDateResteLisible(): void
     {
-        $texte = OrdreDuJour::texte([['type' => 'point', 'texte' => 'À voir', 'sourceType' => 'note', 'sourceDate' => '', 'sourceAuteur' => '', 'sourceLibelle' => '']]);
+        $texte = OrdreDuJour::texte([['type' => 'point', 'texte' => 'À voir', 'sourceType' => 'note', 'sourceDate' => '', 'sourceLibelle' => '']]);
 
         self::assertStringEndsWith('- Point : À voir (source : note)', $texte);
     }
 
     public function testLesSautsDeLigneDUnTexteCorrigeSontAplatis(): void
     {
-        $texte = OrdreDuJour::texte([['type' => 'point', 'texte' => "Deux\nlignes", 'sourceType' => 'note', 'sourceDate' => '', 'sourceAuteur' => '', 'sourceLibelle' => '']]);
+        $texte = OrdreDuJour::texte([['type' => 'point', 'texte' => "Deux\nlignes", 'sourceType' => 'note', 'sourceDate' => '', 'sourceLibelle' => '']]);
 
         self::assertStringContainsString('- Point : Deux lignes (', $texte);
     }

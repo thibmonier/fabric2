@@ -10,7 +10,7 @@ namespace App\Projet\Application\PreparerPoint;
  * Texte de la note publiée quand le directeur valide sa sélection : un titre, puis une ligne par élément retenu (texte tel
  * que corrigé) avec la mention de sa source. Texte brut : le fil échappe tout et n'affiche aucun lien HTML.
  *
- * @phpstan-type ElementVue array{type: string, texte: string, sourceType: string, sourceId?: string, sourceDate: string, sourceAuteur: string, sourceLibelle: string}
+ * @phpstan-type ElementVue array{type: string, texte: string, sourceType: string, sourceId?: string, sourceDate: string, sourceLibelle: string}
  */
 final class OrdreDuJour
 {
@@ -32,12 +32,8 @@ final class OrdreDuJour
         if ('risque' === $element['sourceType']) {
             return '' === $element['sourceLibelle'] ? 'risque' : \sprintf('risque « %s »', self::aplatir($element['sourceLibelle']));
         }
-        $details = array_filter([
-            '' === $element['sourceDate'] ? null : 'du ' . $element['sourceDate'],
-            '' === $element['sourceAuteur'] ? null : $element['sourceAuteur'],
-        ]);
-
-        return 'note' . ([] === $details ? '' : ' ' . implode(', ', $details));
+        // L'auteur n'est pas repris : la couche présentation du projet ne résout pas les noms (deptrac), le lien de la note l'affiche déjà.
+        return '' === $element['sourceDate'] ? 'note' : 'note du ' . $element['sourceDate'];
     }
 
     private static function aplatir(string $texte): string
