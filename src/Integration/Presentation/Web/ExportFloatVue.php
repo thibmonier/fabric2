@@ -50,7 +50,7 @@ final readonly class ExportFloatVue
     /** @return list<string> les écarts entre le total planifié par Float et les lignes lues */
     public function controlesDeCharge(): array
     {
-        return array_values(array_map(static fn(AnomalieVue $a): string => $a->message, $this->anomalies(TypeAnomalie::TotalIncoherent)));
+        return array_map(static fn(AnomalieVue $a): string => $a->message, $this->anomalies(TypeAnomalie::TotalIncoherent));
     }
 
     /** Lignes dont la personne ou le projet n'a pas de correspondance : l'écran Correspondances les relie. */

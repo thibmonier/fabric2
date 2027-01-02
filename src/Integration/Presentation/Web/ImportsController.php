@@ -6,9 +6,9 @@ declare(strict_types=1);
 
 namespace App\Integration\Presentation\Web;
 
+use App\Integration\Application\ConsulterDernierExportFloatHandler;
 use App\Integration\Application\ConsulterImportHandler;
 use App\Integration\Application\ConsulterSourceFloatHandler;
-use App\Integration\Application\ConsulterDernierExportFloatHandler;
 use App\Integration\Application\DeposerExportFloatPeople;
 use App\Integration\Application\DeposerExportFloatPeopleHandler;
 use App\Integration\Application\DeposerFichierHandler;

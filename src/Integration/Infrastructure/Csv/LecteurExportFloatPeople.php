@@ -28,7 +28,7 @@ final readonly class LecteurExportFloatPeople implements LecteurExport
             $entete->organisation,
             $entete->exporteLe,
             $semaines[0],
-            $semaines[array_key_last($semaines)],
+            $semaines[max(0, \count($semaines) - 1)],
             \count($semaines),
             $this->personnes($chemin),
             $this->compter($chemin, TypeObjet::Affectations),

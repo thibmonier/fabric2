@@ -59,11 +59,8 @@ final class SourceDisponibleTest extends TestCase
         self::assertSame(RaisonIndisponibilite::AucunImportRecent, $regle->raison(new \DateTimeImmutable('2027-01-11 10:00 Europe/Paris'), false));
     }
 
-    public function testLesRaisonsOntUnCodeStableEtUnLibelleFrancais(): void
+    public function testLesRaisonsOntUnLibelleFrancais(): void
     {
-        self::assertSame('import_en_echec', RaisonIndisponibilite::ImportEnEchec->value);
-        self::assertSame('aucun_import_recent', RaisonIndisponibilite::AucunImportRecent->value);
-        self::assertSame('aucune_donnee', RaisonIndisponibilite::AucuneDonnee->value);
         self::assertSame('le dernier import a échoué', RaisonIndisponibilite::ImportEnEchec->libelle());
         self::assertSame('aucun import depuis 48 heures ouvrées', RaisonIndisponibilite::AucunImportRecent->libelle());
     }

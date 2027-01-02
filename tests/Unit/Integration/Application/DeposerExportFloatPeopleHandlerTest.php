@@ -41,9 +41,11 @@ final class DeposerExportFloatPeopleHandlerTest extends TestCase
 
         $affectations = $this->imports->parId($depose->idAffectations);
         $absences = $this->imports->parId($depose->idAbsences);
-        self::assertSame(TypeObjet::Affectations, $affectations?->typeObjet);
-        self::assertSame(TypeObjet::Absences, $absences?->typeObjet);
-        self::assertSame('export.csv', $absences?->nomFichier);
+        self::assertNotNull($affectations);
+        self::assertNotNull($absences);
+        self::assertSame(TypeObjet::Affectations, $affectations->typeObjet);
+        self::assertSame(TypeObjet::Absences, $absences->typeObjet);
+        self::assertSame('export.csv', $absences->nomFichier);
         self::assertCount(2, $this->planificateur->messages);
     }
 
@@ -77,7 +79,7 @@ final class DeposerExportFloatPeopleHandlerTest extends TestCase
 
     private function handler(?FichierInvalide $refus = null): DeposerExportFloatPeopleHandler
     {
-        $lecteur = new class($refus) implements LecteurExport {
+        $lecteur = new class ($refus) implements LecteurExport {
             public function __construct(private readonly ?FichierInvalide $refus) {}
 
             public function resumer(string $chemin): ResumeExport

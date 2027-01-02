@@ -62,7 +62,7 @@ final class FraicheurSourcesExtension extends AbstractExtension
         $derniere = $source?->derniereLe;
         $jours = $derniere instanceof \DateTimeImmutable ? intdiv(max(0, $this->horloge->maintenant()->getTimestamp() - $derniere->getTimestamp()), 86_400) : 0;
 
-        return new FraicheurSourceVue($cle, $libelle, $derniere, $source->ancienne ?? false, $jours, $source->disponible ?? true, $source->raison, $source->seuilHeuresOuvrees ?? 48);
+        return new FraicheurSourceVue($cle, $libelle, $derniere, $source->ancienne ?? false, $jours, $source->disponible ?? true, $source?->raison, $source->seuilHeuresOuvrees ?? 48);
     }
 
     /**

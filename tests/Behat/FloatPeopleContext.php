@@ -8,19 +8,19 @@ use App\Integration\Application\ImporterLot;
 use App\Integration\Application\ImporterLotHandler;
 use App\Integration\Domain\EcritureDonnees;
 use App\Integration\Domain\LigneImport;
+use App\Integration\Domain\Source;
 use App\Integration\Domain\SourceRepository;
 use App\Integration\Domain\TypeObjet;
 use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use App\Integration\Domain\Source;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\Uid\Uuid;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\FileFormField;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
+use Symfony\Component\Uid\Uuid;
 
 // Étapes de US-067 : l'export « people » de Float déposé sur l'écran Imports (fixtures fictives, jamais d'export réel).
 final class FloatPeopleContext implements Context
@@ -84,7 +84,6 @@ final class FloatPeopleContext implements Context
     {
         $this->navigateur->appeler('GET', '/imports');
         $handler = $this->navigateur->client()->getContainer()->get(ImporterLotHandler::class);
-        \assert($handler instanceof ImporterLotHandler);
         foreach ($this->messages as $message) {
             $handler($message);
         }
