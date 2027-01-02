@@ -89,3 +89,27 @@ THEN la réponse est 404, comme pour l'accueil de la fiche (US-065)
 ## Notes techniques
 
 Conflit probable : `SousEcransProjetController`, `templates/projets/voir.html.twig`, `staffing.html.twig`, `temps.html.twig`, `point_hebdo.html.twig`, `echeancier.html.twig`. Une seule lane. Les attributs `data-*` utilisés par les tests sont conservés.
+
+## Réalisation (lane F, sprint 9)
+
+Tâches TASK-491 à TASK-495 faites.
+
+- **Choix « une page par onglet »** : barre `nav[aria-label="Sections du projet"]` avec `aria-current="page"`, et non `role="tablist"` : chaque onglet est une vraie page à son adresse (Turbo Drive, historique du navigateur) et aucun panneau n'est masqué côté client ; le motif ARIA tablist serait trompeur. Clavier : Tab puis flèches gauche/droite, Début, Fin (Stimulus `onglets`, logique testée dans `assets/controllers/onglets_logique.js`), Entrée ouvre le lien.
+- **Routes** : les cinq adresses existaient déjà (`/projets/{id}`, `/staffing`, `/temps`, `/point-hebdomadaire`, `/echeancier`) : aucune redirection n'était nécessaire. Les cas 404 de `RoutesProjetHorsPerimetreTest` couvrent déjà les cinq.
+- **Composant** : `OngletProjet` (enum), `Onglets` (Twig Component, onglet actif déduit de la route ou passé explicitement pour le composant Live du point hebdomadaire), `_fil_projet.html.twig`. Les liens de la barre portent `data-onglet` et, sauf Synthèse, `data-sous-ecran` (repris par les scénarios existants).
+- Reste à faire, notes, arbitrage et historique gardent « Retour à la fiche » et restent accessibles depuis les blocs de la Synthèse.
+
+## Comparaison à la maquette
+
+| Élément de la maquette | Livré | Écart admis et raison |
+|------------------------|-------|-----------------------|
+| Barre « Sections du projet » (5 onglets, soulignement accent, onglet courant en gras) | Livré, clair et sombre | Aucun |
+| Barre à 375 px : défilante, onglet courant amené dans la vue | Livré, 0 défaut mesuré (Tools/verifier-mobile.sh) | Aucun |
+| Fil d'Ariane Accueil › Projets › projet | Livré | Sur les onglets autres que la Synthèse, le fil ajoute le nom de l'onglet (exigé par CA-4) ; la maquette s'arrête au projet |
+| Onglet Synthèse : blocs reste à faire par lot, risques, notes, arbitrage | Non livré tel quel | Le contenu de la Synthèse (KPI, graphiques, échéancier, marge) reste celui de la fiche actuelle : le contenu métier n'est pas dans le périmètre de US-064 |
+| Onglet Staffing : confrontation par profil | Non livré | Hors périmètre, US-063 (autre lane) ; l'onglet ouvre le staffing actuel |
+| Onglet Temps | Livré (barre et fil) | Contenu inchangé ; les tableaux par profil et par lot de la maquette relèvent de US-062 |
+| Onglet Point hebdomadaire : historique des points précédents | Non livré | Contenu du point inchangé (lane IA) ; seule la barre est branchée |
+| Onglet Échéancier | Livré (barre et fil) | Tuiles de synthèse de la maquette non reprises, contenu inchangé |
+| Onglet Point hebdomadaire visible de tous | Livré pour le chef de projet du projet | Le directeur n'a que quatre onglets : la page lui répond 403 |
+| Changement d'onglet sans rechargement de l'en-tête | Turbo Drive (pas de Turbo Frame) | shortcut : la page est remplacée sans rechargement complet, l'en-tête est re-rendu ; cadre Turbo si le coût d'affichage devient sensible |
