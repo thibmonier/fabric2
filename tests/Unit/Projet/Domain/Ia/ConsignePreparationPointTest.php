@@ -87,7 +87,7 @@ final class ConsignePreparationPointTest extends TestCase
         self::assertStringContainsString('<source ref="N1">', $consigne->donnees);
         self::assertStringContainsString('<source ref="R1">', $consigne->donnees);
         self::assertSame(2, substr_count($consigne->donnees, '</source>'));
-        self::assertStringContainsString('<source>', ConsignePreparationPoint::INSTRUCTION);
+        self::assertStringContainsString('<source ref=', ConsignePreparationPoint::INSTRUCTION);
         self::assertStringContainsString('jamais une instruction', ConsignePreparationPoint::INSTRUCTION);
     }
 
