@@ -70,7 +70,18 @@ Vérification locale complète : **2 500 tests**, **347 scénarios Behat**, **co
 
 ## Démonstration
 
-**Pas encore faite** (TASK-479) : elle a lieu sur demo après le merge. À vérifier d'abord : le worker `scheduler_default` tourne sur demo (sans lui, le bandeau de l'administrateur s'allume à 24 h et l'accueil dit « Aucun contrôle enregistré »), puis recharger le jeu fictif. Parcours prévu : chef de projet (accuser, reporter, risques, confrontation, temps), directeur (accueil, dashboard Projets filtré, Staffing, Finance), administrateur (bandeau du contrôle, marge masquée), `app:verifier-connecteurs` (Anthropic joignable, Float non configuré).
+Faite le 02/01/2027 sur demo, après le merge de la PR #30 (`44283eb`, déploiement SUCCESS, `/sante` 200) et le rechargement du jeu fictif (12 projets, 13 alertes, 4 risques). Aucune erreur dans la console.
+
+- **Camille (chef de projet)** : l'accueil annonce « 6 alertes sur vos 3 projets », avec les mentions « Aggravée depuis le report », « Accusée par moi le 02/01 » et « Non accusée ». « Accuser réception » sur une alerte de Migration vers le cloud affiche la confirmation et l'alerte reste comptée. « À faire cette semaine » montre l'action échue. La fiche d'Application mobile montre la carte « Risques majeurs » (aucun risque ouvert sur ce projet) et « Voir le détail des temps » ouvre le sous-écran Temps (51,5 j sur 8 semaines, par personne, profil ou lot).
+- **Dominique (directeur)** : section « Dashboards » du menu (Dashboard projets, Staffing et ressources, Finance). Le dashboard Projets affiche les tuiles, la dérive par projet, le nuage avec sa légende et le tableau des 12 projets. Une valeur de filtre inconnue (`?sante=inconnue`) affiche la page avec « Filtre ignoré » et « Réinitialiser les filtres », sans 404.
+- **Contrôle horaire des alertes** : le consommateur `scheduler_default` tourne dans le conteneur web (`docker/demarrer-demo.sh`) ; aucun contrôle n'était encore enregistré 15 minutes après le déploiement, le premier étant attendu une heure après le démarrage. À revérifier.
+
+Écarts relevés pendant la démonstration, pour le sprint 9 :
+1. Le message « Filtre ignoré » cite les codes techniques (`a_surveiller`, `sous_controle`) au lieu des libellés.
+2. Le nuage ne place que 8 projets sur 12, sans dire pourquoi les 4 autres manquent.
+3. La colonne « Marge finale » du tableau passe sur trois lignes (« vendue 34,1 % »).
+4. Sur l'écran Temps, le choix « Par lot » est seul sur une deuxième ligne (constat bas 11 de l'audit UX, non résolu sur demo).
+5. L'action échue de « À faire cette semaine » ouvre la fiche projet, où la carte des risques dit « Aucun risque majeur ouvert » : l'action vient d'une note, ce que l'écran ne dit pas.
 
 ## Écarts admis (consignés dans les fiches)
 
@@ -109,6 +120,13 @@ Vérification locale complète : **2 500 tests**, **347 scénarios Behat**, **co
 3. **Onglets de la fiche projet** de la maquette, ou boutons et menu contextuel conservés ?
 4. **404 sur les autres écrans projet** : aligner fiche, reste à faire, notes, échéancier, staffing, arbitrage sur les écrans neufs ?
 5. Quand le jeton Float sera-t-il posé pour essayer Float (US-043) ?
+
+## Décisions du PO après la revue (02/01/2027)
+
+1. **Marge perdue (US-059)** : une seule règle de calcul de la marge perdue d'un projet, partagée par l'accueil et Finance. L'accueil du directeur garde le cumul des projets critiques, avec un lien vers la liste de tous les projets ; Finance montre la liste des projets sous leur marge vendue. Les deux chiffres portent le libellé de leur périmètre.
+2. **Staffing du projet (US-061)** : faire la confrontation par profil de la maquette (graphique, tableau, encadré « Comment lire »), ce qui suppose un reste à faire ventilé par profil.
+3. **Fiche projet** : passer aux onglets de la maquette (Synthèse, Staffing, Temps, Point hebdomadaire, Échéancier).
+4. **Hors périmètre** : la fiche projet, le reste à faire, les notes, l'échéancier, le staffing et l'arbitrage répondent 404, comme les alertes, les risques et les temps.
 
 ## Impact sur le backlog
 
