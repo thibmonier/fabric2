@@ -175,7 +175,9 @@ final class EcartsDemoSprint8Context implements Context
         $this->navigateur->appeler('GET', '/api/v1/accueil');
         $aFaire = $this->navigateur->reponseJson()['aFaire'] ?? null;
         \assert(\is_array($aFaire) && \is_array($aFaire['actionsEchues'] ?? null));
-        Verifier::egal([$this->noteId, '2026-12-12'], [$aFaire['actionsEchues'][0]['id'] ?? null, $aFaire['actionsEchues'][0]['creeLe'] ?? null], 'Note d\'origine et date de l\'action dans l\'API.');
+        $action = $aFaire['actionsEchues'][0] ?? null;
+        \assert(\is_array($action));
+        Verifier::egal([$this->noteId, '2026-12-12'], [$action['id'] ?? null, $action['creeLe'] ?? null], 'Note d\'origine et date de l\'action dans l\'API.');
     }
 
     private function projetAvecTemps(string $consomme, ?string $reste): void
