@@ -94,7 +94,7 @@ final class FraicheurSourcesExtensionTest extends TestCase
 
         self::assertCount(1, $bandeaux);
         self::assertSame('Valeurs au 14/01 à 06:00 : la source Float est indisponible', $bandeaux[0]->titre);
-        self::assertStringContainsString('le dernier import de Float a échoué', $bandeaux[0]->detail);
+        self::assertStringContainsString('Le dernier import de Float a échoué', $bandeaux[0]->detail);
         self::assertStringContainsString('ceux d’Everwin sont à jour', $bandeaux[0]->detail);
         self::assertFalse($bandeaux[0]->versImports);
     }

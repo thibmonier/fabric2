@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Story: US-023
+// Story: US-023, US-068
 
 namespace App\Shared\Presentation;
 
@@ -25,7 +25,7 @@ final class FraicheurSourcesExtension extends AbstractExtension
 
     public function getFunctions(): array
     {
-        return [new TwigFunction('fraicheur_sources', $this->sources(...))];
+        return [new TwigFunction('fraicheur_sources', $this->sources(...)), new TwigFunction('bandeaux_sources', $this->bandeaux(...))];
     }
 
     /** @return list<FraicheurSourceVue> */
@@ -62,6 +62,21 @@ final class FraicheurSourcesExtension extends AbstractExtension
         $derniere = $source?->derniereLe;
         $jours = $derniere instanceof \DateTimeImmutable ? intdiv(max(0, $this->horloge->maintenant()->getTimestamp() - $derniere->getTimestamp()), 86_400) : 0;
 
-        return new FraicheurSourceVue($cle, $libelle, $derniere, $source->ancienne ?? false, $jours);
+        return new FraicheurSourceVue($cle, $libelle, $derniere, $source->ancienne ?? false, $jours, $source->disponible ?? true, $source->raison, $source->seuilHeuresOuvrees ?? 48);
+    }
+
+    /**
+     * US-068 : les avertissements communs de la coque, un par cas (sources indisponibles avec leur dernière valeur ; sources sans aucune donnée).
+     *
+     * @return list<BandeauSourcesVue>
+     */
+    public function bandeaux(): array
+    {
+        $sources = $this->sources();
+
+        return array_values(array_filter([
+            BandeauSourcesVue::pourIndisponibles(array_values(array_filter($sources, static fn(FraicheurSourceVue $s): bool => $s->indisponible())), $sources),
+            BandeauSourcesVue::pourSansDonnee(array_values(array_filter($sources, static fn(FraicheurSourceVue $s): bool => $s->aucuneDonnee()))),
+        ]));
     }
 }
