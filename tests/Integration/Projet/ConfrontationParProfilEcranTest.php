@@ -42,7 +42,8 @@ final class ConfrontationParProfilEcranTest extends WebTestCase
         $tuiles = $page->filter('[data-confrontation-ligne]')->each(static fn($n): string => (string) preg_replace('/\s+/u', ' ', $n->text()));
         self::assertCount(3, $tuiles);
         self::assertStringContainsString('Reste à faire 90 j', $tuiles[0]);
-        self::assertStringContainsString('dont 28 j non ventilés', $tuiles[0]);
+        self::assertStringContainsString('62 j ventilés · 28 j non ventilés', $tuiles[0]);
+        self::assertStringContainsString('dont 28 j non ventilés', $page->filter('tr[data-total]')->text());
         self::assertStringContainsString('Staffing prévu 50 j', $tuiles[1]);
         self::assertStringContainsString('40 j fermes · 10 j provisoires', $tuiles[1]);
         self::assertStringContainsString('−40 j', $tuiles[2]);
@@ -83,6 +84,7 @@ final class ConfrontationParProfilEcranTest extends WebTestCase
         self::assertSame('barres', $options['type']);
         self::assertSame(['Dév. back', 'QA'], $options['categories']);
         self::assertEquals([62, null], $options['reperes']);
+        self::assertIsArray($options['series']);
         self::assertSame(['Ferme', 'Provisoire', 'Non couvert'], array_column($options['series'], 'nom'));
         self::assertCount(1, $page->filter('[data-confrontation-graphique] details[data-graphique-tableau]'), 'Le tableau de données reste lisible sans JavaScript.');
         self::assertCount(0, $page->filter('[style]'), 'Aucun style en ligne (CSP).');

@@ -21,6 +21,11 @@
   background: var(--color-critical-soft);
 }
 
+.bandeau--info {
+  border-color: var(--color-border);
+  background: var(--color-surface-alt);
+}
+
 .bandeau__icone {
   margin-top: 1px;
   color: var(--color-good);
@@ -28,6 +33,10 @@
 
 .bandeau--attention .bandeau__icone {
   color: var(--color-warning);
+}
+
+.bandeau--info .bandeau__icone {
+  color: var(--color-text);
 }
 
 .bandeau--erreur .bandeau__icone {

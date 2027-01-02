@@ -84,8 +84,10 @@ function decrire(donnees) {
 function construireOptionsBarres(donnees, couleurs) {
   const texte = couleurs['--chart-text'];
   const texteMuet = couleurs['--chart-text-muted'];
-  const noms = donnees.series.map((serie) => serie.nom);
   const annotations = donnees.annotations || [];
+  // Repères (US-063) : un trait vertical par catégorie, au reste à faire ; une catégorie sans valeur n'a pas de repère.
+  const reperes = Array.isArray(donnees.reperes) ? construireReperesBarres(donnees, texte) : null;
+  const noms = [...donnees.series.map((serie) => serie.nom), ...(reperes ? [reperes.name] : [])];
 
   return {
     animation: false,
@@ -123,20 +125,40 @@ function construireOptionsBarres(donnees, couleurs) {
         data: donnees.categories.map(() => 0),
         label: { show: true, position: 'right', color: texte, fontWeight: 700, formatter: (point) => annotations[point.dataIndex] || '' },
       },
+      ...(reperes ? [reperes] : []),
     ],
+  };
+}
+
+function construireReperesBarres(donnees, couleurTexte) {
+  return {
+    name: donnees.nomRepere || 'Reste à faire',
+    type: 'scatter',
+    z: 10,
+    symbol: 'rect',
+    symbolSize: [3, 34],
+    itemStyle: { color: couleurTexte },
+    data: donnees.reperes.map((valeur, rang) => (null === valeur || undefined === valeur ? null : [valeur, rang])).filter(Boolean),
   };
 }
 
 // `etiquette` (facultatif) : jeton de la couleur du chiffre dans le segment, pour rester lisible sur un fond foncé.
 // `contour` (facultatif) : un segment trop pâle pour tenir 3:1 sur la surface est cerné par la couleur des axes.
+// `hachure` (facultatif) : segment hachuré au contour pointillé (jours non couverts), le motif porte le statut et non la couleur seule.
 function construireBarre(serie, couleurs) {
+  const couleur = couleurs[serie.jeton];
+  const style = { color: couleur, borderRadius: 3, borderColor: couleurs['--chart-axis'], borderWidth: serie.contour ? 1 : 0 };
+  if (serie.hachure) {
+    Object.assign(style, { borderColor: couleur, borderWidth: 1.5, borderType: 'dashed', decal: { symbol: 'rect', dashArrayX: [1, 0], dashArrayY: [2, 4], rotation: Math.PI / 4, color: couleurs['--chart-surface'] } });
+  }
+
   return {
     name: serie.nom,
     type: 'bar',
     stack: 'effectif',
     data: serie.valeurs,
     barMaxWidth: 34,
-    itemStyle: { color: couleurs[serie.jeton], borderRadius: 3, borderColor: couleurs['--chart-axis'], borderWidth: serie.contour ? 1 : 0 },
+    itemStyle: style,
     label: { show: true, position: 'inside', color: couleurs[serie.etiquette] || couleurs['--chart-text'], fontWeight: 600, formatter: (point) => (point.value ? formater(point.value) : '') },
   };
 }
@@ -155,7 +177,7 @@ function margeDroite(annotations) {
 function construireInfobulle(points, unite) {
   const lignes = points
     .filter((point) => '' !== point.seriesName)
-    .map((point) => `<div class="graphique-infobulle__ligne">${echapper(point.seriesName)} : ${echapper(formater(point.value))} ${echapper(unite)}</div>`);
+    .map((point) => `<div class="graphique-infobulle__ligne">${echapper(point.seriesName)} : ${echapper(formater(Array.isArray(point.value) ? point.value[0] : point.value))} ${echapper(unite)}</div>`);
   const titre = points.length > 0 ? `<div class="graphique-infobulle__titre">${echapper(points[0].axisValueLabel)}</div>` : '';
 
   return titre + lignes.join('');

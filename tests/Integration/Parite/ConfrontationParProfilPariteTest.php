@@ -43,19 +43,21 @@ final class ConfrontationParProfilPariteTest extends WebTestCase
         $page = $this->client->getCrawler();
 
         self::assertIsArray($api);
+        /** @var array{profils: list<array<string, mixed>>, nonVentile: string, total: array<string, mixed>} $confrontation */
         $confrontation = $api['confrontationParProfil'];
-        self::assertIsArray($confrontation);
-        $jours = static fn(mixed $v): string => null === $v ? '' : \App\Projet\Presentation\Web\JoursExtension::afficher((string) $v);
+        $jours = static fn(mixed $v): string => \is_scalar($v) ? \App\Projet\Presentation\Web\JoursExtension::afficher((string) $v) : '';
         foreach ($confrontation['profils'] as $ligne) {
-            $rang = $page->filter('tr[data-profil="' . $ligne['profil'] . '"]');
-            self::assertSame([$jours($ligne['resteAFaire']), $jours($ligne['ferme']), $jours($ligne['provisoire']), $jours($ligne['ecartAvecProvisoire'] ?? null)], [$rang->attr('data-reste'), $rang->attr('data-ferme'), $rang->attr('data-provisoire'), $rang->attr('data-ecart-provisoire')], (string) $ligne['profil']);
+            $rang = $page->filter('tr[data-profil="' . (\is_string($ligne['profil'] ?? null) ? $ligne['profil'] : '') . '"]');
+            self::assertSame([$jours($ligne['resteAFaire'] ?? null), $jours($ligne['ferme']), $jours($ligne['provisoire']), $jours($ligne['ecartAvecProvisoire'] ?? null)], [$rang->attr('data-reste'), $rang->attr('data-ferme'), $rang->attr('data-provisoire'), $rang->attr('data-ecart-provisoire')], (\is_string($ligne['profil'] ?? null) ? $ligne['profil'] : ''));
         }
         $total = $page->filter('tr[data-total]');
         self::assertSame([$jours($confrontation['total']['resteAFaire']), $jours($confrontation['total']['ferme']), $jours($confrontation['total']['provisoire'])], [$total->attr('data-reste'), $total->attr('data-ferme'), $total->attr('data-provisoire')]);
         self::assertSame($jours($confrontation['nonVentile']), $page->filter('tr[data-non-ventile]')->attr('data-reste'));
         $options = json_decode((string) $page->filter('[data-confrontation-graphique] [data-controller=graphique]')->attr('data-graphique-options-value'), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($options);
+        /** @var list<array{valeurs: list<float|int>}> $series */
+        $series = $options['series'];
         $ferme = array_map(static fn(array $l): string => $jours($l['ferme']), $confrontation['profils']);
-        self::assertSame($ferme, array_map(static fn(mixed $v): string => $jours((string) $v), $options['series'][0]['valeurs']));
+        self::assertSame($ferme, array_map(static fn(float|int $v): string => $jours((string) $v), $series[0]['valeurs']));
     }
 }

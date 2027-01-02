@@ -191,20 +191,21 @@ final class ConfrontationStaffingContext implements Context
         $ecran = $this->carte();
         $this->navigateur->appeler('GET', '/api/v1/projets/' . $this->courant . '/staffing');
         $json = $this->navigateur->reponseJson();
+        /** @var array{profils: list<array<string, mixed>>, total?: array<string, mixed>}|null $confrontation */
         $confrontation = $json['confrontationParProfil'] ?? null;
         Verifier::vrai(\is_array($confrontation), 'L\'API porte confrontationParProfil.');
         $jours = static fn(mixed $valeur): string => null === $valeur ? '' : \App\Projet\Presentation\Web\JoursExtension::afficher(\is_string($valeur) ? $valeur : '0');
         $total = \is_array($confrontation) ? ($confrontation['total'] ?? null) : null;
         Verifier::egal(null === $total ? 'non-saisi' : 'saisi', $ecran->attr('data-confrontation'), 'Reste à faire saisi : API et écran.');
         foreach (\is_array($confrontation) ? $confrontation['profils'] : [] as $ligne) {
-            $rang = $ecran->filter('tr[data-profil="' . $ligne['profil'] . '"]');
-            Verifier::egal([$jours($ligne['resteAFaire']), $jours($ligne['ferme']), $jours($ligne['provisoire']), $jours($ligne['ecartAvecProvisoire'] ?? null)], [$rang->attr('data-reste'), $rang->attr('data-ferme'), $rang->attr('data-provisoire'), $rang->attr('data-ecart-provisoire')], 'Profil ' . $ligne['profil'] . ' : API et écran.');
+            $rang = $ecran->filter('tr[data-profil="' . (\is_string($ligne['profil'] ?? null) ? $ligne['profil'] : '') . '"]');
+            Verifier::egal([$jours($ligne['resteAFaire']), $jours($ligne['ferme']), $jours($ligne['provisoire']), $jours($ligne['ecartAvecProvisoire'] ?? null)], [$rang->attr('data-reste'), $rang->attr('data-ferme'), $rang->attr('data-provisoire'), $rang->attr('data-ecart-provisoire')], 'Profil ' . (\is_string($ligne['profil'] ?? null) ? $ligne['profil'] : '') . ' : API et écran.');
         }
         if (!\is_array($total)) {
             return;
         }
         $ligne = $ecran->filter('tr[data-total]');
-        Verifier::egal([$jours($total['resteAFaire']), $jours($total['ferme']), $jours($total['provisoire']), $jours($total['ecartAvecProvisoire'] ?? null), (string) ($total['dateFinResultante'] ?? '')], [$ligne->attr('data-reste'), $ligne->attr('data-ferme'), $ligne->attr('data-provisoire'), $ligne->attr('data-ecart-provisoire'), $ligne->attr('data-fin-resultante')], 'Total du projet : API et écran.');
+        Verifier::egal([$jours($total['resteAFaire']), $jours($total['ferme']), $jours($total['provisoire']), $jours($total['ecartAvecProvisoire'] ?? null), \is_string($total['dateFinResultante'] ?? null) ? $total['dateFinResultante'] : ''], [$ligne->attr('data-reste'), $ligne->attr('data-ferme'), $ligne->attr('data-provisoire'), $ligne->attr('data-ecart-provisoire'), $ligne->attr('data-fin-resultante')], 'Total du projet : API et écran.');
     }
 
     #[Then('sur la confrontation, la fiche rappelle :texte')]

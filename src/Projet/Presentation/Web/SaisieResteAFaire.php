@@ -146,7 +146,7 @@ final class SaisieResteAFaire
         if ([] === $lots) {
             return null;
         }
-        $voulu = '' === $this->lot ? ($lots[0]->id ?? '') : $this->lot;
+        $voulu = '' === $this->lot ? $lots[0]->id : $this->lot;
         foreach ($lots as $lot) {
             if ($lot->id === $voulu) {
                 return $lot;
