@@ -86,10 +86,10 @@ Les votes sont à compléter par le PO ; le tableau ordonne les thèmes selon le
 
 ## Check-out
 
-ROTI : {à donner par le PO}/5.
+ROTI : 5/5 (PO).
 
 Verbatims :
-- {à remplir par le PO}
+- Aucun verbatim donné par le PO.
 
 ## Dette à suivre
 
@@ -97,4 +97,4 @@ Verbatims :
 - Mises à jour : php-cs-fixer 3.95 → 3.96 ; retrait de `apt-get upgrade` du Dockerfile.
 - Plantages 139 : 0 arrêt relevé sur 3 ; lancement manuel du relevé.
 - Reportées : US-071 (Everwin, en attente de l'exemple d'export), démonstration TASK-555 après le merge, vérification de `scheduler_default` sur demo, rendu des états « proposition » et « validée » de la préparation du point.
-- CI de la PR #33 : en attente.
+- CI de la PR #33 : verte, PR mergée le 02/01/2027.

@@ -4,17 +4,17 @@
 
 | Attribut | Valeur |
 |----------|--------|
-| Date | 2027-01-02 (démonstration sur demo après le merge : pas encore faite) |
+| Date | 2027-01-02 (démonstration faite sur demo après le merge) |
 | Période du sprint | 2027-01-04 → 2027-01-15 (prévue) ; travail des lanes réalisé le 02/01/2027 (commits de 10 h 42 à 15 h 47) |
 | Animateur | orchestrateur (Claude) |
-| PR | #33, branche `feature/sprint-9-sources_fiche_projet` (163 commits depuis `main`, 488 fichiers, +16 664 / −994 lignes) ; CI : en attente |
+| PR | #33, branche `feature/sprint-9-sources_fiche_projet` (163 commits depuis `main`, 488 fichiers, +16 664 / −994 lignes) ; CI : verte (GitGuardian, image Docker, qualité et tests), mergée le 02/01/2027 (`321ff47`) |
 | Lanes | Sans écran : T (outillage), A (404 hors périmètre, US-065), B (reste à faire par profil, US-063), C (import CSV Float, US-067), D (marge perdue, US-059), E (préparation du point, US-070). Écrans : H (marge perdue puis écarts entre sources, US-059 et US-069), I (carte Float puis sources indisponibles, US-067 et US-068), F (onglets, US-064), J (confrontation par profil, US-063), K (préparation du point, US-070), L (écarts de la démo du sprint 8, US-066). Décisions du PO : G (lecture par l'administrateur, US-065), M (ordre du jour enregistré, US-070). Pré-clôture : N (IA et sécurité), O (écrans et maquettes) |
 
 ## Objectif
 
 > « Le directeur lit une marge perdue unique, partagée par l'accueil et Finance ; le chef de projet navigue dans la fiche projet par onglets, confronte son staffing et son reste à faire profil par profil et ne voit plus les projets des autres (404) ; l'administrateur importe l'export CSV « people » de Float à la place de l'API, garde la dernière valeur connue quand une source manque et voit les écarts entre sources ; le directeur prépare son point CP / DP avec une IA simulée par défaut ; les écarts de la démonstration du sprint 8 sont corrigés »
 
-**Atteint : ✅ en revue, avec deux réserves.** Les neuf stories engagées sont en revue et chaque élément de l'objectif est livré. Réserves : (1) les états « proposition » et « validée » de la préparation du point n'ont pas été rendus à l'écran (fonction IA coupée en dev) ; (2) la démonstration sur demo (TASK-555) n'est pas faite. Le passage à « done » attend la validation du PO.
+**Atteint : ✅ en revue, avec deux réserves.** Les neuf stories engagées sont en revue et chaque élément de l'objectif est livré. Réserves : (1) la préparation du point affiche encore « [nombre] » à la place des nombres masqués ; (2) la démonstration sur demo (TASK-555) relève 7 écarts mineurs, listés plus bas. Le passage à « done » attend la validation du PO.
 
 ## Stories livrées
 
@@ -62,19 +62,29 @@
 | Audits de pré-clôture | sécurité : 0 critique ou haute ; technique et UX : 1 défaut rangé en « Critique ou haute » (noms restitués), corrigé dans le sprint ; aucun constat critique ou haut restant | = |
 | `composer audit` | aucune vulnérabilité ; un seul paquet à jour possible (php-cs-fixer 3.95 → 3.96) | = |
 
-Vérification locale finale : **2 954 tests, 0 échec**, **couverture lignes 95,53 %**, **406 scénarios Behat verts**, **0 défaut mobile** (375 px). Sprint 8 : 2 500 tests, 347 scénarios, 94,92 %. **CI : en attente** (PR #33). Le graphique de burndown n'est pas reproduit : les stories passent en revue en bloc par les fusions de lanes. Tâches : 76 sur 80 dans les stories (les 4 restantes sont celles de US-071, reportée) ; tâches transverses : 6 sur 8 (restent TASK-486, revue des actions de la rétro du sprint 8, et TASK-555, démonstration après le merge).
+Vérification locale finale : **2 954 tests, 0 échec**, **couverture lignes 95,53 %**, **406 scénarios Behat verts**, **0 défaut mobile** (375 px). Sprint 8 : 2 500 tests, 347 scénarios, 94,92 %. **CI : verte** (PR #33). Le graphique de burndown n'est pas reproduit : les stories passent en revue en bloc par les fusions de lanes. Tâches : 76 sur 80 dans les stories (les 4 restantes sont celles de US-071, reportée) ; tâches transverses : 6 sur 8 (restent TASK-486, revue des actions de la rétro du sprint 8, et TASK-555, faite après le merge).
 
 ## Démonstration
 
-**Pas encore faite** : TASK-555 se déroule sur demo après le merge de la PR #33 et le rechargement du jeu fictif.
+**Faite le 02/01/2027 sur demo** (TASK-555), après le merge de la PR #33 (`321ff47`, déploiement Railway en SUCCESS, `/sante` 200, aucune migration en attente) et le rechargement du jeu fictif (12 projets, 13 alertes, 587 affectations, 4 risques).
 
-Parcours prévu :
-- **Chef de projet** : onglets de la fiche projet, saisie du reste à faire par lot et profil, confrontation par profil, 404 sur le projet d'un autre chef de projet.
-- **Directeur** : accueil (tableau « Projets critiques »), Finance (liste sous marge vendue, colonne « Marge »), écran Imports (carte « Float (export CSV) » : dépôt, rejeu, refus), écran « Écarts entre sources », bandeau « dernière valeur connue », préparation du point CP / DP.
-- **Administrateur** : lecture d'une fiche projet, refus de toute écriture.
-- **À revérifier sur demo** : le premier contrôle horaire des alertes par `scheduler_default` (non constaté au sprint 8).
+- **Directeur (Dominique)** :
+  - accueil : tuile « Marge perdue −30,4 k€ » (projets critiques) et tableau « Projets critiques » (3 projets, total −30,4 k€), lien vers les projets sous marge vendue ;
+  - Finance : tuiles « Marge perdue 33,1 k€ », « 4 sur 8 » et « Dont projets critiques 30,4 k€ » (même montant que l'accueil), liste des projets sous leur marge vendue avec la colonne « Marge » (« Très sous la marge vendue », « Sous la marge vendue ») ;
+  - fiche projet par onglets (Synthèse, Staffing, Temps, Échéancier) ; onglet Staffing : graphique et confrontation par profil, reste à faire « Non ventilé » à part ;
+  - préparation du point CP / DP sur « Application mobile » : **un appel réel à l'IA**, 4 éléments proposés, chacun avec sa source (note et auteur), vrais noms restitués, aucun code COL1 / PROJET / CLIENT visible ; « Valider la sélection » publie l'ordre du jour dans le fil de notes, avec le lien « Voir la note dans le fil ». Sur « API partenaires » (aucune note ni risque), l'écran dit qu'aucun appel n'est fait.
+- **Administrateur** : écran Imports (carte « Float (export CSV) »), écran « Écarts entre sources » (5 « planifié sans temps » lisibles, tolérance 0,5 j), fiche projet ouverte en lecture avec la marge et le facturé « Masqué ».
 
-**Non rendu à l'écran** : les états « proposition » et « validée » de la préparation du point (fonction IA coupée en dev ; constat des audits sur les noms établi à la lecture du code, puis corrigé et testé). Ils ne seront vus qu'à la démonstration, avec l'adaptateur simulé.
+**Écarts relevés à la démonstration** (pour le sprint 10) :
+1. **Bandeau « Aucune donnée importée depuis Float » sur tous les écrans** : le jeu fictif crée les affectations sans import Float enregistré ; la fraîcheur affiche « Float : aucun import » et l'écran des écarts « aucun import appliqué ».
+2. **L'administrateur voit le bouton « Saisir le reste à faire »** sur la fiche projet alors qu'il lit sans écrire (l'écriture elle-même est refusée).
+3. **Erreur JavaScript au chargement des onglets** (`onglets_controller` : « Cannot read properties of undefined (reading 'find') ») : la navigation au clavier entre onglets n'est sans doute pas active ; les liens fonctionnent.
+4. **Préparation du point** : les nombres masqués avant l'envoi restent « [nombre] » dans le texte proposé et dans la note publiée ; dans la vue « Sélection validée », les liens « Source » ne sont pas alignés à droite.
+5. **Signe de la marge perdue** : « −30,4 k€ » sur l'accueil, « 33,1 k€ » sans signe sur Finance.
+6. **Onglet Staffing** : le sous-titre dit « huit semaines », le graphique « sur 26 semaines ».
+7. **Imports** : le texte de la carte Float dit que le fichier est supprimé après l'import, alors qu'un fichier avec anomalies est désormais gardé 7 jours ; l'ancienne carte « Float » (connecteur simulé) reste affichée à côté de la carte CSV.
+
+**Non vérifié** : le premier contrôle horaire des alertes par `scheduler_default` ; le parcours du chef de projet (Camille) n'a pas été rejoué à l'écran sur demo.
 
 ## Écarts admis (consignés dans les fiches)
 
@@ -95,7 +105,7 @@ Parcours prévu :
 
 ## Feedback des parties prenantes
 
-À recueillir auprès du PO à la démonstration.
+ROTI du PO : 5/5. Décision D5 (données financières visibles par le CP) : le PO croyait l'avoir tranchée ; les questions lui ont été rappelées, réponse attendue.
 
 ### Positif
 - {à remplir}
@@ -129,6 +139,6 @@ Maquettes du sprint validées (68 artboards) ; l'administrateur ouvre les fiches
 
 ## Prochaines étapes
 
-1. CI de la PR #33 (en attente), puis validation du PO et merge.
-2. Recharger le jeu fictif sur demo, vérifier `scheduler_default`, puis démonstration (TASK-555).
+1. ✅ CI verte et merge de la PR #33 (`321ff47`).
+2. ✅ Jeu fictif rechargé sur demo et démonstration (TASK-555) ; `scheduler_default` reste à vérifier.
 3. `/bear-workflow:retro 9 --close` après la rétrospective ; revue des actions.

@@ -721,10 +721,10 @@ cross_cutting_tasks:
     status: "done"
   TASK-486:
     title: "Revue des actions de la rétro du sprint 8"
-    status: "to-do"
+    status: "done"
   TASK-555:
     title: "Démonstration du sprint sur demo après merge"
-    status: "to-do"
+    status: "done"
   TASK-377:
     title: "Worktrees depuis la tête de la branche du sprint, fusion refusée sur base ancienne"
     status: "done"
